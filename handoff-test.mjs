@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const source=fs.readFileSync('MIDImancy.html','utf8');
+const [,audio,ui]=source.split(/<script[^>]*>/).map(x=>x.split('</script>')[0]);
+const el=()=>({value:'prism',selectedIndex:0,selectedOptions:[{text:'Prism'}],clientWidth:700,clientHeight:320,style:{setProperty(){}},classList:{toggle(){}},append(){},addEventListener(){},setAttribute(){},querySelector:el,querySelectorAll:()=>[],getContext:()=>new Proxy({},{get:()=>()=>{}})});
+let ids=Object.fromEntries([...source.matchAll(/id="([^"]+)"/g)].map(x=>[x[1],el()]));
+let sandbox={document:{getElementById:n=>ids[n],createElement:el,querySelectorAll:()=>[]},structuredClone,devicePixelRatio:1};sandbox.window=sandbox;
+vm.runInNewContext(ui,sandbox);assert(ids.instructions.value.includes('Transcribe'));
+ids.task.selectedIndex=1;ids.task.onchange();assert(ids.instructions.value.includes('"duration"'));
+ids.reply.value='[{"id":17,"ticks":342,"pitch":74}]';ids.accept.onclick();console.log(ids.receipt.textContent);assert.equal(sandbox.midimancy.read().lead[1].ticks,342);ids.approve.onclick();assert(sandbox.midimancy.read().lead[1].locked);
+ids.task.selectedIndex=2;ids.task.onchange();ids.reply.value=JSON.stringify(sandbox.midimancy.read().score);ids.accept.onclick();console.log(ids.receipt.textContent);

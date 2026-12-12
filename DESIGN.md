@@ -1,0 +1,32 @@
+# MIDImancy • Technomancy Tavern
+A musician and an agent work on the same editable performance. The first production example is the Duath V4 chorus.
+
+## Product boundary
+Prioritize hearing and reviewing a musical change. Preserve the original take. Keep edits reversible. Treat approval as protection for a stable note ID. Surface changes before committing. Save the seed and the parent revision when generating another take. A future importer should mark uncertain transcription separately from a proposed variation. Use an unscored state when confidence is unknown.
+
+Next milestone: import an arbitrary MIDI file, choose a melody track, review one phrase, export and reopen the revisions and locks. Verify a round trip before adding another sound engine. The current prototype has a fixed example and exports the draft.
+
+## Three engines, shared controls
+1. Wave. Interpolated tables, pulse width, triangle and seeded noise. Add a clocked pitch envelope for chiptune arps, then unison and tempo-synced gain curves for future bass.
+2. Operator. One FM graph with four-operator and six-operator configurations. Start with ratio, feedback, key scaling and per-operator envelopes. Build original patches. Hardware compatibility is outside the initial scope.
+3. Sample. Root note, loop and envelope per zone. An eight-voice mode with filtered echo supplies a console palette. Use original samples. The same playback cursor can later slice and retrigger recorded phrases.
+
+Share one modulation and effects path. Prioritize rhythmic repeats, a formant filter and a chorus. A talking bass can combine a swept wavetable, formant movement and saturation. Defer vocal pitch tracking, hardware emulation, a marketplace and an account system.
+
+## Style cards
+Store musical choices as editable data. A style card can change chord voicings, bass motion, articulation, rhythm, accent masks and density independently. An approval lock takes precedence. Preview a diff and allow individual edits to be accepted.
+
+Example • Northern Static, a Canadian post-hardcore starting point
+- E minor, 6/8. Verse on Em(add9), Cmaj7, G6 and Dsus4. Keep B ringing where it fits. Split the two guitars between low octave attacks and a high answering line.
+- Chorus enters on C instead of E. Widen the voicings. Retain the sung contour. Put the snare on the second dotted beat and let bass anticipate alternate bars.
+- Expose clean / heavy balance, syncopation, and open string range. This is one writing prompt, not a definition of a genre.
+
+## Distribution proposal
+Keep third-party binaries, patches, banks and samples out of the core. A future optional desktop host may use the MIT VST3 SDK with its notices. Mobile and browser projects should have a frozen audio fallback. Check component licenses per revision. Track authorship, source and allowed redistribution for every example. See Roadmap.md for the proposed CC0 policy for original code and cleared assets. No license is granted by this proposal.
+
+References
+- https://github.com/steinbergmedia/vst3sdk
+- https://github.com/asb2m10/dexed
+- https://github.com/surge-synthesizer/surge
+- https://opensource.org/license/mit
+- https://creativecommons.org/publicdomain/zero/1.0/

@@ -1,0 +1,40 @@
+# MIDImancy roadmap
+
+## Current prototype
+
+The standalone HTML app plays the V4 chorus and supports four lead instruments, track monitoring, note editing, locks, MIDI export and JSON handoff. All sound is synthesized locally. The sample shelf is a placeholder.
+
+## Next three milestones
+1. MIDI round trip. Import a multitrack song, choose an excerpt, serialize timing, locks, instrument settings and automation. Test a save/reopen against V4, note for note. Put a revision ID on each proposed change. Show the exact before/after, including changes to envelopes and timing. Reject stale proposals. Implement reversible knob edits before granting any automated write access.
+2. Sound. Promote the offline Prism, FM reply, 808-style pitched sub, electronic kit, bright FM keys, moving vowel bass and evolving stereo pad into one shared engine. Make the patch sound finished on first play. Level-match preview presets. Set mono-safe low end, clean loop tails and a quiet velocity response. Add glide, note-specific vibrato, filter motion and release throws. Test voice stealing and mobile CPU before adding engines. Render the same phrase clean, expressive, and dense to evaluate the details.
+3. Optional sampling. Implement WAV zones with root, ranges, gain, loop and releases. Add a documented subset of SFZ, then SF2 via local import. Use the same UI for independently licensed sample data. Preserve external ownership. Add filtered audition, installed size, download size, RAM, source, license and uninstall per instrument. No Kontakt dependency.
+
+## Sound shelf • targets, not measured downloads
+| Pack | Target | Audition first |
+| --- | --- | --- |
+| Core | 0 MB of samples | Synths only. No raw audio in browser runtime. |
+| Tavern winds | 35 MB | One alto recorder with sustain and short attacks, one small ocarina |
+| Tavern strings | 30 MB | Folk harp and free community Strumstick |
+| Keys | 50 MB | Choose one of Kawai or Steinway B by blind comparison with YDP. Keep YDP external |
+| Acoustic kit | 65 MB | One purpose-mixed stereo perspective from Virtuosity, with expressive snare, closed/open hats and cymbal tails |
+| Chamber colors | 40 MB | Selected pizzicato and mallet attacks. Defer ensemble sustains |
+The optional set targets 220 MB combined. If a target harms playability, ship fewer instruments or a larger opt-in file. Keep the full Virtuosity kit separate. At 48 kHz, 16-bit stereo PCM costs 192 kB per second. A 20-zone instrument with two layers and five seconds per sample costs 38.4 MB before lossless compression. Load only the current patch and stream long tails. Measure storage and peak memory independently.
+
+Acceptance test: render a rising velocity sweep, a repeated note at constant velocity, legato notes, long sustain under pedal and sudden release, exposed cymbal decay and a full mix at matched loudness. Inspect edits and DC offsets. A fade can remove a click but cannot restore a missing decay. Compare dry, solo and bypassed at matched level. Avoid the Big Rusty set until the source files pass the tail test. Prioritize full tails, then velocity, then round robins, then extra microphone positions.
+
+## Sources and release policy
+- Versilian Community Sample Library, CC0. https://versilian-studios.com/vcsl/ and https://github.com/sgossner/VCSL . The inventory includes SATB recorders, two ocarinas, Strumstick, folk harp, Kawai and Steinway. The separate commercial Recorder and Strumstick products are outside the plan.
+- Virtuosity Drums https://versilian-studios.com/virtuosity-drums/ and VSCO community original WAVs https://versilian-studios.com/vsco-community/ are optional CC0 sources. Verify the exact revision, provenance, mapping license and checksums at import. Third-party mashups can have different terms.
+- FreePats https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html lists YDP Grand Piano under CC BY 3.0. Preserve attribution, source, license and modification notice. Upright Piano KW is a separate CC0 alternative.
+- Yukinisuzume https://yukinisuzume.seesaa.net/article/111511992.html offers shamisen and koto. Link only. https://yukinisuzume.seesaa.net/article/37455059.html permits commercial compositions and specifies conditional redistribution. Begin with low monitor gain.
+- Proposed CC0 for wholly controlled original work. Keep a per-file rights manifest. No blanket dedication of externally supplied content. CC0 does not grant patents or trademarks. https://wiki.creativecommons.org/CC0_FAQ
+- Optional independent desktop host with the MIT VST3 SDK and retained notices. https://github.com/steinbergmedia/vst3sdk . Defer until importing MIDI and freezing tracks work. Licensing is still under review.
+
+## Agent handoff
+A short skill can teach listening tests, note IDs, protected ranges, expressive intent and the JSON contract. A later local MCP adapter can offer read-only inspection, proposals against a revision, isolated render previews and explicit commit or undo. Keep agent requests out of the real-time thread. Give the human priority on touched knobs. Show what moved, when and why. No arbitrary code execution in proposals.
+Prompt for musicianship: find the one note, transient or rest doing the most work. Shape the attack, space, reply and tail around it. Keep the low end centered. Introduce tiny phrase-specific bends, changing note lengths, alternate articulation and a single automation throw on a meaningful rest. Compare at matched loudness and explain what to listen for. Preserve approved notes and silence. Avoid equally random humanization everywhere.
+
+## Backlog, not extra engines
+- Wave and modulation: vector crossfades, step-sequenced waves, phase distortion, FM, pulse and noise. Original 1980s-style glass keys, chorused analog brass, digital attack with a slow pad, polymetric shimmer textures and lush evolving soundscapes. No copied patches or commercial ROMs.
+- Effects: slices and stutters, moving formants, harmonized voices, tempo gates, tape drift, resonant delays, later physical modeling and spectral resynthesis.
+- Style cards are independent data for harmony, groove, orchestration and dynamics. Explore new age ambient, psybient, psytrance, liquid DnB, folktronica, darkwave, chopped samples, vaporwave, melodic dubstep, future bass, drift phonk, outrun, hyperpop, future funk, math rock, math pop, J-pop, anime opening, shimmer pop, Merseybeat, acid rock, psychedelic pop / neo-psychedelia and Canadian post-hardcore. Keep only a few hand-auditioned cards visible at once. Afterburn is its own arrangement, not a mashup of this backlog.

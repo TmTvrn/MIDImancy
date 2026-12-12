@@ -1,0 +1,7 @@
+.DS_Store
+*.raw
+*.zip
+*.wav
+.env
+.env.*
+node_modules/
