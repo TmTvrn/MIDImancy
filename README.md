@@ -14,7 +14,15 @@ Open [the live workstation](https://tmtvrn.github.io/MIDImancy/) or save **MIDIm
 python3 -m http.server 8174 --bind 127.0.0.1
 ```
 
-This prototype edits the lead in the built-in eight-bar chorus. MIDI import, session reopening and live model integration are planned. **Export MIDI** writes the draft for all seven tracks. The synth patches and monitoring choices stay in the app.
+## Bring in a song
+
+1. Choose **Files** and select a .mid or .midi file. Pick a lead track and the first bar of an eight-bar excerpt. The editor expands its pitch range to fit the melody.
+2. Check the backing assignments. The first five other melodic parts and first drum part are selected by default. Choose a different track for any slot or choose **Silent**. Unselected parts stay in the original file.
+3. Save any current work, then choose **Replace current session**. Press **Play**. The arrangement retains the source bar numbers. Click a two-bar region to edit its lead. **Suggest riff** is specific to the V4 demo.
+4. Use **Save session** to keep both takes, approvals, the installed cartridge, mixer, manual holds and all six automation lanes. Reopen the .midimancy.json file through **Files**. Playback starts paused at the first bar. Undo history, temporary cartridge previews and unsaved text fields are excluded. Older read-only JSON snapshots lack the source notes required to reopen.
+5. **Export MIDI** writes the draft as a format 0 file at 480 ticks per quarter with the clip tempo, note timings, velocities and built-in program assignments. Use a session for the full editing state. **Select V4 demo** followed by **Replace current session** returns to the original example.
+
+The importer accepts Standard MIDI formats 0 and 1 with tick-based timing, 4/4 and a single tempo from 20 to 400 BPM. Track/channel pairs are separate parts. Channel 10 is percussion. Notes crossing either boundary are trimmed and timings are rounded to the nearest 480-PPQ tick. Short excerpts loop with trailing silence. The synth ignores source programs, pedal, bends and controllers. Separate overlapping copies of a pitch on the same channel before importing. Limits are 8 MiB, 256 tracks, 100,000 notes per file and 4,096 notes per selection.
 
 ## Swap the lead
 
@@ -39,7 +47,7 @@ Drag dials vertically to take control. Hold Shift for fine adjustments or double
 2. Switch between **Original** and **Draft**. Dashed outlines show old positions and violet notes show changes. **Chords** reveals the keys behind the melody.
 3. Drag a note or use the arrows. **Approve** locks its pitch and timing. **Undo** steps back through edits.
 
-**AI handoff** works by copy and paste. Choose a task, copy the prompt into your preferred chat and review the returned JSON before applying it. Audio transcription requires attaching the audio to that chat. MIDImancy sends no project data automatically.
+**AI handoff** works by copy and paste. Choose a task, copy the prompt into your preferred chat and paste the returned JSON. Select **Preview changes** to inspect each pitch and tick change or the previous and proposed automation points. **Apply to draft** rechecks the revision and all edits together. An invalid or stale reply leaves the draft intact. Copy a new prompt if the take has changed. **Undo** also reverses a complete dial drag, a hold or a score update. Audio transcription requires attaching the audio to that chat. MIDImancy sends no project data automatically.
 
 ## Control the app from JavaScript
 
@@ -57,7 +65,9 @@ console.table(state.lead)
 
 The first dial always uses the automation key `Morph`. The other keys are `Lead`, `Bass`, `Bells`, `Cutoff` and `Delay`. Pass all six lanes to `apply(score)` as ascending [beat, value] pairs spanning beats 0–32 with values from 0 to 100.
 
-`propose([{id: 17, ticks: 342, pitch: 74}])` returns changed IDs. Use stable IDs from `read().lead`, absolute start times at 480 ticks per beat and MIDI pitches 60–84. Locked notes and invalid moves are skipped.
+`propose([{id: 17, ticks: 342, pitch: 74}])` returns changed IDs. Use stable IDs from `read().lead`, absolute start times at 480 ticks per beat and MIDI pitches 60–84 for V4. Imported clips use the range shown in the piano roll. Locked notes and invalid moves are skipped.
+
+Use `session()` and `restoreSession(object)` for versioned project data. The handoff dialog accepts an object containing the current `revision()` string and either `edits` or `score`. The direct JavaScript methods above remain available for manual scripting.
 
 ## Tests
 
@@ -67,13 +77,14 @@ Run the offline audio, editing, cartridge and handoff checks with Node.js 22 or 
 node test.mjs
 node cartridge-test.mjs
 node handoff-test.mjs
+node session-test.mjs
 ```
 
-The tests use an offline processor harness and simulated DOM. Check playback in a browser separately. See [design notes](DESIGN.md) for the scope of the next iteration.
+The tests use an offline processor harness and simulated DOM. Pass local MIDI paths to `node session-test.mjs` to import the first eight bars using the default assignments, reopen the selection and check the MIDI export. Check playback in a browser separately. See [design notes](DESIGN.md) for the scope of the next iteration.
 
 ## Publishing
 
-Each push to `main` runs all three tests. When they pass, [GitHub Actions](https://github.com/TmTvrn/MIDImancy/actions/workflows/pages.yml) publishes a copy of `MIDImancy.html` as `index.html`. Edit the original file to update both the download and live app.
+Each push to `main` runs all four test suites. When they pass, [GitHub Actions](https://github.com/TmTvrn/MIDImancy/actions/workflows/pages.yml) publishes a copy of `MIDImancy.html` as `index.html`. Edit the original file to update both the download and live app.
 
 ## License
 

@@ -2,10 +2,10 @@
 
 ## Current prototype
 
-The standalone HTML app plays the V4 chorus and supports four lead instruments, track monitoring, note editing, locks, MIDI export and JSON handoff. All sound is synthesized locally. The sample shelf is a placeholder.
+The standalone HTML app plays the V4 chorus and supports four lead instruments, track monitoring, note editing, locks, MIDI export and JSON handoff. It imports eight bars of fixed-tempo 4/4 MIDI with selectable lead and backing assignments. Version 1 sessions preserve the original, draft, approved notes, cartridge, mixer and automation. Handoff previews check revisions and show timing, pitch and automation changes. The offline suite verifies all 518 V4 notes through MIDI export and reimport. All sound is synthesized locally. The sample shelf is a placeholder.
 
 ## Next three milestones
-1. MIDI round trip. Import a multitrack song, choose an excerpt, serialize timing, locks, instrument settings and automation. Test a save/reopen against V4, note for note. Put a revision ID on each proposed change. Show the exact before/after, including changes to envelopes and timing. Reject stale proposals. Implement reversible knob edits before granting any automated write access.
+1. MIDI round trip follow-up. Verify file controls, cartridge changes and playback in desktop and mobile browsers. Extend interchange to tempo maps, pedal and expressive controllers. Preserve track identities through remapping. Add a revision history with parent IDs and seeds, plus exact envelope comparisons when envelopes are editable. Keep automated writes disabled until reviewed.
 2. Sound. Promote the offline Prism, FM reply, 808-style pitched sub, electronic kit, bright FM keys, moving vowel bass and evolving stereo pad into one shared engine. Make the patch sound finished on first play. Level-match preview presets. Set mono-safe low end, clean loop tails and a quiet velocity response. Add glide, note-specific vibrato, filter motion and release throws. Test voice stealing and mobile CPU before adding engines. Render the same phrase clean, expressive, and dense to evaluate the details.
 3. Optional sampling. Implement WAV zones with root, ranges, gain, loop and releases. Add a documented subset of SFZ, then SF2 via local import. Use the same UI for independently licensed sample data. Preserve external ownership. Add filtered audition, installed size, download size, RAM, source, license and uninstall per instrument. No Kontakt dependency.
 

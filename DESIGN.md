@@ -4,7 +4,7 @@ A musician and an agent work on the same editable performance. The first product
 ## Product boundary
 Prioritize hearing and reviewing a musical change. Preserve the original take. Keep edits reversible. Treat approval as protection for a stable note ID. Surface changes before committing. Save the seed and the parent revision when generating another take. A future importer should mark uncertain transcription separately from a proposed variation. Use an unscored state when confidence is unknown.
 
-Next milestone: import an arbitrary MIDI file, choose a melody track, review one phrase, export and reopen the revisions and locks. Verify a round trip before adding another sound engine. The current prototype has a fixed example and exports the draft.
+The editor imports a fixed-tempo 4/4 excerpt and preserves its original and draft in a versioned session. The handoff revision identifies musical content, including locks and synth settings. Returning to identical content restores the same ID. The ID detects stale edits and is unsuitable for authentication. Parent-linked revision history and tempo maps remain open.
 
 ## Three engines, shared controls
 1. Wave. Interpolated tables, pulse width, triangle and seeded noise. Add a clocked pitch envelope for chiptune arps, then unison and tempo-synced gain curves for future bass.

@@ -28,6 +28,7 @@ jobs:
           node test.mjs
           node cartridge-test.mjs
           node handoff-test.mjs
+          node session-test.mjs
       - name: Stage the standalone workstation
         run: |
           mkdir _site
