@@ -2,11 +2,21 @@
 
 ## Current prototype
 
-The standalone HTML app plays the V4 chorus and supports four lead instruments, track monitoring, note editing, locks, MIDI export and JSON handoff. It imports eight bars of fixed-tempo 4/4 MIDI with selectable lead and backing assignments. Version 1 sessions preserve the original, draft, approved notes, cartridge, mixer and automation. Handoff previews check revisions and show timing, pitch and automation changes. The offline suite verifies all 518 V4 notes through MIDI export and reimport. All sound is synthesized locally. The sample shelf is a placeholder.
+The standalone HTML app plays the V4 chorus and supports nine lead cartridges, track monitoring, note editing, locks, MIDI export and JSON handoff. It imports eight bars of fixed-tempo 4/4 MIDI with selectable lead and backing assignments. Version 1 sessions preserve the original, draft, approved notes, cartridge, mixer and automation. Handoff previews check revisions and show timing, pitch and automation changes. The offline suite verifies all 518 V4 notes through MIDI export and reimport. All sound is synthesized locally. The sample shelf is a placeholder.
+
+## Completed in the combined workstation
+
+- [x] Keep the MIDI file picker, track assignments, eight-bar excerpt, tempo, automation pause, locks, undo and revision checks alongside the title theme and synth panel.
+- [x] Add Flight, the two-minute edit of The Thirteenth Room, with synthesized wildlife and optional Silk backing. Keep the earlier five-minute score in the source archive.
+- [x] Ship [Silk 01 and 02](SILK.md) with 16 instruments, a playable keyboard, paired layers, eight controls per instrument, eight bank files and 24-bit WAV export.
+- [x] Save the entire bank in session v1, restore older sessions with stock backing and reject inconsistent instrument assignments before changing the open project.
+- [x] Match Resonance comparison levels within 0.2 LU of −20 LUFS. Check four new ensembles at 48 kHz over one V4 loop each. All four finish without voice stealing. Moon Pool and Below the Archive reach the 32-voice ceiling.
+- [x] Check tuning, shared rotary motion and held-note control changes offline at 44.1, 48 and 96 kHz.
 
 ## Next three milestones
+
 1. MIDI round trip follow-up. Verify file controls, cartridge changes and playback in desktop and mobile browsers. Extend interchange to tempo maps, pedal and expressive controllers. Preserve track identities through remapping. Add a revision history with parent IDs and seeds, plus exact envelope comparisons when envelopes are editable. Keep automated writes disabled until reviewed.
-2. Sound. Promote the offline Prism, FM reply, 808-style pitched sub, electronic kit, bright FM keys, moving vowel bass and evolving stereo pad into one shared engine. Make the patch sound finished on first play. Level-match preview presets. Set mono-safe low end, clean loop tails and a quiet velocity response. Add glide, note-specific vibrato, filter motion and release throws. Test voice stealing and mobile CPU before adding engines. Render the same phrase clean, expressive, and dense to evaluate the details.
+2. Sound. Check the instrument panel, file picker, headphone balance and sustained layers on phones and desktops. Profile 32-voice playback under load, especially Moon Pool. Compare the exported and live mixes, listen in mono and check quiet attacks and transitions. Bring the remaining legacy instruments and kit into the shared patch controls. Test note-specific expression on imported tracks.
 3. Optional sampling. Implement WAV zones with root, ranges, gain, loop and releases. Add a documented subset of SFZ, then SF2 via local import. Use the same UI for independently licensed sample data. Preserve external ownership. Add filtered audition, installed size, download size, RAM, source, license and uninstall per instrument. No Kontakt dependency.
 
 ## Sound shelf • targets, not measured downloads

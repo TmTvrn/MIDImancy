@@ -1,0 +1,50 @@
+// Phase is measured in turns. Smooth fractional reads keep the tables compact.
+const TAU=2*Math.PI;
+const sineTable=Float32Array.from({length:4097},(_,i)=>Math.sin(TAU*i/4096));
+function sine(x){
+ const t=(x-Math.floor(x))*4096,i=t|0;
+ return sineTable[i]+(t-i)*(sineTable[i+1]-sineTable[i])
+}
+function wrap(x){return x-Math.floor(x)}
+function clip(x,lo=0,hi=1){return Math.min(hi,Math.max(lo,x))}
+function drive(x){
+ // Smooth bounded saturation with a linear region around the origin.
+ const a=x*x;
+ return x*(27+a)/(27+9*a)
+}
+function ramp(p,w){
+ let v=2*p-1;
+ if(p<w){const d=p/w-1;v+=d*d}
+ else if(p>1-w){const d=(p-1)/w+1;v-=d*d}
+ return v
+}
+function pulse(p,w,pw){return ramp(p,w)-ramp(wrap(p+pw),w)+2*pw-1}
+// Four trapezoidal low-pass stages. The feedback contribution of the current
+// sample is solved before updating the four integrators. Drive precedes the loop.
+function ladder(v,input){
+ const g=v.g,b=1-g;
+ const history=b*(v.z4+g*(v.z3+g*(v.z2+g*v.z1)));
+ let u=(input-v.res*history)*v.norm;
+ let d=g*(u-v.z1);u=v.z1+d;v.z1=u+d;
+ d=g*(u-v.z2);u=v.z2+d;v.z2=u+d;
+ d=g*(u-v.z3);u=v.z3+d;v.z3=u+d;
+ d=g*(u-v.z4);u=v.z4+d;v.z4=u+d;
+ return u
+}
+function setLadder(v,hz,res){
+ const x=Math.tan(Math.PI*clip(hz/sampleRate,.0008,.22));
+ v.g=x/(1+x);v.res=res;v.norm=1/(1+res*v.g**4)
+}
+// State-variable resonators, with constant peak gain.
+class Band {
+ constructor(){this.x=this.y=this.a=this.b=this.c=this.k=0}
+ tune(freq,q){
+  const g=Math.tan(Math.PI*Math.min(.35,freq/sampleRate));
+  this.k=1/q;this.a=1/(1+g*(g+this.k));this.b=g*this.a;this.c=g*this.b
+ }
+ sample(s){
+  const h=s-this.y,m=this.x*this.a+h*this.b,l=this.y+this.x*this.b+h*this.c;
+  this.x=2*m-this.x;this.y=2*l-this.y;
+  return m*this.k
+ }
+}

@@ -1,6 +1,6 @@
 # MIDImancy
 
-A browser music workstation by **Technomancy Tavern**. Play a seven-part synth arrangement, audition four lead instruments and edit individual notes against the original performance. The app fits in one HTML file and runs locally without an account, sample packs or a build step.
+A browser music workstation by **Technomancy Tavern**. Play a seven-part synth arrangement, audition nine lead cartridges and edit individual notes against the original performance. The app fits in one HTML file and runs locally without an account, sample packs or a build step.
 
 **[Play MIDImancy in your browser](https://tmtvrn.github.io/MIDImancy/)** · [Download MIDImancy.html](https://raw.githubusercontent.com/TmTvrn/MIDImancy/main/MIDImancy.html) · [Hear the four cartridges](Studio/Cartridge-tour.mp3) · [Roadmap](Roadmap.md)
 
@@ -14,12 +14,18 @@ Open [the live workstation](https://tmtvrn.github.io/MIDImancy/) or save **MIDIm
 python3 -m http.server 8174 --bind 127.0.0.1
 ```
 
+## Instruments and title music
+
+**Synths** opens the [Silk instrument panel](SILK.md). Select Originals or Resonance to reach all 16 instruments. Load an ensemble to assign six parts. Save session stores the project and sounds together. Save bank exports only the sound settings and assignments. Eight [bank files](Banks) are included.
+
+**Title theme** opens Flight with chapter controls, wildlife and an optional Silk backing. The player has its own transport and leaves the MIDI draft intact. The [original score](Scores/Thirteenth-Room.mjs) preserves the longer composition.
+
 ## Bring in a song
 
 1. Choose **Files** and select a .mid or .midi file. Pick a lead track and the first bar of an eight-bar excerpt. The editor expands its pitch range to fit the melody.
 2. Check the backing assignments. The first five other melodic parts and first drum part are selected by default. Choose a different track for any slot or choose **Silent**. Unselected parts stay in the original file.
 3. Save any current work, then choose **Replace current session**. Press **Play**. The arrangement retains the source bar numbers. Click a two-bar region to edit its lead. **Suggest riff** is specific to the V4 demo.
-4. Use **Save session** to keep both takes, approvals, the installed cartridge, mixer, manual holds and all six automation lanes. Reopen the .midimancy.json file through **Files**. Playback starts paused at the first bar. Undo history, temporary cartridge previews and unsaved text fields are excluded. Older read-only JSON snapshots lack the source notes required to reopen.
+4. Use **Save session** to keep both takes, approvals, the installed cartridge, Silk bank and routing, mixer, manual holds and all six automation lanes. Reopen the .midimancy.json file through **Files**. Playback starts paused at the first bar. Undo history, temporary cartridge previews and unsaved text fields are excluded. Older read-only JSON snapshots lack the source notes required to reopen.
 5. **Export MIDI** writes the draft as a format 0 file at 480 ticks per quarter with the clip tempo, note timings, velocities and built-in program assignments. Use a session for the full editing state. **Select V4 demo** followed by **Replace current session** returns to the original example.
 
 The importer accepts Standard MIDI formats 0 and 1 with tick-based timing, 4/4 and a single tempo from 20 to 400 BPM. Track/channel pairs are separate parts. Channel 10 is percussion. Notes crossing either boundary are trimmed and timings are rounded to the nearest 480-PPQ tick. Short excerpts loop with trailing silence. The synth ignores source programs, pedal, bends and controllers. Separate overlapping copies of a pitch on the same channel before importing. Limits are 8 MiB, 256 tracks, 100,000 notes per file and 4,096 notes per selection.
@@ -40,6 +46,8 @@ Click **Release** under the cartridge. Pick a card to try its sound on the next 
 Drag dials vertically to take control. Hold Shift for fine adjustments or double-click to resume automation. Click the MIDImancy logo to change the panel finish.
 
 <br clear="right">
+
+The cartridge tray also includes Ember, Opal, Copper, Brook and Mistral. Scroll the tray to reach the additional sounds.
 
 ## Review a variation
 
@@ -78,13 +86,19 @@ node test.mjs
 node cartridge-test.mjs
 node handoff-test.mjs
 node session-test.mjs
+node museum-test.mjs
+node tests/panel.mjs
+node tests/flight.mjs
+node tests/controls.mjs
+node tests/tuning.mjs --full
+node tests/dsp.mjs --quick
 ```
 
 The tests use an offline processor harness and simulated DOM. Pass local MIDI paths to `node session-test.mjs` to import the first eight bars using the default assignments, reopen the selection and check the MIDI export. Check playback in a browser separately. See [design notes](DESIGN.md) for the scope of the next iteration.
 
 ## Publishing
 
-Each push to `main` runs all four test suites. When they pass, [GitHub Actions](https://github.com/TmTvrn/MIDImancy/actions/workflows/pages.yml) publishes a copy of `MIDImancy.html` as `index.html`. Edit the original file to update both the download and live app.
+Each push to `main` runs the workstation and instrument checks. When they pass, [GitHub Actions](https://github.com/TmTvrn/MIDImancy/actions/workflows/pages.yml) publishes a copy of `MIDImancy.html` as `index.html`. Edit flight.base and src, then run `python3 build.py` and commit MIDImancy.html with its sources. The build check compares the generated file with the committed download.
 
 ## License
 

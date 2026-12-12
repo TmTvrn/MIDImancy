@@ -1,0 +1,128 @@
+/* Silk • local instrument browser and playable keyboard */
+#silkOpen{color:#ffe1a5;border-color:#a48a5c}
+#socket #bay:not([hidden]){overflow-y:auto;grid-template-rows:repeat(4,minmax(85px,48%));scrollbar-width:thin;scrollbar-color:#8399a8 #131822}
+@media(min-width:991px) and (max-width:1380px){header .levels{display:none}header>.row:last-child button{padding:5px;font-size:11px}header{padding-right:8px}.brand{min-width:160px}}
+@media(min-width:991px) and (max-width:1160px){header .project{display:none}}
+#silkPanel{
+ --honey:#ffa86b;--panel-edge:#40464e;--faint:#acb4b9;
+ width:min(1000px,96vw);max-width:none;max-height:95dvh;padding:0;margin:auto;
+ border:1px solid #74767a;border-radius:17px;color:#efece3;
+ font:14px/1.35 system-ui,sans-serif;letter-spacing:0;
+ background:linear-gradient(125deg,#272b30,#181c21 60%,#26292d);
+ box-shadow:0 30px 100px #000a,inset 0 1px 0 #ffffff26;
+ scrollbar-color:#70747b #17191e
+}
+#silkPanel::backdrop{background:#020306d6;backdrop-filter:blur(6px)}
+#silkPanel button,#silkPanel select{
+ font:600 12px/1.2 system-ui,sans-serif;text-transform:none;letter-spacing:0;
+ display:inline-flex;align-items:center;justify-content:center;
+ background:linear-gradient(#393f46,#282d34);border:1px solid #535960;
+ border-radius:7px;color:#ecebe7;box-shadow:inset 0 1px 0 #ffffff12,0 2px 2px #0003;
+ padding:8px 12px;height:34px;cursor:pointer;white-space:nowrap
+}
+#silkPanel select{padding-right:5px;color-scheme:dark;max-width:200px}
+#silkPanel select option{background:#1a2029}
+#silkPanel button[disabled]{cursor:default;opacity:.44}
+#silkPanel :is(button,select,input):focus-visible{outline:2px solid #f9edc9;outline-offset:3px}
+#silkPanel button:hover:not(:disabled){border-color:var(--honey);filter:brightness(1.12)}
+#silkPanel button:active{transform:none}
+#silkPanel small,#silkMeter,#silkTime{color:var(--faint);font:600 11px ui-monospace,Consolas,monospace;letter-spacing:1.05px}
+#silkPanel .silk-top,.silk-line,.silk-sign,.silk-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#silkPanel .silk-top{padding:16px 21px;border-bottom:1px solid #484c51}
+#silkPanel .silk-sign{color:#efd3a3;gap:10px}
+#silkPanel .silk-sign span{font:italic 36px/1 Georgia,serif;letter-spacing:-1.8px}
+#silkPanel .silk-sign small{margin-left:12px;font-size:10px;letter-spacing:1.8px}
+#silkPanel #silkSong{color:#f2d6a8;border-color:#847155;background:#352f28}
+#silkPanel .silk-body{display:grid;grid-template-columns:208px 1fr;min-height:0}
+#silkBank{display:flex;flex-direction:column;gap:5px;padding:14px 12px;background:#0d10154f;border-right:1px solid var(--panel-edge)}
+#silkPanel #silkBank button{
+ position:relative;display:grid;grid-template-columns:39px 1fr;grid-template-rows:1fr 1fr;
+ align-items:center;flex:1;gap:3px 10px;height:auto;min-height:52px;
+ border:1px solid transparent;box-shadow:none;background:none;text-align:left;color:#f5f4ee;padding:7px
+}
+#silkPanel #silkBank button[aria-pressed=true]{background:linear-gradient(110deg,#ffffff16,#ffffff04);border-color:var(--tint)}
+#silkBank button svg{grid-row:1/3;width:39px;height:39px;color:var(--tint);background:#10151c;border-radius:7px}
+#silkBank button b{font-size:15px;letter-spacing:.1px;align-self:end}
+#silkBank button span{align-self:start;font-weight:500;font-size:11px;color:#b1bbc5}
+#silkPanel .silk-room{min-width:0;display:grid;gap:14px;padding:19px 22px}
+#silkPanel .silk-screen{
+ isolation:isolate;position:relative;border:1px solid #49525a;border-radius:12px;overflow:hidden;
+ min-height:162px;padding:19px 21px;background:#0d1319;box-shadow:inset 0 2px 13px #000a,0 1px 0 #fff2
+}
+#silkScope{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
+#silkPanel .silk-heading{width:49%}
+#silkPanel #silkFamily{color:var(--honey);letter-spacing:1.7px;text-transform:uppercase;font-size:10px}
+#silkPanel h2#silkName{margin:5px 0 6px;color:#fff6e6;letter-spacing:-1.8px;font:normal 45px/1 Georgia,serif;text-transform:none}
+#silkPanel #silkInfo{color:#c2c9ce;font:13px/1.45 system-ui,sans-serif;margin:0}
+#silkMeter{position:absolute;right:14px;bottom:11px;color:var(--honey)}
+#silkPanel .silk-faders{display:grid;grid-template-columns:repeat(4,1fr);gap:21px;padding:1px 3px}
+#silkPanel label,#silkPanel output{font:600 12px system-ui,sans-serif;color:#e2e5e8}
+#silkPanel output{font-family:ui-monospace,monospace;color:var(--honey);float:right}
+#silkPanel input[type=range]{width:100%;accent-color:var(--honey);height:17px;display:block;margin:6px 0 0;cursor:pointer}
+#silkPanel #silkPlay,#silkPanel #silkUse{background:var(--honey);border-color:var(--honey);color:#18191d;min-width:83px}
+#silkPanel :is(#silkDry,#silkHold,#silkLayer)[aria-pressed=true]{color:var(--honey);border-color:var(--honey);background:#18191d}
+#silkPanel .silk-line{flex-wrap:wrap}
+#silkPanel .silk-actions{gap:6px}
+#silkPanel .silk-position{gap:14px;flex-wrap:nowrap;padding:0 2px;font-size:12px;color:#c8ced5}
+#silkPanel .silk-rail{flex:1;height:3px;min-width:22px;background:#0e1218;box-shadow:0 1px 0 #fff2}
+#silkPanel #silkProgress{display:block;width:0;height:100%;background:var(--honey)}
+#silkPanel .silk-tools{border-top:1px solid var(--panel-edge);padding-top:12px}
+#silkPanel .silk-tools label{display:flex;align-items:center;gap:10px}
+#silkPanel .silk-tools input{margin:0;width:110px}
+#silkPanel .silk-tools button{height:26px;padding:3px 10px}
+#silkPanel #silkOctave{min-width:50px;text-align:center}
+#silkPanel #silkKeys{position:relative;display:flex;height:101px;padding:0;touch-action:none;user-select:none;border-radius:6px;background:#080c10;box-shadow:0 0 0 4px #080b0f;overflow:hidden}
+#silkPanel #silkKeys button{padding:0 0 8px;width:6.6667%;height:100%;border:1px solid #181818;border-radius:0 0 5px 5px;background:linear-gradient(#b2b2ae,#fbf8ef 25%,#e7e5de);color:#696964;box-shadow:inset 0 -5px #b1afa9;align-items:end;touch-action:none;font:600 11px monospace}
+#silkPanel #silkKeys button.black{position:absolute;top:0;z-index:1;height:62%;width:4.2%;background:linear-gradient(#14171c,#292d32);box-shadow:inset 0 -6px #090b0d,0 3px 5px #0008;color:#adb2b6}
+#silkPanel #silkKeys button.held{background:var(--honey);color:#16171c;box-shadow:inset 0 -2px #0006}
+#silkPanel .silk-route{padding-top:11px;border-top:1px solid var(--panel-edge)}
+#silkPanel #silkRouteInfo{font-size:12px;color:#d7dbdf;margin-top:3px;max-width:325px}
+@media(max-width:900px){
+ #silkPanel .silk-body{grid-template-columns:1fr}
+ #silkBank{display:grid;grid-template-columns:repeat(4,1fr);padding:9px;border-right:0;border-bottom:1px solid var(--panel-edge)}
+ #silkPanel .silk-room{padding:15px}
+ #silkPanel .silk-sign small{display:none}
+}
+@media(max-width:610px){
+ #silkPanel .silk-top{padding:11px}
+ #silkPanel .silk-sign svg,#silkBank button svg{display:none}
+ #silkPanel .silk-sign span{font-size:29px}
+ #silkPanel .silk-room{padding:12px;gap:12px}
+ #silkPanel #silkBank button{grid-template-columns:1fr;gap:3px 0;min-height:40px;padding:4px}
+ #silkBank button b{font-size:13px}
+ #silkBank button span{font-size:10px;overflow:hidden;text-overflow:ellipsis}
+ #silkPanel .silk-screen{min-height:140px;padding:13px}
+ #silkPanel .silk-heading{width:75%}
+ #silkPanel #silkInfo{font-size:12px}
+ #silkPanel h2#silkName{font-size:34px}
+ #silkPanel .silk-faders{grid-template-columns:1fr 1fr;gap:9px 18px}
+ #silkPanel button,#silkPanel select{font-size:11px;padding:6px 8px}
+ #silkPanel #silkPlay{min-width:66px}
+ #silkPanel .silk-actions{gap:4px;flex-wrap:wrap}
+ #silkPanel .silk-tools input{width:66px}
+ #silkPanel #silkKeys{height:91px}
+ #silkPanel #silkKeys button{font-size:9px}
+ #silkPanel .silk-position{gap:6px}
+ #silkPanel #silkTime{font-size:10px}
+}
+@media(max-width:1000px){
+ #silkPanel .silk-sign small{display:none}
+ #silkPanel .silk-top .silk-actions{flex-wrap:wrap;justify-content:end}
+}
+@media(max-width:610px){
+ #silkPanel .silk-top{gap:12px}
+ #silkPanel .silk-top button{height:29px;padding:5px 7px}
+ #silkPanel .silk-sign{min-width:42px}
+ #silkPanel select{max-width:155px}
+ #silkPanel #silkKeys{min-height:88px}
+}
+#silkPanel .silk-pages{display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--panel-edge);background:#10141a70}
+#silkPanel #silkPage{margin:12px 12px 0;height:34px;max-width:100%;font-size:13px;color:var(--honey)}
+#silkPanel #silkBank{flex:1;border:0;background:none;padding:9px 12px 13px}
+#silkPanel #silkBank button[hidden]{display:none}
+#socket #bay:not([hidden]){grid-template-rows:repeat(5,minmax(85px,48%))}
+@media(max-width:900px){
+ #silkPanel .silk-pages{border:0;border-bottom:1px solid var(--panel-edge)}
+ #silkPanel #silkPage{margin:10px 10px 0}
+ #silkPanel #silkBank{padding:8px}
+}

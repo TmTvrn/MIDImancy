@@ -25,10 +25,18 @@ jobs:
           package-manager-cache: false
       - name: Test audio, MIDI editing, cartridges and AI handoff
         run: |
+          python3 build.py
+          git diff --exit-code -- MIDImancy.html
           node test.mjs
           node cartridge-test.mjs
           node handoff-test.mjs
           node session-test.mjs
+          node museum-test.mjs
+          node tests/panel.mjs
+          node tests/flight.mjs
+          node tests/controls.mjs
+          node tests/tuning.mjs --full
+          node tests/dsp.mjs --quick
       - name: Stage the standalone workstation
         run: |
           mkdir _site

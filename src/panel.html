@@ -1,0 +1,47 @@
+<dialog id="silkPanel" aria-label="Silk synthesizers">
+ <div class="silk-top">
+  <div class="silk-sign"><svg viewBox="0 0 44 44" width="39" height="39" aria-hidden="true" fill="none" stroke="currentColor"><ellipse cx="22" cy="22" rx="7" ry="20"/><ellipse cx="22" cy="22" rx="7" ry="20" transform="rotate(45 22 22)"/><ellipse cx="22" cy="22" rx="7" ry="20" transform="rotate(90 22 22)"/><ellipse cx="22" cy="22" rx="7" ry="20" transform="rotate(135 22 22)"/></svg><span>Silk</span><small>MIDIMANCY &nbsp; / &nbsp; INSTRUMENTS &nbsp; 02</small></div>
+  <div class="silk-actions"><input type="file" id="silkFile" accept=".json,application/json" hidden><button id="silkRead">Load bank</button><button id="silkStore">Save bank</button><button id="silkSong">▶ &nbsp; Glasshouse Express</button><button id="silkDone" aria-label="Close sound bank">Close &nbsp; ×</button></div>
+ </div>
+ <div class="silk-body">
+  <div class="silk-pages"><select id="silkPage" aria-label="Instrument bank"><option value="1">02 · Resonance</option><option value="0">01 · Originals</option></select>
+   <nav id="silkBank" aria-label="Select a sound"></nav></div>
+  <div class="silk-room">
+   <div class="silk-screen">
+    <canvas id="silkScope" width="720" height="160" aria-hidden="true"></canvas>
+    <div class="silk-heading"><small id="silkFamily"></small><h2 id="silkName"></h2><p id="silkInfo"></p></div>
+    <span id="silkMeter">READY</span>
+   </div>
+   <div class="silk-faders" id="silkFaders">
+    <label>Brightness <output id="sv0"></output><input id="sf0" type="range" min="0" max="100" aria-label="Brightness"></label>
+    <label>Motion <output id="sv1"></output><input id="sf1" type="range" min="0" max="100" aria-label="Motion"></label>
+    <label>Release <output id="sv2"></output><input id="sf2" type="range" min="0" max="100" aria-label="Release"></label>
+    <label>Space <output id="sv3"></output><input id="sf3" type="range" min="0" max="100" aria-label="Space"></label>
+    <label title="Shorter or longer onset for new notes">Attack <output id="sv4"></output><input id="sf4" type="range" min="0" max="100" aria-label="Attack"></label>
+    <label title="How strongly velocity shapes the level of new notes">Dynamics <output id="sv5"></output><input id="sf5" type="range" min="0" max="100" aria-label="Dynamics"></label>
+    <label title="Blend in soft saturation">Drive <output id="sv6"></output><input id="sf6" type="range" min="0" max="100" aria-label="Drive"></label>
+    <label title="Turn on the partner sound to adjust its level">Layer level <output id="sv7"></output><input id="sf7" type="range" min="0" max="100" aria-label="Layer level"></label>
+   </div>
+   <div class="silk-line">
+    <div class="silk-actions">
+     <button id="silkPlay">▶ &nbsp; Play</button>
+     <select id="silkMode" aria-label="Audition music"><option value="solo">Signature phrase</option><option value="compare">Same phrase</option><option value="touch">Velocity sweep</option><option value="mix">Current V4 mix</option><option value="song">Glasshouse Express</option></select>
+     <button id="silkLayer" aria-pressed="false">Layer</button>
+     <button id="silkDry" title="Bypass the ensemble, echoes and room" aria-pressed="false">Dry</button>
+    </div>
+    <div class="silk-actions"><button id="silkUndo" title="Undo last sound change">Undo</button><button id="silkReset">Reset</button><button id="silkExport" title="Render the selected audition as a 24-bit file">WAV ↓</button></div>
+   </div>
+   <div class="silk-line silk-position"><span id="silkNow">Ready to play</span><div class="silk-rail"><i id="silkProgress"></i></div><span id="silkTime"></span></div>
+   <div class="silk-line silk-tools">
+    <div class="silk-actions"><button id="silkDown" aria-label="Octave down">−</button><small id="silkOctave">C4</small><button id="silkUp" aria-label="Octave up">+</button></div>
+    <label>Touch <input id="silkVelocity" aria-label="Keyboard velocity" type="range" min="20" max="120" value="83"><output id="silkVelValue">83</output></label>
+    <button id="silkHold" title="Keep notes ringing after releasing the keys" aria-pressed="false">Sustain</button>
+   </div>
+   <div id="silkKeys" role="group" aria-label="Two octave keyboard"></div>
+   <div class="silk-line silk-route">
+    <div><small>V4 WORKSTATION</small><div id="silkRouteInfo" role="status"></div></div>
+    <div class="silk-actions"><button id="silkRevert">Restore V4</button><button id="silkLoad">Load ensemble</button><button id="silkUse"></button></div>
+   </div>
+  </div>
+ </div>
+</dialog>

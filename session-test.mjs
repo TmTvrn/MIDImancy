@@ -151,3 +151,28 @@ for(const fileName of process.argv.slice(2)){
  assert.equal(exported.lanes.reduce((count,lane)=>count+lane.events.length,0),selected.draft.length);
  console.log(summary+' · reopened and exported');
 }
+
+// Silk banks are a backwards-compatible extension of session v1.
+const beforeSilk=session();
+const sounds=ctx.midimancy.silk;
+const preset=JSON.parse(fs.readFileSync('Banks/Moon Pool.json','utf8'));
+sounds.recall(preset);
+const withSilk=session(),revSilk=ctx.midimancy.revision();
+assert.deepEqual(withSilk.silk,preset);
+assert.equal(withSilk.tone,'mistral');
+sounds.set('nacre',[22,64,57,61,39,50,20,43]);
+assert.notEqual(ctx.midimancy.revision(),revSilk);
+restoreSession(JSON.parse(JSON.stringify(withSilk)));
+assert.deepEqual(session(),withSilk);
+assert.equal(ctx.midimancy.revision(),revSilk);
+for(const change of [s=>s.silk.settings.cedar[7]=150,s=>s.silk.routes[2]='orbit',s=>s.silk.lead='jet']){
+ const bad=structuredClone(withSilk);change(bad);
+ assert.throws(()=>restoreSession(bad));
+ assert.deepEqual(session(),withSilk)
+}
+const legacy=structuredClone(beforeSilk);delete legacy.silk;
+restoreSession(legacy);
+assert(session().silk.routes.every(x=>x===null));
+assert(session().silk.layers.nacre===false);
+assert.equal(session().tone,legacy.tone);
+console.log('Silk session round trip, revision, transactional validation and legacy defaults passed.');

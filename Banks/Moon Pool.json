@@ -1,0 +1,195 @@
+{
+  "format": "MIDImancy Silk",
+  "version": 2,
+  "selected": "nacre",
+  "lead": "mistral",
+  "routes": [
+    null,
+    "velour",
+    "caldera",
+    "lumen",
+    "nacre",
+    "cedar"
+  ],
+  "settings": {
+    "ember": [
+      56,
+      48,
+      45,
+      37,
+      50,
+      50,
+      0,
+      50
+    ],
+    "atlas": [
+      47,
+      51,
+      39,
+      0,
+      50,
+      50,
+      0,
+      50
+    ],
+    "halo": [
+      54,
+      71,
+      57,
+      68,
+      50,
+      50,
+      0,
+      50
+    ],
+    "opal": [
+      54,
+      39,
+      51,
+      38,
+      50,
+      50,
+      0,
+      50
+    ],
+    "copper": [
+      58,
+      46,
+      44,
+      27,
+      50,
+      50,
+      0,
+      50
+    ],
+    "brook": [
+      55,
+      43,
+      47,
+      48,
+      50,
+      50,
+      0,
+      50
+    ],
+    "vesper": [
+      42,
+      64,
+      59,
+      65,
+      50,
+      50,
+      0,
+      50
+    ],
+    "jet": [
+      58,
+      72,
+      38,
+      0,
+      50,
+      50,
+      0,
+      50
+    ],
+    "nacre": [
+      39,
+      68,
+      47,
+      63,
+      59,
+      38,
+      7,
+      35
+    ],
+    "moire": [
+      49,
+      61,
+      50,
+      57,
+      50,
+      50,
+      0,
+      50
+    ],
+    "mistral": [
+      38,
+      58,
+      33,
+      53,
+      56,
+      50,
+      4,
+      28
+    ],
+    "cedar": [
+      48,
+      65,
+      32,
+      50,
+      54,
+      60,
+      6,
+      50
+    ],
+    "velour": [
+      39,
+      39,
+      32,
+      48,
+      56,
+      42,
+      15,
+      50
+    ],
+    "lumen": [
+      31,
+      27,
+      26,
+      59,
+      61,
+      58,
+      3,
+      50
+    ],
+    "orbit": [
+      54,
+      43,
+      35,
+      30,
+      50,
+      50,
+      0,
+      50
+    ],
+    "caldera": [
+      30,
+      17,
+      35,
+      0,
+      63,
+      44,
+      18,
+      50
+    ]
+  },
+  "layers": {
+    "ember": false,
+    "atlas": false,
+    "halo": false,
+    "opal": false,
+    "copper": false,
+    "brook": false,
+    "vesper": false,
+    "jet": false,
+    "nacre": true,
+    "moire": false,
+    "mistral": false,
+    "cedar": false,
+    "velour": false,
+    "lumen": false,
+    "orbit": false,
+    "caldera": false
+  },
+  "effect": true
+}

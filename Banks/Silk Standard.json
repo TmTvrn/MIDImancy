@@ -1,0 +1,75 @@
+{
+  "format": "MIDImancy Silk",
+  "version": 1,
+  "selected": "ember",
+  "lead": "ember",
+  "routes": [
+    null,
+    "opal",
+    "atlas",
+    "copper",
+    "halo",
+    "brook"
+  ],
+  "settings": {
+    "ember": [
+      56,
+      48,
+      45,
+      37
+    ],
+    "atlas": [
+      47,
+      51,
+      39,
+      0
+    ],
+    "halo": [
+      54,
+      71,
+      57,
+      68
+    ],
+    "opal": [
+      54,
+      39,
+      51,
+      38
+    ],
+    "copper": [
+      58,
+      46,
+      44,
+      27
+    ],
+    "brook": [
+      55,
+      43,
+      47,
+      48
+    ],
+    "vesper": [
+      42,
+      64,
+      59,
+      65
+    ],
+    "jet": [
+      58,
+      72,
+      38,
+      0
+    ]
+  },
+  "layers": {
+    "ember": false,
+    "atlas": false,
+    "halo": false,
+    "opal": false,
+    "copper": false,
+    "brook": false,
+    "vesper": false,
+    "jet": false
+  },
+  "effect": true
+}
