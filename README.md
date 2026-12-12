@@ -2,13 +2,13 @@
 
 A browser music workstation by **Technomancy Tavern**. Play a seven-part synth arrangement, audition four lead instruments and edit individual notes against the original performance. The app fits in one HTML file and runs locally without an account, sample packs or a build step.
 
-[Download MIDImancy.html](https://raw.githubusercontent.com/TmTvrn/MIDImancy/main/MIDImancy.html) · [Hear the four cartridges](Studio/Cartridge-tour.mp3) · [Roadmap](Roadmap.md)
+**[Play MIDImancy in your browser](https://tmtvrn.github.io/MIDImancy/)** · [Download MIDImancy.html](https://raw.githubusercontent.com/TmTvrn/MIDImancy/main/MIDImancy.html) · [Hear the four cartridges](Studio/Cartridge-tour.mp3) · [Roadmap](Roadmap.md)
 
 ![MIDImancy with the cartridge picker open and a proposed melody overlaid on the piano roll](Studio/Workstation.png)
 
 ## Play your first loop
 
-Save **MIDImancy.html** and open it in a recent desktop browser. Press **Play** to hear the Duath Maethor V4 chorus at 105 BPM in E minor. If the browser blocks AudioWorklet on local files, run this from the repository directory and open [the local app](http://127.0.0.1:8174/MIDImancy.html).
+Open [the live workstation](https://tmtvrn.github.io/MIDImancy/) or save **MIDImancy.html** and open it in a recent desktop browser. Press **Play** to hear the Duath Maethor V4 chorus at 105 BPM in E minor. If the browser blocks AudioWorklet on local files, run this from the repository directory and open [the local app](http://127.0.0.1:8174/MIDImancy.html).
 
 ```sh
 python3 -m http.server 8174 --bind 127.0.0.1
@@ -70,6 +70,10 @@ node handoff-test.mjs
 ```
 
 The tests use an offline processor harness and simulated DOM. Check playback in a browser separately. See [design notes](DESIGN.md) for the scope of the next iteration.
+
+## Publishing
+
+Each push to `main` runs all three tests. When they pass, [GitHub Actions](https://github.com/TmTvrn/MIDImancy/actions/workflows/pages.yml) publishes a copy of `MIDImancy.html` as `index.html`. Edit the original file to update both the download and live app.
 
 ## License
 
