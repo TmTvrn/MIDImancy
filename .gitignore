@@ -6,3 +6,13 @@
 .env.*
 node_modules/
 /renders/
+
+# Local analysis inputs, intermediate fits and generated performances
+__pycache__/
+*.pyc
+/spectrum/duath/**/*.mid
+/spectrum/duath/v2/dynamics.json
+/references/
+
+# Only the documented Glasshouse collection belongs in the public sample shelf.
+!/Samples/Glasshouse/WAV/*.wav
