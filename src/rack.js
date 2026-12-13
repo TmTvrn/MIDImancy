@@ -1,14 +1,15 @@
 // Per-lane balance calibrated with the V4 performance. Solo trims are
 // measured on a shared phrase. Concert events can carry a separate trim.
-const silkPan={nacre:0,moire:.04,cedar:.27,orbit:-.2,mistral:-.045,lumen:.22,caldera:0,velour:-.22,ember:-.035,atlas:0,halo:0,opal:-.275,copper:.16,brook:.315,vesper:-.08,jet:0};
-const silkTrim={nacre:0.733,moire:0.977,cedar:1.349,orbit:0.794,mistral:0.724,lumen:0.881,caldera:0.507,velour:0.881,ember:.93,atlas:.974,halo:1.07,opal:1.20,copper:.93,brook:1.18,vesper:1.04,jet:1.0};
-const laneTrim={nacre:0.457,moire:0.55,cedar:0.684,orbit:0.457,mistral:0.776,lumen:0.589,caldera:0.437,velour:0.398,ember:.97,atlas:.81,halo:.63,opal:.49,copper:.97,brook:.60,vesper:.64,jet:.93};
+const silkPan={nacre:0,moire:.04,cedar:.27,orbit:-.2,mistral:-.045,lumen:.22,caldera:0,velour:-.22,ember:-.035,atlas:0,halo:0,opal:-.275,copper:.16,brook:.315,vesper:-.08,jet:0,kinetik:0,mycelium:-.14,tachyon:.06,helix:.24,sitara:.26,aether:0,terrarium:-.24,zephyr:-.05};
+const silkTrim={nacre:0.733,moire:0.977,cedar:1.349,orbit:0.794,mistral:0.724,lumen:0.881,caldera:0.507,velour:0.881,ember:.93,atlas:.974,halo:1.07,opal:1.20,copper:.93,brook:1.18,vesper:1.04,jet:1.0,kinetik:0.76,mycelium:0.84,tachyon:0.82,helix:0.92,sitara:1.05,aether:0.82,terrarium:0.88,zephyr:0.86};
+const laneTrim={nacre:0.457,moire:0.55,cedar:0.684,orbit:0.457,mistral:0.776,lumen:0.589,caldera:0.437,velour:0.398,ember:.97,atlas:.81,halo:.63,opal:.49,copper:.97,brook:.60,vesper:.64,jet:.93,kinetik:0.56,mycelium:0.54,tachyon:0.62,helix:0.58,sitara:0.64,aether:0.48,terrarium:0.46,zephyr:0.68};
 // The seven workstation lanes and the keyboard use one shared voice pool.
 // Retiring notes get a separate fade slot so that a hard steal does not click.
 class SilkRack{
  constructor(options,bpm){
+  this.bpm=bpm||105;
   this.solo=!!options.silkSolo;this.concert=!!options.concert;this.enabled=!this.concert;
-  this.fx=new SilkSpace(bpm);this.cabinet=new SilkCabinet();
+  this.fx=new SilkSpace(this.bpm);this.cabinet=new SilkCabinet();
   this.voices=Array.from({length:32},()=>new SilkVoice());
   this.retiring=Array.from({length:8},()=>new SilkVoice());
   this.routes=Array(6).fill(-1);
@@ -86,6 +87,7 @@ class SilkRack{
    retiring[i].off(.006);this.steals++
   }
   const v=this.voices[chosen];
+  v.bpm=this.bpm;
   v.begin(n,patch,this.slots[id],hold,++this.serial,from,key,offset,secondary);
   v.cabinet=this.cabinet;v.parent=parent;
   v.blend=parent?parent[7]*2:1;
@@ -109,7 +111,7 @@ class SilkRack{
  render(p,mix){
   const now=this.tick++;
   if(now>this.stopAt&&this.count===0){this.left=this.right=0;return}
-  let l=0,r=0,sl=0,sr=0,el=0,er=0;
+  let l=0,r=0,sl=0,sr=0,el=0,er=0,dl=0,dr=0;
   const solo=this.solo,voices=this.voices;
   for(let k=0;k<40;k++){
    const v=k<32?voices[k]:this.retiring[k-32];
@@ -120,11 +122,12 @@ class SilkRack{
    const lane=v.part;
    const f=solo?1:mix[lane]*(lane===0?p[1]/75:lane===2?p[2]/70:lane===3?p[3]/80:1);
    const a=v.left*f*(1-v.pan),b=v.right*f*(1+v.pan);
-   l+=a;r+=b;sl+=a*v.fx;sr+=b*v.fx;el+=a*v.echo;er+=b*v.echo
+   l+=a;r+=b;sl+=a*v.fx;sr+=b*v.fx;el+=a*v.echo;er+=b*v.echo;
+   if(v.dub){dl+=a*v.dub;dr+=b*v.dub}
   }
   if(this.count)this.stopAt=now+sampleRate*5;
   const send=solo?1:p[5]/55;
-  this.fx.next(sl,sr,el*send,er*send);
+  this.fx.next(sl,sr,el*send,er*send,dl*send,dr*send);
   this.wet+=.002*((this.effect?1:0)-this.wet);
   l+=this.fx.left*this.wet;r+=this.fx.right*this.wet;
   // Keep rumble and wandering pan out of the first two bass octaves.

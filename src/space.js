@@ -3,8 +3,12 @@
 // unequal. The orthogonal feedback transform preserves energy before damping.
 class SilkSpace{
  constructor(bpm){
+  this.bpm=bpm;
   this.echoL=new Float32Array(Math.round(sampleRate*45/bpm));
   this.echoR=new Float32Array(Math.round(sampleRate*30/bpm));
+  this.dubL=new Float32Array(Math.round(sampleRate*45/bpm));
+  this.dubR=new Float32Array(Math.round(sampleRate*60/bpm));
+  this.dubFL=new Band();this.dubFR=new Band();
   this.ensemble=new SilkEnsemble();
   this.preL=new Float32Array(Math.round(sampleRate*.0197));
   this.preR=new Float32Array(Math.round(sampleRate*.0241));
@@ -18,23 +22,38 @@ class SilkSpace{
  }
  reset(){
   this.tick=this.left=this.right=this.eL=this.eR=this.hpL=this.hpR=0;
-  this.tailL=this.tailR=0;
-  this.ensemble.reset();this.echoL.fill(0);this.echoR.fill(0);this.preL.fill(0);this.preR.fill(0);
+  this.tailL=this.tailR=this.dL=this.dR=0;
+  this.dubFL.x=this.dubFL.y=this.dubFR.x=this.dubFR.y=0;
+  this.dubFL.tune(1150,2.1);this.dubFR.tune(1480,2.1);
+  this.ensemble.reset();this.echoL.fill(0);this.echoR.fill(0);this.dubL.fill(0);this.dubR.fill(0);
+  this.preL.fill(0);this.preR.fill(0);
   this.z.fill(0);this.lp.fill(0);this.indices.fill(0);
   for(const d of this.lines)d.fill(0)
  }
- next(l,r,u,v){
+ next(l,r,u,v,du=0,dv=0){
   const i=this.tick++,a=i%this.echoL.length,b=i%this.echoR.length;
   this.eL+=.37*(this.echoL[a]-this.eL);
   this.eR+=.37*(this.echoR[b]-this.eR);
   this.echoL[a]=v+.39*this.eR;this.echoR[b]=u+.34*this.eL;
+  // Resonant dub delay with slow stereo filter drift for Ott/Shpongle trails.
+  if((i&63)===0){
+   const t=i/sampleRate,sw=sine(t*.17),sw2=sine(t*.11+.31);
+   this.dubFL.tune(920+680*(.5+.5*sw),2.15);
+   this.dubFR.tune(1120+760*(.5+.5*sw2),2.15)
+  }
+  const da=i%this.dubL.length,db=i%this.dubR.length;
+  const dlRaw=this.dubL[da],drRaw=this.dubR[db];
+  const dlF=this.dubFL.sample(dlRaw),drF=this.dubFR.sample(drRaw);
+  this.dL=dlF*.68+dlRaw*.22;this.dR=drF*.68+drRaw*.22;
+  this.dubL[da]=drive(dv+.44*this.dR);
+  this.dubR[db]=drive(du+.41*this.dL);
   const c=i%this.preL.length,d=i%this.preR.length;
   const p=this.preL[c],q=this.preR[d];
   this.hpL+=this.roll*(l-this.hpL);this.hpR+=this.roll*(r-this.hpR);
   const chorus=this.ensemble;
   chorus.next(i/sampleRate,.5*(l+r-this.hpL-this.hpR));
-  this.preL[c]=l-this.hpL+.23*this.eL+.14*chorus.l;
-  this.preR[d]=r-this.hpR+.23*this.eR+.14*chorus.r;
+  this.preL[c]=l-this.hpL+.23*this.eL+.18*this.dL+.14*chorus.l;
+  this.preR[d]=r-this.hpR+.23*this.eR+.18*this.dR+.14*chorus.r;
   const z=this.z,ix=this.indices,lp=this.lp,lines=this.lines;
   for(let n=0;n<8;n++){
    const buf=lines[n],x=buf[ix[n]];
@@ -56,6 +75,7 @@ class SilkSpace{
   const wl=.174*(z[0]+z[2]-z[5]+z[6])+.15*p;
   const wr=.174*(z[1]-z[3]+z[4]+z[7])+.15*q;
   this.tailL+=.006*(wl-this.tailL);this.tailR+=.006*(wr-this.tailR);
-  this.left=wl-this.tailL+.5*this.eL+.32*chorus.l;this.right=wr-this.tailR+.5*this.eR+.32*chorus.r
+  this.left=wl-this.tailL+.5*this.eL+.48*this.dL+.32*chorus.l;
+  this.right=wr-this.tailR+.5*this.eR+.48*this.dR+.32*chorus.r
  }
 }

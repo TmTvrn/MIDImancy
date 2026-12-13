@@ -36,7 +36,7 @@ for(const rate of [44100,48000,96000]){
  send(organ,{silk:{settings:{orbit:[50,0,40,0]}}});
  render(organ,rate);assert(cabinet.hornRate<3);
  console.log(rate,'controls and cabinet passed');
- if(rate===48000)for(const file of ['Moon Pool','Canopy','Resonance','Below the Archive']){
+ if(rate===48000)for(const file of ['Moon Pool','Canopy','Resonance','Below the Archive','Dub Temple','Goa Dawn','Forest Grid','Orbital Drift']){
   const silk=JSON.parse(read('Banks/'+file+'.json'));
   const proc=instantiate({tone:silk.lead,silk});
   const result=render(proc,Math.round(rate*32*60/105));

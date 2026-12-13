@@ -33,7 +33,7 @@ async function silkWave(options,progress,rate=48000){
  const order=silkBank.map(p=>p.id);
  const byId=id=>silkBank.find(v=>v.id===id);
  const lanes=['lead','keys','bass','reply','pad','clav'];
- const auditionNames={solo:'Signature phrase',compare:'Same phrase',touch:'Velocity sweep',mix:'Current V4 mix',song:'Glasshouse Express'};
+ const auditionNames={solo:'Signature phrase',compare:'Same phrase',touch:'Velocity sweep',mix:'Current V4 mix',astral:'Banyan Dub',song:'Glasshouse Express'};
  const white=[0,2,4,5,7,9,11],letters='awsedftgyhujkolp;'.split('');
  const pressed=new Map(),sustained=new Set(),tabs=[],keys=[],previous=[];
  let active=silkII[0],oct=silkII[0].oct,hold=false,velocity=83,initial=null;
@@ -144,7 +144,7 @@ async function silkWave(options,progress,rate=48000){
  }
  function patch(id,replay=true){
   const selected=byId(id);if(!selected)throw Error('Unknown sound');
-  const wasPlaying=!!player&&!['mix','song'].includes(player.mode);
+  const wasPlaying=!!player&&!['mix','song','astral'].includes(player.mode);
   allOff();active=selected;octave(selected.oct);
   refresh();
   if(wasPlaying&&replay)play();
@@ -161,10 +161,16 @@ async function silkWave(options,progress,rate=48000){
  }
  function install(all){
   if(!initial)initial={lead:library[installed].id,routes:silkRoutes.slice()};
-  const second=!!active.phrase;
-  const routes=all?(second?[null,'velour','caldera','lumen','nacre','cedar']:[null,'opal','atlas','copper','halo','brook']):silkRoutes.slice();
+  const page=order.indexOf(active.id)>>3;
+  const ensembles=[
+   [null,'opal','atlas','copper','halo','brook'],
+   [null,'velour','caldera','lumen','nacre','cedar'],
+   [null,'terrarium','kinetik','mycelium','aether','sitara']
+  ];
+  const leads=['ember','mistral','zephyr'];
+  const routes=all?ensembles[page].slice():silkRoutes.slice();
   if(!all&&active.home!==0)routes[active.home]=active.id;
-  const lead=all?(second?'mistral':'ember'):active.home===0?active.id:library[installed].id;
+  const lead=all?leads[page]:active.home===0?active.id:library[installed].id;
   applyRoutes(routes,lead);
   status((all?'Ensemble loaded':active.name+' on '+lanes[active.home])+'. Close and press Play.')
  }
@@ -242,8 +248,9 @@ async function silkWave(options,progress,rate=48000){
     session.beat=beat;mark();
     $('silkProgress').style.width=(100*beat/options.duration)+'%';
     $('silkTime').textContent=clock(beat*60/options.bpm)+' / '+clock(options.duration*60/options.bpm);
-    if(scene==='song'){
-     const row=silkScenes[Math.min(7,Math.floor(beat/16))];now(row[1]+'  ·  '+row[2])
+    if(scene==='song'||scene==='astral'){
+     const list=scene==='astral'?astralScenes:silkScenes;
+     const row=list[Math.min(list.length-1,Math.floor(beat/16))];now(row[1]+'  ·  '+row[2])
     }else if(scene==='mix')now(beat>=32?'Release':'Current V4 mix  ·  Bar '+(17+Math.floor(beat/4)));
     else now(auditionNames[scene]+'  ·  '+byId(id).name);
     if(end)stop(true)
@@ -328,6 +335,7 @@ async function silkWave(options,progress,rate=48000){
   if(c)setTimeout(()=>c.close().catch(()=>{}),100)
  };
  main.onclick=()=>{if(player||main.textContent.includes('Stop'))stop();else play()};
+ $('silkAstral').onclick=()=>{select.value='astral';play()};
  $('silkSong').onclick=()=>{select.value='song';play()};
  select.onchange=()=>{if(player)play();else now(auditionNames[mode()])};
  $('silkDown').onclick=()=>{allOff();octave(oct-1)};
@@ -338,7 +346,7 @@ async function silkWave(options,progress,rate=48000){
  $('silkRevert').onclick=restore;
  $('silkLayer').onclick=()=>{
   remember();silkLayers[active.id]=!silkLayers[active.id];broadcast();refresh();
-  if(player&&!['mix','song'].includes(player.mode))play()
+  if(player&&!['mix','song','astral'].includes(player.mode))play()
  };
  $('silkDry').onclick=()=>{remember();silkWet=!silkWet;broadcast();refresh()};
  $('silkReset').onclick=()=>{remember();silkControls[active.id]=active.settings.slice();silkLayers[active.id]=false;silkWet=true;broadcast();refresh()};
@@ -361,7 +369,7 @@ async function silkWave(options,progress,rate=48000){
    });
    if(!wave||token!==renderId)return;
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([wave],{type:'audio/wav'}));
-   a.download=(scene==='mix'?'V4-Mix':scene==='song'?'Glasshouse-Express':'Silk-'+byId(id).name+'-'+scene)+'.wav';a.click();
+   a.download=(scene==='mix'?'V4-Mix':scene==='song'?'Glasshouse-Express':scene==='astral'?'Banyan-Dub':'Silk-'+byId(id).name+'-'+scene)+'.wav';a.click();
    setTimeout(()=>URL.revokeObjectURL(a.href),5000);status('WAV ready · 48 kHz stereo')
   }catch(e){status('Render failed. '+e.message)}
   finally{if(token===renderId){exporting=false;btn.textContent='WAV ↓'}}

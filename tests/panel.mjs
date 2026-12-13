@@ -50,18 +50,18 @@ env.window=env;
 vm.runInNewContext(dsp,env);
 vm.runInNewContext(ui,env);
 const api=env.midimancy.silk,bank=api.bank(),wait=()=>new Promise(r=>setTimeout(r,10));
-assert.equal(bank.length,16);
-assert.equal(new Set(bank.map(p=>p.id)).size,16);
+assert.equal(bank.length,24);
+assert.equal(new Set(bank.map(p=>p.id)).size,24);
 await api.open();
 assert(ids.silkPanel.open);
 assert.equal(ids.silkKeys.children.length,25);
-assert.equal(ids.silkBank.children.length,16);
+assert.equal(ids.silkBank.children.length,24);
 assert.equal(ids.silkName.textContent,'Nacre');
 ids.silkLoad.click();
 assert.equal(api.read().lead,'mistral');
 assert.deepEqual(Array.from(api.read().routes),[null,'velour','caldera','lumen','nacre','cedar']);
 ids.silkRevert.click();
-for(const file of ['Golden Hour','Night Ferry','First Snow','Silk Standard','Resonance','Moon Pool','Canopy','Below the Archive']){
+for(const file of ['Golden Hour','Night Ferry','First Snow','Silk Standard','Resonance','Moon Pool','Canopy','Below the Archive','Dub Temple','Goa Dawn','Forest Grid','Orbital Drift']){
  const patch=JSON.parse(read('Banks/'+file+'.json'));
  const before=JSON.stringify(api.capture());
  api.recall(patch);
@@ -80,6 +80,19 @@ assert.equal(+ids.sf6.value,31);
 assert(ids.sf7.disabled);
 ids.silkLayer.click();assert(!ids.sf7.disabled);
 ids.silkReset.click();
+ids.silkPage.onchange({target:{value:'2'}});
+assert.equal(ids.silkName.textContent,'Kinetik');
+ids.silkLoad.click();
+assert.equal(api.read().lead,'zephyr');
+assert.deepEqual(Array.from(api.read().routes),[null,'terrarium','kinetik','mycelium','aether','sitara']);
+ids.silkRevert.click();
+for(let i=16;i<24;i++){
+ ids.silkBank.children[i].click();ids.silkUse.click();
+ const p=bank[i],state=api.read();
+ assert.equal(p.home?state.routes[p.home]:state.lead,p.id)
+}
+ids.silkRevert.click();
+ids.silkPage.onchange({target:{value:'1'}});
 for(let i=8;i<16;i++){
  ids.silkBank.children[i].click();ids.silkUse.click();
  const p=bank[i],state=api.read();
@@ -137,6 +150,8 @@ assert.equal(created.length,2);
 assert(pump(created[1],3300)>.01);assert(ids.silkPlay.textContent.includes('Play'));
 ids.silkSong.click();await wait();assert.equal(created.length,3);
 assert(pump(created[2],250)>.005);assert.match(ids.silkNow.textContent,/atrium/);
+ids.silkAstral.click();await wait();assert.equal(created.length,4);
+assert(pump(created[3],250)>.005);assert.match(ids.silkNow.textContent,/banyan/i);
 ids.silkPlay.click();
 const key=ids.silkKeys.children[2],e={button:0,pointerId:3,preventDefault:noop};
 key.onpointerdown(e);await wait();const live=created.at(-1);assert(pump(live)>.02);

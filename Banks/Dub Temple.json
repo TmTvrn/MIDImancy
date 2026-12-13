@@ -1,0 +1,283 @@
+{
+  "format": "MIDImancy Silk",
+  "version": 2,
+  "selected": "terrarium",
+  "lead": "zephyr",
+  "routes": [
+    null,
+    "terrarium",
+    "kinetik",
+    "mycelium",
+    "aether",
+    "sitara"
+  ],
+  "settings": {
+    "ember": [
+      56,
+      48,
+      45,
+      37,
+      50,
+      50,
+      0,
+      50
+    ],
+    "atlas": [
+      47,
+      51,
+      39,
+      0,
+      50,
+      50,
+      0,
+      50
+    ],
+    "halo": [
+      54,
+      71,
+      57,
+      68,
+      50,
+      50,
+      0,
+      50
+    ],
+    "opal": [
+      54,
+      39,
+      51,
+      38,
+      50,
+      50,
+      0,
+      50
+    ],
+    "copper": [
+      58,
+      46,
+      44,
+      27,
+      50,
+      50,
+      0,
+      50
+    ],
+    "brook": [
+      55,
+      43,
+      47,
+      48,
+      50,
+      50,
+      0,
+      50
+    ],
+    "vesper": [
+      42,
+      64,
+      59,
+      65,
+      50,
+      50,
+      0,
+      50
+    ],
+    "jet": [
+      58,
+      72,
+      38,
+      0,
+      50,
+      50,
+      0,
+      50
+    ],
+    "nacre": [
+      52,
+      76,
+      54,
+      69,
+      50,
+      50,
+      0,
+      50
+    ],
+    "moire": [
+      49,
+      61,
+      50,
+      57,
+      50,
+      50,
+      0,
+      50
+    ],
+    "mistral": [
+      48,
+      60,
+      43,
+      48,
+      50,
+      50,
+      0,
+      50
+    ],
+    "cedar": [
+      58,
+      53,
+      43,
+      44,
+      50,
+      50,
+      0,
+      50
+    ],
+    "velour": [
+      45,
+      37,
+      54,
+      41,
+      50,
+      50,
+      0,
+      50
+    ],
+    "lumen": [
+      46,
+      38,
+      54,
+      52,
+      50,
+      50,
+      0,
+      50
+    ],
+    "orbit": [
+      54,
+      43,
+      35,
+      30,
+      50,
+      50,
+      0,
+      50
+    ],
+    "caldera": [
+      55,
+      45,
+      42,
+      0,
+      50,
+      50,
+      0,
+      50
+    ],
+    "kinetik": [
+      46,
+      42,
+      30,
+      0,
+      50,
+      48,
+      16,
+      50
+    ],
+    "mycelium": [
+      48,
+      54,
+      34,
+      48,
+      50,
+      55,
+      10,
+      50
+    ],
+    "tachyon": [
+      56,
+      54,
+      34,
+      48,
+      50,
+      50,
+      0,
+      50
+    ],
+    "helix": [
+      55,
+      52,
+      42,
+      56,
+      50,
+      50,
+      0,
+      50
+    ],
+    "sitara": [
+      60,
+      58,
+      54,
+      54,
+      48,
+      54,
+      8,
+      50
+    ],
+    "aether": [
+      50,
+      70,
+      58,
+      72,
+      54,
+      46,
+      6,
+      38
+    ],
+    "terrarium": [
+      54,
+      62,
+      42,
+      72,
+      50,
+      52,
+      14,
+      50
+    ],
+    "zephyr": [
+      52,
+      60,
+      46,
+      66,
+      52,
+      50,
+      6,
+      50
+    ]
+  },
+  "layers": {
+    "ember": false,
+    "atlas": false,
+    "halo": false,
+    "opal": false,
+    "copper": false,
+    "brook": false,
+    "vesper": false,
+    "jet": false,
+    "nacre": false,
+    "moire": false,
+    "mistral": false,
+    "cedar": false,
+    "velour": false,
+    "lumen": false,
+    "orbit": false,
+    "caldera": false,
+    "kinetik": false,
+    "mycelium": false,
+    "tachyon": false,
+    "helix": false,
+    "sitara": false,
+    "aether": true,
+    "terrarium": false,
+    "zephyr": false
+  },
+  "effect": true
+}

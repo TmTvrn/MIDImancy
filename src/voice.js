@@ -8,7 +8,9 @@ class SilkVoice{
   this.a=this.b=this.c=this.d=this.e=this.fund=this.detune=0;
   this.amount=this.control=this.end=this.amp=this.rel=this.release=this.vibrato=0;
   this.brightness=this.motion=this.gain=this.space=this.glide=this.startOffset=0;
-  this.air=this.state=this.expr=this.width=this.trim=this.lift=0
+  this.air=this.state=this.expr=this.width=this.trim=this.lift=0;
+  this.bpm=105;this.dub=this.syncP=this.fmFb=this.shVal=this.syncRatio=this.fmIndex=this.panPing=0;
+  this.shStep=-1;this.gate=1
  }
  begin(n,patch,slot,hold,serial,from,liveKey,offset=0,secondary=false){
   this.patch=patch;this.slot=slot;this.part=n[4];this.note=clip(n[2]+offset,22,103);this.key=liveKey;this.secondary=secondary;
@@ -21,12 +23,14 @@ class SilkVoice{
   this.warmL=this.warmR=0;this.pole=1-Math.exp(-TAU*6800/sampleRate);
   this.hold=hold;this.age=0;this.dead=false;this.end=false;
   this.amp=this.energy=this.air=this.state=this.lift=this.left=this.right=0;
+  this.dub=this.syncP=this.fmFb=this.shVal=this.syncRatio=this.fmIndex=this.panPing=0;
+  this.shStep=-1;this.gate=1;
   this.z1=this.z2=this.z3=this.z4=0;
   this.b1.x=this.b1.y=this.b2.x=this.b2.y=this.b3.x=this.b3.y=0;
   const exp=n[5]&&typeof n[5]==='object'?n[5]:null;
   this.vibrato=exp?.vib??1;
   this.bend=(exp?.bend??0)/1200;
-  this.glide=exp?.glide??(from?((patch.id==='ember')?.055:.038):0);
+  this.glide=exp?.glide??(from?((patch.id==='ember'||patch.id==='zephyr')?0.055:patch.id==='mycelium'?.045:.038):0);
   this.startOffset=from&&this.glide>0?clip(Math.log2(from/this.hz),-.75,.75):0;
   this.throw=secondary?0:exp?.throw??0;
   this.seed=(serial*16807+this.note*7919+1)>>>0;
@@ -68,7 +72,22 @@ class SilkVoice{
      this.a=wrap(this.hz*serial*.013);
      this.b1.tune(1340,2.2);break;
     case 'caldera':
-     this.b=0;this.c=.25;break
+     this.b=0;this.c=.25;break;
+    case 'kinetik':case 'mycelium':
+     this.a=0;this.b=0;break;
+    case 'tachyon':
+     this.a=0;this.syncP=0;this.fmFb=0;this.b1.tune(1800,2.2);break;
+    case 'helix':
+     this.a=0;this.b=0;this.b1.tune(2200,2.4);break;
+    case 'sitara':
+     this.string.pluck(this);
+     this.b1.tune(380,3.6);this.b2.tune(1480,4.2);this.b3.tune(3100,4.8);break;
+    case 'aether':
+     this.b1.tune(620,2.4);this.b2.tune(1480,2.4);break;
+    case 'terrarium':
+     this.b1.tune(950,2.4);this.b2.tune(2100,2.2);break;
+    case 'zephyr':
+     this.a=0;this.b1.tune(840+this.hz*.35,3.2);this.b2.tune(2650,2.4);break
    }
   }
 
@@ -95,7 +114,7 @@ class SilkVoice{
   const lfo=sine(.158*t+this.spin),slow=sine(.087*t+.16+this.spin*.77);
   const pitch=this.startOffset*slide*slide+this.bend*Math.exp(-12*t);
   const vib=this.vibrato*clip((t-.125)*3.3);
-  const brass=kind==='copper',isLead=kind==='ember'||kind==='mistral';
+  const brass=kind==='copper',isLead=kind==='ember'||kind==='mistral'||kind==='zephyr';
   const cents=m*((isLead?8.2:brass?4.6:1.8)*vib*sine((5.14+.16*this.spin)*t)+2.35*lfo);
   const newF=Math.min(.205,this.fund*2**(pitch+cents/1200));
   if(this.age===0)this.f=newF;
@@ -105,7 +124,7 @@ class SilkVoice{
   this.inc4=1+(.003+.012*m)*(1-.13*slow);
   this.inc5=1-(.003+.012*m)*(1-.1*lfo);
   this.widthTarget=.49+(.07+.15*m)*sine(.42*t+this.spin);
-  const hz=this.hz;
+  const hz=this.hz,beat=(frame/sampleRate)*(this.bpm/60);
   if(kind==='ember'){
    const env=Math.exp(-5.3*t);
    setLadder(this,Math.max(325,hz*(1.47+4.9*b+6.8*vel*env*(.4+b)+.58*m*lfo)),1.18+.68*m);
@@ -201,12 +220,100 @@ class SilkVoice{
      setLadder(this,hz*(2.35+1.75*b+env*(7+11*b)*vel),1.15+.92*m);
      break
     }
+    case 'kinetik':{
+     const env=Math.exp(-t*(16-7*m));
+     const drop=1+(.06+.48*m)*Math.exp(-t*115);
+     const target=Math.min(.19,newF*drop);
+     if(!this.age)this.f=target;
+     this.df=(target-this.f)/16;
+     setLadder(this,Math.max(70,hz*(1.6+2.6*b+env*(6.5+14*b)*vel)),1.05+1.15*m);
+     this.controlTarget=.84+.16*env;
+     break
+    }
+    case 'mycelium':{
+     const accent=vel>.85?1+(vel-.85)*2.2:1;
+     const env=Math.exp(-t*(9.5-4.8*m));
+     const wob=m*.2*sine(beat*2);
+     const cut=Math.max(95,hz*(1.25+3.4*b+env*accent*(5.5+17*b+11*m)*vel)*(1+wob));
+     setLadder(this,cut,1.55+1.75*m);
+     this.controlTarget=.78+.22*env*accent;
+     this.dub=this.space*.52;
+     break
+    }
+    case 'tachyon':{
+     const step=Math.floor(beat*4);
+     if(step!==this.shStep){
+      this.shStep=step;
+      this.shVal=(((this.seed^Math.imul(step+1,2654435761))>>>0)%1000)/1000
+     }
+     const env=Math.exp(-t*(7.5-3*m));
+     this.syncRatio=1+(1.1+3.8*b)*env+m*(1.2+2.8*this.shVal);
+     this.fmIndex=(.10+.42*b+.48*m*env+.55*m*this.shVal)*Math.min(1,.04/this.fund);
+     this.b1.tune(Math.min(.34*sampleRate,hz*(2.2+5.2*b+3.8*env+3.6*m*this.shVal)),1.6+2.1*m);
+     this.controlTarget=.58+.42*env;
+     this.dub=this.space*.56;
+     break
+    }
+    case 'helix':{
+     const drop=1+(.04+.58*m)*Math.exp(-t*48);
+     const target=Math.min(.21,newF*drop);
+     if(!this.age)this.f=target;
+     this.df=(target-this.f)/16;
+     const env=Math.exp(-t*(8.5-3*m));
+     this.fmIndex=(.22+.85*b)*vel*Math.exp(-t*18)*Math.min(1,.045/this.fund);
+     this.b1.tune(Math.min(.34*sampleRate,hz*(1.8+5.6*b*env+2.8*m)),1.8+1.7*m);
+     this.panPing=m*.48*sine(beat*2+this.spin);
+     this.controlTarget=.65+.35*env;
+     this.dub=this.space*.66;
+     break
+    }
+    case 'sitara':{
+     this.string.smoothing=.21-.16*b;
+     this.b1.tune(360+180*b,3.6);
+     this.b2.tune(1320+720*b+240*m*lfo,4.1);
+     this.controlTarget=.62+.38*b;
+     this.lift=(.12+.24*m)*Math.exp(-1.1*t);
+     this.dub=this.space*.52;
+     break
+    }
+    case 'aether':{
+     const path=.095*t+.13*this.spin;
+     this.vectorX=.5+(.14+.35*m)*sine(path);
+     this.vectorY=clip(.72*b+.22*m*sine(.058*t+this.spin)+.14*(1-Math.exp(-t)));
+     const n1=260*Math.pow(2,1.5+1.8*b+1.4*m*sine(.19*t+this.spin));
+     const n2=420*Math.pow(2,1.2+1.6*b-1.3*m*sine(.13*t+this.spin+.37));
+     this.b1.tune(Math.min(.34*sampleRate,n1),1.5+1.5*m);
+     this.b2.tune(Math.min(.34*sampleRate,n2),1.5+1.5*m);
+     this.gate=1-.30*m*(.5-.5*sine(beat*2));
+     this.controlTarget=(.24+.42*b)*(.72+.28*slow);
+     this.dub=this.space*.40;
+     break
+    }
+    case 'terrarium':{
+     const env=Math.exp(-t*(5.2-1.8*m));
+     const cut=Math.min(.34*sampleRate,Math.max(240,hz*(1.6+4.8*b+env*(5.2+7.5*b)*vel+1.3*m*sine(beat))));
+     this.b1.tune(cut,1.5+2.5*m);
+     this.lift=(.68*Math.exp(-2.4*t)+.32*Math.exp(-.55*t));
+     this.controlTarget=.44+.56*env;
+     this.dub=this.space*.78+this.throw*.85;
+     break
+    }
+    case 'zephyr':{
+     const wind=1-Math.exp(-22*t);
+     const formant=760+520*b+380*m*sine(.24*t+this.spin);
+     this.b1.tune(Math.min(.34*sampleRate,formant+this.hz*.3),3.1);
+     this.friction=(.032+.02*m+.34*Math.exp(-t*28))*Math.sqrt(vel);
+     this.controlTarget=(.18+.42*b)*wind*(.62+.38*vel);
+     this.lift=.86+.14*wind+.038*m*sine(4.8*t);
+     this.dub=this.space*.62;
+     break
+    }
    }
   }
   if(!this.age){this.control=this.controlTarget;this.width=this.widthTarget}
   this.dc=(this.controlTarget-this.control)/16;this.dw=(this.widthTarget-this.width)/16;
   this.fx=this.space;
-  this.echo=this.fx*(kind==='brook'?.69:isLead?.48:.21)+this.throw*clip(1-(this.hold-this.age)/(.18*sampleRate));
+  this.echo=this.patch.astral?this.fx*.14+this.throw*.35:this.fx*(kind==='brook'?.69:isLead?.48:.21)+this.throw*clip(1-(this.hold-this.age)/(.18*sampleRate));
  }
  next(p,frame,solo){
   if(!this.end&&this.age>=this.hold)this.off();
@@ -287,6 +394,69 @@ class SilkVoice{
     const core=sine(a),color=drive((1+3*b)*(core+.24*sine(2*a)));
     const teeth=ladder(this,.65*color-.43*ramp(a,w)+.22*sine(2*a));
     x=mod*(.67*core+.37*color+.89*teeth);break
+   }
+   case 'kinetik':{
+    const saw=ramp(a,w),sub=sine(a);
+    const body=ladder(this,drive((1.15+.5*b)*saw+.38*sub));
+    x=mod*drive(1.55*body+.42*sub);break
+   }
+   case 'mycelium':{
+    const osc=(1-.35*b)*ramp(a,w)+(.35*b)*pulse(a,w,.5);
+    const sq=ladder(this,drive(osc*(1.45+.95*b+.65*m)));
+    x=mod*drive(1.62*sq+.16*sine(a));
+    y=.06*m*(sq-sine(a));break
+   }
+   case 'tachyon':{
+    const nextA=a+w;
+    if(nextA>=1)this.syncP=wrap((nextA-1)*this.syncRatio);
+    else this.syncP=wrap(this.syncP+w*this.syncRatio);
+    const syncWave=ramp(this.syncP,Math.min(.45,w*this.syncRatio));
+    const modOsc=sine(2*a+.22*this.fmFb);this.fmFb=modOsc;
+    const fm=sine(a+this.fmIndex*modOsc);
+    const raw=drive((.52*syncWave+.58*fm)*(1.2+.6*b));
+    this.b1.sample(raw);
+    x=mod*(.76*this.b1.lp+.52*this.b1.bp)+.22*sine(a);
+    y=(.14+.22*m)*(this.b1.bp-.35*fm);break
+   }
+   case 'helix':{
+    const fm=sine(a+this.fmIndex*sine(3.01*a));
+    const folded=fold(fm*(1.05+1.45*b));
+    const raw=.55*fm+.52*folded+.22*ramp(a,w);
+    this.b1.sample(raw);
+    x=mod*(.72*this.b1.lp+.62*this.b1.bp)+.18*sine(a);
+    y=x*this.panPing;break
+   }
+   case 'sitara':{
+    const body=this.string.sample(this);
+    const buzz=fold(body*(1.25+2.1*b));
+    const mix=(1-.38*b)*body+(.38*b)*buzz;
+    const f1=this.b1.sample(mix),f2=this.b2.sample(mix),f3=this.b3.sample(mix);
+    const symp=this.lift*(.55*sine(2*a)+.35*this.hi*sine(3*h));
+    x=mod*(.72*mix+.36*f1+.34*f2+.22*f3)+symp;
+    y=.16*m*(f2-f1)+.14*m*(body-this.string.x2);break
+   }
+   case 'aether':{
+    const core=silkVector(this,a),u=silkVector(this,h)+.28*ramp(h,w),v=silkVector(this,c)+.28*ramp(c,w);
+    this.b1.sample(u);this.b2.sample(v);
+    const nl=this.b1.notch,nr=this.b2.notch;
+    x=this.gate*(.46*core+.32*(nl+nr)+mod*.22*(sine(2*h)+sine(2*c)));
+    y=this.gate*(.26+.34*m)*(nl-nr);break
+   }
+   case 'terrarium':{
+    const raw=.62*sine(a)+.32*pulse(h,w,.38)+.28*sine(2*c)+.18*this.hi*sine(3*a);
+    this.b1.sample(raw);
+    x=this.lift*(.74*this.b1.lp+.64*mod*this.b1.bp+.22*sine(a));
+    y=this.lift*(.12+.22*m)*(this.b1.bp-.25*sine(h));break
+   }
+   case 'zephyr':{
+    this.seed=(1664525*this.seed+1013904223)>>>0;
+    const white=this.seed/2147483648-1;
+    this.air+=.16*(white-this.air);
+    const breath=this.friction*(this.b2.sample(white)+.85*this.air);
+    const flute=sine(a+.018*breath)+mod*(.36*sine(2*a)+.24*this.hi*sine(3*a));
+    const overtone=this.b1.sample(flute+breath);
+    x=this.lift*(.78*flute+.42*overtone+.72*breath);
+    y=(.04+.08*m)*(overtone+.4*breath);break
    }
    case 'ember':{
     const i=ramp(a,w),j=pulse(h,w,pw),k=ramp(c,w);
@@ -370,7 +540,7 @@ class SilkVoice{
    y+=d*(.5*(this.warmL-this.warmR)-y)
   }
   const value=this.blend*this.amp*(2-this.amp)*this.rel*this.rel*this.gain;
-  this.energy=value*(kind==='opal'||kind==='brook'?this.lift:1);
+  this.energy=value*(kind==='opal'||kind==='brook'||kind==='terrarium'?this.lift:1);
   this.left=(x+y)*value;this.right=(x-y)*value;
   this.age++
  }

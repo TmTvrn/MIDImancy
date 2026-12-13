@@ -12,6 +12,10 @@ function drive(x){
  const a=x*x;
  return x*(27+a)/(27+9*a)
 }
+function fold(x){
+ // Smooth trigonometric wavefolder for organic Buchla/jawari overtones.
+ return sine(x*.25)
+}
 function ramp(p,w){
  let v=2*p-1;
  if(p<w){const d=p/w-1;v+=d*d}
@@ -32,19 +36,20 @@ function ladder(v,input){
  return u
 }
 function setLadder(v,hz,res){
- const x=Math.tan(Math.PI*clip(hz/sampleRate,.0008,.22));
+ const x=Math.tan(Math.PI*clip(hz/sampleRate,.0008,.24));
  v.g=x/(1+x);v.res=res;v.norm=1/(1+res*v.g**4)
 }
-// State-variable resonators, with constant peak gain.
+// State-variable resonators, with constant peak gain and LP/BP/HP/Notch outputs.
 class Band {
- constructor(){this.x=this.y=this.a=this.b=this.c=this.k=0}
+ constructor(){this.x=this.y=this.a=this.b=this.c=this.k=this.lp=this.bp=this.hp=this.notch=0}
  tune(freq,q){
-  const g=Math.tan(Math.PI*Math.min(.35,freq/sampleRate));
+  const g=Math.tan(Math.PI*Math.min(.38,Math.max(.0005,freq/sampleRate)));
   this.k=1/q;this.a=1/(1+g*(g+this.k));this.b=g*this.a;this.c=g*this.b
  }
  sample(s){
   const h=s-this.y,m=this.x*this.a+h*this.b,l=this.y+this.x*this.b+h*this.c;
   this.x=2*m-this.x;this.y=2*l-this.y;
-  return m*this.k
+  this.lp=l;this.bp=m*this.k;this.hp=s-this.k*m-l;this.notch=s-this.k*m;
+  return this.bp
  }
 }

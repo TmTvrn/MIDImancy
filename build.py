@@ -44,10 +44,10 @@ sub('this.silk.note(n,n[1]/480/this.step)',"this.silk.note(n,n[1]/480/this.step,
 sub('processorOptions:{bpm:bpm(),frozen,mix:parts.map','processorOptions:{silk:silkState(),bpm:bpm(),frozen,mix:parts.map')
 sub('processorOptions:{bpm:bpm(),notes:phrase','processorOptions:{silk:silkState(),bpm:bpm(),notes:phrase')
 sub('];\nlet installed=0,trial=',""",
- ...silkBank.filter(v=>['ember','copper','opal','brook','mistral'].includes(v.id)).map((v,i)=>({
-  id:v.id,name:v.name,type:v.family,label:v.voice,kana:['エンバー','オパール','カッパー','ブルック','ミストラル'][i],
-  tint:v.ink,hue:[131,-28,103,-76,-90][i],control:'Tone',
-  art:['<path d="M30 5Q37 23 45 28Q58 48 31 63Q6 60 9 38Q12 26 22 21L25 34Z"/><path d="M29 34Q17 55 31 59Q44 53 29 34Z"/>','<path d="M10 22L20 12H40L50 22L30 58Z M10 22H50M20 12L24 22L30 58L36 22L40 12"/>','<path d="M6 31H25Q36 31 53 14V55Q36 39 25 39H6Z M14 22V48M21 22V48M28 22V48"/>','<path d="M6 35Q15 10 30 35T54 35M6 46Q15 21 30 46T54 46M6 24Q15 -1 30 24T54 24"/>','<path d="M7 23H39a8 8 0 1 0-8-8M6 32H46a7 7 0 1 1-7 7M6 42H23a7 7 0 1 1-7 7"/>'][i]
+ ...silkBank.filter(v=>['ember','copper','opal','brook','mistral','tachyon','zephyr'].includes(v.id)).map((v,i)=>({
+  id:v.id,name:v.name,type:v.family,label:v.voice,kana:['エンバー','オパール','カッパー','ブルック','ミストラル','タキオン','ゼファー'][i],
+  tint:v.ink,hue:[131,-28,103,-76,-90,152,44][i],control:'Tone',
+  art:['<path d="M30 5Q37 23 45 28Q58 48 31 63Q6 60 9 38Q12 26 22 21L25 34Z"/><path d="M29 34Q17 55 31 59Q44 53 29 34Z"/>','<path d="M10 22L20 12H40L50 22L30 58Z M10 22H50M20 12L24 22L30 58L36 22L40 12"/>','<path d="M6 31H25Q36 31 53 14V55Q36 39 25 39H6Z M14 22V48M21 22V48M28 22V48"/>','<path d="M6 35Q15 10 30 35T54 35M6 46Q15 21 30 46T54 46M6 24Q15 -1 30 24T54 24"/>','<path d="M7 23H39a8 8 0 1 0-8-8M6 32H46a7 7 0 1 1-7 7M6 42H23a7 7 0 1 1-7 7"/>','<path d="M30 6L36 24L54 30L36 36L30 54L24 36L6 30L24 24Z"/><circle cx="30" cy="30" r="6"/>','<path d="M8 38Q22 14 36 26T54 18M8 46Q24 26 38 36T54 30M18 20L44 44"/>'][i]
  }))
 ];
 let installed=0,trial=""")

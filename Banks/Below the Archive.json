@@ -171,6 +171,86 @@
       48,
       33,
       38
+    ],
+    "kinetik": [
+      54,
+      48,
+      26,
+      0,
+      50,
+      50,
+      0,
+      50
+    ],
+    "mycelium": [
+      52,
+      58,
+      36,
+      44,
+      50,
+      50,
+      0,
+      50
+    ],
+    "tachyon": [
+      56,
+      54,
+      34,
+      48,
+      50,
+      50,
+      0,
+      50
+    ],
+    "helix": [
+      55,
+      52,
+      42,
+      56,
+      50,
+      50,
+      0,
+      50
+    ],
+    "sitara": [
+      58,
+      56,
+      52,
+      48,
+      50,
+      50,
+      0,
+      50
+    ],
+    "aether": [
+      52,
+      66,
+      56,
+      66,
+      50,
+      50,
+      0,
+      50
+    ],
+    "terrarium": [
+      50,
+      54,
+      40,
+      62,
+      50,
+      50,
+      0,
+      50
+    ],
+    "zephyr": [
+      50,
+      56,
+      44,
+      58,
+      50,
+      50,
+      0,
+      50
     ]
   },
   "layers": {
@@ -189,7 +269,15 @@
     "velour": false,
     "lumen": false,
     "orbit": false,
-    "caldera": true
+    "caldera": true,
+    "kinetik": false,
+    "mycelium": false,
+    "tachyon": false,
+    "helix": false,
+    "sitara": false,
+    "aether": false,
+    "terrarium": false,
+    "zephyr": false
   },
   "effect": true
 }

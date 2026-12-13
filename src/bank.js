@@ -37,5 +37,23 @@ Object.assign(silkPairs,{
  orbit:['velour',0,.52,0.987],caldera:['atlas',12,.36,0.972]
 });
 
+// Silk 03 · Astral. Psytrance and psybient voices with tempo-synced motion and dub space.
+const silkIII=[
+ {id:'kinetik',name:'Kinetik',family:'Bass',voice:'Rolling psy bass',ink:'#ff8a65',home:2,oct:2,gm:38,level:.32,attack:.0025,release:.12,mono:true,settings:[54,48,26,0],phrase:'kinetik',astral:true,description:'Phase-locked saw and sub with a micro-pitch click. Raise Motion for a tighter 16th-note filter snap.'},
+ {id:'mycelium',name:'Mycelium',family:'Acid',voice:'Goa 303 squelch',ink:'#b8f26a',home:3,oct:3,gm:81,level:.25,attack:.003,release:.22,mono:true,settings:[52,58,36,44],phrase:'mycelium',astral:true,description:'High-resonance acid ladder with velocity accent and slide. Push Motion into liquid Goa squelch.'},
+ {id:'tachyon',name:'Tachyon',family:'Lead',voice:'Sync FM chatter',ink:'#ff70d9',home:0,oct:4,gm:82,level:.23,attack:.005,release:.24,mono:true,settings:[56,54,34,48],phrase:'tachyon',astral:true,description:'Hard-sync and feedback FM with tempo-locked stepped modulation. Morphs from Goa lead to forest chatter.'},
+ {id:'helix',name:'Helix',family:'Arp',voice:'Psy zap sequence',ink:'#66e8ff',home:3,oct:4,gm:98,level:.24,attack:.002,release:.36,settings:[55,52,42,56],phrase:'helix',astral:true,description:'Pitched-envelope resonant zap and metallic pluck in tempo-synced stereo ping-pong.'},
+ {id:'sitara',name:'Sitara',family:'Pluck',voice:'Sympathetic sitar',ink:'#ffcf6e',home:5,oct:4,gm:104,level:.27,attack:.0022,release:1.05,settings:[58,56,52,48],phrase:'sitara',astral:true,description:'Plucked physical string through a buzzing jawari bridge and sympathetic body resonances.'},
+ {id:'aether',name:'Aether',family:'Pad',voice:'Notch phaser pad',ink:'#9b9bff',home:4,oct:3,gm:95,level:.20,attack:.34,release:2.65,settings:[52,66,56,66],phrase:'aether',astral:true,description:'Morphing harmonic pad through dual sweeping notches with a subtle tempo-synced pulse.'},
+ {id:'terrarium',name:'Terrarium',family:'Keys',voice:'Resonant dub chord',ink:'#5ce6b8',home:1,oct:3,gm:5,level:.23,attack:.004,release:.38,settings:[50,54,40,62],phrase:'terrarium',astral:true,description:'Warm filtered chord stab wired into resonant tape-dub echoes. Play offbeat skanks to hear the trails bloom.'},
+ {id:'zephyr',name:'Zephyr',family:'Lead',voice:'Bansuri flute',ink:'#ffe3a3',home:0,oct:4,gm:73,level:.25,attack:.028,release:.34,mono:true,settings:[50,56,44,58],phrase:'zephyr',astral:true,description:'Breathy bamboo flute with smooth legato glides, delayed vibrato and drifting vocal overtones.'}
+];
+silkBank.push(...silkIII);
+Object.assign(silkPairs,{
+ kinetik:['mycelium',12,.42,.94],mycelium:['helix',12,.38,.92],tachyon:['mycelium',-12,.44,.91],
+ helix:['sitara',0,.48,.88],sitara:['aether',-12,.52,.88],aether:['sitara',12,.40,.89],
+ terrarium:['aether',0,.50,.86],zephyr:['terrarium',-12,.45,.90]
+});
+
 // Attack, velocity sensitivity, parallel saturation and paired voice level.
 for(const p of silkBank)p.settings.push(50,50,0,50);

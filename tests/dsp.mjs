@@ -45,11 +45,11 @@ for(const rate of (quick?[48000]:[44100,48000,96000])){
   assert(Math.abs(probe.dc)<.0002);
   assert(probe.width<.90);
   assert(db(rms(probe.data.subarray(-Math.round(.12*rate))))<-58);
-  if(['jet','atlas','caldera'].includes(id))assert.equal(probe.width,0);
+  if(['jet','atlas','caldera','kinetik'].includes(id))assert.equal(probe.width,0);
   if(rate===48000){
    const b=instantiate(phrase(id,'compare',{effect:false}));
    const dry=render(b,8*rate);
-   if(!['jet','atlas','caldera'].includes(id))assert.notEqual(hash(probe.data),hash(dry.data));
+   if(!['jet','atlas','caldera','kinetik'].includes(id))assert.notEqual(hash(probe.data),hash(dry.data));
    assert.equal(hash(probe.data),hash(render(instantiate(phrase(id,'compare',{})),rate*8).data));
    const dupe=render(instantiate(phrase(id,'compare',{layers:{[id]:true}})),8*rate);
    assert.notEqual(hash(dupe.data),hash(probe.data));
