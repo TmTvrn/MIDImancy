@@ -9,7 +9,7 @@
     "atlas",
     "copper",
     "halo",
-    "brook"
+    "cedar"
   ],
   "settings": {
     "ember": [
@@ -42,7 +42,7 @@
       44,
       27
     ],
-    "brook": [
+    "cedar": [
       55,
       43,
       47,
@@ -67,7 +67,7 @@
     "halo": false,
     "opal": false,
     "copper": false,
-    "brook": false,
+    "cedar": false,
     "vesper": false,
     "jet": false
   },

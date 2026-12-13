@@ -613,7 +613,7 @@ class Loom extends AudioWorkletProcessor {
       let z=x*(j?.56:1);mono+=z;side+=z*(j%2?-.11:.11)*j;
       f+=inc;v.saws[j]=f>=1?f-1:f
      }
-     v.hp+=5*v.inc*(mono-v.hp);
+     v.hp+=Math.min(.85,5*v.inc)*(mono-v.hp);
      let gain=this.mix[0]*.00186*p[1]*v.gain*Math.min(1,v.age/sampleRate*155,v.left/v.release);
      l+=gain*(mono-v.hp+side);r+=gain*(mono-v.hp-side);v.left--;v.age++;continue
     }
@@ -626,9 +626,9 @@ class Loom extends AudioWorkletProcessor {
       if(v.tone==='bell'){
        // A short bright attack decays into a softer, slightly inharmonic partial.
        const a=t*v.inc*sampleRate*6.283185307;
-       const depth=(.75+m*2.1)*Math.exp(-8*t);
+       const depth=(.75+m*2.1)*(.6+.48*v.gain)*Math.exp(-8*t)*Math.min(1,.037/v.inc);
        x=Math.sin(a+depth*Math.sin(a*2.01))+.21*Math.sin(a*3.005)*Math.exp(-4*t);
-       m=0;g*=1.12*Math.exp(-1.9*t)
+       m=0;g*=.96*Math.exp(-1.9*t)
       }else if(v.tone==='pulse'){
        // Difference of two band-limited saws with a moving duty cycle.
        const width=.17+.31*m+.014*Math.sin(32*t),inc=v.inc;
@@ -636,7 +636,11 @@ class Loom extends AudioWorkletProcessor {
        x=2*(u-vv);
        if(u<inc)x+=(1-u/inc)**2;else if(u>1-inc)x-=(1+(u-1)/inc)**2;
        if(vv<inc)x-=(1-vv/inc)**2;else if(vv>1-inc)x+=(1+(vv-1)/inc)**2;
-       x+=.21*Math.sin(t*inc*sampleRate*Math.PI);g*=.86;m=0
+       x+=.21*Math.sin(t*inc*sampleRate*Math.PI);g*=.57;m=0
+      }else if(v.tone==='glass'){
+       // A velocity-sensitive glint sweeps back to the dial's steady shape.
+       m+=(1-m)*Math.min(.64,.42*v.gain)*Math.exp(-10*t);
+       g*=.82
       }
       break
      }
@@ -1307,17 +1311,18 @@ function validateSession(s){
     !integer(s.page,0,3)||typeof s.original!=='boolean')throw Error('Invalid lead selection or locks.');
  if(s.auto?s.frozen!==null:!Array.isArray(s.frozen)||s.frozen.length!==6||
     !s.frozen.every(v=>Number.isFinite(v)&&v>=0&&v<=100))throw Error('Invalid paused automation.');
- if(!library.some(t=>t.id===s.tone)||![s.solo,s.muted].every(a=>list(a,7,k=>integer(k,0,6)))||
+ const tone=silkSession?.resolve(s.tone)??s.tone;
+ if(!library.some(t=>t.id===tone)||![s.solo,s.muted].every(a=>list(a,7,k=>integer(k,0,6)))||
     typeof s.auto!=='boolean'||!Array.isArray(s.held)||s.held.length!==6||
     !s.held.every(v=>v===null||Number.isFinite(v)&&v>=0&&v<=100))throw Error('Invalid cartridge or mixer settings.');
  if(s.silk!==undefined){
   silkSession.validate(s.silk);
   if(s.silk.lead!==s.tone)throw Error('Inconsistent Silk lead cartridge.')
  }
- return {ids,lanes:validateScore(s.score)}
+ return {ids,tone,lanes:validateScore(s.score)}
 }
 function restoreSession(input){
- const s=structuredClone(input),{ids,lanes}=validateSession(s);
+ const s=structuredClone(input),{ids,lanes,tone}=validateSession(s);
  if($('play').disabled)throw Error('Wait for playback to finish starting.');
  stopPreview();playing=false;
  if(node){node.port.onmessage=null;node.port.postMessage({dispose:true});node.disconnect();node=null}
@@ -1340,7 +1345,7 @@ function restoreSession(input){
  $('suggest').disabled=clip.imported;
  clearReview();$('reply').value=$('receipt').textContent=$('msg').textContent=$('io').textContent='';
  silkSession.restore(s.silk);
- drawKeys();edit();window.midimancy.insert(s.tone);update();handoff();
+ drawKeys();edit();window.midimancy.insert(tone);update();handoff();
  $('status').textContent='Loaded '+clip.title+' · '+source.length+' notes. Press Play to listen.'
 }
 function download(data,type,name){

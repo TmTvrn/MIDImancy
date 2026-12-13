@@ -2,13 +2,13 @@
   "format": "MIDImancy Silk",
   "version": 2,
   "selected": "terrarium",
-  "lead": "zephyr",
+  "lead": "mistral",
   "routes": [
     null,
     "terrarium",
-    "kinetik",
+    "caldera",
     "mycelium",
-    "aether",
+    "nacre",
     "sitara"
   ],
   "settings": {
@@ -62,16 +62,6 @@
       0,
       50
     ],
-    "brook": [
-      55,
-      43,
-      47,
-      48,
-      50,
-      50,
-      0,
-      50
-    ],
     "vesper": [
       42,
       64,
@@ -93,14 +83,14 @@
       50
     ],
     "nacre": [
-      52,
-      76,
+      50,
+      90,
+      58,
+      72,
       54,
-      69,
-      50,
-      50,
-      0,
-      50
+      46,
+      6,
+      38
     ],
     "moire": [
       49,
@@ -113,13 +103,13 @@
       50
     ],
     "mistral": [
-      48,
+      24,
       60,
-      43,
-      48,
+      46,
+      66,
+      52,
       50,
-      50,
-      0,
+      6,
       50
     ],
     "cedar": [
@@ -163,16 +153,6 @@
       50
     ],
     "caldera": [
-      55,
-      45,
-      42,
-      0,
-      50,
-      50,
-      0,
-      50
-    ],
-    "kinetik": [
       46,
       42,
       30,
@@ -222,16 +202,6 @@
       8,
       50
     ],
-    "aether": [
-      50,
-      70,
-      58,
-      72,
-      54,
-      46,
-      6,
-      38
-    ],
     "terrarium": [
       54,
       62,
@@ -241,16 +211,6 @@
       52,
       14,
       50
-    ],
-    "zephyr": [
-      52,
-      60,
-      46,
-      66,
-      52,
-      50,
-      6,
-      50
     ]
   },
   "layers": {
@@ -259,10 +219,9 @@
     "halo": false,
     "opal": false,
     "copper": false,
-    "brook": false,
     "vesper": false,
     "jet": false,
-    "nacre": false,
+    "nacre": true,
     "moire": false,
     "mistral": false,
     "cedar": false,
@@ -270,14 +229,11 @@
     "lumen": false,
     "orbit": false,
     "caldera": false,
-    "kinetik": false,
     "mycelium": false,
     "tachyon": false,
     "helix": false,
     "sitara": false,
-    "aether": true,
-    "terrarium": false,
-    "zephyr": false
+    "terrarium": false
   },
   "effect": true
 }

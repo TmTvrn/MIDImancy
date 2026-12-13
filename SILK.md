@@ -1,16 +1,16 @@
 # Silk 03 · Astral
 
-Choose **Synths** in MIDImancy.html. The workstation runs locally. All 24 instruments are synthesized in the app. Use headphones or stereo speakers for the moving parts of the sounds.
+Choose **Synths** in MIDImancy.html. The workstation runs locally. The panel has 20 instruments. Six also work as lead cartridges. Prism Lead, Glass, Starbell and Bitwave are exclusive to the cartridge tray. Use headphones or stereo speakers for the moving parts of the sounds.
 
 ## The Listening Tree
 
 Press **The Listening Tree** in Synths. The 40-second performance uses the current patch settings and layers. Open a fresh copy for the factory mix. Choose **WAV** to export it. The arrangement leaves the MIDI draft alone.
 
-Zephyr plays the opening flute call. Sitara answers on a buzzing string. Terrarium plays short chords over Kinetik bass. Listen for the moving vowels of Tachyon and the accented slides of Mycelium at 0:14. Aether carries the pad and Helix adds short stereo echoes. Vesper slips in under the acid line at 0:21. Listen for the flute pickup just before the bass returns at 0:25.
+Mistral plays the opening wind call. Sitara answers on a buzzing string. Terrarium plays short chords over Caldera bass. Listen for the moving vowels of Tachyon and the accented slides of Mycelium at 0:14. Nacre carries the pad and Helix adds short stereo echoes. Vesper slips in under the acid line at 0:21. Listen for the wind pickup just before the bass returns at 0:25.
 
 The score in src/phrases.js uses sixteenths. The Mirage processor in src/mirage.js synthesizes the kit, ducks the melodic voices on kicks and plays fragments of the preceding performance backward or in pitched grains. These parts belong to the showcase. The V4 drum kit is unchanged.
 
-The V2 mix captures Zephyr, Sitara, Tachyon and Mycelium before the room send. Each cut in src/phrases.js specifies a lookback in sixteenths and a list of slices. Each slice sets duration, playback ratio, stereo pan, distortion and level. Negative ratios reverse playback. The processor in src/splice.js adds sample rate reduction, a swept comb filter and parallel saturation. Press Dry to bypass the resampling and effects while keeping the timing changes.
+The V2 mix captures Mistral, Sitara, Tachyon and Mycelium before the room send. Each cut in src/phrases.js specifies a lookback in sixteenths and a list of slices. Each slice sets duration, playback ratio, stereo pan, distortion and level. Negative ratios reverse playback. The processor in src/splice.js adds sample rate reduction, a swept comb filter and parallel saturation. Press Dry to bypass the resampling and effects while keeping the timing changes.
 
 Run `node tests/tree.mjs Listening-Tree-V2.wav` from the repository root to render the factory mix at 48 kHz in 24-bit stereo.
 
@@ -27,7 +27,20 @@ Run `node tests/tree.mjs Listening-Tree-V2.wav` from the repository root to rend
 | Orbit | Drawbar organ through one shared rotary cabinet | Hold a chord and raise Motion from 40 to 80. The horn reaches speed before the drum. |
 | Caldera | A centered, saturated sub with a short pitch descent | Set Motion low for a steady bass, then raise it for a harder attack. |
 
-**01 · Originals** retains Ember, Atlas, Halo, Opal, Copper, Brook, Vesper and Jet. The switch at the top of the instrument list changes pages. Selecting an instrument leaves the editor's assignments alone.
+## Choosing between related sounds
+
+**Originals** has seven instruments. Ember glides between notes and Copper blooms faster under a hard strike. Atlas keeps a steady bass fundamental under a filter sweep. Jet moves two vowel resonances in triplets. For a pad, choose Halo for detuned oscillators or Vesper for vowel motion. Opal puts a bright FM tine on a soft electric piano tone.
+
+**Astral** has five instruments. Mycelium responds to accents and slides. Tachyon breaks up a hard-sync lead with stepped FM. Terrarium sweeps pulse width in time with the beat. Helix folds an FM attack into a short pluck. Sitara plucks closer to the bridge than Cedar. Hard strikes make the string buzz against the bridge and excite two narrow resonances. Brightness changes how long the string grazes the bridge.
+
+**Older banks and sessions** load with the following substitutions. When two saved voices share one replacement, an assigned voice takes priority over an unassigned selection. They now share one set of controls and one layer partner. Expect differences in timbre and balance.
+
+| Retired | Use | How to shape it |
+| --- | --- | --- |
+| Brook | Cedar | Raise Brightness for a clear pick attack. Move Motion to change the pick position. |
+| Kinetik | Caldera | Raise Motion and shorten Release for a fast pitch drop on repeated notes. |
+| Aether | Nacre | Raise Motion above 75 to add moving notches and a rhythmic pulse. |
+| Zephyr | Mistral | Set Brightness near 24 for breathy flute. Raise it for more reed. |
 
 ## Shape a sound
 
@@ -37,7 +50,7 @@ Run `node tests/tree.mjs Listening-Tree-V2.wav` from the repository root to rend
 - Drive blends a rounded, saturated signal into the dry voice. Turn on the named partner to enable Layer level. At 50 the partner plays at the factory balance. At 0 it is silent. Both sliders respond to held notes.
 - The partner uses its own settings. For example, edit Lumen while shaping Nacre's attack. Layers never trigger extra nested layers.
 - Use the on-screen keys or letter keys. Touch sets the keyboard velocity. Hold sustains notes. Escape releases held keys.
-- **Use on** assigns one part. **Load ensemble** assigns the selected page's six instruments and leaves drums alone. **Restore** returns to the prior routing. Save bank keeps the sound settings and assignments. It does not save edits to the score.
+- **Use on** assigns one part. **Load ensemble** assigns six parts from the page’s ensemble and leaves drums alone. **Restore** returns to the prior routing. Save bank keeps the sound settings and assignments. It does not save edits to the score.
 
 ## Settings files
 
@@ -54,9 +67,10 @@ Run these checks from the studio folder with Node.js 22 or later.
 ```sh
 node tests/panel.mjs
 node tests/controls.mjs
+node tests/contrast.mjs
 node tests/tuning.mjs --full
 node tests/dsp.mjs
 node tests/flight.mjs
 ```
 
-The panel test simulates browser controls and runs the embedded processor. The controls test exercises held notes, motor speeds and four ensemble configurations. The tuning test estimates fundamental drift in dry, low-motion conditions. The DSP checks cover velocity, stereo output, tails, limiting, deterministic rendering and voice stealing. Use node tests/balance.mjs with FFmpeg for integrated loudness measurements. Run node tests/resonance.mjs only to regenerate the four factory JSON files.
+The panel test simulates browser controls and runs the embedded processor. The controls test exercises held notes, motor speeds and eight ensemble configurations. The tuning test estimates fundamental drift in dry, low-motion conditions. The DSP checks cover velocity, stereo output, tails, limiting, deterministic rendering and voice stealing. Use `node tests/balance.mjs --compare` with FFmpeg to check the shared phrase against −20 LUFS. Omit the flag for additional solo, lane and layer measurements. Run `node tests/resonance.mjs` or `node tests/astral.mjs` only to regenerate the four factory JSON files for that page.

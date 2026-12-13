@@ -50,12 +50,14 @@ env.window=env;
 vm.runInNewContext(dsp,env);
 vm.runInNewContext(ui,env);
 const api=env.midimancy.silk,bank=api.bank(),wait=()=>new Promise(r=>setTimeout(r,10));
-assert.equal(bank.length,24);
-assert.equal(new Set(bank.map(p=>p.id)).size,24);
+assert.equal(bank.length,20);
+assert.deepEqual(Array.from(env.midimancy.cartridges(),p=>p.id),
+ ['prism','glass','bell','pulse','ember','opal','copper','cedar','mistral','tachyon']);
+assert.equal(new Set(bank.map(p=>p.id)).size,20);
 await api.open();
 assert(ids.silkPanel.open);
 assert.equal(ids.silkKeys.children.length,25);
-assert.equal(ids.silkBank.children.length,24);
+assert.equal(ids.silkBank.children.length,20);
 assert.equal(ids.silkName.textContent,'Nacre');
 ids.silkLoad.click();
 assert.equal(api.read().lead,'mistral');
@@ -74,6 +76,18 @@ for(const file of ['Golden Hour','Night Ferry','First Snow','Silk Standard','Res
  }
  ids.silkUndo.click();assert.equal(JSON.stringify(api.capture()),before)
 }
+// Pre-consolidation v1 carried Brook and no Resonance rows.
+const first=JSON.parse(read('Banks/First Snow.json'));
+first.selected=first.lead=first.routes[5]='brook';
+for(const rows of [first.settings,first.layers]){
+ rows.brook=rows.cedar;delete rows.cedar
+}
+api.recall(first);
+assert.equal(api.capture().selected,'cedar');
+assert.equal(api.read().lead,'cedar');
+assert.equal(api.read().routes[5],'cedar');
+assert.deepEqual(Array.from(api.read().settings.cedar),[...first.settings.brook,50,50,0,50]);
+ids.silkUndo.click();
 api.set('nacre',[21,33,45,56,62,37,31,43]);
 api.set('nacre',[54,45,48,39]);
 assert.equal(+ids.sf6.value,31);
@@ -81,26 +95,29 @@ assert(ids.sf7.disabled);
 ids.silkLayer.click();assert(!ids.sf7.disabled);
 ids.silkReset.click();
 ids.silkPage.onchange({target:{value:'2'}});
-assert.equal(ids.silkName.textContent,'Kinetik');
+assert.equal(ids.silkName.textContent,'Mycelium');
 ids.silkLoad.click();
-assert.equal(api.read().lead,'zephyr');
-assert.deepEqual(Array.from(api.read().routes),[null,'terrarium','kinetik','mycelium','aether','sitara']);
+assert.equal(api.read().lead,'tachyon');
+assert.deepEqual(Array.from(api.read().routes),[null,'terrarium','caldera','mycelium','nacre','sitara']);
 ids.silkRevert.click();
-for(let i=16;i<24;i++){
+assert.equal(ids.silkBank.children.filter(el=>!el.hidden).length,5);
+for(let i=15;i<20;i++){
  ids.silkBank.children[i].click();ids.silkUse.click();
  const p=bank[i],state=api.read();
  assert.equal(p.home?state.routes[p.home]:state.lead,p.id)
 }
 ids.silkRevert.click();
 ids.silkPage.onchange({target:{value:'1'}});
-for(let i=8;i<16;i++){
+assert.equal(ids.silkBank.children.filter(el=>!el.hidden).length,8);
+for(let i=7;i<15;i++){
  ids.silkBank.children[i].click();ids.silkUse.click();
  const p=bank[i],state=api.read();
  assert.equal(p.home?state.routes[p.home]:state.lead,p.id)
 }
 ids.silkRevert.click();
 ids.silkPage.onchange({target:{value:'0'}});
-for(let i=0;i<8;i++){
+assert.equal(ids.silkBank.children.filter(el=>!el.hidden).length,7);
+for(let i=0;i<7;i++){
  ids.silkBank.children[i].click();assert.equal(ids.silkName.textContent,bank[i].name);
  ids.silkUse.click();
  const p=bank[i],state=api.read();
@@ -109,7 +126,7 @@ for(let i=0;i<8;i++){
 ids.silkRevert.click();
 assert.equal(api.read().lead,'prism');assert(api.read().routes.every(x=>x===null));
 ids.silkLoad.click();
-assert.deepEqual(Array.from(api.read().routes),[null,'opal','atlas','copper','halo','brook']);
+assert.deepEqual(Array.from(api.read().routes),[null,'opal','atlas','copper','halo','cedar']);
 assert.equal(api.read().lead,'ember');
 const s=ids.sf1;const was=+s.value;
 s.onpointerdown();s.value='86';s.oninput();

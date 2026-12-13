@@ -170,6 +170,32 @@ for(const change of [s=>s.silk.settings.cedar[7]=150,s=>s.silk.routes[2]='orbit'
  assert.throws(()=>restoreSession(bad));
  assert.deepEqual(session(),withSilk)
 }
+// Sessions can carry both the retired row and its successor. An assigned
+// retired voice keeps its controls, and the original input remains intact.
+const older=structuredClone(withSilk);
+older.tone=older.silk.lead='zephyr';
+older.silk.routes=[null,'velour','kinetik','lumen','aether','brook'];
+older.silk.selected='aether';
+const replacements={brook:'cedar',kinetik:'caldera',aether:'nacre',zephyr:'mistral'};
+for(const [i,id] of Object.keys(replacements).entries()){
+ older.silk.settings[id]=[23+i,75,34,12,88,12,11,44];older.silk.layers[id]=true
+}
+restoreSession(older);
+const converted=session();
+assert.equal(converted.tone,'mistral');
+assert.equal(converted.silk.selected,'nacre');
+assert.deepEqual(Array.from(converted.silk.routes),[null,'velour','caldera','lumen','nacre','cedar']);
+for(const [old,id] of Object.entries(replacements)){
+ assert.deepEqual(converted.silk.settings[id],older.silk.settings[old]);
+ assert.equal(converted.silk.layers[id],true);
+ assert(!(old in converted.silk.settings))
+}
+assert.equal(older.tone,'zephyr');
+restoreSession(converted);
+assert.deepEqual(session(),converted);
+older.silk.settings.kinetik[0]=101;
+assert.throws(()=>restoreSession(older));
+assert.deepEqual(session(),converted);
 const legacy=structuredClone(beforeSilk);delete legacy.silk;
 restoreSession(legacy);
 assert(session().silk.routes.every(x=>x===null));

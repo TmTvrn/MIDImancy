@@ -3,22 +3,22 @@
 // fields let the showcase change instruments without changing the V4 draft.
 const silkScenes=[
  [0,'The atrium','Halo  ·  Opal'],
- [4,'The first carriage','Atlas  ·  Brook'],
+ [4,'The first carriage','Atlas  ·  Cedar'],
  [8,'Beyond the river','Ember'],
  [12,'Glass tunnels','Vesper  ·  Opal'],
  [16,'The engine room','Jet'],
- [20,'The brass bridge','Copper  ·  Brook'],
+ [20,'The brass bridge','Copper  ·  Cedar'],
  [24,'Above the clouds','Ember  ·  Copper'],
  [28,'Last light','Vesper  ·  Halo']
 ];
 const astralScenes=[
- [0,'The Listening Tree','Zephyr · Sitara'],
- [4,'Roots','Kinetik · Terrarium'],
+ [0,'The Listening Tree','Mistral · Sitara'],
+ [4,'Roots','Caldera · Terrarium'],
  [8,'The reply','Tachyon · Mycelium'],
  [12,'Inside the seed','Vesper · Reverse tape'],
- [14,'Canopy','Zephyr · Kinetik'],
+ [14,'Canopy','Mistral · Caldera'],
  [18,'Second wind','Sitara · Helix'],
- [20,'Afterimage','Aether · Zephyr']
+ [20,'Afterimage','Nacre · Mistral']
 ];
 const silkDefaults=[50,75,70,80,65,55];
 function silkOptions(notes,bpm,duration,silk,oneShot=true){
@@ -82,7 +82,7 @@ function silkPhrase(id,mode,settings){
    chord(32,3,[57,64,73],80);chord(36,3,[54,61,69],75);
    chord(40,6,[52,59,67],87);chord(48,2,[49,57,64],84);
    chord(51,10,[50,57,66,74],88,.04);break;
-  case 'brook':
+  case 'pluck':
    [[50,57,64,66,69,78,76,69],[47,54,62,66,69,74,69,66],
     [43,54,59,62,69,71,74,66],[45,52,59,62,64,69,71,74]].forEach((row,i)=>{
      row.forEach((n,j)=>add(16*i+j*2+(j%2?.11:0),5.7,n,[79,65,72,77,87,80,71,68][j],j===7?{throw:.15}:null))
@@ -91,14 +91,6 @@ function silkPhrase(id,mode,settings){
    chord(0,18,[47,54,62,66],77,.26);chord(19,14,[43,55,59,62,69],72,.17);
    chord(33,14,[45,52,59,64],78,.31);chord(48,16,[38,54,57,64,69],74,.21);
    duration=24;break;
-  case 'kinetik':{
-   const roots=[38,38,39,36];
-   for(let b=0;b<4;b++)for(let beat=0;beat<4;beat++){
-    const r=roots[b],o=b===3&&beat===3?r+12:b===1&&beat===3?r+7:r;
-    add(b*16+beat*4+1,.82,r,76);add(b*16+beat*4+2,.82,r,86);add(b*16+beat*4+3,.82,o,98)
-   }
-   duration=18;break
-  }
   case 'mycelium':{
    const bars=[
     [[0,1,50,82],[1,1,50,72],[2,2,62,102,{glide:.05}],[4,1,51,78],[5,1,54,96],[6,2,57,104,{glide:.055}],[8,1,50,76],[9,1,62,98],[10,1,58,86],[11,1,57,90],[12,2,54,102,{glide:.045}],[14,2,51,88]],
@@ -142,13 +134,6 @@ function silkPhrase(id,mode,settings){
    for(const [t,d,n,v,s] of raga)add(t,d*1.25,n,v,s);
    duration=19;break
   }
-  case 'aether':
-   // Tight common-tone voice leading: D -> EbMaj7 -> Gm(add9) -> A7b9 -> D.
-   chord(0,18,[50,57,62,66,69],74,.26);
-   chord(18,16,[51,58,62,67,70],72,.22);
-   chord(34,14,[55,58,62,67,69],75,.20);
-   chord(48,16,[57,58,61,64,67],76,.22);
-   duration=24;break;
   case 'terrarium':
    // Offbeat dub skanks with common-tone voice leading and syncopated echo throws.
    chord(2,1.6,[57,62,66,69],84,.035);chord(10,1.5,[57,62,66,69],80,.035);
@@ -156,17 +141,10 @@ function silkPhrase(id,mode,settings){
    chord(34,1.6,[58,62,67,69],88,.035);chord(41,1.1,[58,62,67,69],74,.03);chord(44,1.5,[58,61,64,67],86,.035);
    chord(50,1.8,[57,62,66,69],90,.035);add(58,2,74,88,{throw:.65});
    duration=19;break;
-  case 'zephyr':
-   // Antecedent resting on 5th (A), consequent peaking on high F#5 and resolving to D4.
-   add(0,5,69,80,{bend:-28});add(5,3,70,84,{glide:.07});add(8,6,74,90,{glide:.06,vib:1.35});
-   add(14,2,70,76);add(16,4,69,86,{glide:.05,vib:1.25});add(22,2,66,78);add(24,6,69,84,{vib:1.3,throw:.35});
-   add(32,4,70,84,{bend:-22});add(36,4,74,90,{glide:.06});add(40,6,78,94,{glide:.065,vib:1.4,throw:.4});
-   add(46,2,74,80);add(48,3,70,84,{glide:.05});add(51,3,66,80);add(54,2,63,76,{glide:.05});add(56,8,62,88,{vib:1.45,throw:.55});
-   duration=19;break
  }
  if(mode==='solo'){
-  const trim={nacre:0.944,moire:0.822,cedar:0.902,orbit:0.7,mistral:1.059,lumen:0.871,caldera:1.084,velour:0.989,ember:1.088,atlas:1.034,halo:.89,opal:.91,copper:.777,brook:1,vesper:.955,jet:1.034,
-   kinetik:.96,mycelium:.92,tachyon:.94,helix:.98,sitara:1.02,aether:.90,terrarium:.94,zephyr:.96};
+  const trim={nacre:0.944,moire:0.822,cedar:0.902,orbit:0.7,mistral:1.059,lumen:0.871,caldera:1.084,velour:0.989,ember:1.088,atlas:1.034,halo:.89,opal:.91,copper:.777,vesper:.955,jet:1.034,
+   mycelium:.92,tachyon:.94,helix:.98,sitara:1.02,terrarium:.94};
   for(const n of events)n[5]={...n[5],balance:trim[id]}
  }
  return silkOptions(events,p.astral&&mode==='solo'?112:100,duration,settings)
@@ -174,7 +152,7 @@ function silkPhrase(id,mode,settings){
 // Glasshouse Express • 32 bars, 100 BPM and 3.2 seconds of room decay.
 function silkShow(settings){
  const notes=[];
- const voices={ember:0,opal:1,atlas:2,copper:3,halo:4,brook:5,kit:6,vesper:4,jet:2};
+ const voices={ember:0,opal:1,atlas:2,copper:3,halo:4,cedar:5,kit:6,vesper:4,jet:2};
  const keys={
   D:[38,54,57,59,64],A:[33,55,59,62,64],B:[35,54,57,62,64],
   G:[31,50,57,59,62],E:[40,55,59,62,64],F:[42,52,57,61,64],
@@ -265,7 +243,7 @@ function silkShow(settings){
   [[71,6,83],[74,4,76],[78,3,80],[76,1,66],[74,2,73]],
   [[71,5,76],[69,3,78],[64,6,70]]
  ],1.04);
- melody('brook',4,[
+ melody('cedar',4,[
   [[59,3],[66,3,72],[71,2,90],[74,3],[69,3,78],[66,2,72]],
   [[67,3],[71,3,77],[74,2],[78,2,92],[74,2,73],[71,4,76]],
   [[64,3],[71,3,74],[76,2],[79,2,86],[78,2,68],[74,2],[71,2,73]],
@@ -283,7 +261,7 @@ function silkShow(settings){
   [[74,5,78],[71,3,67],[67,7,74]],
   [[64,4,69],[69,3,71],[71,6,83]]
  ],1.04);
- melody('brook',13,[
+ melody('cedar',13,[
   [[null,10],[60,2,66],[65,2,64],[69,2,75]],
   [[76,6,84],[null,6],[79,4,79]],
   [[74,3],[71,3],[69,4],[64,3,71]]
@@ -297,7 +275,7 @@ function silkShow(settings){
   [[55,3,87],[59,3,81],[62,4,92],[66,2,79],[69,4,86]],
   [[71,5,90],[69,3,82],[64,3,79],[null,5]]
  ],.9);
- melody('brook',20,[
+ melody('cedar',20,[
   [[null,10],[78,2,85],[76,2,80],[74,2,88]],
   [[null,8],[79,2,83],[76,2,75],[74,4,85]],
   [[null,10],[78,2,81],[79,2,78],[81,2,85]],
@@ -315,7 +293,7 @@ function silkShow(settings){
   [[61,3,77],[64,3,72],[68,4,81],[71,4,74]],
   [[66,4,79],[64,3,72],[59,4,73]]
  ],.62);
- melody('brook',28,[
+ melody('cedar',28,[
   [[73,5,87],[71,3,74],[69,4,82],[64,4,75]],
   [[66,4,79],[71,5,86],[73,5,73]],
   [[76,8,87,{throw:.22}],[null,8]]
@@ -332,7 +310,7 @@ function silkShow(settings){
   const id=n[6];
   if(id==='vesper'&&bar>=12&&bar<16)doubles.push([...n.slice(0,5),null,'halo',.39]);
   if(id==='ember'&&bar>=8&&bar<11&&n[2]!==68)doubles.push([n[0]+9,n[1],n[2]-12,n[3],3,null,'copper',.35]);
-  if(id==='brook'&&bar>=28)doubles.push([n[0]+11,n[1],n[2],n[3],1,null,'opal',.42])
+  if(id==='cedar'&&bar>=28)doubles.push([n[0]+11,n[1],n[2],n[3],1,null,'opal',.42])
  }
  notes.push(...doubles);
  return silkOptions(notes,100,400/3,settings)
@@ -350,11 +328,12 @@ function astralShow(settings){
    if(n===38)t+=dub?.11:.046;
    else if(n!==49)t+=(weak?(dub?.17:.068):-.033)+.038*Math.sin(1.74*b+.93*t);
   }
+  if(id==='caldera')g*=.54; // Direct events bypass the per-voice trims.
   if(id==='terrarium')t+=b%2?-.12:.09;
-  if(id==='aether'&&b>0)t-=b===12?3.3:b===14?1.2:.62;
-  if(id==='zephyr'||id==='sitara'){
+  if(id==='nacre'&&b>0)t-=b===12?3.3:b===14?1.2:.62;
+  if(id==='mistral'||id==='sitara'){
    t+=.09*Math.sin(t*.72+b)+.04*Math.cos(t*1.7);
-   if(id==='zephyr'&&shape)shape.pressure=.52+.53*Math.min(1,Math.max(0,(v-65)/30));
+   if(id==='mistral'&&shape)shape.pressure=.52+.53*Math.min(1,Math.max(0,(v-65)/30));
   }
   notes.push([Math.max(0,Math.round(120*(16*b+t))),Math.round(120*d),n,v,0,shape,id,g])
  }
@@ -378,10 +357,10 @@ function astralShow(settings){
   [6.34,73,2.4,83],[9,69,.9,76],[10.5,66,3.7,89,-31,.62]];
  const turn=[[0,79,2.4,87,-45],[2.3,78,.92,78],[3.5,76,3,91],[7,71,1.2,72],[9,74,4.8,84,-35,.48]];
  const pull=[[.4,72,.62,70],[1,71,1.6,84],[3,69,1.1,78],[4.5,66,2.2,85],[7,63,3.6,88,-32,.64]];
- line('zephyr',0,.96,call);
+ line('mistral',0,.96,call);
  line('sitara',1,.93,[[0,64,2,82],[2.12,71,3,79],[5,79,2.7,88],[8.1,78,1.4,69],[10,74,4.2,81,0,.62]]);
- line('zephyr',2,.99,turn);line('zephyr',3,.95,pull);
- line('zephyr',4,.91,[[-.96,71,1.82,78,-68],[1.87,76,2.56,94,-29],[4.45,78,.44,74],[4.86,79,4.9,97,-21],[10.37,76,.68,76],[11.08,74,1.5,83],[12.5,71,3.41,81,0,.41]]);line('zephyr',5,1,answer);
+ line('mistral',2,.99,turn);line('mistral',3,.95,pull);
+ line('mistral',4,.91,[[-.96,71,1.82,78,-68],[1.87,76,2.56,94,-29],[4.45,78,.44,74],[4.86,79,4.9,97,-21],[10.37,76,.68,76],[11.08,74,1.5,83],[12.5,71,3.41,81,0,.41]]);line('mistral',5,1,answer);
  line('sitara',6,1.12,turn);line('sitara',7,1.14,pull);
  // A low, elastic answer leaves room for the pitched hand drums.
  line('tachyon',8,.87,[[-1.49,47,1.53,73,-95],[0,52,2.7,83,-80],[3,59,.7,70],[4.5,62,2.6,86],[7,64,4,92,-46,.46]]);
@@ -389,16 +368,16 @@ function astralShow(settings){
  line('tachyon',10,.84,[[1,55,1.5,84],[3,59,2.3,95],[5,62,4.6,88,-60],[11,66,2.2,86],[13,64,2,75]]);
  line('mycelium',11,1.13,[[1,47,.85,84],[2,59,1.6,101],[4,60,.7,76],[5,59,1,94],[6,54,2,89],[8,51,2.2,98,0,.6]]);
  chord('vesper',12,-3.1,20,[55,59,64,71],74,.43,.43);
- line('zephyr',12,.84,[[1,83,4.5,83,-92],[6,79,1.3,73],[8,78,4,84],[13,76,4.6,86,-31,.76]]);
+ line('mistral',12,.84,[[1,83,4.5,83,-92],[6,79,1.3,73],[8,78,4,84],[13,76,4.6,86,-31,.76]]);
  line('sitara',13,.92,[[3,63,3,80],[6,71,2,85],[8,72,1.7,83],[10,71,.9,75]]);
- line('zephyr',14,.97,[[-2.26,66,.74,66,-29],[-1.52,71,2.9,85,-71],[1.68,76,2.75,95],[4.4,78,.46,74],[4.82,79,4.42,96,-54],[9.73,76,1.02,82],[10.86,74,1.72,78],[12.55,71,5.05,85,-28,.53]]);
- line('zephyr',15,.91,[[1.91,73,2.26,87,-31],[4.26,74,.51,72],[4.74,76,3.08,91],[8.44,73,1.72,78],[10.28,69,1.12,74],[11.57,66,2.8,82,-34,.49]]);
- line('zephyr',16,.91,[[-.77,67,2.24,75,-42],[1.9,71,2.14,81],[4.14,76,1.71,85],[6,78,.71,74],[6.7,79,5.64,92,-78,.42]]);
- line('zephyr',17,.91,pull);
+ line('mistral',14,.97,[[-2.26,66,.74,66,-29],[-1.52,71,2.9,85,-71],[1.68,76,2.75,95],[4.4,78,.46,74],[4.82,79,4.42,96,-54],[9.73,76,1.02,82],[10.86,74,1.72,78],[12.55,71,5.05,85,-28,.53]]);
+ line('mistral',15,.91,[[1.91,73,2.26,87,-31],[4.26,74,.51,72],[4.74,76,3.08,91],[8.44,73,1.72,78],[10.28,69,1.12,74],[11.57,66,2.8,82,-34,.49]]);
+ line('mistral',16,.91,[[-.77,67,2.24,75,-42],[1.9,71,2.14,81],[4.14,76,1.71,85],[6,78,.71,74],[6.7,79,5.64,92,-78,.42]]);
+ line('mistral',17,.91,pull);
  line('sitara',14,.72,call.map(([t,n,d,v])=>[t,n-12,d,v-4]));
  line('sitara',18,1.14,call);
- line('zephyr',19,1.05,[[0,83,2.75,93,-41],[3,81,1.4,85],[5,79,2.85,91],[8,78,1.8,78],[10,74,1.6,83],[12,71,2.9,84,0,.45]]);
- line('zephyr',20,.98,[[.36,71,1.4,84,-46],[2,76,2.65,94],[4.64,78,.48,71],[5,79,2.6,88,-28],[8,78,1.5,78],[10,76,6.2,88,-25,.72]]);
+ line('mistral',19,1.05,[[0,83,2.75,93,-41],[3,81,1.4,85],[5,79,2.85,91],[8,78,1.8,78],[10,74,1.6,83],[12,71,2.9,84,0,.45]]);
+ line('mistral',20,.98,[[.36,71,1.4,84,-46],[2,76,2.65,94],[4.64,78,.48,71],[5,79,2.6,88,-28],[8,78,1.5,78],[10,76,6.2,88,-25,.72]]);
  chord('sitara',20,0,8,[40,52,59,66,71],72,.78,.39);
  for(const b of [1,3,6,9,13,15,17,18]){
   const ns=b===18?[71,76,79]:b===6?[67,71,76]:[66,71,69];
@@ -406,7 +385,7 @@ function astralShow(settings){
  }
  for(const b of [0,2,4,7,9,11,12,13,14,15,16,17,18,19,20]){
   const open=b<4||b===12||b===20;
-  chord('aether',b,0,b===0?28:b===13?8:13.2,chart[b],open?72:63,open?.51:.36,.19)
+  chord('nacre',b,0,b===0?28:b===13?8:13.2,chart[b],open?72:63,open?.51:.36,.19)
  }
  for(const b of [1,2,4,5,6,7,8,9,10,11,14,15,16,17,18,19]){
   const intense=b>=14;
@@ -423,14 +402,14 @@ function astralShow(settings){
      if(k===1&&(j===1||b===8))continue;
      if((b===15||b===10)&&j===2&&k===3)continue;
      const oct=k===3&&j===3&&b%2===1;
-     note('kinetik',b,j*4+k,[0,.66,.85,.72][k],root+(oct?12:0),[0,84,99,90][k],1.34,{glide:0})
+     note('caldera',b,j*4+k,[0,.66,.85,.72][k],root+(oct?12:0),[0,84,99,90][k],1.34,{glide:0})
     }
    }
   }else{
    const short=b===11||b===19;
    for(const t of (short?[0,6]:[0,6,10]))drum(b,t,36,99);
    for(const [t,d,offset,v] of [[1,3,0,99],[5,.8,12,84],[7,2,0,96],[10.96,2.65,7,89],[14,1.4,0,92]])
-    if((!short||t<8)&&(b!==7||t<10))note('kinetik',b,t,d,root+offset,v,1.45)
+    if((!short||t<8)&&(b!==7||t<10))note('caldera',b,t,d,root+offset,v,1.45)
   }
   if(roll){
    drum(b,4.06,38,75,-.04);if(b!==17)drum(b,12.05,38,80,.06)
@@ -453,11 +432,11 @@ function astralShow(settings){
  drum(7,12,36,90);drum(13,6,36,73);drum(13,10,36,88);
  drum(13,11.86,38,52,-.23);drum(13,12.65,38,61,.12);
  drum(13,13.35,38,70,.26);
- note('kinetik',3,9.1,2.1,35,83,1.19);
- note('kinetik',7,13,.75,35,85,1.11);
- note('kinetik',13,7,2.06,35,86,1.16);
- note('kinetik',13,11.13,.7,35,82,1.25);
- note('kinetik',20,.04,5.7,28,89,1.24);
+ note('caldera',3,9.1,2.1,35,83,1.19);
+ note('caldera',7,13,.75,35,85,1.11);
+ note('caldera',13,7,2.06,35,86,1.16);
+ note('caldera',13,11.13,.7,35,82,1.25);
+ note('caldera',20,.04,5.7,28,89,1.24);
  for(const b of [4,14])drum(b,.08,49,53,-.2);
  rewind(3,10,5,1,.41);rewind(11,10,7.5,.68,.72);
  rewind(12,8,8,1.5,.88);rewind(13,2,9,.75,.64);rewind(17,11,5,2,.87);rewind(19,10,6,1,.73);

@@ -62,16 +62,6 @@
       0,
       50
     ],
-    "brook": [
-      55,
-      43,
-      47,
-      48,
-      50,
-      50,
-      0,
-      50
-    ],
     "vesper": [
       42,
       64,
@@ -172,16 +162,6 @@
       0,
       50
     ],
-    "kinetik": [
-      54,
-      48,
-      26,
-      0,
-      50,
-      50,
-      0,
-      50
-    ],
     "mycelium": [
       52,
       58,
@@ -222,31 +202,11 @@
       0,
       50
     ],
-    "aether": [
-      52,
-      66,
-      56,
-      66,
-      50,
-      50,
-      0,
-      50
-    ],
     "terrarium": [
       50,
       54,
       40,
       62,
-      50,
-      50,
-      0,
-      50
-    ],
-    "zephyr": [
-      50,
-      56,
-      44,
-      58,
       50,
       50,
       0,
@@ -259,7 +219,6 @@
     "halo": false,
     "opal": false,
     "copper": false,
-    "brook": false,
     "vesper": false,
     "jet": false,
     "nacre": false,
@@ -270,14 +229,11 @@
     "lumen": false,
     "orbit": false,
     "caldera": false,
-    "kinetik": false,
     "mycelium": false,
     "tachyon": false,
     "helix": false,
     "sitara": false,
-    "aether": false,
-    "terrarium": false,
-    "zephyr": false
+    "terrarium": false
   },
   "effect": true
 }

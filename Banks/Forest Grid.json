@@ -6,9 +6,9 @@
   "routes": [
     null,
     "terrarium",
-    "kinetik",
+    "caldera",
     "helix",
-    "aether",
+    "nacre",
     "sitara"
   ],
   "settings": {
@@ -62,16 +62,6 @@
       0,
       50
     ],
-    "brook": [
-      55,
-      43,
-      47,
-      48,
-      50,
-      50,
-      0,
-      50
-    ],
     "vesper": [
       42,
       64,
@@ -93,13 +83,13 @@
       50
     ],
     "nacre": [
-      52,
-      76,
+      44,
+      96,
+      56,
+      70,
       54,
-      69,
-      50,
-      50,
-      0,
+      46,
+      12,
       50
     ],
     "moire": [
@@ -163,16 +153,6 @@
       50
     ],
     "caldera": [
-      55,
-      45,
-      42,
-      0,
-      50,
-      50,
-      0,
-      50
-    ],
-    "kinetik": [
       58,
       72,
       20,
@@ -222,16 +202,6 @@
       0,
       50
     ],
-    "aether": [
-      44,
-      78,
-      56,
-      70,
-      54,
-      46,
-      12,
-      50
-    ],
     "terrarium": [
       42,
       68,
@@ -241,16 +211,6 @@
       52,
       18,
       50
-    ],
-    "zephyr": [
-      50,
-      56,
-      44,
-      58,
-      50,
-      50,
-      0,
-      50
     ]
   },
   "layers": {
@@ -259,7 +219,6 @@
     "halo": false,
     "opal": false,
     "copper": false,
-    "brook": false,
     "vesper": false,
     "jet": false,
     "nacre": false,
@@ -270,14 +229,11 @@
     "lumen": false,
     "orbit": false,
     "caldera": false,
-    "kinetik": false,
     "mycelium": false,
     "tachyon": true,
     "helix": false,
     "sitara": false,
-    "aether": false,
-    "terrarium": false,
-    "zephyr": false
+    "terrarium": false
   },
   "effect": true
 }

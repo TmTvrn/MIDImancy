@@ -34,14 +34,14 @@ function silkVector(v,p){
 // through a lossy bridge filter. One-sample filter delay is subtracted explicitly.
 class SilkString{
  constructor(){
-  this.line=new Float32Array(Math.ceil(sampleRate/28)+8)
+  this.line=new Float32Array(Math.ceil(sampleRate/16)+8)
  }
- pluck(v){
+ pluck(v,nearBridge=false){
   this.length=sampleRate/v.hz;
   this.n=Math.floor(this.length-1);
   this.frac=this.length-1-this.n;
   this.position=0;this.x1=this.x2=0;this.last=0;
-  this.pick=.12+.24*(.5+.5*sine(v.spin))*v.motion;
+  this.pick=nearBridge?Math.max(1/this.n,.085-.04*v.velocity):.12+.24*(.5+.5*sine(v.spin))*v.motion;
   this.pickHeight=1/this.pick;this.pickSlope=1/(1-this.pick);
   this.decay=Math.exp(-6.90776/(v.hz*(2.4+2.8*v.brightness)));
   this.smoothing=.235-.178*v.brightness;

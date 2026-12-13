@@ -9,7 +9,7 @@
     "jet",
     "copper",
     "vesper",
-    "brook"
+    "cedar"
   ],
   "settings": {
     "ember": [
@@ -42,7 +42,7 @@
       34,
       31
     ],
-    "brook": [
+    "cedar": [
       75,
       27,
       26,
@@ -67,7 +67,7 @@
     "halo": false,
     "opal": false,
     "copper": true,
-    "brook": false,
+    "cedar": false,
     "vesper": false,
     "jet": true
   },

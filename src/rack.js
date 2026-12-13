@@ -1,8 +1,10 @@
 // Per-lane balance calibrated with the V4 performance. Solo trims are
 // measured on a shared phrase. Concert events can carry a separate trim.
-const silkPan={nacre:0,moire:.04,cedar:.27,orbit:-.2,mistral:-.045,lumen:.22,caldera:0,velour:-.22,ember:-.035,atlas:0,halo:0,opal:-.275,copper:.16,brook:.315,vesper:-.08,jet:0,kinetik:0,mycelium:-.14,tachyon:.06,helix:.24,sitara:.26,aether:0,terrarium:-.24,zephyr:-.05};
-const silkTrim={nacre:0.733,moire:0.977,cedar:1.349,orbit:0.794,mistral:0.724,lumen:0.881,caldera:0.507,velour:0.881,ember:.93,atlas:.974,halo:1.07,opal:1.20,copper:.93,brook:1.18,vesper:1.04,jet:1.0,kinetik:0.94,mycelium:1.37,tachyon:1.06,helix:1.10,sitara:1.17,aether:0.96,terrarium:1.17,zephyr:0.79};
-const laneTrim={nacre:0.457,moire:0.55,cedar:0.684,orbit:0.457,mistral:0.776,lumen:0.589,caldera:0.437,velour:0.398,ember:.97,atlas:.81,halo:.63,opal:.49,copper:.97,brook:.60,vesper:.64,jet:.93,kinetik:0.56,mycelium:0.54,tachyon:0.62,helix:0.58,sitara:0.64,aether:0.48,terrarium:0.46,zephyr:0.68};
+const silkPan={nacre:0,moire:.04,cedar:.27,orbit:-.2,mistral:-.045,lumen:.22,caldera:0,velour:-.22,ember:-.035,atlas:0,halo:0,opal:-.275,copper:.16,vesper:-.08,jet:0,mycelium:-.14,tachyon:.06,helix:.24,sitara:.26,terrarium:-.24};
+const silkTrim={nacre:.708,moire:.977,cedar:1.303,orbit:.813,mistral:.758,lumen:.871,caldera:.501,velour:.891,ember:.952,atlas:.878,halo:1.07,opal:1.173,copper:.919,vesper:1.005,jet:1.0,mycelium:1.354,tachyon:.88,helix:1.113,sitara:1.51,terrarium:1.17};
+const laneTrim={nacre:0.457,moire:0.55,cedar:0.684,orbit:0.457,mistral:.803,lumen:0.589,caldera:0.437,velour:0.398,ember:1,atlas:.81,halo:.63,opal:.49,copper:.97,vesper:.64,jet:.93,mycelium:0.54,tachyon:.96,helix:0.58,sitara:0.64,terrarium:0.46};
+// Keys and plucks need different gains when installed in the lead socket.
+const leadTrim={opal:1.03,cedar:1.17};
 // The seven workstation lanes and the keyboard use one shared voice pool.
 // Retiring notes get a separate fade slot so that a hard steal does not click.
 class SilkRack{
@@ -16,11 +18,11 @@ class SilkRack{
   this.slots=silkBank.map(v=>v.settings.map(x=>x*.01));
   this.index=Object.fromEntries(silkBank.map((v,i)=>[v.id,i]));
   this.layers={};this.effect=true;this.tone=-1;
-  this.reset();this.configure(options.silk??{})
+  this.configure(options.silk??{});this.reset()
  }
  reset(){
   this.count=this.left=this.right=this.tick=this.serial=this.steals=this.lastLive=0;
-  this.stopAt=0;this.hpL=this.hpR=this.sideLow=this.sideLow2=0;this.lowCut=1-Math.exp(-TAU*155/sampleRate);this.wet=this.effect?1:0;
+  this.stopAt=0;this.hpL=this.hpR=this.sideLow=this.sideLow2=0;this.lowCut=1-Math.exp(-TAU*155/sampleRate);this.dcCut=1-Math.exp(-TAU*14/sampleRate);this.wet=this.effect?1:0;
   this.stage?.reset();this.fx.reset();this.cabinet.reset();
   for(const v of this.voices)v.dead=true;
   for(const v of this.retiring)v.dead=true
@@ -53,25 +55,29 @@ class SilkRack{
    gain=1.23*(part===1?.61:part===2?1.15:part===3?.84:part===4?.60:.72)
   }
   else if(this.solo)gain=silkTrim[patch.id]*clip(n[5]?.balance??1,.5,1.5);
-  else gain=part===3&&patch.id==='copper'?.48:part===0?(patch.home===0?laneTrim[patch.id]:1.12):laneTrim[patch.id];
+  else gain=part===3&&patch.id==='copper'?.48:part===0?(leadTrim[patch.id]??laneTrim[patch.id]):laneTrim[patch.id];
   const pair=this.layers[patch.id]?silkPairs[patch.id]:null;
   if(pair)gain*=pair[3];
   this.spawn(n,hold,key,id,gain,0,false);
   if(pair){
-   const offset=n[2]+pair[1]<28?0:pair[1];
+   const shifted=n[2]+pair[1];
+   const offset=shifted<28||shifted>108?0:pair[1];
    this.spawn(n,hold,key,this.index[pair[0]],gain*pair[2],offset,true,this.slots[id])
   }
   return true
  }
  spawn(n,hold,key,id,gain,offset,secondary,parent=null){
   const part=n[4],patch=silkBank[id],mono=patch.family==='Bass'||patch.id==='ember'||patch.mono===true;
-  let from=0,cheapest=Infinity,chosen=0,free=false;
+  let from=0,youngest=Infinity,cheapest=Infinity,chosen=0,free=false;
   for(let i=0;i<this.voices.length;i++){
    const v=this.voices[i];
    if(v.dead){if(!free){chosen=i;free=true}continue}
    if(v.part===part&&v.patch===patch&&v.secondary===secondary&&mono){
     // Do not slide into a detached note. A brief key gap is acceptable.
-    if((!v.end||v.rel>.87)&&v.age>0)from=v.hz;
+    if((!v.end||v.rel>.87)&&v.age>0&&v.age<youngest){
+     // A second legato connection starts at the pitch actually reached.
+     from=v.f*sampleRate;youngest=v.age
+    }
     if(!v.end||v.rel>.45)v.off(.014)
    }
    if(!free){
@@ -146,7 +152,7 @@ class SilkRack{
    l=stage.veilL*stage.gain*fade;r=stage.veilR*stage.gain*fade
   }
   // Keep rumble and wandering pan out of the first two bass octaves.
-  this.hpL+=.00185*(l-this.hpL);this.hpR+=.00185*(r-this.hpR);
+  this.hpL+=this.dcCut*(l-this.hpL);this.hpR+=this.dcCut*(r-this.hpR);
   l-=this.hpL;r-=this.hpR;
   this.sideLow+=this.lowCut*(.5*(l-r)-this.sideLow);
   this.sideLow2+=this.lowCut*(.5*(l-r)-this.sideLow-this.sideLow2);

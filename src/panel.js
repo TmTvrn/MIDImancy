@@ -31,6 +31,7 @@ async function silkWave(options,progress,rate=48000){
 ;(()=>{
  const panel=$('silkPanel'),select=$('silkMode'),main=$('silkPlay');
  const order=silkBank.map(p=>p.id);
+ const pageOf=p=>silkPages.findIndex(group=>group.includes(p));
  const byId=id=>silkBank.find(v=>v.id===id);
  const lanes=['lead','keys','bass','reply','pad','clav'];
  const auditionNames={solo:'Signature phrase',compare:'Same phrase',touch:'Velocity sweep',mix:'Current V4 mix',astral:'The Listening Tree',song:'Glasshouse Express'};
@@ -112,8 +113,9 @@ async function silkWave(options,progress,rate=48000){
   const i=order.indexOf(active.id);
   panel.style.setProperty('--honey',active.ink);
   $('silkName').textContent=active.name;
-  $('silkPage').value=String(i>>3);
-  tabs.forEach((el,j)=>{el.hidden=(j>>3)!==(i>>3)});
+  const page=pageOf(active);
+  $('silkPage').value=String(page);
+  tabs.forEach((el,j)=>{el.hidden=pageOf(silkBank[j])!==page});
   $('silkFamily').textContent=String(i+1).padStart(2,'0')+'  /  '+active.voice;
   const pairName=byId(silkPairs[active.id][0]).name;
   $('silkInfo').textContent=active.description;
@@ -161,13 +163,13 @@ async function silkWave(options,progress,rate=48000){
  }
  function install(all){
   if(!initial)initial={lead:library[installed].id,routes:silkRoutes.slice()};
-  const page=order.indexOf(active.id)>>3;
+  const page=pageOf(active);
   const ensembles=[
-   [null,'opal','atlas','copper','halo','brook'],
+   [null,'opal','atlas','copper','halo','cedar'],
    [null,'velour','caldera','lumen','nacre','cedar'],
-   [null,'terrarium','kinetik','mycelium','aether','sitara']
+   [null,'terrarium','caldera','mycelium','nacre','sitara']
   ];
-  const leads=['ember','mistral','zephyr'];
+  const leads=['ember','mistral','tachyon'];
   const routes=all?ensembles[page].slice():silkRoutes.slice();
   if(!all&&active.home!==0)routes[active.home]=active.id;
   const lead=all?leads[page]:active.home===0?active.id:library[installed].id;
@@ -319,7 +321,7 @@ async function silkWave(options,progress,rate=48000){
  };
  panel.onkeyup=e=>{const i=keyIndex(e);if(i>=0)keyUp('k'+i)};
  function onBlur(){if(panel.open)allOff()}
- $('silkPage').onchange=e=>patch(order[Number(e.target.value)*8]);
+ $('silkPage').onchange=e=>patch(silkPages[Number(e.target.value)][0].id);
  $('silkOpen').onclick=async()=>{
   stopPreview();if(trial!==null)seat(false,false);if(playing)await toggle();
   setup();panel.showModal();octave(oct);refresh();
@@ -374,6 +376,7 @@ async function silkWave(options,progress,rate=48000){
   }catch(e){status('Render failed. '+e.message)}
   finally{if(token===renderId){exporting=false;btn.textContent='WAV ↓'}}
  };
+ // Production desk
  // Preset handlers
  window.midimancy.silk={
   capture,recall:bank=>recall(bank),

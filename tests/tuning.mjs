@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const rates=process.argv.includes('--full')?[44100,48000,96000]:[48000];
 for(const rate of rates){
  const {instantiate,ui}=make(rate);
- const [bank,options]=new Function(ui.slice(0,ui.indexOf('function send'))+';return [[...silkII,...silkIII],silkOptions]')();
+ const [bank,options]=new Function(ui.slice(0,ui.indexOf('function send'))+';return [silkBank,silkOptions]')();
  for(const p of bank){
   const freq=[],phases=[],peaks=[];
   for(const note of p.home===2?[28,33,40,49]:[45,57,69,81]){

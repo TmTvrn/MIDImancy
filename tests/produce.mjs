@@ -1,0 +1,46 @@
+// Exercise the shipping production transport in memory. No media files written.
+import assert from 'node:assert/strict';
+import {make,read,render,send,split} from './engine.mjs';
+const [dsp]=split('MIDImancy.html');
+const {syllables}=new Function('AudioWorkletProcessor','sampleRate','registerProcessor',dsp+';return Loom')(class{},48000,()=>{});
+const {productionScore,readProduction,packSlice,unpackSlice}=new Function(read('src/sequence.js')+';return {productionScore,readProduction,packSlice,unpackSlice}')();
+const bank=new Function(read('src/bank.js')+';return silkBank')();
+const settings=Object.fromEntries(bank.map(({id,settings})=>[id,settings]));
+assert.deepEqual(syllables('Hello world'),syllables('/h ax / l oh / w er l d'));
+assert.equal(syllables('Under the river').length,5);
+assert.deepEqual(syllables('/constructor /__proto__ /xx'),[]);
+const p=productionScore(settings),json=JSON.stringify(p);
+assert.deepEqual(readProduction(JSON.parse(json),bank),p);
+for(const bad of [{bars:9},{bpm:0},{instruments:['bad','halo']},{words:[]},{slice:{...p.slice,start:1}},{rows:[]}])
+ assert.throws(()=>readProduction({...p,...bad},bank));
+const clip={rate:48000,left:new Float32Array([.01,0,-.75,1]),right:new Float32Array([-.12,.13,.12,.15])};
+const restored=unpackSlice(packSlice(clip));
+assert(Math.abs(restored.left[2]+.75)<.00002&&Math.abs(restored.right[0]+.12)<.00002);
+assert.throws(()=>unpackSlice({rate:1,data:'a'}));
+for(const rate of [44100,48000,96000]){
+ const {instantiate}=make(rate);
+ const start=(production,sample)=>instantiate({production,sample});
+ const blank=productionScore(settings,true);
+ const solo={...p,mute:p.mute.map((_,i)=>i!==5)};
+ const silent=render(start(blank),rate/2);
+ assert.equal(silent.peak,0);
+ const voice=render(start(solo),rate*2);
+ assert(voice.rms>.005&&voice.peak<.9&&voice.data.every(Number.isFinite));
+ const changed=render(start({...solo,words:'/sh aa / f oo'}),rate/2);
+ assert.notDeepEqual(voice.data.subarray(0,rate),changed.data);
+ const deck=start(blank,restored);
+ blank.rows[6][0]=90;
+ send(deck,{production:blank});
+ assert(render(deck,Math.ceil(rate*.02)).peak>0);
+ const mix=start(p),steps=[];
+ mix.port.postMessage=x=>steps.push(x);
+ const bars=render(mix,Math.round(rate*(p.bars*240/p.bpm+.05)));
+ assert(bars.data.every(Number.isFinite)&&bars.rms>.02&&bars.peak<=.95);
+ assert.deepEqual(steps,Array.from({length:65},(_,i)=>i%64));
+ const take=instantiate({production:p,once:true});
+ const pass=render(take,Math.round(rate*(p.bars*240/p.bpm+3)));
+ assert.deepEqual(pass.data.subarray(0,rate*2),bars.data.subarray(0,rate*2));
+ assert(Math.max(...pass.data.subarray(-4000).map(Math.abs))<.05);
+ send(mix,{dispose:true});assert.equal(mix.process([],[[new Float32Array(128),new Float32Array(128)]]),false);
+ console.log(rate,'voice RMS',voice.rms.toFixed(3),'mix peak',bars.peak.toFixed(3),'loop, slice, tail and stop passed')
+}
