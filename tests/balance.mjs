@@ -3,7 +3,7 @@ import {make,render} from './engine.mjs';
 import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 const {instantiate,opts,ui,rate}=make();
-const [bank,phrase]=new Function(ui.slice(0,ui.indexOf('function send'))+';return [silkII,silkPhrase]')();
+const [bank,phrase]=new Function(ui.slice(0,ui.indexOf('function send'))+';return [[...silkII,...silkIII],silkPhrase]')();
 const measure=(pcm)=>{
  const r=spawnSync('ffmpeg',['-hide_banner','-nostats','-f','f32le','-ar','48000','-ac','2','-i','pipe:0','-af','ebur128=peak=true:framelog=verbose','-f','null','-'],{input:Buffer.from(pcm.buffer)});
  assert.equal(r.status,0);

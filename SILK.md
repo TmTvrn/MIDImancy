@@ -1,6 +1,18 @@
-# Silk 02 · Resonance
+# Silk 03 · Astral
 
-Choose **Synths** in MIDImancy.html. The workstation runs locally. All sixteen instruments are synthesized in the app. Use headphones or stereo speakers for the moving parts of the sounds.
+Choose **Synths** in MIDImancy.html. The workstation runs locally. All 24 instruments are synthesized in the app. Use headphones or stereo speakers for the moving parts of the sounds.
+
+## The Listening Tree
+
+Press **The Listening Tree** in Synths. The 40-second performance uses the current patch settings and layers. Open a fresh copy for the factory mix. Choose **WAV** to export it. The arrangement leaves the MIDI draft alone.
+
+Zephyr plays the opening flute call. Sitara answers on a buzzing string. Terrarium plays short chords over Kinetik bass. Listen for the moving vowels of Tachyon and the accented slides of Mycelium at 0:14. Aether carries the pad and Helix adds short stereo echoes. Vesper slips in under the acid line at 0:21. Listen for the flute pickup just before the bass returns at 0:25.
+
+The score in src/phrases.js uses sixteenths. The Mirage processor in src/mirage.js synthesizes the kit, ducks the melodic voices on kicks and plays fragments of the preceding performance backward or in pitched grains. These parts belong to the showcase. The V4 drum kit is unchanged.
+
+The V2 mix captures Zephyr, Sitara, Tachyon and Mycelium before the room send. Each cut in src/phrases.js specifies a lookback in sixteenths and a list of slices. Each slice sets duration, playback ratio, stereo pan, distortion and level. Negative ratios reverse playback. The processor in src/splice.js adds sample rate reduction, a swept comb filter and parallel saturation. Press Dry to bypass the resampling and effects while keeping the timing changes.
+
+Run `node tests/tree.mjs Listening-Tree-V2.wav` from the repository root to render the factory mix at 48 kHz in 24-bit stereo.
 
 ## Resonance
 

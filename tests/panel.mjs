@@ -151,7 +151,7 @@ assert(pump(created[1],3300)>.01);assert(ids.silkPlay.textContent.includes('Play
 ids.silkSong.click();await wait();assert.equal(created.length,3);
 assert(pump(created[2],250)>.005);assert.match(ids.silkNow.textContent,/atrium/);
 ids.silkAstral.click();await wait();assert.equal(created.length,4);
-assert(pump(created[3],250)>.005);assert.match(ids.silkNow.textContent,/banyan/i);
+assert(pump(created[3],250)>.005);assert.match(ids.silkNow.textContent,/listening tree/i);
 ids.silkPlay.click();
 const key=ids.silkKeys.children[2],e={button:0,pointerId:3,preventDefault:noop};
 key.onpointerdown(e);await wait();const live=created.at(-1);assert(pump(live)>.02);

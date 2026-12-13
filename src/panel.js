@@ -33,7 +33,7 @@ async function silkWave(options,progress,rate=48000){
  const order=silkBank.map(p=>p.id);
  const byId=id=>silkBank.find(v=>v.id===id);
  const lanes=['lead','keys','bass','reply','pad','clav'];
- const auditionNames={solo:'Signature phrase',compare:'Same phrase',touch:'Velocity sweep',mix:'Current V4 mix',astral:'Banyan Dub',song:'Glasshouse Express'};
+ const auditionNames={solo:'Signature phrase',compare:'Same phrase',touch:'Velocity sweep',mix:'Current V4 mix',astral:'The Listening Tree',song:'Glasshouse Express'};
  const white=[0,2,4,5,7,9,11],letters='awsedftgyhujkolp;'.split('');
  const pressed=new Map(),sustained=new Set(),tabs=[],keys=[],previous=[];
  let active=silkII[0],oct=silkII[0].oct,hold=false,velocity=83,initial=null;
@@ -250,7 +250,7 @@ async function silkWave(options,progress,rate=48000){
     $('silkTime').textContent=clock(beat*60/options.bpm)+' / '+clock(options.duration*60/options.bpm);
     if(scene==='song'||scene==='astral'){
      const list=scene==='astral'?astralScenes:silkScenes;
-     const row=list[Math.min(list.length-1,Math.floor(beat/16))];now(row[1]+'  ·  '+row[2])
+     const row=list.findLast(row=>beat>=row[0]*4);now(row[1]+'  ·  '+row[2])
     }else if(scene==='mix')now(beat>=32?'Release':'Current V4 mix  ·  Bar '+(17+Math.floor(beat/4)));
     else now(auditionNames[scene]+'  ·  '+byId(id).name);
     if(end)stop(true)
@@ -369,7 +369,7 @@ async function silkWave(options,progress,rate=48000){
    });
    if(!wave||token!==renderId)return;
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([wave],{type:'audio/wav'}));
-   a.download=(scene==='mix'?'V4-Mix':scene==='song'?'Glasshouse-Express':scene==='astral'?'Banyan-Dub':'Silk-'+byId(id).name+'-'+scene)+'.wav';a.click();
+   a.download=(scene==='mix'?'V4-Mix':scene==='song'?'Glasshouse-Express':scene==='astral'?'The-Listening-Tree':'Silk-'+byId(id).name+'-'+scene)+'.wav';a.click();
    setTimeout(()=>URL.revokeObjectURL(a.href),5000);status('WAV ready · 48 kHz stereo')
   }catch(e){status('Render failed. '+e.message)}
   finally{if(token===renderId){exporting=false;btn.textContent='WAV ↓'}}

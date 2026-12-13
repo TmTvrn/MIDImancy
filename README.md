@@ -1,6 +1,6 @@
 # MIDImancy
 
-A browser music workstation by **Technomancy Tavern**. Play a seven-part synth arrangement, audition nine lead cartridges and edit individual notes against the original performance. The app fits in one HTML file and runs locally without an account, sample packs or a build step.
+A browser music workstation by **Technomancy Tavern**. Play a seven-part synth arrangement, audition eleven lead cartridges and edit individual notes against the original performance. The app fits in one HTML file and runs locally without an account, sample packs or a build step.
 
 **[Play MIDImancy in your browser](https://tmtvrn.github.io/MIDImancy/)** · [Download MIDImancy.html](https://raw.githubusercontent.com/TmTvrn/MIDImancy/main/MIDImancy.html) · [Hear the four cartridges](Studio/Cartridge-tour.mp3) · [Roadmap](Roadmap.md)
 
@@ -16,7 +16,7 @@ python3 -m http.server 8174 --bind 127.0.0.1
 
 ## Instruments and title music
 
-**Synths** opens the [Silk instrument panel](SILK.md). Select Originals or Resonance to reach all 16 instruments. Load an ensemble to assign six parts. Save session stores the project and sounds together. Save bank exports only the sound settings and assignments. Eight [bank files](Banks) are included.
+**Synths** opens the [Silk instrument panel](SILK.md). Choose Originals, Resonance or Astral to reach all 24 instruments. Press **The Listening Tree** for the 40-second Astral showcase. Load an ensemble to assign six parts. Save session stores the project and sounds together. Save bank exports only the sound settings and assignments. Twelve [bank files](Banks) are included.
 
 **Title theme** opens Flight with chapter controls, wildlife and an optional Silk backing. The player has its own transport and leaves the MIDI draft intact. The [original score](Scores/Thirteenth-Room.mjs) preserves the longer composition.
 
@@ -47,7 +47,7 @@ Drag dials vertically to take control. Hold Shift for fine adjustments or double
 
 <br clear="right">
 
-The cartridge tray also includes Ember, Opal, Copper, Brook and Mistral. Scroll the tray to reach the additional sounds.
+The cartridge tray also includes Ember, Opal, Copper, Brook, Mistral, Tachyon and Zephyr. Scroll the tray to reach the additional sounds.
 
 ## Review a variation
 
@@ -90,6 +90,7 @@ node museum-test.mjs
 node tests/panel.mjs
 node tests/flight.mjs
 node tests/controls.mjs
+node tests/tree.mjs
 node tests/tuning.mjs --full
 node tests/dsp.mjs --quick
 ```

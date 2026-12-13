@@ -1,6 +1,12 @@
 # MIDImancy • Technomancy Tavern
 A musician and an agent work on the same editable performance. The first production example is the Duath V4 chorus.
 
+## Start with a musical reference
+
+Steven's feedback, December 13, 2026. The agents haven't yet shown they can reliably compose and produce convincing music on their own. Even after the second pass on *The Listening Tree*, the transitions felt stiff and the synth textures still sounded AI-generated to him. The strongest work came from direct references, first reverse-engineering the Duath chorus, then transforming existing MIDI performances such as *Stickerbush Symphony*.
+
+For the next music study, start with a specific recording or MIDI passage. Identify what makes its phrasing, groove and transitions work. Preserve the original take and audition a short transformation alongside it at matched loudness. Get the musician's judgment before expanding the arrangement. Passing DSP tests establishes technical behavior. Only listening can tell us whether the music works.
+
 ## Product boundary
 Prioritize hearing and reviewing a musical change. Preserve the original take. Keep edits reversible. Treat approval as protection for a stable note ID. Surface changes before committing. Save the seed and the parent revision when generating another take. A future importer should mark uncertain transcription separately from a proposed variation. Use an unscored state when confidence is unknown.
 

@@ -5,7 +5,7 @@ def sub(a,b):
  global s
  assert a in s,a
  s=s.replace(a,b,1)
-sub('class Loom extends', '\n'.join(src(n+'.js') for n in ['bank','osc','spectra','voice','chorus','space','rack'])+'\nclass Loom extends')
+sub('class Loom extends', '\n'.join(src(n+'.js') for n in ['bank','osc','spectra','voice','chorus','space','splice','mirage','rack'])+'\nclass Loom extends')
 sub('  this.concert=','''  const options=o.processorOptions;
   this.silk=options.concert?null:new SilkRack(options,options.bpm||105);
   if(this.silk)this.silk.changeTone(options.tone);
@@ -28,6 +28,8 @@ sub('if(!this.concert&&this.beat>=32){this.beat-=32;this.idx=0}', '''if(!this.co
     }
     this.beat-=this.duration;this.idx=0
    }''')
+sub('if(this.silk&&n[4]!==6','if(this.silk?.stage&&n[6]==="drum"){this.silk.stage.hit(n);return}if(this.silk&&n[4]!==6')
+sub('if(this.silk&&this.silk.serial)', 'if(this.silk&&(this.silk.serial||this.silk.stage))')
 sub('function send(m){',src('bank.js')+src('phrases.js')+'\nfunction send(m){')
 sub('</main>',src('panel.html')+'</main>')
 sub('</style><main>',src('panel.css')+'</style><main>')

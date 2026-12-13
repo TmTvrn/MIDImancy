@@ -598,7 +598,7 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
 <dialog id="silkPanel" aria-label="Silk synthesizers">
  <div class="silk-top">
   <div class="silk-sign"><svg viewBox="0 0 44 44" width="39" height="39" aria-hidden="true" fill="none" stroke="currentColor"><ellipse cx="22" cy="22" rx="7" ry="20"/><ellipse cx="22" cy="22" rx="7" ry="20" transform="rotate(45 22 22)"/><ellipse cx="22" cy="22" rx="7" ry="20" transform="rotate(90 22 22)"/><ellipse cx="22" cy="22" rx="7" ry="20" transform="rotate(135 22 22)"/></svg><span>Silk</span><small>MIDIMANCY &nbsp; / &nbsp; INSTRUMENTS &nbsp; 03</small></div>
-  <div class="silk-actions"><input type="file" id="silkFile" accept=".json,application/json" hidden><button id="silkRead">Load bank</button><button id="silkStore">Save bank</button><button id="silkAstral">▶ &nbsp; Banyan Dub</button><button id="silkSong">▶ &nbsp; Glasshouse Express</button><button id="silkDone" aria-label="Close sound bank">Close &nbsp; ×</button></div>
+  <div class="silk-actions"><input type="file" id="silkFile" accept=".json,application/json" hidden><button id="silkRead">Load bank</button><button id="silkStore">Save bank</button><button id="silkAstral">▶ &nbsp; The Listening Tree</button><button id="silkSong">▶ &nbsp; Glasshouse Express</button><button id="silkDone" aria-label="Close sound bank">Close &nbsp; ×</button></div>
  </div>
  <div class="silk-body">
   <div class="silk-pages"><select id="silkPage" aria-label="Instrument bank"><option value="2">03 · Astral</option><option value="1">02 · Resonance</option><option value="0">01 · Originals</option></select>
@@ -622,7 +622,7 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
    <div class="silk-line">
     <div class="silk-actions">
      <button id="silkPlay">▶ &nbsp; Play</button>
-     <select id="silkMode" aria-label="Audition music"><option value="solo">Signature phrase</option><option value="compare">Same phrase</option><option value="touch">Velocity sweep</option><option value="mix">Current V4 mix</option><option value="astral">Banyan Dub (Astral)</option><option value="song">Glasshouse Express</option></select>
+     <select id="silkMode" aria-label="Audition music"><option value="solo">Signature phrase</option><option value="compare">Same phrase</option><option value="touch">Velocity sweep</option><option value="mix">Current V4 mix</option><option value="astral">The Listening Tree (Astral)</option><option value="song">Glasshouse Express</option></select>
      <button id="silkLayer" aria-pressed="false">Layer</button>
      <button id="silkDry" title="Bypass the ensemble, echoes and room" aria-pressed="false">Dry</button>
     </div>
@@ -878,7 +878,15 @@ class SilkVoice{
   this.brightness=this.motion=this.gain=this.space=this.glide=this.startOffset=0;
   this.air=this.state=this.expr=this.width=this.trim=this.lift=0;
   this.bpm=105;this.dub=this.syncP=this.fmFb=this.shVal=this.syncRatio=this.fmIndex=this.panPing=0;
-  this.shStep=-1;this.gate=1
+  this.shStep=-1;this.gate=1;
+  // All pooled voices share the same layout, regardless of first assignment.
+  this.patch=this.slot=this.key=this.parent=this.cabinet=null;this.secondary=false;
+  this.part=this.note=this.hz=this.velocity=this.driveMix=this.warmL=this.warmR=this.pole=0;
+  this.hold=this.bend=this.throw=this.seed=this.spin=this.attack=this.df=this.widthTarget=0;
+  this.controlTarget=this.inc2=this.inc3=this.inc4=this.inc5=this.drift=this.centre=0;
+  this.cutA=this.cutB=this.smooth=this.edge=this.texture=this.tickNoise=this.harmonic=0;
+  this.blend=this.hi=this.vectorX=this.vectorY=this.tonePole=this.friction=0;
+  this.dc=this.dw=this.fx=this.echo=this.pan=this.pressure=0
  }
  begin(n,patch,slot,hold,serial,from,liveKey,offset=0,secondary=false){
   this.patch=patch;this.slot=slot;this.part=n[4];this.note=clip(n[2]+offset,22,103);this.key=liveKey;this.secondary=secondary;
@@ -897,6 +905,7 @@ class SilkVoice{
   this.b1.x=this.b1.y=this.b2.x=this.b2.y=this.b3.x=this.b3.y=0;
   const exp=n[5]&&typeof n[5]==='object'?n[5]:null;
   this.vibrato=exp?.vib??1;
+  this.pressure=exp?.pressure??0;
   this.bend=(exp?.bend??0)/1200;
   this.glide=exp?.glide??(from?((patch.id==='ember'||patch.id==='zephyr')?0.055:patch.id==='mycelium'?.045:.038):0);
   this.startOffset=from&&this.glide>0?clip(Math.log2(from/this.hz),-.75,.75):0;
@@ -980,7 +989,12 @@ class SilkVoice{
   this.space+=(s[3]-this.space)*slew;
   const b=this.brightness,m=this.motion;
   const lfo=sine(.158*t+this.spin),slow=sine(.087*t+.16+this.spin*.77);
-  const pitch=this.startOffset*slide*slide+this.bend*Math.exp(-12*t);
+  const airLift=this.pressure?this.pressure*clip(t*10)*clip((this.hold-this.age)/(.12*sampleRate)):0;
+  let pitch=this.startOffset*slide*slide+this.bend*Math.exp(-12*t);
+  if(this.pressure){
+   const fall=clip((this.age-this.hold)/(.1*sampleRate));
+   pitch+=(airLift*(9*sine(2.1*t)+4*sine(7.37*t+this.spin))-32*this.pressure*fall)/1200
+  }
   const vib=this.vibrato*clip((t-.125)*3.3);
   const brass=kind==='copper',isLead=kind==='ember'||kind==='mistral'||kind==='zephyr';
   const cents=m*((isLead?8.2:brass?4.6:1.8)*vib*sine((5.14+.16*this.spin)*t)+2.35*lfo);
@@ -1118,6 +1132,10 @@ class SilkVoice{
      this.syncRatio=1+(1.1+3.8*b)*env+m*(1.2+2.8*this.shVal);
      this.fmIndex=(.10+.42*b+.48*m*env+.55*m*this.shVal)*Math.min(1,.04/this.fund);
      this.b1.tune(Math.min(.34*sampleRate,hz*(2.2+5.2*b+3.8*env+3.6*m*this.shVal)),1.6+2.1*m);
+     // Two moving formants articulate the sync oscillator.
+     const mouth=clip(.17+.54*env+.45*m*sine(beat+.12));
+     this.b2.tune(325+460*mouth,4.8);
+     this.b3.tune(1830-740*mouth,6.2);
      this.controlTarget=.58+.42*env;
      this.dub=this.space*.56;
      break
@@ -1130,7 +1148,7 @@ class SilkVoice{
      const env=Math.exp(-t*(8.5-3*m));
      this.fmIndex=(.22+.85*b)*vel*Math.exp(-t*18)*Math.min(1,.045/this.fund);
      this.b1.tune(Math.min(.34*sampleRate,hz*(1.8+5.6*b*env+2.8*m)),1.8+1.7*m);
-     this.panPing=m*.48*sine(beat*2+this.spin);
+     this.lift=.26+.74*Math.exp(-t*7);this.panPing=m*.48*sine(beat*2+this.spin);
      this.controlTarget=.65+.35*env;
      this.dub=this.space*.66;
      break
@@ -1163,16 +1181,22 @@ class SilkVoice{
      this.b1.tune(cut,1.5+2.5*m);
      this.lift=(.68*Math.exp(-2.4*t)+.32*Math.exp(-.55*t));
      this.controlTarget=.44+.56*env;
-     this.dub=this.space*.78+this.throw*.85;
+     this.dub=this.space*.65;
      break
     }
     case 'zephyr':{
      const wind=1-Math.exp(-22*t);
      const formant=760+520*b+380*m*sine(.24*t+this.spin);
      this.b1.tune(Math.min(.34*sampleRate,formant+this.hz*.3),3.1);
-     this.friction=(.032+.02*m+.34*Math.exp(-t*28))*Math.sqrt(vel);
+     this.friction=(.06+.04*m+.48*Math.exp(-t*28))*Math.sqrt(vel);
      this.controlTarget=(.18+.42*b)*wind*(.62+.38*vel);
      this.lift=.86+.14*wind+.038*m*sine(4.8*t);
+     if(this.pressure){
+      this.friction*=1.52+.41*sine(9.3*t+this.spin);
+      this.controlTarget*=.72+airLift*(.84+.38*sine(t*3));
+      this.lift*=.81+.19*airLift;
+      this.b3.tune(2.01*hz,7)
+     }
      this.dub=this.space*.62;
      break
     }
@@ -1181,6 +1205,7 @@ class SilkVoice{
   if(!this.age){this.control=this.controlTarget;this.width=this.widthTarget}
   this.dc=(this.controlTarget-this.control)/16;this.dw=(this.widthTarget-this.width)/16;
   this.fx=this.space;
+  if(this.patch.astral)this.dub+=this.throw*clip(1-(this.hold-this.age)/(.14*sampleRate));
   this.echo=this.patch.astral?this.fx*.14+this.throw*.35:this.fx*(kind==='brook'?.69:isLead?.48:.21)+this.throw*clip(1-(this.hold-this.age)/(.18*sampleRate));
  }
  next(p,frame,solo){
@@ -1266,7 +1291,7 @@ class SilkVoice{
    case 'kinetik':{
     const saw=ramp(a,w),sub=sine(a);
     const body=ladder(this,drive((1.15+.5*b)*saw+.38*sub));
-    x=mod*drive(1.55*body+.42*sub);break
+    x=mod*drive(1.41*body-.59*sub);break
    }
    case 'mycelium':{
     const osc=(1-.35*b)*ramp(a,w)+(.35*b)*pulse(a,w,.5);
@@ -1278,21 +1303,22 @@ class SilkVoice{
     const nextA=a+w;
     if(nextA>=1)this.syncP=wrap((nextA-1)*this.syncRatio);
     else this.syncP=wrap(this.syncP+w*this.syncRatio);
-    const syncWave=ramp(this.syncP,Math.min(.45,w*this.syncRatio));
+    const syncWave=ramp(this.syncP,Math.min(.45,w*this.syncRatio))*clip(Math.min(a,1-a)*14);
     const modOsc=sine(2*a+.22*this.fmFb);this.fmFb=modOsc;
     const fm=sine(a+this.fmIndex*modOsc);
     const raw=drive((.52*syncWave+.58*fm)*(1.2+.6*b));
     this.b1.sample(raw);
-    x=mod*(.76*this.b1.lp+.52*this.b1.bp)+.22*sine(a);
+    const vowel=1.33*this.b2.sample(raw)+1.14*this.b3.sample(raw);
+    x=mod*(.51*this.b1.lp+.28*this.b1.bp+.76*vowel)+.24*sine(a);
     y=(.14+.22*m)*(this.b1.bp-.35*fm);break
    }
    case 'helix':{
-    const fm=sine(a+this.fmIndex*sine(3.01*a));
+    const fm=sine(a+this.fmIndex*sine(3*a));
     const folded=fold(fm*(1.05+1.45*b));
     const raw=.55*fm+.52*folded+.22*ramp(a,w);
     this.b1.sample(raw);
     x=mod*(.72*this.b1.lp+.62*this.b1.bp)+.18*sine(a);
-    y=x*this.panPing;break
+    x*=this.lift;y=x*this.panPing;break
    }
    case 'sitara':{
     const body=this.string.sample(this);
@@ -1321,7 +1347,8 @@ class SilkVoice{
     const white=this.seed/2147483648-1;
     this.air+=.16*(white-this.air);
     const breath=this.friction*(this.b2.sample(white)+.85*this.air);
-    const flute=sine(a+.018*breath)+mod*(.36*sine(2*a)+.24*this.hi*sine(3*a));
+    const edge=this.pressure*this.b3.sample(breath);
+    const flute=2.1*edge+sine(a+.027*breath+.012*mod*sine(2*a))+mod*(.42*sine(2*a)+.29*this.hi*sine(3*a)+.09*this.edge*sine(5*a));
     const overtone=this.b1.sample(flute+breath);
     x=this.lift*(.78*flute+.42*overtone+.72*breath);
     y=(.04+.08*m)*(overtone+.4*breath);break
@@ -1521,16 +1548,223 @@ class SilkSpace{
  }
 }
 
+// Resample the featured instrument before its room send. Cue each splice
+// with a lookback and a score of [length, pitch ratio, pan, grit, accent].
+// Lengths and lookbacks are sixteenths. Negative speed reads backwards.
+class Splice {
+ constructor(beat){
+  this.unit=beat/4;
+  this.history=new Float32Array(Math.ceil(beat*8));
+  this.comb=new Float32Array(Math.ceil(sampleRate*.018));
+  this.color=new Band();
+  this.reset()
+ }
+ reset(){
+  this.history.fill(0);this.comb.fill(0);
+  this.tick=this.left=this.right=this.low=this.held=this.hold=0;
+  this.index=this.stop=this.start=this.source=this.smooth=this.duck=0;
+  this.color.x=this.color.y=0;this.rows=null
+ }
+ cue(shape){
+  this.low=this.held=this.smooth=this.color.x=this.color.y=0;
+  this.rows=shape.slices;this.source=this.tick-shape.back*this.unit;
+  this.start=this.stop=this.tick;this.index=0
+ }
+ next(input){
+  const t=this.tick++,buf=this.history,n=buf.length;
+  buf[t%n]=input;
+  this.left=this.right=this.duck=0;
+  if(!this.rows){this.comb[t%this.comb.length]=0;return}
+  if(t>=this.stop){
+   if(this.index>=this.rows.length){this.rows=null;return}
+   const row=this.rows[this.index++];
+   this.start=this.stop;this.stop+=row[0]*this.unit;
+   this.speed=row[1];this.pan=row[2];this.grit=row[3];this.level=row[4];
+   this.hold=0
+  }
+  const u=(t-this.start)/(this.stop-this.start),d=this.grit;
+  const env=clip(Math.min(t-this.start,this.stop-t)/(.003*sampleRate));
+  // A pitch fall on the slowest chops, with fractional playback.
+  const distance=(t-this.start)*this.speed*(Math.abs(this.speed)<.8?1-.45*u:1);
+  const pos=(this.source+distance+n)%n,i=pos|0;
+  const x=buf[i]+(pos-i)*(buf[(i+1)%n]-buf[i]);
+  this.low+=(x-this.low)*800/sampleRate;
+  const high=x-this.low;
+  // Parallel asymmetric saturation and stepped sample-rate reduction.
+  if(--this.hold<=0){
+   this.hold=Math.max(1,Math.round(sampleRate*(1+10*d*d)/48000));
+   const q=1024/(1+26*d*d);
+   this.held=Math.round(q*drive(high*(3+9*d)+.12)*.47)/q-.056
+  }
+  this.smooth+=Math.min(1,24000/sampleRate)*(this.held-this.smooth);
+  const c=this.comb,m=c.length;
+  const tap=(t+m-sampleRate*(.0018+.004*u+.0003*this.pan))%m,j=tap|0;
+  const z=c[j]+(tap-j)*(c[(j+1)%m]-c[j]);
+  c[t%m]=drive(this.smooth+.59*z);
+  if((t&15)===0)this.color.tune(480+3100*(this.speed<0?u:1-u)**2,2.4);
+  const rasp=this.color.sample(this.smooth+.68*z);
+  const y=env*this.level*((1-.68*d)*high+d*(.32*this.smooth+.8*rasp+.21*z));
+  this.left=y*(1-this.pan);this.right=y*(1+this.pan);
+  this.duck=env*d*.58
+ }
+}
+
+// Parallel return. Slow input gain compensation brings up pick noise,
+// filter tails and ghost strokes without flattening the dry transients.
+class Patina {
+ constructor(){this.reset()}
+ reset(){this.bass=this.high=this.env=this.last=0;this.dc=drive(.18)}
+ sample(x,amount){
+  this.bass+=Math.min(1,1280/sampleRate)*(x-this.bass);
+  const band=x-this.bass;
+  this.high+=Math.min(1,18600/sampleRate)*(band-this.high);
+  const energy=Math.abs(this.high);
+  this.env+=(energy-this.env)*(energy>this.env?320:11)/sampleRate;
+  const pushed=this.high*(4+12*amount)/(1+6*this.env);
+  const grit=.5*(drive(.5*(pushed+this.last)+.18)+drive(pushed+.18));
+  this.last=pushed;
+  this.dc+=250/sampleRate*(grit-this.dc);
+  return (grit-this.dc)*(.085+.145*amount)+.19*(band-this.high)
+ }
+}
+
+// Percussion and tape returns for the Astral performance. All delays in beats.
+class Mirage {
+ constructor(bpm){
+  this.beat=sampleRate*60/bpm;
+  this.splice=new Splice(this.beat);
+  this.colorL=new Patina();this.colorR=new Patina();
+  this.tape=[new Float32Array(Math.ceil(4*this.beat)),new Float32Array(Math.ceil(4*this.beat))];
+  this.hits=Array.from({length:16},()=>({n:0,i:0,end:0,g:0,p:0,z:0,filter:new Band()}));
+  this.reset()
+ }
+ reset(){
+  this.splice.reset();this.colorL.reset();this.colorR.reset();
+  this.veilL=this.veilR=0;this.openness=1;this.gain=1;
+  this.time=this.until=this.read=this.left=this.right=this.roomL=this.roomR=0;
+  this.duck=this.target=1;this.cloudEnd=this.low=0;this.seed=8943;
+  for(const h of this.hits)h.end=0;
+  for(const t of this.tape)t.fill(0)
+ }
+ hit(n){
+  if(n[2]===2){this.splice.cue(n[5]);return}
+  if(n[2]===1){
+   // Scatter the preceding phrase into short pitched fragments. Each grain
+   // reads at a fixed ratio so only the gaps change, never the pitch.
+   this.cloudStart=this.time;
+   this.cloudEnd=this.time+this.beat*n[1]/480;
+   this.cloudLevel=n[7];
+   return
+  }
+  if(n[2]===0){
+   this.read=this.time-2;this.speed=n[5].rate;this.level=n[7];
+   this.length=this.beat*n[1]/480;this.until=this.time+this.length;
+   return
+  }
+  let h=this.hits[0];
+  for(const v of this.hits)if(v.end-v.i<h.end-h.i)h=v;
+  const k=h.n=n[2];
+  h.g=(n[3]/100)**1.6;h.i=h.z=0;h.p=n[7];
+  h.end=sampleRate*(k===36?.31:k===38?.24:k===46?.32:k===42?.074:k===49?1.2:k===70?.12:.38);
+  h.filter.x=h.filter.y=0;
+  h.filter.tune(k===38?2070:k===70?6300:k<42?910:4700,1.13);
+  if(k===36)this.target=.36
+ }
+ next(){
+  let l=0,r=0,sl=0,sr=0;
+  this.target+=(1-this.target)*25/sampleRate;
+  this.duck+=(this.target-this.duck)*750/sampleRate;
+  for(const h of this.hits){
+   if(h.i>=h.end)continue;
+   const t=h.i/sampleRate,k=h.n;
+   this.seed=(1664525*this.seed+1013904223)>>>0;
+   const w=this.seed/2147483648-1,noise=w-h.z;h.z=w;
+   const ring=h.filter.sample(w);
+   let x=0;
+   if(k===36){
+    const ph=48*t+1.64*(1-Math.exp(-52*t))+.49*(1-Math.exp(-570*t));
+    x=.52*drive(1.52*sine(ph))*Math.exp(-10*t)+.18*noise*Math.exp(-600*t)
+   }else if(k===38){
+    const clap=t%0.009;
+    x=.24*sine(183*t+.48*(1-Math.exp(-110*t)))*Math.exp(-33*t)
+     +(.45*ring+.105*noise)*(t<.027?.35+.65*Math.exp(-310*clap):Math.exp(-24*(t-.027)))
+   }else if(k===42||k===46||k===49||k===70){
+    const metal=sine(4367*t+.42*sine(3319*t))+sine(6831*t+.25*sine(5129*t));
+    const env=k===70?Math.min(1,t*100)*Math.exp(-32*t):Math.exp(-(k===42?62:k===46?17:4)*t);
+    x=env*(.17*noise+.22*ring+(k===70?0:.054*metal))
+   }else{
+    // Membrane fundamental, inharmonic rim and fingertip transient.
+    const f=440*2**((k-69)/12),u=f*t+.32*(1-Math.exp(-80*t));
+    x=.26*(sine(u)+.44*sine(1.59*u)*Math.exp(-18*t)+.25*sine(2.18*u))*Math.exp(-14*t)
+     +.33*ring*Math.exp(-90*t)
+   }
+   x*=h.g*Math.min(1,t*1500,(h.end-h.i)/(.01*sampleRate));
+   h.i++;
+   l+=x*(1-h.p);r+=x*(1+h.p);
+   if(k!==36){sl+=x*(1-h.p);sr+=x*(1+h.p)}
+  }
+  this.left=l;this.right=r;this.roomL=sl*.32;this.roomR=sr*.32
+ }
+ // Pull the band back beneath the soloist before the bass returns.
+ perspective(l,r,wet){
+  if((this.time&31)===0){
+   const b=this.time/this.beat;
+   const intro=clip((14-b)/5);
+   const dip=clip((b-45)/2.3)*clip((55.8-b)/2);
+   const inhale=clip((b-54.5)/.9)*clip((56-b)/.32);
+   this.gain=1-.20*intro-.24*dip-.36*inhale-.06*clip((b-16)/2)*clip((32-b)/2);
+   this.openness=1-(.41*intro+.85*dip+.75*inhale)*wet
+  }
+  this.veilL+=this.openness*(l-this.veilL);this.veilR+=this.openness*(r-this.veilR);
+ }
+ record(l,r,focusL,focusR,wet){
+  const fx=this.splice;
+  fx.next(.5*(focusL+focusR));
+  const heat=.09+1.45*fx.duck;
+  const dirtL=this.colorL.sample(focusL+.38*this.roomL+fx.left,heat);
+  const dirtR=this.colorR.sample(focusR+.38*this.roomR+fx.right,heat);
+  this.left+=wet*(fx.left+dirtL-fx.duck*focusL);
+  this.right+=wet*(fx.right+dirtR-fx.duck*focusR);
+  this.roomL+=.37*fx.left+.18*dirtL;this.roomR+=.37*fx.right+.18*dirtR;
+  const [a,b]=this.tape,n=a.length,j=this.time%n;
+  a[j]=l;b[j]=r;
+  if(this.time<this.until){
+   const pos=(this.read+n)%n,k=pos|0,f=pos-k,q=(k+1)%n;
+   const t=(this.until-this.time)/this.length;
+   const gain=wet*this.level*sine(.5*t)**2;
+   this.right+=gain*(a[k]+f*(a[q]-a[k]));
+   this.left+=gain*(b[k]+f*(b[q]-b[k]));
+   this.read-=this.speed
+  }
+  if(this.time<this.cloudEnd){
+   const elapsed=(this.time-this.cloudStart)/this.beat;
+   const slot=Math.floor(elapsed*6),u=elapsed*6-slot;
+   const ratio=slot%5===3?1.5:slot%3===1?3:2;
+   const offset=(slot*7%13)/10+.5;
+   const pos=(n+this.cloudStart+this.beat*(u*ratio/6-offset))%n;
+   const i=pos|0,f=pos-i,q=(i+1)%n;
+   const raw=(a[i]+b[i])*(1-f)+(a[q]+b[q])*f;
+   this.low+=.046*(raw-this.low);
+   const env=sine(.5*(this.time-this.cloudStart)/(this.cloudEnd-this.cloudStart));
+   const sparkle=wet*(raw-this.low)*this.cloudLevel*env*sine(.5*u)**2;
+   const pan=.82*sine(slot*.38197);
+   this.left+=sparkle*(1-pan);this.right+=sparkle*(1+pan);
+   this.roomL+=sparkle*.6;this.roomR+=sparkle*.6
+  }
+  this.time++
+ }
+}
+
 // Per-lane balance calibrated with the V4 performance. Solo trims are
 // measured on a shared phrase. Concert events can carry a separate trim.
 const silkPan={nacre:0,moire:.04,cedar:.27,orbit:-.2,mistral:-.045,lumen:.22,caldera:0,velour:-.22,ember:-.035,atlas:0,halo:0,opal:-.275,copper:.16,brook:.315,vesper:-.08,jet:0,kinetik:0,mycelium:-.14,tachyon:.06,helix:.24,sitara:.26,aether:0,terrarium:-.24,zephyr:-.05};
-const silkTrim={nacre:0.733,moire:0.977,cedar:1.349,orbit:0.794,mistral:0.724,lumen:0.881,caldera:0.507,velour:0.881,ember:.93,atlas:.974,halo:1.07,opal:1.20,copper:.93,brook:1.18,vesper:1.04,jet:1.0,kinetik:0.76,mycelium:0.84,tachyon:0.82,helix:0.92,sitara:1.05,aether:0.82,terrarium:0.88,zephyr:0.86};
+const silkTrim={nacre:0.733,moire:0.977,cedar:1.349,orbit:0.794,mistral:0.724,lumen:0.881,caldera:0.507,velour:0.881,ember:.93,atlas:.974,halo:1.07,opal:1.20,copper:.93,brook:1.18,vesper:1.04,jet:1.0,kinetik:0.94,mycelium:1.37,tachyon:1.06,helix:1.10,sitara:1.17,aether:0.96,terrarium:1.17,zephyr:0.79};
 const laneTrim={nacre:0.457,moire:0.55,cedar:0.684,orbit:0.457,mistral:0.776,lumen:0.589,caldera:0.437,velour:0.398,ember:.97,atlas:.81,halo:.63,opal:.49,copper:.97,brook:.60,vesper:.64,jet:.93,kinetik:0.56,mycelium:0.54,tachyon:0.62,helix:0.58,sitara:0.64,aether:0.48,terrarium:0.46,zephyr:0.68};
 // The seven workstation lanes and the keyboard use one shared voice pool.
 // Retiring notes get a separate fade slot so that a hard steal does not click.
 class SilkRack{
  constructor(options,bpm){
-  this.bpm=bpm||105;
+  this.duration=options.duration;this.bpm=bpm||105;this.stage=options.mirage?new Mirage(this.bpm):null;
   this.solo=!!options.silkSolo;this.concert=!!options.concert;this.enabled=!this.concert;
   this.fx=new SilkSpace(this.bpm);this.cabinet=new SilkCabinet();
   this.voices=Array.from({length:32},()=>new SilkVoice());
@@ -1544,7 +1778,7 @@ class SilkRack{
  reset(){
   this.count=this.left=this.right=this.tick=this.serial=this.steals=this.lastLive=0;
   this.stopAt=0;this.hpL=this.hpR=this.sideLow=this.sideLow2=0;this.lowCut=1-Math.exp(-TAU*155/sampleRate);this.wet=this.effect?1:0;
-  this.fx.reset();this.cabinet.reset();
+  this.stage?.reset();this.fx.reset();this.cabinet.reset();
   for(const v of this.voices)v.dead=true;
   for(const v of this.retiring)v.dead=true
  }
@@ -1615,6 +1849,7 @@ class SilkRack{
   v.cabinet=this.cabinet;v.parent=parent;
   v.blend=parent?parent[7]*2:1;
   v.gain*=gain;v.pan=this.solo&&!Number.isFinite(n[7])?0:silkPan[patch.id];
+  if(this.stage&&Number.isFinite(n[5]?.pan))v.pan=n[5].pan;
   if(free)this.count++;
   this.stopAt=this.tick+sampleRate*5;
   return true
@@ -1633,8 +1868,8 @@ class SilkRack{
  }
  render(p,mix){
   const now=this.tick++;
-  if(now>this.stopAt&&this.count===0){this.left=this.right=0;return}
-  let l=0,r=0,sl=0,sr=0,el=0,er=0,dl=0,dr=0;
+  if(!this.stage&&now>this.stopAt&&this.count===0){this.left=this.right=0;return}
+  let l=0,r=0,sl=0,sr=0,el=0,er=0,dl=0,dr=0,focusL=0,focusR=0;
   const solo=this.solo,voices=this.voices;
   for(let k=0;k<40;k++){
    const v=k<32?voices[k]:this.retiring[k-32];
@@ -1646,13 +1881,27 @@ class SilkRack{
    const f=solo?1:mix[lane]*(lane===0?p[1]/75:lane===2?p[2]/70:lane===3?p[3]/80:1);
    const a=v.left*f*(1-v.pan),b=v.right*f*(1+v.pan);
    l+=a;r+=b;sl+=a*v.fx;sr+=b*v.fx;el+=a*v.echo;er+=b*v.echo;
+   if(this.stage&&(v.patch.home===0||v.patch.home===5||v.patch.family==='Acid')){
+    focusL+=a;focusR+=b
+   }
    if(v.dub){dl+=a*v.dub;dr+=b*v.dub}
   }
   if(this.count)this.stopAt=now+sampleRate*5;
   const send=solo?1:p[5]/55;
+  const stage=this.stage;
+  if(stage){
+   stage.next();stage.record(l,r,focusL,focusR,this.wet);
+   l*=stage.duck;r*=stage.duck;
+   sl+=stage.roomL;sr+=stage.roomR
+  }
   this.fx.next(sl,sr,el*send,er*send,dl*send,dr*send);
   this.wet+=.002*((this.effect?1:0)-this.wet);
   l+=this.fx.left*this.wet;r+=this.fx.right*this.wet;
+  if(stage){
+   const fade=clip((this.duration-now/stage.beat)/2);
+   stage.perspective(l+stage.left,r+stage.right,this.wet);
+   l=stage.veilL*stage.gain*fade;r=stage.veilR*stage.gain*fade
+  }
   // Keep rumble and wandering pan out of the first two bass octaves.
   this.hpL+=.00185*(l-this.hpL);this.hpR+=.00185*(r-this.hpR);
   l-=this.hpL;r-=this.hpR;
@@ -1706,7 +1955,7 @@ class Loom extends AudioWorkletProcessor {
  }
  reset(){if(this.silk)this.silk.reset();if(this.concert){for(const d of this.room)d.fill(0);this.damp.fill(0)}this.seed=417;this.beat=0;this.idx=0;this.count=0;this.l=0;this.r=0;this.head=0;this.lo=0;this.ro=0;for(let v of this.voices)v.left=0;for(let d of this.d)d.fill(0)}
  start(n){
-  if(this.silk&&n[4]!==6&&this.silk.note(n,n[1]/480/this.step,null,typeof n[6]==='string'?this.silk.index[n[6]]:-1))return;
+  if(this.silk?.stage&&n[6]==="drum"){this.silk.stage.hit(n);return}if(this.silk&&n[4]!==6&&this.silk.note(n,n[1]/480/this.step,null,typeof n[6]==='string'?this.silk.index[n[6]]:-1))return;
   let v=this.voices[0];for(let z of this.voices)if(z.left<v.left)v=z;
   v.tone=this.tone;v.hp=0;for(let i=0;i<7;i++)v.saws[i]=(i*.382+n[0]*.00317)%1;
   v.phase=0;v.inc=440*2**((n[2]-69)/12)/sampleRate;v.band=v.inc*64<.46?3:v.inc*32<.46?2:v.inc*16<.46?1:0;
@@ -1868,7 +2117,7 @@ class Loom extends AudioWorkletProcessor {
    let a=this.head%d[0].length,b=this.head%d[1].length,u=d[0][a],w=d[1][b];
    d[0][a]=this.ro+.33*w;d[1][b]=this.lo+.33*u;this.head++;
    let mainL=this.lo+kit+u*p[5]*.006,mainR=this.ro+kit+w*p[5]*.006;
-   if(this.silk&&this.silk.serial){
+   if(this.silk&&(this.silk.serial||this.silk.stage)){
     this.silk.render(p,this.mix);
     const tail=this.concert?Math.min(1,Math.max(0,(192-this.beat)/5)):1;
     mainL+=this.silk.left*tail;mainR+=this.silk.right*tail
@@ -1972,14 +2221,13 @@ const silkScenes=[
  [28,'Last light','Vesper  ·  Halo']
 ];
 const astralScenes=[
- [0,'The banyan clearing','Aether  ·  Sitara  ·  Zephyr'],
- [4,'Dub temple','Terrarium  ·  Kinetik'],
- [8,'Acid garden','Mycelium  ·  Terrarium'],
- [12,'Spore cascade','Helix  ·  Kinetik'],
- [16,'Alien canopy','Tachyon  ·  Mycelium'],
- [20,'Hallucinogen drift','Zephyr  ·  Sitara  ·  Aether'],
- [24,'Banyan eclipse','Full Astral Ensemble'],
- [28,'Starlight dissolve','Aether  ·  Sitara  ·  Zephyr']
+ [0,'The Listening Tree','Zephyr · Sitara'],
+ [4,'Roots','Kinetik · Terrarium'],
+ [8,'The reply','Tachyon · Mycelium'],
+ [12,'Inside the seed','Vesper · Reverse tape'],
+ [14,'Canopy','Zephyr · Kinetik'],
+ [18,'Second wind','Sitara · Helix'],
+ [20,'Afterimage','Aether · Zephyr']
 ];
 const silkDefaults=[50,75,70,80,65,55];
 function silkOptions(notes,bpm,duration,silk,oneShot=true){
@@ -2298,203 +2546,144 @@ function silkShow(settings){
  notes.push(...doubles);
  return silkOptions(notes,100,400/3,settings)
 }
-// Banyan Dub • 32 bars at 112 BPM in D Phrygian Dominant (Shpongle / Ott showcase).
+
 function astralShow(settings){
+ // The Listening Tree. 22 bars at 132. Positions and lengths are sixteenths.
  const notes=[];
- const voices={zephyr:0,tachyon:0,terrarium:1,kinetik:2,mycelium:3,helix:3,aether:4,sitara:5,kit:6};
- // Tight common-tone voicings (G3–Bb4), plus chord-locked acid and polymetric arp pools.
- const keys={
-  D:   {r:38,ch:[57,62,66,69],acid:[50,51,54,57,58,62],arp:[62,66,69,74,78]},
-  Eb:  {r:39,ch:[58,62,67,70],acid:[51,55,58,62,63,67],arp:[63,67,70,74,79]},
-  Cm:  {r:36,ch:[55,60,62,63],acid:[48,51,55,58,60,62],arp:[60,63,67,70,74]},
-  Gm:  {r:43,ch:[58,62,67,69],acid:[55,58,62,66,67,69],arp:[62,67,70,74,78]},
-  Bb:  {r:46,ch:[58,62,65,69],acid:[58,62,65,69,70,74],arp:[62,65,69,70,74]},
-  A7:  {r:33,ch:[58,61,64,67],acid:[57,58,61,64,67,70],arp:[61,64,67,70,76]},
-  Dsus:{r:38,ch:[57,62,67,69],acid:[50,55,57,62,67,69],arp:[62,67,69,74,79]}
- };
- const chart=(
-  'D D Eb D ' +      // 0-3:  The banyan clearing (D pedal drone, bII breath on bar 2)
-  'D Eb Cm A7 ' +    // 4-7:  Dub temple (opens into V7b9 cadence + beat-4 dub silence)
-  'D Eb Gm A7 ' +    // 8-11: Acid garden (chord-locked 303 + rising tension into drop)
-  'D D Eb Cm ' +     // 12-15: Spore cascade (rolling psy bass; Cm pivots to iv)
-  'Gm Eb Cm A7 ' +   // 16-19: Alien canopy (iv-region modulation + 2-beat breakdown breath)
-  'Bb Gm Eb A7 ' +   // 20-23: Hallucinogen drift (deceptive A7b9 -> BbMaj7 lift!)
-  'D Eb Gm A7 ' +    // 24-27: Banyan eclipse (dominant return -> full ensemble climax)
-  'Eb Cm Dsus D'     // 28-31: Starlight dissolve (plagal-Phrygian cadence into D)
- ).split(' ');
- let seed=42089;
- const rand=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
- function hit(id,bar,t,d,n,v,g=1,shape=null){
-  const tight=id==='kinetik'||id==='kit'||id==='mycelium';
-  const jitter=tight?0:rand()*6-3;
-  const tick=Math.max(0,Math.round((bar*16+t)*120+jitter));
-  notes.push([tick,Math.max(1,Math.round(d*120)),n,Math.round(v+(tight?0:rand()*4-2)),voices[id],shape,id,g])
+ function note(id,b,t,d,n,v,g,shape=null){
+  // Keep kick and sub locked. Offbeat percussion drags in the dub section,
+  // then straightens out as the rolling bass takes over. No random jitter.
+  const dub=b<8||b===11||b>=19;
+  const weak=Math.round(t)%2===1;
+  if(id==='drum'&&n>36){
+   if(n===38)t+=dub?.11:.046;
+   else if(n!==49)t+=(weak?(dub?.17:.068):-.033)+.038*Math.sin(1.74*b+.93*t);
+  }
+  if(id==='terrarium')t+=b%2?-.12:.09;
+  if(id==='aether'&&b>0)t-=b===12?3.3:b===14?1.2:.62;
+  if(id==='zephyr'||id==='sitara'){
+   t+=.09*Math.sin(t*.72+b)+.04*Math.cos(t*1.7);
+   if(id==='zephyr'&&shape)shape.pressure=.52+.53*Math.min(1,Math.max(0,(v-65)/30));
+  }
+  notes.push([Math.max(0,Math.round(120*(16*b+t))),Math.round(120*d),n,v,0,shape,id,g])
  }
- function melody(id,bar,lines,g=1){
-  lines.forEach((row,i)=>{
-   let t=0;
-   for(const [note,d,v=84,shape=null,gate=.92] of row){
-    if(note!=null)hit(id,bar+i,t,d*gate,note,v,g,shape);
-    t+=d
-   }
-   if(t>16.001)throw Error('Astral phrase exceeds measure '+(bar+i))
-  })
+ const drum=(b,t,n,v,pan=0)=>note('drum',b,t,1,n,v,pan);
+ const rewind=(b,t,d,rate,g)=>note('drum',b,t,d,0,1,g,{rate});
+ function line(id,b,g,rows){
+  for(const [t,n,d,v=84,bend=0,send=0] of rows)
+   note(id,b,t,d,n,v,g,{bend,throw:send,vib:1.22,glide:.036,pan:id==='tachyon'?.38*Math.sin(t):id==='sitara'?.25:b<4?-.13:0})
  }
- for(let b=0;b<32;b++){
-  const sym=chart[b],k=keys[sym],root=k.r,ch=k.ch;
-  const intro=b<4,dub=b>=4&&b<12,rolling=(b>=12&&b<20)||(b>=24&&b<28),breakdown=b>=20&&b<24,outro=b>=28;
-  const dropBreath=b===19; // Beats 3-4 drop into dub-echo breath before deceptive BbMaj7!
-  const stabs=(id,t,d,vel,g,roll=.05,ns=ch,sh=null)=>ns.forEach((n,i)=>hit(id,b,t+i*roll,d-i*roll,n,vel-i*1.5,g,i===0?sh:null));
-  // 1. Aether dual-notch phaser pad: re-voices cleanly on every harmonic change (zero clashes).
-  const sameAsPrev=b>0&&chart[b]===chart[b-1]&&b!==4&&b!==12;
-  if(!sameAsPrev){
-   const hold2=(b+1<32&&chart[b+1]===sym&&b!==3&&b!==11);
-   const dur=b===31?20:hold2?29:14.8;
-   const padGain=intro?.72:breakdown?.76:outro?.74:.50;
-   stabs('aether',0,dur,intro||breakdown?74:63,padGain,.15,ch);
-   // Tanpura-like low D pedal in intro bars 0 and 2.
-   if(intro&&(b===0||b===2))hit('aether',b,0,28,38,62,.58)
+ function chord(id,b,t,d,ns,v,g,roll=.065){
+  ns.forEach((n,j)=>note(id,b,t+j*roll,d-j*roll,n,v-j,g))
+ }
+ // Inner voices pivot on F# as the bass moves E–A–C–B.
+ const e=[52,59,62,66,67],a=[49,55,59,64,66],c=[48,55,59,64,66],h=[51,57,60,66];
+ const chart=[e,e,c,h,e,a,c,h,e,a,c,h,c,h,e,a,c,h,e,c,e,e];
+ const roots=[28,28,36,35,28,33,36,35,28,33,36,35,36,35,28,33,36,35,28,36,28,28];
+ // A breath, a rising fourth, the little crushed F#–G and a long ninth.
+ const call=[[.36,71,1.4,84,-46],[2,76,2.65,96,-17],[4.63,78,.47,70],[5,79,3.78,93,-35],
+  [9.5,76,1.22,79],[11,74,1.7,86,12],[13,71,2.55,82,0,.36]];
+ const answer=[[.1,69,1.3,80,-27],[1.9,71,2.7,90],[4.53,73,.54,73],[5,74,1.3,87,-18],
+  [6.34,73,2.4,83],[9,69,.9,76],[10.5,66,3.7,89,-31,.62]];
+ const turn=[[0,79,2.4,87,-45],[2.3,78,.92,78],[3.5,76,3,91],[7,71,1.2,72],[9,74,4.8,84,-35,.48]];
+ const pull=[[.4,72,.62,70],[1,71,1.6,84],[3,69,1.1,78],[4.5,66,2.2,85],[7,63,3.6,88,-32,.64]];
+ line('zephyr',0,.96,call);
+ line('sitara',1,.93,[[0,64,2,82],[2.12,71,3,79],[5,79,2.7,88],[8.1,78,1.4,69],[10,74,4.2,81,0,.62]]);
+ line('zephyr',2,.99,turn);line('zephyr',3,.95,pull);
+ line('zephyr',4,.91,[[-.96,71,1.82,78,-68],[1.87,76,2.56,94,-29],[4.45,78,.44,74],[4.86,79,4.9,97,-21],[10.37,76,.68,76],[11.08,74,1.5,83],[12.5,71,3.41,81,0,.41]]);line('zephyr',5,1,answer);
+ line('sitara',6,1.12,turn);line('sitara',7,1.14,pull);
+ // A low, elastic answer leaves room for the pitched hand drums.
+ line('tachyon',8,.87,[[-1.49,47,1.53,73,-95],[0,52,2.7,83,-80],[3,59,.7,70],[4.5,62,2.6,86],[7,64,4,92,-46,.46]]);
+ line('mycelium',9,1.08,[[.9,45,.8,87],[2,57,2.3,99],[4.25,61,.65,74],[6,64,3,104],[11,59,1,87],[12,57,2.7,100,0,.62]]);
+ line('tachyon',10,.84,[[1,55,1.5,84],[3,59,2.3,95],[5,62,4.6,88,-60],[11,66,2.2,86],[13,64,2,75]]);
+ line('mycelium',11,1.13,[[1,47,.85,84],[2,59,1.6,101],[4,60,.7,76],[5,59,1,94],[6,54,2,89],[8,51,2.2,98,0,.6]]);
+ chord('vesper',12,-3.1,20,[55,59,64,71],74,.43,.43);
+ line('zephyr',12,.84,[[1,83,4.5,83,-92],[6,79,1.3,73],[8,78,4,84],[13,76,4.6,86,-31,.76]]);
+ line('sitara',13,.92,[[3,63,3,80],[6,71,2,85],[8,72,1.7,83],[10,71,.9,75]]);
+ line('zephyr',14,.97,[[-2.26,66,.74,66,-29],[-1.52,71,2.9,85,-71],[1.68,76,2.75,95],[4.4,78,.46,74],[4.82,79,4.42,96,-54],[9.73,76,1.02,82],[10.86,74,1.72,78],[12.55,71,5.05,85,-28,.53]]);
+ line('zephyr',15,.91,[[1.91,73,2.26,87,-31],[4.26,74,.51,72],[4.74,76,3.08,91],[8.44,73,1.72,78],[10.28,69,1.12,74],[11.57,66,2.8,82,-34,.49]]);
+ line('zephyr',16,.91,[[-.77,67,2.24,75,-42],[1.9,71,2.14,81],[4.14,76,1.71,85],[6,78,.71,74],[6.7,79,5.64,92,-78,.42]]);
+ line('zephyr',17,.91,pull);
+ line('sitara',14,.72,call.map(([t,n,d,v])=>[t,n-12,d,v-4]));
+ line('sitara',18,1.14,call);
+ line('zephyr',19,1.05,[[0,83,2.75,93,-41],[3,81,1.4,85],[5,79,2.85,91],[8,78,1.8,78],[10,74,1.6,83],[12,71,2.9,84,0,.45]]);
+ line('zephyr',20,.98,[[.36,71,1.4,84,-46],[2,76,2.65,94],[4.64,78,.48,71],[5,79,2.6,88,-28],[8,78,1.5,78],[10,76,6.2,88,-25,.72]]);
+ chord('sitara',20,0,8,[40,52,59,66,71],72,.78,.39);
+ for(const b of [1,3,6,9,13,15,17,18]){
+  const ns=b===18?[71,76,79]:b===6?[67,71,76]:[66,71,69];
+  ns.forEach((n,j)=>note('helix',b,10.1+1.51*j,.61,n,65-j*5,.48,{throw:j===2?.64:0}))
+ }
+ for(const b of [0,2,4,7,9,11,12,13,14,15,16,17,18,19,20]){
+  const open=b<4||b===12||b===20;
+  chord('aether',b,0,b===0?28:b===13?8:13.2,chart[b],open?72:63,open?.51:.36,.19)
+ }
+ for(const b of [1,2,4,5,6,7,8,9,10,11,14,15,16,17,18,19]){
+  const intense=b>=14;
+  for(const t of (b===11||b===19?[2]:b%2?[2,10.1]:[6.07,12.95])){
+   chord('terrarium',b,t,intense?1.04:1.6,chart[b].slice(1),t<8?78:70,intense?.54:.61)
   }
-  // 2. Terrarium Ott-style offbeat resonant dub chord skanks with purposeful echo throws.
-  if(dub||rolling||breakdown){
-   const g=dub?.78:breakdown?.68:.62;
-   stabs('terrarium',2,1.55,82,g,.035,ch,b%2?{throw:.52}:null);
-   if(dropBreath){
-    stabs('terrarium',8,1.4,86,.78,.03,ch,{throw:1.0})
-   }else{
-    stabs('terrarium',10,1.45,78,g,.035,ch,{throw:b%4===3?.9:.32});
-    if(dub&&b%2===1&&b!==7)stabs('terrarium',14,1.0,72,g*.84,.03,ch,{throw:.45})
+  if(b<4)continue;
+  const root=roots[b],roll=b>=8&&b!==11&&b!==19;
+  if(roll){
+   for(let j=0;j<4;j++){
+    if(j===3&&b===17)break;
+    drum(b,j*4,36,j===0?103:j===3?96:99);
+    for(let k=1;k<=3;k++){
+     if(k===1&&(j===1||b===8))continue;
+     if((b===15||b===10)&&j===2&&k===3)continue;
+     const oct=k===3&&j===3&&b%2===1;
+     note('kinetik',b,j*4+k,[0,.66,.85,.72][k],root+(oct?12:0),[0,84,99,90][k],1.34,{glide:0})
+    }
    }
-  }else if(b===28||b===29){
-   stabs('terrarium',2,1.7,74,.64,.04,ch,{throw:.85})
+  }else{
+   const short=b===11||b===19;
+   for(const t of (short?[0,6]:[0,6,10]))drum(b,t,36,99);
+   for(const [t,d,offset,v] of [[1,3,0,99],[5,.8,12,84],[7,2,0,96],[10.96,2.65,7,89],[14,1.4,0,92]])
+    if((!short||t<8)&&(b!==7||t<10))note('kinetik',b,t,d,root+offset,v,1.45)
   }
-  // 3. Kinetik bass: deep dub pulse in bars 4-11 & 20-23; rolling 16th psytrance in bars 12-19 & 24-27.
-  if(rolling){
-   const beats=dropBreath?2:4;
-   for(let beat=0;beat<beats;beat++){
-    const hi=beat===3&&b%2===1?root+12:b===15&&beat===3?root+7:root;
-    hit('kinetik',b,beat*4+1,.82,root,78,.95);
-    hit('kinetik',b,beat*4+2,.82,root,88,.98);
-    hit('kinetik',b,beat*4+3,.82,hi,96,1.02)
-   }
-  }else if(dub||breakdown){
-   hit('kinetik',b,0,3.2,root,92,.92);
-   hit('kinetik',b,6,1.6,root+7,78,.84);
-   if(b!==7)hit('kinetik',b,10,2.4,root,88,.90);
-   if((dub&&b%2===1&&b!==7)||(b===23))hit('kinetik',b,14,1.2,root+12,84,.86,{glide:.04})
-  }
-  // 4. Mycelium Goa 303 acid: 100% chord-locked scale pools (zero modal clashes!).
-  if((b>=8&&b<12)||(b>=16&&b<20)||(b>=24&&b<28)){
-   const a=k.acid;
-   const pat=[[0,1,0,80],[1,1,0,72],[2,2,5,102,{glide:.05}],[4,1,1,78],[5,1,2,96],
-    [6,2,3,104,{glide:.055}],[8,1,0,76],[9,1,5,98],[10,1,4,86],[11,1,3,90],
-    [12,2,2,102,{glide:.045}],[14,2,1,88,{throw:b%2?.38:0}]];
-   const g=b>=24?.70:.82;
-   for(const [t,d,idx,v,sh] of pat){
-    if(dropBreath&&t>=8)continue;
-    hit('mycelium',b,t,d*.88,a[idx],v,g,sh||null)
-   }
-  }
-  // 5. Helix pitched stereo psy zaps: polymetric 3-note cell over active chord pool.
-  if((b>=12&&b<16)||(b>=24&&b<28)){
-   const pool=k.arp,g=b>=24?.64:.82;
-   for(let s=0;s<8;s++){
-    const idx=(b*8+s),step=(idx%3)+(Math.floor(idx/3)%2?2:0);
-    hit('helix',b,s*2,.85,pool[step%pool.length],74+(idx%3)*8,g,s===7?{throw:.42}:null)
-   }
-  }
-  // 6. Drums: dub steppers with beat-4 dub silence on bar 7; 4-on-the-floor psytrance with breakdown breath on bar 19.
-  const drum=(t,n,v)=>hit('kit',b,t,.6,n,v);
-  if([4,8,12,16,20,24,28].includes(b))drum(0,49,b===20||b===28?40:48);
-  if(rolling){
-   const beats=dropBreath?2:4;
-   for(let beat=0;beat<beats;beat++){
-    drum(beat*4,36,beat===0?92:86);
-    drum(beat*4+2,42,52);
-    drum(beat*4+3,42,34)
-   }
-   drum(4,38,68);
-   if(!dropBreath)drum(12,38,72);
-   if(!dropBreath&&b%2===1)drum(14,46,44);
-   if(b===15||b===27)for(let i=0;i<4;i++)drum([12,13,14,15][i],[50,47,45,41][i],56+6*i);
-   if(dropBreath)drum(8,38,74) // Final dub-cracked snare on beat 3 before silence!
-  }else if(dub||breakdown){
-   const kicks=b===7?[0,6]:breakdown?[0,10]:[0,6,10];
-   for(const t of kicks)drum(t,36,t===0?86:72);
-   drum(8,38,breakdown?56:66);
-   if(dub&&b!==7)drum(15,38,38);
-   const hatEnd=b===7?12:16;
-   for(let t=0;t<hatEnd;t+=2)drum(t+(t%4?.08:0),t===14&&b%2?46:42,t%4?32:44);
-   if(b===7)for(let i=0;i<3;i++)drum([13,14,15][i],[48,45,41][i],56+6*i);
-   if(b===11)for(let i=0;i<6;i++)drum([10,11,12,13,14,15][i],[38,38,50,47,45,41][i],48+6*i);
-   if(b===23)for(let i=0;i<4;i++)drum([11,13,14,15][i],[50,48,45,41][i],52+6*i)
+  if(roll){
+   drum(b,4.06,38,75,-.04);if(b!==17)drum(b,12.05,38,80,.06)
+  }else drum(b,8.08,38,84);
+  const stop=b===11||b===19?9:b===17?12:16;
+  for(let j=0;j<stop;j+=2){
+   drum(b,j+(j%4?.05:0),roll&&j%4?46:42,j%4?52:37,.21);
+   if((j+2)%6===0)drum(b,j+1.13,70,47,-.42)
   }
  }
- // 7. Sitara: introduces the main Hijaz motif (bars 0-3), counterpoints breakdown (20-23), resolves outro (28-31).
- melody('sitara',0,[
-  [[62,2,84],[66,2,78],[69,2,88],[70,1,74],[69,3,84],[66,2,78],[63,2,74],[62,2,82]],
-  [[62,2,86],[66,2,80],[69,2,90],[74,4,92,{throw:.3}],[70,2,82],[69,2,78],[66,2,76]],
-  [[63,2,84],[67,2,80],[70,2,88],[74,2,90],[70,2,82],[67,2,78],[63,2,74],[62,2,80]],
-  [[62,3,86],[66,3,82],[69,4,90,{throw:.4}],[66,2,78],[63,2,76],[62,2,82]]
- ],.96);
- melody('sitara',20,[
-  // BbMaj7 -> Gm9 -> EbMaj7 -> A7b9 (100% chord-tone anchored counterpoint)
-  [[70,2,86],[69,2,78],[65,2,82],[62,2,80],[69,2,86],[70,2,84],[74,4,90,{throw:.32}]],
-  [[67,2,84],[70,2,80],[74,2,88],[78,2,86],[74,2,82],[70,2,78],[69,4,86]],
-  [[63,2,84],[67,2,82],[70,2,90],[74,4,94,{throw:.4}],[70,2,82],[67,2,78],[63,2,76]],
-  [[61,2,86],[64,2,82],[67,2,88],[70,2,92],[76,4,90,{throw:.48}],[null,4]]
- ],.90);
- melody('sitara',28,[
-  // EbMaj7 -> Cm9 -> Dsus4 -> D (4-3 suspension resolves cleanly on bar 31 downbeat)
-  [[74,3,84],[70,3,80],[67,2,78],[63,4,82],[67,4,78]],
-  [[63,3,80],[67,3,78],[70,4,84,{throw:.45}],[67,3,76],[63,3,74]],
-  [[62,3,84],[67,3,80],[69,4,86,{throw:.4}],[74,3,82],[67,3,78]],
-  [[66,4,86],[69,4,82],[62,8,88,{throw:.55}]]
- ],.90);
- // 8. Zephyr bansuri flute: chord-anchored lyrical lines with expressive glides & vibrato.
- melody('zephyr',2,[
-  // Bar 2 (EbMaj7: G-Bb-D) -> Bar 3 (D: A-F#-Eb-D)
-  [[null,2],[67,4,80,{bend:-26}],[70,2,84,{glide:.06}],[74,6,90,{glide:.06,vib:1.35}],[70,2,76]],
-  [[69,4,86,{glide:.05,vib:1.25}],[66,4,82],[63,3,78,{glide:.05}],[62,5,86,{throw:.45}]]
- ],.92);
- melody('zephyr',6,[
-  // Bar 6 (Cm9: C-Eb-G-Bb) -> Bar 7 (A7b9: Bb-A-G-E -> D pickup)
-  [[null,4],[72,4,82,{bend:-22}],[75,4,88,{glide:.06,vib:1.3}],[70,4,82]],
-  [[70,3,86,{glide:.05}],[69,3,84],[67,4,86,{vib:1.25}],[64,4,82,{throw:.5}],[null,2]]
- ],.90);
- melody('zephyr',20,[
-  // Bar 20 (BbMaj7) -> Bar 21 (Gm9) -> Bar 22 (EbMaj7) -> Bar 23 (A7b9 -> D)
-  [[null,2],[74,4,86,{bend:-28}],[77,2,84,{glide:.06}],[81,6,92,{glide:.065,vib:1.4}],[77,2,78]],
-  [[74,4,86,{glide:.05}],[70,4,84],[69,4,86,{vib:1.25}],[67,4,80,{throw:.38}]],
-  [[67,4,84,{bend:-22}],[70,4,88,{glide:.06}],[74,6,94,{vib:1.4,throw:.48}],[70,2,78]],
-  [[69,3,86],[70,3,88,{glide:.05}],[73,4,92,{vib:1.35}],[76,4,94,{throw:.55}],[null,2]]
- ],.94);
- melody('zephyr',26,[
-  // Climax answer to Tachyon: Bar 26 (Gm9) -> Bar 27 (A7b9)
-  [[74,3,90],[75,1,80],[78,4,96,{glide:.06,vib:1.4}],[79,2,88],[74,2,84],[70,4,90]],
-  [[73,4,88,{glide:.05}],[76,4,92],[79,4,96,{vib:1.35}],[74,4,90,{throw:.5}]]
- ],.90);
- melody('zephyr',29,[
-  // Outro Bar 29 (Cm9) -> Bar 30 (Dsus4: G-A-G) -> Bar 31 (D: F#-Eb-D)
-  [[null,4],[72,4,78,{bend:-24}],[70,4,80,{glide:.06}],[67,4,76]],
-  [[67,4,78,{glide:.06}],[69,6,82,{vib:1.35}],[67,6,78,{glide:.05}]],
-  [[66,3,80,{glide:.06}],[63,3,74,{glide:.05}],[62,10,84,{vib:1.45,throw:.65}]]
- ],.88);
- // 9. Tachyon hard-sync & stepped-FM lead: iv-region Alien Canopy (16-19) & Climax call (24-25).
- melody('tachyon',16,[
-  // Bar 16 (Gm9) -> Bar 17 (EbMaj7) -> Bar 18 (Cm9) -> Bar 19 (A7b9 half-bar into breath!)
-  [[67,2,88],[70,1,78],[74,3,96,{glide:.04}],[78,2,92],[74,4,98,{glide:.05}],[70,2,84],[69,2,88]],
-  [[67,2,86],[70,2,92],[74,3,98],[79,3,94,{glide:.045}],[74,2,84],[70,2,88],[67,2,82]],
-  [[63,2,88],[67,2,92],[70,2,96],[74,2,92],[72,2,86],[70,2,88],[67,2,84],[63,2,80]],
-  [[64,2,92],[67,2,96],[70,4,100,{glide:.05,throw:.65}],[null,8]]
- ],.84);
- melody('tachyon',24,[
-  // Climax call (bars 24-25: D -> EbMaj7), handing off to Zephyr on bar 26!
-  [[74,2,92],[70,1,78],[69,3,96],[66,2,90],[74,4,100,{glide:.045}],[70,2,86],[69,2,88]],
-  [[70,2,92],[74,2,88],[79,3,96,{glide:.04}],[74,3,90],[70,2,86],[67,4,88,{throw:.45}]]
- ],.80);
- // 134 beats = 32 bars + 6 beats of resonant dub tail decay.
- return silkOptions(notes,112,134,settings)
+ // Two hands trade low bends and dry rim answers. Spaces are intentional.
+ for(const b of [1,2,3,5,6,7,8,9,10,11,13,14,15,16,17,18,19]){
+  const pattern=b===13?[[11,52,88],[12,59,72],[12.7,64,67]]:
+   b%2?[[.04,52,79],[3.15,64,58],[5.92,59,75],[7.13,64,52],[10,52,82],[13,59,68],[13.76,64,60],[15,67,77]]:
+   [[2.94,59,68],[5.1,64,63],[8,52,77],[11.08,59,68],[14.18,64,54]];
+  for(const [t,n,v] of pattern)if(!([3,11,19].includes(b)&&t>10))drum(b,t,n,v,n===52?-.22:.32)
+ }
+ // Let the kick preview the next pulse, and let the bass answer across barlines.
+ drum(3,8,36,74);drum(3,13.93,36,82);
+ drum(7,12,36,90);drum(13,6,36,73);drum(13,10,36,88);
+ drum(13,11.86,38,52,-.23);drum(13,12.65,38,61,.12);
+ drum(13,13.35,38,70,.26);
+ note('kinetik',3,9.1,2.1,35,83,1.19);
+ note('kinetik',7,13,.75,35,85,1.11);
+ note('kinetik',13,7,2.06,35,86,1.16);
+ note('kinetik',13,11.13,.7,35,82,1.25);
+ note('kinetik',20,.04,5.7,28,89,1.24);
+ for(const b of [4,14])drum(b,.08,49,53,-.2);
+ rewind(3,10,5,1,.41);rewind(11,10,7.5,.68,.72);
+ rewind(12,8,8,1.5,.88);rewind(13,2,9,.75,.64);rewind(17,11,5,2,.87);rewind(19,10,6,1,.73);
+ // Cut the descending flute into a 3+3+2 pickup. The same cut returns
+ // pitched down, first on the strings and finally on the acid answer.
+ const cut=(b,t,back,slices)=>note('drum',b,t,1,2,1,0,{back,slices});
+ cut(1,12,15,[[1,1,-.53,.23,.48],[.5,1,.4,.42,.38],[.5,1.5,.61,.6,.41],[2,-.5,-.33,.3,.5]]);
+ cut(3,7,2.27,[[3,1,-.29,.18,.66],[3,.75,.34,.43,.61],[1,1,-.51,.64,.65],[.5,1,.46,.78,.61],[.5,2,.11,.82,.63]]);
+ cut(7,9,1.84,[[1.5,1,-.2,.38,.87],[1.5,1,.35,.54,.73],[1,.5,-.32,.78,.8],[.5,1,.46,.86,.58],[.5,1,.07,.93,.7],[.5,2,-.32,.81,.5]]);
+ cut(8,11,3.66,[[1,1,-.29,.89,.74],[.5,1,.22,.94,.76],[.5,-1,.61,.84,.6],[2,.5,-.08,.68,.76]]);
+ cut(11,9.4,3.2,[[1.6,1,.2,.47,.87],[1,1,-.38,.82,.83],[.5,1.5,.48,.95,.68],[.5,1.5,-.4,.95,.6],[4.3,.61,.07,.61,.7]]);
+ cut(13,4,13.86,[[3,-1,-.53,.28,.42],[3,.5,.43,.47,.53],[1,1,-.49,.58,.59],[1,1,.4,.64,.52],[.5,1,-.21,.68,.55],[.5,2,.3,.77,.48]]);
+ cut(17,11,3.74,[[1,1,-.36,.51,.52],[1,1,.27,.67,.58],[.5,1,-.42,.86,.64],[.5,1,.52,.91,.52],[2,-.75,.1,.36,.63]]);
+ // Shards of the motif cross the stereo field in the rests.
+ for(const [b,t,len,g] of [[1,0,5,.52],[11,9,7,.51],[13,0,6,.34],[19,12,4,.53],[21,0,6,.36]])
+  note('drum',b,t,len,1,1,g);
+ return {...silkOptions(notes,132,88,settings),mirage:true}
 }
 
 const silkControls=Object.fromEntries(silkBank.map(p=>[p.id,p.settings.slice()]));
@@ -3560,7 +3749,7 @@ async function silkWave(options,progress,rate=48000){
  const order=silkBank.map(p=>p.id);
  const byId=id=>silkBank.find(v=>v.id===id);
  const lanes=['lead','keys','bass','reply','pad','clav'];
- const auditionNames={solo:'Signature phrase',compare:'Same phrase',touch:'Velocity sweep',mix:'Current V4 mix',astral:'Banyan Dub',song:'Glasshouse Express'};
+ const auditionNames={solo:'Signature phrase',compare:'Same phrase',touch:'Velocity sweep',mix:'Current V4 mix',astral:'The Listening Tree',song:'Glasshouse Express'};
  const white=[0,2,4,5,7,9,11],letters='awsedftgyhujkolp;'.split('');
  const pressed=new Map(),sustained=new Set(),tabs=[],keys=[],previous=[];
  let active=silkII[0],oct=silkII[0].oct,hold=false,velocity=83,initial=null;
@@ -3777,7 +3966,7 @@ async function silkWave(options,progress,rate=48000){
     $('silkTime').textContent=clock(beat*60/options.bpm)+' / '+clock(options.duration*60/options.bpm);
     if(scene==='song'||scene==='astral'){
      const list=scene==='astral'?astralScenes:silkScenes;
-     const row=list[Math.min(list.length-1,Math.floor(beat/16))];now(row[1]+'  ·  '+row[2])
+     const row=list.findLast(row=>beat>=row[0]*4);now(row[1]+'  ·  '+row[2])
     }else if(scene==='mix')now(beat>=32?'Release':'Current V4 mix  ·  Bar '+(17+Math.floor(beat/4)));
     else now(auditionNames[scene]+'  ·  '+byId(id).name);
     if(end)stop(true)
@@ -3896,7 +4085,7 @@ async function silkWave(options,progress,rate=48000){
    });
    if(!wave||token!==renderId)return;
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([wave],{type:'audio/wav'}));
-   a.download=(scene==='mix'?'V4-Mix':scene==='song'?'Glasshouse-Express':scene==='astral'?'Banyan-Dub':'Silk-'+byId(id).name+'-'+scene)+'.wav';a.click();
+   a.download=(scene==='mix'?'V4-Mix':scene==='song'?'Glasshouse-Express':scene==='astral'?'The-Listening-Tree':'Silk-'+byId(id).name+'-'+scene)+'.wav';a.click();
    setTimeout(()=>URL.revokeObjectURL(a.href),5000);status('WAV ready · 48 kHz stereo')
   }catch(e){status('Render failed. '+e.message)}
   finally{if(token===renderId){exporting=false;btn.textContent='WAV ↓'}}
