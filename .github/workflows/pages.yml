@@ -23,6 +23,14 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - name: Check the Spectrum studies and the sample ledger
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          python3 tests/spectrum.py
+          (cd Samples/Glasshouse && sha256sum -c SHA256SUMS.txt)
       - name: Test audio, MIDI editing, cartridges and AI handoff
         run: |
           python3 build.py
@@ -34,6 +42,11 @@ jobs:
           node museum-test.mjs
           node tests/panel.mjs
           node tests/flight.mjs
+          node tests/pocket.mjs
+          node tests/rework.mjs
+          node tests/production-space.mjs
+          node tests/produce.mjs
+          node tests/contrast.mjs
           node tests/controls.mjs
           node tests/tuning.mjs --full
           node tests/dsp.mjs --quick

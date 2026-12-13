@@ -1,10 +1,21 @@
 # MIDImancy
 
-A browser music workstation by **Technomancy Tavern**. Play a seven-part synth arrangement, audition eleven lead cartridges and edit individual notes against the original performance. The app fits in one HTML file and runs locally without an account, sample packs or a build step.
+A browser music workstation by **Technomancy Tavern**. Play a seven-part synth arrangement, audition ten lead cartridges and edit individual notes against the original performance. The app fits in one HTML file and runs locally without an account, sample packs or a build step.
 
 **[Play MIDImancy in your browser](https://tmtvrn.github.io/MIDImancy/)** · [Download MIDImancy.html](https://raw.githubusercontent.com/TmTvrn/MIDImancy/main/MIDImancy.html) · [Hear the four cartridges](Studio/Cartridge-tour.mp3) · [Roadmap](Roadmap.md)
 
 ![MIDImancy with the cartridge picker open and a proposed melody overlaid on the piano roll](Studio/Workstation.png)
+
+## Start with a recording
+
+MIDImancy began with the Duath Maethor waveform study. [Spectrum](spectrum/README.md) preserves the original Python work and takes a recording through a visual pitch map, an editable note list, MIDI export and an audible comparison.
+
+| Area | Start here |
+| --- | --- |
+| Trace a performance | [Spectrum guide](spectrum/README.md) · [Original Duath V3 score](spectrum/duath/v3/score.py) |
+| Play and edit | [Standalone workstation](MIDImancy.html) · [Silk instruments](SILK.md) · [Production tools](PRODUCE.md) |
+| Explore sounds | [Glasshouse audition page](Samples/Glasshouse/Audition.html) · [Music credits](CREDITS.md) |
+| Build and plan | [Design principles](DESIGN.md) · [Roadmap](Roadmap.md) · [Tests](#tests) |
 
 ## Play your first loop
 
@@ -14,9 +25,15 @@ Open [the live workstation](https://tmtvrn.github.io/MIDImancy/) or save **MIDIm
 python3 -m http.server 8174 --bind 127.0.0.1
 ```
 
+## Produce
+
+[Music credits and sources](CREDITS.md) · [The Tide Library score](Scores/Tide-Library.mjs) · [Glasshouse sample ledger](Samples/Glasshouse/Sources.md)
+
+Choose **Produce** for the [production workspace and first reference study](PRODUCE.md). Edit up to eight bars of kick, bass, percussion, Silk melody and harmony, synthetic vocals and stereo samples. Save Produce projects separately from MIDI sessions.
+
 ## Instruments and title music
 
-**Synths** opens the [Silk instrument panel](SILK.md). Choose Originals, Resonance or Astral to reach all 24 instruments. Press **The Listening Tree** for the 40-second Astral showcase. Load an ensemble to assign six parts. Save session stores the project and sounds together. Save bank exports only the sound settings and assignments. Twelve [bank files](Banks) are included.
+**Synths** opens the [Silk instrument panel](SILK.md). Choose Originals, Resonance or Astral to reach all 20 Silk instruments. Press **The Listening Tree** for the 40-second Astral showcase. Load an ensemble to assign six parts. Save session stores the project and sounds together. Save bank exports only the sound settings and assignments. Twelve [bank files](Banks) are included.
 
 **Title theme** opens Flight with chapter controls, wildlife and an optional Silk backing. The player has its own transport and leaves the MIDI draft intact. The [original score](Scores/Thirteenth-Room.mjs) preserves the longer composition.
 
@@ -47,7 +64,7 @@ Drag dials vertically to take control. Hold Shift for fine adjustments or double
 
 <br clear="right">
 
-The cartridge tray also includes Ember, Opal, Copper, Brook, Mistral, Tachyon and Zephyr. Scroll the tray to reach the additional sounds.
+Six Silk instruments also fit in the cartridge tray. Choose Ember, Opal, Copper, Cedar, Mistral or Tachyon. Scroll the tray to reach the additional sounds.
 
 ## Review a variation
 
@@ -79,9 +96,15 @@ Use `session()` and `restoreSession(object)` for versioned project data. The han
 
 ## Tests
 
-Run the offline audio, editing, cartridge and handoff checks with Node.js 22 or later. No package installation is required.
+Run the offline audio, editing, cartridge and handoff checks with Node.js 22 or later. The JavaScript checks use no npm packages. Spectrum also uses Python 3 and FFmpeg.
 
 ```sh
+python3 tests/spectrum.py
+node tests/pocket.mjs
+node tests/rework.mjs
+node tests/production-space.mjs
+node tests/produce.mjs
+node tests/contrast.mjs
 node test.mjs
 node cartridge-test.mjs
 node handoff-test.mjs

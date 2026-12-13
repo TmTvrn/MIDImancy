@@ -1,14 +1,18 @@
 # MIDImancy roadmap
 
+## Spectrum and transcription
+
+The [Duath studies and Spectrum tool](spectrum/README.md) are the foundation. Preserve the recording, visually trace one part, flag ambiguous events and compare the reconstructed notes against the source. Next, connect review flags and source offsets to the editor, then support multiple independent parts and pitch bends.
+
 ## Current prototype
 
-The standalone HTML app plays the V4 chorus and supports nine lead cartridges, track monitoring, note editing, locks, MIDI export and JSON handoff. It imports eight bars of fixed-tempo 4/4 MIDI with selectable lead and backing assignments. Version 1 sessions preserve the original, draft, approved notes, cartridge, mixer and automation. Handoff previews check revisions and show timing, pitch and automation changes. The offline suite verifies all 518 V4 notes through MIDI export and reimport. All sound is synthesized locally. The sample shelf is a placeholder.
+The standalone HTML app plays the V4 chorus and supports ten lead cartridges, track monitoring, note editing, locks, MIDI export and JSON handoff. It imports eight bars of fixed-tempo 4/4 MIDI with selectable lead and backing assignments. Version 1 sessions preserve the original, draft, approved notes, cartridge, mixer and automation. Handoff previews check revisions and show timing, pitch and automation changes. The offline suite verifies all 518 V4 notes through MIDI export and reimport. The separate [Produce workspace](PRODUCE.md) adds local audio slicing, a seven-lane sequencer, phoneme singing, kick and bass controls, inserts and stereo sends.
 
 ## Completed in the combined workstation
 
 - [x] Keep the MIDI file picker, track assignments, eight-bar excerpt, tempo, automation pause, locks, undo and revision checks alongside the title theme and synth panel.
 - [x] Add Flight, the two-minute edit of The Thirteenth Room, with synthesized wildlife and optional Silk backing. Keep the earlier five-minute score in the source archive.
-- [x] Ship [Silk 01 and 02](SILK.md) with 16 instruments, a playable keyboard, paired layers, eight controls per instrument, eight bank files and 24-bit WAV export.
+- [x] Ship [Silk 01 through 03](SILK.md) with 20 instruments, a playable keyboard, paired layers, eight controls per instrument, twelve bank files and 24-bit WAV export.
 - [x] Save the entire bank in session v1, restore older sessions with stock backing and reject inconsistent instrument assignments before changing the open project.
 - [x] Match Resonance comparison levels within 0.2 LU of −20 LUFS. Check four new ensembles at 48 kHz over one V4 loop each. All four finish without voice stealing. Moon Pool and Below the Archive reach the 32-voice ceiling.
 - [x] Check tuning, shared rotary motion and held-note control changes offline at 44.1, 48 and 96 kHz.
@@ -33,6 +37,7 @@ The optional set targets 220 MB combined. If a target harms playability, ship fe
 Acceptance test: render a rising velocity sweep, a repeated note at constant velocity, legato notes, long sustain under pedal and sudden release, exposed cymbal decay and a full mix at matched loudness. Inspect edits and DC offsets. A fade can remove a click but cannot restore a missing decay. Compare dry, solo and bypassed at matched level. Avoid the Big Rusty set until the source files pass the tail test. Prioritize full tails, then velocity, then round robins, then extra microphone positions.
 
 ## Sources and release policy
+- [Glasshouse](Samples/Glasshouse/Sources.md) adds Meta Open Sound nylon guitar, Ben Burnes electric piano and water textures, paper foley and Versilian instruments. Compare the Meta piano and steel guitar alongside the earlier candidates before extending the shelf. The standalone HTML build embeds no Glasshouse recordings.
 - Versilian Community Sample Library, CC0. https://versilian-studios.com/vcsl/ and https://github.com/sgossner/VCSL . The inventory includes SATB recorders, two ocarinas, Strumstick, folk harp, Kawai and Steinway. The separate commercial Recorder and Strumstick products are outside the plan.
 - Virtuosity Drums https://versilian-studios.com/virtuosity-drums/ and VSCO community original WAVs https://versilian-studios.com/vsco-community/ are optional CC0 sources. Verify the exact revision, provenance, mapping license and checksums at import. Third-party mashups can have different terms.
 - FreePats https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html lists YDP Grand Piano under CC BY 3.0. Preserve attribution, source, license and modification notice. Upright Piano KW is a separate CC0 alternative.
