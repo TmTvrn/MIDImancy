@@ -1,0 +1,45 @@
+// Exercise the shipping audio processor. Optional listening file uses the same dry notes.
+import {mkdirSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import {make,render,save,send} from './engine.mjs';
+
+const names=['spring','sirocco','pewter','mistral','cedar','lumen'];
+for(const rate of [44100,48000,96000]){
+ const {instantiate,ui}=make(rate);
+ const options=new Function(ui.slice(0,ui.indexOf('function send'))+';return silkOptions')();
+ const clips=[];
+ for(const id of names){
+  function play(motion){
+   const engine=instantiate(options([],100,32,{effect:false,settings:{[id]:[64,motion,46,0]}},false));
+   send(engine,{on:{id,pitch:62,velocity:89,key:1}});
+   const hit=render(engine,rate*2);
+   assert(hit.data.every(Number.isFinite)&&hit.peak>.02&&hit.peak<.86,id);
+   send(engine,{off:1});
+   const tail=render(engine,rate*3);
+   assert.equal(engine.silk.count,0,id);
+   assert(tail.data.subarray(-512).every(v=>v===0),id);
+   return hit.data
+  }
+  const full=play(93);
+  if(rate===48000){
+   assert.deepEqual(full,play(93),id+' deterministic');
+   const still=play(0);
+   if(['spring','sirocco','pewter'].includes(id)){
+    let delta=0;
+    for(let i=rate;i<full.length;i++)delta+=(full[i]-still[i])**2;
+    assert(delta/rate>1e-5,id+' motion');
+   }
+   if(process.argv.includes('--audio')){
+    for(let i=0;i<rate*.1;i++)full[full.length-1-i]*=i/(rate*.1);
+    clips.push(full)
+   }
+  }
+ }
+ if(clips.length){
+  const pcm=new Float32Array(clips.length*4*rate);
+  clips.forEach((data,i)=>pcm.set(data,i*4*rate));
+  mkdirSync(new URL('../renders/Acoustics/',import.meta.url),{recursive:true});
+  save('Acoustics/Touch',pcm)
+ }
+ console.log(rate,'acoustic attacks and releases passed')
+}

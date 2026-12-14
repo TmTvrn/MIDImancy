@@ -5,7 +5,7 @@ def sub(a,b):
  global s
  assert a in s,a
  s=s.replace(a,b,1)
-sub('class Loom extends', '\n'.join(src(n+'.js') for n in ['bank','osc','spectra','voice','chorus','space','splice','mirage','rack','pocket','timeline','orbit-space','rework','phonemes','production'])+'\nclass Loom extends')
+sub('class Loom extends', '\n'.join(src(n+'.js') for n in ['bank','osc','spectra','acoustics','voice','chorus','space','splice','mirage','rack','pocket','timeline','orbit-space','rework','phonemes','production'])+'\nclass Loom extends')
 sub('  this.concert=','''  const options=o.processorOptions;
   if(options.production){this.production=new Production(options,this.port);return}
   this.silk=options.concert?null:new SilkRack(options,options.bpm||105);

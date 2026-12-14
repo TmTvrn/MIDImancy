@@ -44,12 +44,18 @@ const silkIII=[
  {id:'sitara',name:'Sitara',family:'Pluck',voice:'Buzzing bridge',ink:'#ffcf6e',home:5,oct:4,gm:104,level:.273,attack:.0022,release:1.05,settings:[58,56,52,48],phrase:'sitara',astral:true,description:'Brightness sets when the string buzzes against the bridge. Motion brings out the octave and twelfth.'},
  {id:'terrarium',name:'Terrarium',family:'Keys',voice:'Resonant dub chord',ink:'#5ce6b8',home:1,oct:3,gm:5,level:.23,attack:.004,release:.38,settings:[50,54,40,62],phrase:'terrarium',astral:true,description:'Play short chords for resonant echoes. Motion sweeps the pulse width in time with the beat.'},
 ];
-const silkPages=[silkI,silkII,silkIII];
+const silkIV=[
+ {id:'spring',name:'Spring',family:'Pluck',voice:'Water cavities',ink:'#70e4e4',home:5,oct:4,gm:98,level:.26,attack:.0017,release:.61,settings:[58,64,46,53],phrase:'spring',acoustic:true,description:'Each drop rises into pitch. Hold a note and raise Motion for a stream of smaller drops. Brightness emphasizes their splash.'},
+ {id:'sirocco',name:'Sirocco',family:'Pad',voice:'Wind pipes',ink:'#c7dc98',home:4,oct:3,gm:76,level:.22,attack:.23,release:1.83,settings:[47,71,55,66],phrase:'sirocco',acoustic:true,description:'Noise whistles across two tuned openings. Motion drives gusts and eddies. Brightness brings out the upper pipe.'},
+ {id:'pewter',name:'Pewter',family:'Bell',voice:'Rolling metal',ink:'#eab896',home:3,oct:4,gm:14,level:.21,attack:.0018,release:.8,settings:[57,60,49,36],phrase:'pewter',acoustic:true,description:'A hollow shell rolls to a stop. Set Motion to zero for a single strike or turn it up for a tumbling fill. Brightness hardens the contact.'}
+];
+const silkPages=[silkI,silkII,silkIII,silkIV];
 const silkBank=silkPages.flat();
 Object.assign(silkPairs,{
  mycelium:['helix',12,.38,.92],tachyon:['mycelium',-12,.44,.91],
  helix:['sitara',0,.48,.88],sitara:['nacre',-12,.52,.88],
- terrarium:['nacre',0,.50,.86]
+ terrarium:['nacre',0,.50,.86],
+ spring:['opal',-12,.4,.93],sirocco:['moire',0,.49,.91],pewter:['cedar',0,.53,.91]
 });
 
 // Attack, velocity sensitivity, parallel saturation and paired voice level.

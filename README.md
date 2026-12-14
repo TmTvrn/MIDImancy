@@ -33,7 +33,7 @@ Choose **Produce** for the [production workspace and first reference study](PROD
 
 ## Instruments and title music
 
-**Synths** opens the [Silk instrument panel](SILK.md). Choose Originals, Resonance or Astral to reach all 20 Silk instruments. Press **The Listening Tree** for the 40-second Astral showcase. Load an ensemble to assign six parts. Save session stores the project and sounds together. Save bank exports only the sound settings and assignments. Twelve [bank files](Banks) are included.
+**Synths** opens the [Silk instrument panel](SILK.md). Choose Originals, Resonance, Astral or Acoustics to reach all 23 Silk instruments. Try Acoustics for water drops, wind pipes and rolling metal. Press **The Listening Tree** for the 40-second Astral showcase. Load an ensemble to assign six parts. Save session stores the project and sounds together. Save bank exports only the sound settings and assignments. Twelve [bank files](Banks) are included.
 
 **Title theme** opens Flight with chapter controls, wildlife and an optional Silk backing. The player has its own transport and leaves the MIDI draft intact. The [original score](Scores/Thirteenth-Room.mjs) preserves the longer composition.
 

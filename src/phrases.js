@@ -134,6 +134,16 @@ function silkPhrase(id,mode,settings){
    for(const [t,d,n,v,s] of raga)add(t,d*1.25,n,v,s);
    duration=19;break
   }
+  case 'spring':
+   for(const [t,d,n,v] of [[0,11,62,89],[7,4,69,72],[11,2,72,68],[13,8,76,86],[22,5,74,77],[28,10,67,91],[36,4,69,69],[41,14,62,87]])add(t,d,n,v);
+   duration=17;break;
+  case 'pewter':
+   add(0,8,57,91);add(11,2,64,67);add(14,2,69,74);add(16,12,72,83);
+   add(30,3,67,69);add(34,5,64,82);add(41,14,57,95);
+   duration=17;break;
+  case 'sirocco':
+   chord(0,24,[50,57,64],78,1.7);chord(23,20,[48,55,62,69],69,1.1);
+   chord(42,24,[50,57,65,76],74,1.9);duration=21;break;
   case 'terrarium':
    // Offbeat dub skanks with common-tone voice leading and syncopated echo throws.
    chord(2,1.6,[57,62,66,69],84,.035);chord(10,1.5,[57,62,66,69],80,.035);
@@ -144,7 +154,7 @@ function silkPhrase(id,mode,settings){
  }
  if(mode==='solo'){
   const trim={nacre:0.944,moire:0.822,cedar:0.902,orbit:0.7,mistral:1.059,lumen:0.871,caldera:1.084,velour:0.989,ember:1.088,atlas:1.034,halo:.89,opal:.91,copper:.777,vesper:.955,jet:1.034,
-   mycelium:.92,tachyon:.94,helix:.98,sitara:1.02,terrarium:.94};
+   mycelium:.92,tachyon:.94,helix:.98,sitara:1.02,terrarium:.94,spring:1.5,sirocco:.91,pewter:1.47};
   for(const n of events)n[5]={...n[5],balance:trim[id]}
  }
  return silkOptions(events,p.astral&&mode==='solo'?112:100,duration,settings)

@@ -3,7 +3,7 @@ function productionScore(settings,blank=false){
  const fill=n=>Array(128).fill(n);
  const p={format:'MIDImancy Produce 1',bpm:96,bars:4,instruments:['cedar','nacre'],settings:structuredClone(settings),
   rows:Array.from({length:7},()=>fill(0)),pitch:[38,38,70,62,50,50,60].map(fill),
-  length:[1,.9,1,2,12,2.8,1].map(fill),color:fill(14),mute:Array(7).fill(false),
+  length:[1,.9,1,2,12,2.8,1].map(fill),color:fill(14),region:fill(0),mute:Array(7).fill(false),
   timing:fill(0),swing:.17,human:.34,transition:.28,automation:{send:fill(.42),throw:fill(0)},
   low:{punch:38,tail:44,duck:72,phase:50,bite:34},
   words:'Under the river',voice:{air:24,formant:52,vibrato:36},
@@ -46,6 +46,8 @@ function readProduction(raw,bank){
  for(const [k,a,b] of [['rows',0,127],['pitch',12,108],['length',.1,32]])
   p[k]=list(raw[k],7,row=>list(row,128,v=>num(v,a,b)));
  p.timing=list(raw.timing,128,v=>num(v,-60,60));
+ // Older projects play the entire selection on every step.
+ if(raw.region!==undefined)p.region=list(raw.region,128,v=>Number.isInteger(v)?num(v,0,8):fail());
  p.color=list(raw.color,128,v=>num(v,0,24));
  for(const k of ['swing','human','transition'])p[k]=num(raw[k],0,1);
  for(const k of ['send','throw'])p.automation[k]=list(raw.automation?.[k],128,v=>num(v,0,1));

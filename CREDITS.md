@@ -27,3 +27,15 @@ The CC0 designations above describe the sample sources. They do not establish a 
 MIDImancy’s Opal, Nacre, Halo, Mycelium, Tachyon, Pocket, phoneme synthesizer, Rework and OrbitSpace are used alongside custom drums, bass, splices and pitch envelopes. The vocal fragments are synthesized syllables. The score runs offline with Node.js and FFmpeg, outside the Produce panel.
 
 From the repository root or the extracted project folder, run `node Scores/Tide-Library.mjs` with FFmpeg including libmp3lame on the path. This replaces `renders/The-Tide-Library.wav` and `renders/The-Tide-Library.mp3`. The audio sources must be present in `Samples/Glasshouse/WAV`. The repository includes the 22 Glasshouse WAVs and ignores local renders and reference recordings.
+
+## Procedural acoustics
+
+Andy Farnell’s [Designing Sound](https://mitpress.mit.edu/9780262014410/designing-sound/) and the [MIT Press companion collection](https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/8375/designing_sound.zip/index.html) informed the approach to modeling contact, resonance and environmental motion. The specific studies were [rolling tin can](https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/8375/designing_sound.zip/practical08.html), [bubbles](https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/8375/designing_sound.zip/practical12.html) and [wind](https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/8375/designing_sound.zip/practical18.html). Steven shared the recommendation from [木頭](https://x.com/tmutoo).
+
+The JavaScript in [acoustics.js](src/acoustics.js) and the related [voice changes](src/voice.js) were implemented independently for MIDImancy. No Pure Data source, patch files or audio from the collection are included.
+
+## Night Garden
+
+This separate, local study runs Andy Farnell’s [Designing Sound examples](https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/8375/designing_sound.zip/index.html) in [Pure Data 0.55-2](https://github.com/pure-data/pure-data/tree/0.55-2). The reviewed publisher tarball has SHA-256 `cc0ed3ea85ec5e3d54971fda2ff88af447b4e1301ba59985c15455fda2af067a`. No blanket redistribution grant was found in the archive. Keep these reference patches, their audio and the project that embeds it local pending permission to distribute.
+
+The [renderer](spectrum/farnell.py) uses the original signal graphs from INSECTS (cricket1, cicada1, cicada2), BIRDS (bird2 with its abstractions), TECHNIQUE (complexfm) and FIRE (fire_lapping3, fire_hissing3). It routes audio to a file, supplies FM settings and draws two new pitch and amplitude gestures for the bird. The [kit builder](spectrum/farnell-kit.mjs) trims and levels the takes and sequences them with Spring and Sirocco. The browser includes only the general region selector. No Pd patches or recordings are embedded in the HTML.

@@ -57,3 +57,31 @@ node tests/produce.mjs
 node tests/panel.mjs
 node session-test.mjs
 ```
+
+## Eight regions on the Slice row
+
+Shift-click a Slice step to inspect it without toggling it. Choose **Region** to play the whole In–Out selection or one of eight equal pieces. For example, region 3 of an eight-second selection plays seconds 2 through 3 relative to In. MIDI 60 keeps the original pitch. Reverse and Stretch work within that piece. Copy bar and Save retain the choices. Older projects default to Whole. **Hear slice** and **Print with inserts** still process the whole selection.
+
+### Night Garden · local Pure Data study
+
+Open **Produce → Open** and select `renders/Farnell/Night-Garden.json`. The project embeds a 6.4-second stereo sample with eight 800 ms slots. Mute the other rows to hear the cuts alone. Region numbers follow this order.
+
+| Region | Sound | Try |
+| --- | --- | --- |
+| 1 | Cricket | Pitch two replies a fifth apart |
+| 2 | Cicada | Use a quiet offbeat accent |
+| 3 | Cicada chorus | Slow the pulse with Stretch |
+| 4–5 | Bird and Fledgling | Change MIDI to move the calls down an octave |
+| 6 | Alloy | Play the FM strike below C3 |
+| 7 | Embers | Use as a short low percussion hit |
+| 8 | Steam | Reverse for a pickup |
+
+Rebuild from the [publisher archive](https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/8375/designing_sound.zip/examples.tar.gz) saved as `references/Farnell/examples.tar.gz`. Requires Python 3, FFmpeg, Node and Pure Data. The script verifies the archive digest and reads only the selected patches and supporting abstractions. It writes local audio and project files under `renders/Farnell/`. Run from the repository root.
+
+```sh
+python3 build.py
+python3 spectrum/farnell.py
+node spectrum/farnell-kit.mjs
+```
+
+If Pd is outside PATH, pass its absolute path with `--pd`. The local Mac build uses `--pd "$PWD/references/Farnell/pd"`. The patch archive, local Pd executable and generated project stay outside Git. See [credits](CREDITS.md#night-garden) before sharing material.

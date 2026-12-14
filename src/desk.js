@@ -67,7 +67,7 @@
    m.className='pdname'+(p.mute[r]?' mute':'');m.style.setProperty('--ink',inks[r]);m.title='Mute '+name;
    for(let i=bar*16;i<bar*16+16;i++){
     const v=p.rows[r][i],n=p.pitch[r][i];
-    const b=btn(g,v?(r===0?'◆':r===2?n:note(n)):'',e=>{
+    const b=btn(g,v?(r===0?'◆':r===2?n:r===6&&p.region[i]?'#'+p.region[i]:note(n)):'',e=>{
      row=r;pos=i;
      if(!e.shiftKey)p.rows[r][i]=v?0:85;
      sync();grid();edit();
@@ -85,12 +85,15 @@
   const field=(name,a,min,max,step=1)=>number(box,name,a[pos],min,max,n=>{a[pos]=n;sync();grid();if(tab===2||tab===1)tools()},step);
   field('Vel',p.rows[row],0,127);field(row===2?'Kit':'MIDI',p.pitch[row],12,row<2?84:108);
   if([1,3,4,5].includes(row))field('Length × ¹⁄₁₆',p.length[row],.1,32,.1);
+  if(row===6)choose(box,'Region',[[0,'Whole'],...Array.from({length:8},(_,i)=>[i+1,(i+1)+' / 8'])],p.region[pos],v=>{
+   p.region[pos]=+v;sync();grid()
+  });
   if(row===4)field('Top +',p.color,0,24);
   field('Step ms',p.timing,-60,60);
   field('Send',p.automation.send,0,1,.05);field('Throw',p.automation.throw,0,1,.05)
  }
  function copyBar(to){
-  const lanes=[...p.rows,...p.pitch,...p.length,p.timing,p.color,p.automation.send,p.automation.throw];
+  const lanes=[...p.rows,...p.pitch,...p.length,p.timing,p.color,p.region,p.automation.send,p.automation.throw];
   if(!to){clipboard=lanes.map(a=>a.slice(bar*16,bar*16+16));q('Paste').disabled=false;info('Bar copied. Select a destination and paste.')}
   else{lanes.forEach((a,i)=>a.splice(bar*16,16,...clipboard[i]));sync();refresh()}
  }
@@ -226,7 +229,7 @@
   });
   if(prior)btn(row,'Undo sample edit',undoSample);
   btn(row,'Remove',()=>installSample(null));
-  el(row,'span',(sample.left.length/sample.rate).toFixed(2)+' s · prints up to 30 s · C4 plays at original pitch');
+  el(row,'span',(sample.left.length/sample.rate).toFixed(2)+' s · prints up to 30 s · C4 plays at original pitch · choose a region on each Slice step');
   sliders(p.slice,[['start','In',0,.999,.001],['end','Out',.001,1,.001],['pitch','Pitch · st',-24,24,1],['stretch','Stretch ×',.25,4,.01],['grain','Grain · ms',10,200,1]],(key,input,v)=>{
    const s=p.slice;
    if(s.start>=s.end){s[key]=+(key==='start'?s.end-.001:s.start+.001).toFixed(3);input.value=v.textContent=s[key]}

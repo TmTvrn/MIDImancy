@@ -13,6 +13,10 @@ const p=productionScore(settings),json=JSON.stringify(p);
 assert.deepEqual(readProduction(JSON.parse(json),bank),p);
 for(const bad of [{bars:9},{bpm:0},{instruments:['bad','halo']},{words:[]},{slice:{...p.slice,start:1}},{rows:[]}])
  assert.throws(()=>readProduction({...p,...bad},bank));
+const legacy=JSON.parse(json);
+delete legacy.region;
+assert.deepEqual(readProduction(legacy,bank).region,Array(128).fill(0));
+for(const v of [-1,1.5,9])assert.throws(()=>readProduction({...p,region:Array(128).fill(v)},bank));
 const clip={rate:48000,left:new Float32Array([.01,0,-.75,1]),right:new Float32Array([-.12,.13,.12,.15])};
 const restored=unpackSlice(packSlice(clip));
 assert(Math.abs(restored.left[2]+.75)<.00002&&Math.abs(restored.right[0]+.12)<.00002);
@@ -21,6 +25,16 @@ for(const rate of [44100,48000,96000]){
  const {instantiate}=make(rate);
  const start=(production,sample)=>instantiate({production,sample});
  const blank=productionScore(settings,true);
+ // Region 3 of the middle half spans [6/16,7/16) of the sample.
+ const pads=productionScore(settings,true);
+ pads.slice.start=.25;pads.slice.end=.75;pads.slice.reverse=true;
+ pads.rows[6][0]=100;pads.region[0]=3;
+ const samples=new Float32Array(16000).fill(.3);
+ samples.fill(0,6000,7000);
+ const sliced=start(pads,{left:samples,rate});
+ assert.equal(render(sliced,4096).peak,0);
+ pads.region[0]=4;
+ assert(render(start(pads,{left:samples,rate}),4096).peak>.005);
  const solo={...p,mute:p.mute.map((_,i)=>i!==5)};
  const silent=render(start(blank),rate/2);
  assert.equal(silent.peak,0);

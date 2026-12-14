@@ -45,7 +45,13 @@ class Production{
     break
    }
    case 5:this.voice.sing(e.syllable,n,frames,v,c.voice);break;
-   case 6:this.deck.trigger({...c.slice,pitch:c.slice.pitch+n-60,gain:v*.006});break
+   case 6:{
+    // Split the current selection before pitching, stretching or reversing.
+    const {start,end}=c.slice,region=c.region?.[step]||0,span=(end-start)/8;
+    this.deck.trigger({...c.slice,start:region?start+(region-1)*span:start,
+     end:region?start+region*span:end,pitch:c.slice.pitch+n-60,gain:v*.006});
+    break
+   }
   }
  }
  process([l,r]){

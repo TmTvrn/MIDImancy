@@ -1,6 +1,18 @@
-# Silk 03 · Astral
+# Silk 04 · Acoustics
 
-Choose **Synths** in MIDImancy.html. The workstation runs locally. The panel has 20 instruments. Six also work as lead cartridges. Prism Lead, Glass, Starbell and Bitwave are exclusive to the cartridge tray. Use headphones or stereo speakers for the moving parts of the sounds.
+Choose **Synths** in MIDImancy.html. The workstation runs locally. The panel has 23 instruments. Six also work as lead cartridges. Prism Lead, Glass, Starbell and Bitwave are exclusive to the cartridge tray. Use headphones or stereo speakers for the moving parts of the sounds.
+
+## Acoustics
+
+Choose **04 · Acoustics**. Turn off the effects and hold D4 for two seconds. Compare Motion at 0 and 90. Use **Load ensemble** to put Spring, Sirocco and Pewter alongside Mistral, Velour and Atlas.
+
+| Instrument | What makes the sound | What to listen for |
+| --- | --- | --- |
+| Spring | A pitched cavity starts slightly flat and settles upward. Four smaller oscillators mimic drops of different sizes. | Motion changes the rate and strength of new drops. Release the key to stop new arrivals while the last drops ring out. |
+| Sirocco | Slow pressure changes and faster turbulence drive two filtered noise bands around a pitched tone. | Motion raises the gust depth. Hold an open fifth to hear the pipes swell independently. |
+| Pewter | Impacts add energy to six ringing modes at different positions on a shell. The impacts slow down and get softer. | Motion at zero gives one strike. Turn it up and hold the note to hear a roll. |
+
+Mistral now shares Sirocco’s pressure model. Cedar feeds a brief pick scrape through its soundboard resonance. Lumen uses velocity and brightness to set mallet hardness and adds the sound of contact. These are tuned musical approximations. The oscillators and resonators use no recordings. See [design references](CREDITS.md#procedural-acoustics).
 
 ## The Listening Tree
 
@@ -66,6 +78,7 @@ Run these checks from the studio folder with Node.js 22 or later.
 
 ```sh
 node tests/panel.mjs
+node tests/acoustics.mjs
 node tests/controls.mjs
 node tests/contrast.mjs
 node tests/tuning.mjs --full

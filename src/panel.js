@@ -167,9 +167,10 @@ async function silkWave(options,progress,rate=48000){
   const ensembles=[
    [null,'opal','atlas','copper','halo','cedar'],
    [null,'velour','caldera','lumen','nacre','cedar'],
-   [null,'terrarium','caldera','mycelium','nacre','sitara']
+   [null,'terrarium','caldera','mycelium','nacre','sitara'],
+   [null,'velour','atlas','pewter','sirocco','spring']
   ];
-  const leads=['ember','mistral','tachyon'];
+  const leads=['ember','mistral','tachyon','mistral'];
   const routes=all?ensembles[page].slice():silkRoutes.slice();
   if(!all&&active.home!==0)routes[active.home]=active.id;
   const lead=all?leads[page]:active.home===0?active.id:library[installed].id;
