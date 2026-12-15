@@ -91,6 +91,7 @@ function silkPhrase(id,mode,settings){
    chord(0,18,[47,54,62,66],77,.26);chord(19,14,[43,55,59,62,69],72,.17);
    chord(33,14,[45,52,59,64],78,.31);chord(48,16,[38,54,57,64,69],74,.21);
    duration=24;break;
+  // Echo tails here need two clear beats to fall below -60 dBFS before the export fade.
   case 'mycelium':{
    const bars=[
     [[0,1,50,82],[1,1,50,72],[2,2,62,102,{glide:.05}],[4,1,51,78],[5,1,54,96],[6,2,57,104,{glide:.055}],[8,1,50,76],[9,1,62,98],[10,1,58,86],[11,1,57,90],[12,2,54,102,{glide:.045}],[14,2,51,88]],
@@ -99,7 +100,7 @@ function silkPhrase(id,mode,settings){
     [[0,1,57,84],[1,1,58,76],[2,2,61,102,{glide:.05}],[4,1,64,82],[5,1,67,98],[6,2,70,104,{glide:.055}],[8,1,69,80],[9,1,67,96],[10,1,64,86],[11,1,61,92],[12,2,58,100,{glide:.05}],[14,2,62,96,{throw:.38}]]
    ];
    bars.forEach((row,r)=>{for(const [t,d,n,v,s] of row)add(r*16+t,d*.88,n,v,s)});
-   duration=18;break
+   duration=20;break
   }
   case 'tachyon':{
    const seq=[
@@ -111,7 +112,7 @@ function silkPhrase(id,mode,settings){
     [56,2,74,88],[58,2,70,84],[60,4,62,94,{throw:.48}]
    ];
    for(const [t,d,n,v,s] of seq)add(t,d,n,v,s);
-   duration=19;break
+   duration=20;break
   }
   case 'helix':{
    // Polymetric 3-note cell across a voice-led D -> EbMaj7 -> Gm -> A7b9 cycle.
@@ -121,7 +122,7 @@ function silkPhrase(id,mode,settings){
     const n=pool[step%pool.length]+(i===31?-12:0);
     add(i*2,.92,n,74+(i%3)*9,i%8===7?{throw:.38}:null)
    }
-   duration=18;break
+   duration=20;break
   }
   case 'sitara':{
    // Sthayi (lower Hijaz motif) into Antara (upper register climax & cadence).
