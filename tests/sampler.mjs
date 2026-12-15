@@ -193,6 +193,11 @@ function decoded(prefix){
  assert.equal(spaced.regions[0].ampRelease,.5);assert.ok(spaced.warnings.some(w=>/Line 2: malformed #define/.test(w)));
  assert.equal(F.parseSfz('<region> sample=a.wav tune='+'1'.repeat(41)).regions[0].tune,0,'a number longer than 40 characters is refused');
  assert.equal(F.parseSfz('<region> sample=a.wav x.y=1 1key=60 key=62').regions[0].root,62,'only a name after a space or > is an opcode');
+ // Opcode names that are also Object.prototype names are reported under their own names.
+ const proto=F.parseSfz('<region> sample=a.wav constructor=1 __proto__=1 toString=x hasOwnProperty=1 valueOf=2 constructor=3 loopmode=one_shot');
+ assert.deepEqual(Object.entries(proto.unsupported),[['constructor',2],['__proto__',1],['toString',1],['hasOwnProperty',1],['valueOf',1]]);
+ assert.equal(proto.regions[0].loopMode,'one_shot');assert.equal(Object.getPrototypeOf(proto.unsupported),Object.prototype);
+ assert.equal(JSON.parse(JSON.stringify(proto.unsupported)).__proto__,1,'the report survives JSON as data');
  checks.sfzLinearMs=round(worst,1);
  checks.sfzUnsupported=r.unsupported;checks.sfzRegions=r.regions.length;checks.roundRobins='seq_length, seq_position, lorand, hirand';checks.filterOpcodes='cutoff, resonance, fil_veltrack, fil_type=lpf_2p'
 }

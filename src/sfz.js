@@ -32,8 +32,10 @@ const sfzAliases={loopmode:'loop_mode',loopstart:'loop_start',loopend:'loop_end'
 const sfzLineCap=65536,sfzNumberCap=40;
 const sfzClip=x=>x.length>40?x.slice(0,40)+'…':x;
 function parseSfz(text){
- const unsupported={},warnings=[],regions=[],defines=Object.create(null);
- const report=k=>unsupported[k]=(unsupported[k]||0)+1;
+ // Counted in a Map: names such as constructor or __proto__ are counted under
+ // their own names, not looked up on Object.prototype.
+ const tally=new Map(),warnings=[],regions=[],defines=Object.create(null);
+ const report=k=>tally.set(k,(tally.get(k)||0)+1);
  let defaultPath='';
  // Blank out comments but keep line numbers for warnings.
  const lines=String(text).replace(/\r\n?/g,'\n').replace(/\/\*[\s\S]*?\*\//g,m=>m.replace(/[^\n]/g,' ')).split('\n');
@@ -84,11 +86,11 @@ function parseSfz(text){
     else{scope=null;report('<'+h+'>');skipped={header:h,line,count:0}}
     return
    }
-   const name=sfzAliases[t.op]||t.op;
+   const name=Object.hasOwn(sfzAliases,t.op)?sfzAliases[t.op]:t.op;
    const value=s.slice(t.end,i+1<tokens.length?tokens[i+1].at:s.length).trim();
    if(skipped){skipped.count++;return}
    if(!scope){warnings.push(`Line ${line}: ${name} appears before any header and was skipped.`);return}
-   const kind=sfzOpcodes[name];
+   const kind=Object.hasOwn(sfzOpcodes,name)?sfzOpcodes[name]:undefined;
    if(!kind||(name==='default_path')!==(scope==='control')){report(name);return}
    const v=sfzValue(kind,value);
    if(v===undefined){warnings.push(`Line ${line}: ${name}=${sfzClip(value)} is not a valid value.`);return}
@@ -111,7 +113,7 @@ function parseSfz(text){
   r.sample=sfzJoin(defaultPath,r.sample);
   return true
  });
- return {regions:kept,unsupported,warnings,defaultPath}
+ return {regions:kept,unsupported:Object.fromEntries(tally),warnings,defaultPath}
 }
 function sfzValue([kind,lo,hi],value){
  if(kind==='path')return value?value.replace(/\\/g,'/'):undefined;
