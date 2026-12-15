@@ -170,6 +170,7 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
 #grid button.chosen:before{outline:2px solid white;outline-offset:2px}
 #grid button.event:focus-visible:before{box-shadow:inset 0 0 4px #fff8,inset 0 0 0 1px #ffffff30,0 0 0 4px #0b1118,0 0 0 7px var(--ice),0 0 14px 6px #88e3ff70}
 @media(max-width:990px){#grid button.event{--reach-x:9px}}
+@media(forced-colors:active){#grid button.event:focus-visible:before{outline:3px solid Highlight;outline-offset:4px}}
 #grid .context{background:#75c6cf14;border-color:#9ad9e255}
 #vel i{box-shadow:0 0 6px color-mix(in srgb,currentColor 38%,transparent)}
 /* A single sliding audition switch, still operable as two buttons */
