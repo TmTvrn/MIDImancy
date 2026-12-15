@@ -27,7 +27,7 @@ class SilkVoice{
   this.blend=this.hi=this.vectorX=this.vectorY=this.tonePole=this.friction=0;
   this.dc=this.dw=this.fx=this.echo=this.pan=this.pressure=this.x=this.y=0;
   this.tone=silkTones.halo;this.shape=silkShapes.halo;this.opal=this.organ=false;
-  this.time=this.lfo=this.slow=this.airLift=this.pitchF=this.beat=this.ring=0;
+  this.time=this.lfo=this.slow=this.airLift=this.pitchF=this.beat=this.ring=this.speed=0;
   this.colors=silkColors[0];
   // Phases and shapes for the patches that read many per sample.
   this.ph=new Float64Array(9);this.osc=new Float64Array(9)
@@ -113,7 +113,7 @@ class SilkVoice{
     case 'moire':
      this.b1.tune(455,2.6);this.b2.tune(2450,1.65);break;
     case 'velour':
-     this.a=this.d=this.e=0;this.b=.004;this.c=.996;
+     this.a=this.d=this.e=0;this.b=.004;this.c=.996;this.speed=2**((this.note-60)/46);
      this.b1.tune(700+this.hz*.44,1.7);break;
     case 'orbit':
      this.a=wrap(this.hz*serial*.013);
@@ -150,7 +150,6 @@ class SilkVoice{
  }
  modulate(p,frame,solo){
   const t=this.age/sampleRate,kind=this.patch.id;
-  const slide=Math.max(0,1-t/Math.max(.00001,this.glide));
   const s=this.slot;
   const morph=this.part===0&&!solo?(p[0]-50)*.0045:0;
   const sweep=solo?0:(p[4]-65)*.002;
@@ -163,7 +162,10 @@ class SilkVoice{
   const m=this.motion;
   const lfo=this.lfo=sine(.158*t+this.spin),slow=this.slow=sine(.087*t+.16+this.spin*.77);
   const airLift=this.airLift=this.pressure?this.pressure*clip(t*10)*clip((this.hold-this.age)/(.12*sampleRate)):0;
-  let pitch=this.startOffset*slide*slide+this.bend*Math.exp(-12*t);
+  // Most notes neither glide nor bend: skip the exponentials, which give 0.
+  let pitch=0;
+  if(this.startOffset){const slide=Math.max(0,1-t/Math.max(.00001,this.glide));pitch=this.startOffset*slide*slide}
+  if(this.bend)pitch+=this.bend*Math.exp(-12*t);
   if(this.pressure){
    const fall=clip((this.age-this.hold)/(.1*sampleRate));
    pitch+=(airLift*(9*sine(2.1*t)+4*sine(7.37*t+this.spin))-32*this.pressure*fall)/1200
@@ -172,7 +174,8 @@ class SilkVoice{
   const brass=kind==='copper',isLead=kind==='ember'||kind==='mistral';
   const sung=isLead||brass||kind==='vesper'||kind==='moire';
   const cents=sung?m*((isLead?8.2:brass?4.6:2.8)*vib*sine((5.14+.16*this.spin)*t)+2.35*lfo):0;
-  const newF=this.pitchF=Math.min(.205,this.fund*2**(pitch+cents/1200));
+  const shift=pitch+cents/1200;
+  const newF=this.pitchF=Math.min(.205,shift?this.fund*2**shift:this.fund);
   if(this.age===0)this.f=newF;
   this.df=(newF-this.f)/16;
   this.inc2=1+(.0012+.008*m)*(1+.15*lfo);
@@ -337,7 +340,7 @@ const silkShapes={
  velour(v){
   // Bass strings ring longer. Stretch the upper modes with register.
   const t=v.time,b=v.brightness,m=v.motion,vel=v.velocity;
-  const speed=2**((v.note-60)/46),hit=Math.exp(-38*t*speed);
+  const speed=v.speed,hit=Math.exp(-38*t*speed);
   v.inc4=1+.0009*speed;v.inc5=1+.0024*speed;
   v.controlTarget=(.13+.65*b)*(.32+.75*vel*vel)*Math.exp(-3.1*t*speed);
   v.lift=(.59*Math.exp(-1.86*t*speed)+.41*Math.exp(-.47*t*speed));
@@ -508,11 +511,12 @@ const silkTones={
   const w=v.f,mod=v.control,a=v.a,h=v.b,c=v.c;
   v.seed=(1664525*v.seed+1013904223)>>>0;
   const strike=v.b1.sample(v.seed/2147483648-1)*v.friction;
-  const i=sine(a),j=sine(h),k=sine(c);
-  const top=.51*sine(2*a)+.37*v.hi*sine(3*v.d)+.21*v.edge*sine(4*v.e);
+  const o=v.osc;sincos(a,o,0);sincos(h,o,2);sincos(c,o,4);
+  const i=o[0],j=o[2],k=o[4];
+  const top=.51*(2*i*o[1])+.37*v.hi*sine(3*v.d)+.21*v.edge*sine(4*v.e);
   v.d=wrap(v.d+w*v.inc4);v.e=wrap(v.e+w*v.inc5);
   v.x=v.lift*(.58*i+.28*(j+k)+mod*top)+strike;
-  v.y=v.lift*(.28*v.motion*(j-k)+.12*mod*(sine(2*h)-sine(2*c)))
+  v.y=v.lift*(.28*v.motion*(j-k)+.12*mod*(2*j*o[3]-2*k*o[5]))
  },
  lumen(v){
   const s=v.chimePhase,c=v.modes,rc=v.rotCos,rs=v.rotSin,mod=v.control;
@@ -619,22 +623,24 @@ const silkTones={
   ph[0]=h;ph[1]=c;ph[2]=v.d;ph[3]=v.e;
   for(let n=0;n<4;n++)o[n]=ramp(ph[n],w);
   const u=o[0],q=o[1],j=o[2],k=o[3];
-  ph[4]=2*h;ph[5]=2*c;ph[6]=a;ph[7]=2*a;ph[8]=3*a;
-  for(let n=0;n<9;n++)o[n]=sine(ph[n]);
-  const sh=o[0],sc=o[1],h2=o[4],c2=o[5];
+  const sd=sine(v.d),se=sine(v.e);
+  ph[0]=h;ph[1]=c;ph[2]=a;
+  for(let n=0;n<3;n++)sincos(ph[n],o,2*n);
+  const sh=o[0],sc=o[2],sa=o[4],h2=2*sh*o[1],c2=2*sc*o[3];
   const haze=(u+q)*.39+(j+k)*.24;
   const line=(sh+sc)*.27;
-  v.x=.58*o[6]+line+.18*o[7]+mod*(haze+.11*(ramp(wrap(h*2),2*w)+ramp(wrap(c*2),2*w)))+
-   v.lift*(h2+c2+.43*o[8]);
-  v.y=(.25+.42*v.motion)*(.31*(sh-sc)+.205*(o[2]-o[3])+
+  v.x=.58*sa+line+.18*(2*sa*o[5])+mod*(haze+.11*(ramp(wrap(h*2),2*w)+ramp(wrap(c*2),2*w)))+
+   v.lift*(h2+c2+.43*(sa*(3-4*sa*sa)));
+  v.y=(.25+.42*v.motion)*(.31*(sh-sc)+.205*(sd-se)+
      mod*(.5*(u-q)+.38*(j-k))+.12*(h2-c2));
   v.d=wrap(v.d+w*v.inc4);v.e=wrap(v.e+w*v.inc5)
  },
  opal(v){
   const a=v.a,h=v.b;
-  const f=v.control*sine(2*a+.045*sine(3*a))/TAU;
+  const o=v.osc;sincos(a,o,0);
+  const sa=o[0],f=v.control*sine(2*a+.045*(sa*(3-4*sa*sa)))/TAU;
   const s=sine(a+f),t=sine(h+f*.7);
-  v.x=v.lift*(.89*s+.34*t+.105*sine(2*a))+v.trim*sine(v.c);
+  v.x=v.lift*(.89*s+.34*t+.105*(2*sa*o[1]))+v.trim*sine(v.c);
   v.y=v.lift*v.motion*.32*(s-t)
  },
  copper(v){

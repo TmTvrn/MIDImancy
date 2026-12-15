@@ -11,6 +11,13 @@ function sine(x){
  const t=(x-Math.floor(x))*4096,i=t|0;
  return sineTable[2*i]+(t-i)*sineTable[2*i+1]
 }
+// Sine and cosine of one phase from one table position, into o[k] and o[k+1].
+// The sine equals sine(x). Harmonics follow without further reads:
+// sin 2x = 2sc and sin 3x = s(3-4s²), within the table's own error.
+function sincos(x,o,k){
+ const t=(x-Math.floor(x))*4096,i=t|0,f=t-i,j=2*((i+1024)&4095);
+ o[k]=sineTable[2*i]+f*sineTable[2*i+1];o[k+1]=sineTable[j]+f*sineTable[j+1]
+}
 function wrap(x){return x-Math.floor(x)}
 // Filter state below -300 dB is cleared once per block (see SilkRack.guard).
 function tiny(x){return x<1e-15&&x>-1e-15?0:x}
