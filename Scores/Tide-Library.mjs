@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 const R=48000,BPM=105,N=R*40,step=R*15/BPM,T=x=>Math.round(x*step);
-const src=['osc','spectra','bank','voice','pocket','orbit-space','rework','phonemes'].map(x=>fs.readFileSync('src/'+x+'.js','utf8')).join('\n');
+const src=['osc','spectra','bank','acoustics','voice','pocket','orbit-space','rework','phonemes'].map(x=>fs.readFileSync('src/'+x+'.js','utf8')).join('\n');
 const {SilkVoice,silkBank,PhonemeVoice,Pocket,Band,OrbitSpace,Rework,ramp,sine,clip}=new Function('sampleRate',src+';return {SilkVoice,silkBank,PhonemeVoice,Pocket,Band,OrbitSpace,Rework,ramp,sine,clip}')(R);
 const {sin,cos,exp,PI,tanh,sqrt}=Math,tau=2*PI,hz=m=>440*2**((m-69)/12);
 let seed=57119,serial=0;

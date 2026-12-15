@@ -8,12 +8,21 @@ const noop=()=>{};
 function elem(tagName='DIV'){
  const classes=new Set(),attrs=new Map(),children=[];
  const ctx=new Proxy({createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop});
- return {tagName,children,selectedIndex:0,value:'',style:{setProperty:noop},clientWidth:700,clientHeight:200,
+ const find=(root,pred)=>{
+  for(const c of root.children){if(pred(c))return c;const hit=find(c,pred);if(hit)return hit}
+  return null
+ };
+ const node={tagName:tagName.toUpperCase(),className:'',children,selectedIndex:0,value:'',style:{setProperty:noop},clientWidth:700,clientHeight:200,
    selectedOptions:[{text:'Prism'}],classList:{toggle:(name,v)=>{if(v)classes.add(name);else classes.delete(name)},contains:s=>classes.has(s)},
-   querySelector:()=>elem(),querySelectorAll:()=>[],append:(...n)=>children.push(...n),getContext:()=>ctx,setAttribute:(k,v)=>attrs.set(k,String(v)),getAttribute:k=>attrs.get(k),
-   addEventListener:noop,removeEventListener:noop,focus:noop,setPointerCapture:noop,click(){this.onclick?.({detail:0})},
+   querySelector:sel=>(sel.startsWith('.')
+    ?find(node,c=>c.className.split(/\s+/).includes(sel.slice(1)))
+    :find(node,c=>c.tagName===sel.toUpperCase()))||elem(),
+   querySelectorAll:()=>[],append:(...n)=>children.push(...n),replaceChildren:(...n)=>{children.length=0;children.push(...n)},
+   getContext:()=>ctx,setAttribute:(k,v)=>attrs.set(k,String(v)),getAttribute:k=>attrs.get(k),
+   addEventListener:noop,removeEventListener:noop,focus:noop,setPointerCapture:noop,click(e={}){this.onclick?.({detail:0,...e})},
    showModal(){this.open=true},close(){this.open=false;this.onclose?.()}
- }
+ };
+ return node
 }
 const ids=Object.fromEntries([...read('MIDImancy.html').matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],elem()]));
 ids.silkPlay.textContent='▶  Play';ids.engine.textContent=dsp;ids.silkMode.value='solo';
@@ -45,7 +54,7 @@ class AudioWorkletNode{
 }
 const env={structuredClone,document:{getElementById:n=>ids[n],querySelectorAll:()=>[],createElement:tag=>elem(tag)},devicePixelRatio:1,
  URL,Blob,AudioContext,AudioWorkletNode,requestAnimationFrame:()=>1,cancelAnimationFrame:noop,addEventListener:noop,removeEventListener:noop,
- setTimeout,clearTimeout,console,location:{hash:''}};
+ setTimeout,clearTimeout,confirm:()=>true,console,location:{hash:''}};
 env.window=env;
 vm.runInNewContext(dsp,env);
 vm.runInNewContext(ui,env);
@@ -54,6 +63,10 @@ assert.equal(bank.length,23);
 assert.deepEqual(Array.from(env.midimancy.cartridges(),p=>p.id),
  ['prism','glass','bell','pulse','ember','opal','copper','cedar','mistral','tachyon']);
 assert.equal(new Set(bank.map(p=>p.id)).size,23);
+assert(ids.bay.children[9].innerHTML.includes('TT–10'));
+env.midimancy.insert('tachyon');
+assert.equal(ids.serial.textContent,'TT–10  ✦');
+env.midimancy.insert('prism');
 await api.open();
 assert(ids.silkPanel.open);
 assert.equal(ids.silkKeys.children.length,25);
@@ -76,6 +89,18 @@ for(const file of ['Golden Hour','Night Ferry','First Snow','Silk Standard','Res
  }
  ids.silkUndo.click();assert.equal(JSON.stringify(api.capture()),before)
 }
+// Pre-Acoustics v2 banks omit spring, sirocco and pewter and keep factory defaults.
+const preAcoustics=JSON.parse(read('Banks/Moon Pool.json'));
+for(const id of ['spring','sirocco','pewter']){
+ delete preAcoustics.settings[id];delete preAcoustics.layers[id]
+}
+const beforePre=JSON.stringify(api.capture());
+api.recall(preAcoustics);
+for(const id of ['spring','sirocco','pewter']){
+ assert.deepEqual(Array.from(api.read().settings[id]),bank.find(p=>p.id===id).settings);
+ assert.equal(api.read().layers[id],false)
+}
+ids.silkUndo.click();assert.equal(JSON.stringify(api.capture()),beforePre);
 // Pre-consolidation v1 carried Brook and no Resonance rows.
 const first=JSON.parse(read('Banks/First Snow.json'));
 first.selected=first.lead=first.routes[5]='brook';
@@ -192,6 +217,33 @@ assert.equal(created.at(-1).p.duration,38);
 assert(pump(created.at(-1),120)>.01);
 ids.silkPlay.click();
 ids.silkRevert.click();ids.silkDone.click();
+// Produce dialog UI smoke check: grid, regions, copy/paste, Voice solo state and playback.
+await ids.pdOpen.onclick();
+assert(ids.pd.open);
+assert.equal(ids.pdGrid.children.length,17*8);
+const muteKick=ids.pdGrid.children[17];
+assert.equal(muteKick.getAttribute('aria-pressed'),'false');
+muteKick.click();
+assert.equal(ids.pdGrid.children[17].getAttribute('aria-pressed'),'true');
+ids.pdGrid.children[17].click();
+assert.equal(ids.pdGrid.children[17].getAttribute('aria-pressed'),'false');
+ids.pdGrid.children[17*7+1].click();
+const regionSelect=ids.pdEdit.querySelector('select');
+regionSelect.value='3';regionSelect.onchange();
+assert.equal(ids.pdGrid.children[17*7+1].textContent,'#3');
+ids.pdCopy.click();
+ids.pdPages.children[1].click();
+ids.pdPaste.click();
+assert.equal(ids.pdGrid.children[17*7+1].textContent,'#3');
+ids.pdTabs.children[2].click();
+const voiceSolo=ids.pdTools.querySelector('.pdsolo');
+assert.equal(voiceSolo.getAttribute('aria-pressed'),'false');
+voiceSolo.click();await wait();
+assert.equal(voiceSolo.getAttribute('aria-pressed'),'true');
+assert(pump(created.at(-1),160)>.005);
+ids.pdPlay.click();
+assert.equal(voiceSolo.getAttribute('aria-pressed'),'false');
+ids.pdDone.click();assert(!ids.pd.open);
 const wave=Buffer.from(await api.render('halo','compare'));
 assert.equal(wave.toString('utf8',0,4),'RIFF');
 assert.equal(wave.length,44+8*48000*6);
@@ -199,4 +251,4 @@ assert.equal(wave.readUInt16LE(34),24);
 assert.equal(wave.readUInt16LE(22),2);
 assert.equal(wave.readUInt32LE(24),48000);
 assert(wave.subarray(44).some(x=>x!==0));
-console.log('Silk panel controls, sustain, worklet playback, V4 routing and WAV header passed.');
+console.log('Silk panel, Produce UI, sustain, worklet playback, V4 routing and WAV header passed.');

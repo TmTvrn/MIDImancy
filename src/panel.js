@@ -17,7 +17,7 @@ async function silkWave(options,progress,rate=48000){
   for(let j=0;j<128&&base+j<frames;j++){
    const tail=Math.min(1,(frames-base-j-1)/(.025*rate));
    for(let ch=0;ch<2;ch++){
-    const x=Math.round(8388607*out[0][ch][j]*tail);
+    const x=Math.round(8388607*Math.max(-1,Math.min(1,out[0][ch][j]))*tail);
     view.setUint8(pos++,x);view.setUint8(pos++,x>>8);view.setUint8(pos++,x>>16)
    }
   }

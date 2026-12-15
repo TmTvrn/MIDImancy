@@ -111,9 +111,11 @@ node handoff-test.mjs
 node session-test.mjs
 node museum-test.mjs
 node tests/panel.mjs
+node tests/acoustics.mjs
 node tests/flight.mjs
 node tests/controls.mjs
 node tests/tree.mjs
+node tests/balance.mjs --compare
 node tests/tuning.mjs --full
 node tests/dsp.mjs --quick
 ```

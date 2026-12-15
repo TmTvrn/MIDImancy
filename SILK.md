@@ -66,7 +66,7 @@ Run `node tests/tree.mjs Listening-Tree-V2.wav` from the repository root to rend
 
 ## Settings files
 
-Load a JSON file from Banks. Resonance is the standard second ensemble. Moon Pool pairs Nacre with Lumen over felt piano and an unlayered reed lead. Canopy puts Cedar and Orbit in the foreground. Below the Archive pairs soft strings with a low Caldera and Atlas layer. Silk Standard, First Snow, Golden Hour and Night Ferry use the original format. Old files supply the first four controls, with neutral defaults for the new controls and factory settings for the new page. Undo restores the preceding bank in one step.
+Load a JSON file from Banks. Resonance is the standard second ensemble. Moon Pool pairs Nacre with Lumen over felt piano and an unlayered reed lead. Canopy puts Cedar and Orbit in the foreground. Below the Archive pairs soft strings with a low Caldera and Atlas layer. Dub Temple, Goa Dawn, Forest Grid and Orbital Drift configure the Astral voices for psybient and Goa textures. Silk Standard, First Snow, Golden Hour and Night Ferry use the original format. Old files supply the first four controls, with neutral defaults for the new controls and factory settings for newer pages. Undo restores the preceding bank in one step.
 
 ## Development
 
@@ -86,4 +86,4 @@ node tests/dsp.mjs
 node tests/flight.mjs
 ```
 
-The panel test simulates browser controls and runs the embedded processor. The controls test exercises held notes, motor speeds and eight ensemble configurations. The tuning test estimates fundamental drift in dry, low-motion conditions. The DSP checks cover velocity, stereo output, tails, limiting, deterministic rendering and voice stealing. Use `node tests/balance.mjs --compare` with FFmpeg to check the shared phrase against −20 LUFS. Omit the flag for additional solo, lane and layer measurements. Run `node tests/resonance.mjs` or `node tests/astral.mjs` only to regenerate the four factory JSON files for that page.
+The panel test simulates browser controls and runs the embedded processor. The controls test exercises held notes, motor speeds and nine ensemble configurations (Resonance, Astral and Acoustics). The tuning test estimates fundamental drift in dry, low-motion conditions. The DSP checks cover velocity, stereo output, tails, limiting, deterministic rendering and voice stealing. Use `node tests/balance.mjs --compare` with FFmpeg to check the shared phrase against −20 LUFS. Omit the flag for additional solo, lane and layer measurements. Run `node tests/resonance.mjs` or `node tests/astral.mjs` only to regenerate the four factory JSON files for that page.

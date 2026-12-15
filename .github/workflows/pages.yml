@@ -41,6 +41,7 @@ jobs:
           node session-test.mjs
           node museum-test.mjs
           node tests/panel.mjs
+          node tests/acoustics.mjs
           node tests/flight.mjs
           node tests/pocket.mjs
           node tests/rework.mjs
@@ -48,6 +49,8 @@ jobs:
           node tests/produce.mjs
           node tests/contrast.mjs
           node tests/controls.mjs
+          node tests/tree.mjs
+          node tests/balance.mjs --compare
           node tests/tuning.mjs --full
           node tests/dsp.mjs --quick
       - name: Stage the standalone workstation

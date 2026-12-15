@@ -49,4 +49,12 @@ with tempfile.TemporaryDirectory() as tmp:
     assert (out / 'Pitch-map.svg').read_text().endswith('</svg>')
     with wave.open(str(out / 'Review.wav')) as f:
         assert f.getnframes() == 32400
-    print('Tone detection, review flags, pitch map, MIDI and comparison WAV passed.')
+    # Short note within one 20 ms frame and a note ending at the exact excerpt boundary.
+    (work / 'edge.txt').write_text('0.004 69 0.016\n0.50 69 0.60\n')
+    run('trace.py', 'test.wav', '--start', '0.2', '--length', '0.6',
+        '--notes', 'edge.txt', '--out', 'edge')
+    with (work / 'edge' / 'notes.csv').open() as f:
+        edge_rows = list(csv.DictReader(f))
+    assert [n['review'] for n in edge_rows] == ['candidate', 'candidate']
+    assert (work / 'edge' / 'Lead.mid').read_bytes().startswith(b'MThd')
+    print('Tone detection, review flags, edge notes, pitch map, MIDI and comparison WAV passed.')

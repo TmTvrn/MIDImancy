@@ -356,7 +356,7 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
 @media(max-width:700px){#pd .pdbody,#pd .pdtop{padding:9px}#pdTabs button{min-width:28%}#pd .pdbar{gap:5px}#pd button{padding:5px 7px}}
 /* Silk • local instrument browser and playable keyboard */
 #silkOpen{color:#ffe1a5;border-color:#a48a5c}
-#socket #bay:not([hidden]){overflow-y:auto;grid-template-rows:repeat(4,minmax(85px,48%));scrollbar-width:thin;scrollbar-color:#8399a8 #131822}
+#socket #bay:not([hidden]){overflow-y:auto;grid-template-rows:repeat(5,minmax(85px,48%));scrollbar-width:thin;scrollbar-color:#8399a8 #131822}
 @media(min-width:991px) and (max-width:1380px){header .levels{display:none}header>.row:last-child button{padding:5px;font-size:11px}header{padding-right:8px}.brand{min-width:160px}}
 @media(min-width:991px) and (max-width:1160px){header .project{display:none}}
 #silkPanel{
@@ -476,7 +476,6 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
 #silkPanel #silkPage{margin:12px 12px 0;height:34px;max-width:100%;font-size:13px;color:var(--honey)}
 #silkPanel #silkBank{flex:1;border:0;background:none;padding:9px 12px 13px}
 #silkPanel #silkBank button[hidden]{display:none}
-#socket #bay:not([hidden]){grid-template-rows:repeat(5,minmax(85px,48%))}
 @media(max-width:900px){
  #silkPanel .silk-pages{border:0;border-bottom:1px solid var(--panel-edge)}
  #silkPanel #silkPage{margin:10px 10px 0}
@@ -2724,13 +2723,15 @@ class Production{
  }
  update(c){
   this.config=c;
+  this.low.beat=sampleRate*60/Math.max(20,Math.min(400,c.bpm||96));
+  this.silk.bpm=c.bpm;
   this.low.configure(c.low);this.deck.configure(c.fx);this.space.configure(c.space,c.bpm);
   this.silk.configure({settings:c.settings});
   this.line=syllables(c.words);
   this.clock=new StepTimeline(c,sampleRate);
   this.cursor=0;let word=0;
   for(const e of this.clock.events){
-   if(e.row===5)e.syllable=this.line[word++%this.line.length];
+   if(e.row===5)e.syllable=this.line.length?this.line[word++%this.line.length]:null;
    if(e.frame<this.frame)this.cursor++
   }
  }
@@ -2765,7 +2766,7 @@ class Production{
   const t=this.clock,s=this.silk,low=this.low,kit=this.kit,d=this.deck,space=this.space;
   for(let i=0;i<l.length;i++){
    if(this.frame>=t.frames&&!this.ended){
-    if(this.once)this.ended=true;
+    if(this.once){this.ended=true;this.send=t.value('send',t.frames-1,.45);this.throw=0}
     else{this.frame=this.cursor=0;this.step=-1}
    }
    const f=this.frame++;
@@ -2773,7 +2774,7 @@ class Production{
    if(!this.ended&&Math.floor(f/t.stepFrames)!==this.step){
     this.step=Math.floor(f/t.stepFrames);this.port.postMessage(this.step)
    }
-   if(!(f&15)){
+   if(!this.ended&&!(f&15)){
     this.send=t.value('send',f,.45);this.throw=t.value('throw',f,0)
    }
    const bass=low.next(),voice=this.voice.next();
@@ -4000,7 +4001,7 @@ function chooseCart(index){
 }
 const cards=library.map((c,i)=>{
  const button=document.createElement('button');
- button.innerHTML=icon(c)+'<span>TT–0'+(i+1)+'</span><b>'+c.name+'</b><small>'+c.type+'</small>';
+ button.innerHTML=icon(c)+'<span>TT–'+String(i+1).padStart(2,'0')+'</span><b>'+c.name+'</b><small>'+c.type+'</small>';
  button.style.setProperty('--tint',c.tint);
  button.onclick=()=>chooseCart(i);
  button.ondblclick=()=>seat(true);
@@ -4023,7 +4024,7 @@ function seat(commit,focus=true){
  trial=null;
  const c=currentCart(),label=$('module').querySelector('.label');
  $('name').textContent=c.name;$('kind').textContent=c.label;$('kana').textContent=c.kana;
- $('serial').textContent='TT–0'+(installed+1)+'  ✦';
+ $('serial').textContent='TT–'+String(installed+1).padStart(2,'0')+'  ✦';
  const cart=$('module').querySelector('.cart');
  cart.style.filter=c.hue?'hue-rotate('+c.hue+'deg)':'';
  cart.querySelector('.pins').style.filter=c.hue?'hue-rotate('+(-c.hue)+'deg)':'';
@@ -4632,10 +4633,14 @@ function readProduction(raw,bank){
  const num=(n,a,b)=>Number.isFinite(n)&&n>=a&&n<=b?n:fail();
  const flag=v=>typeof v==='boolean'?v:fail();
  const list=(v,n,f)=>Array.isArray(v)&&v.length===n?Array.from(v,f):fail();
+ const retired=new Map([['brook','cedar'],['kinetik','caldera'],['aether','nacre'],['zephyr','mistral']]);
+ const resolve=id=>retired.get(id)??id;
  if(raw?.format!==p.format||typeof raw.words!=='string'||raw.words.length>256)fail();
+ if(raw.settings!==undefined&&(!raw.settings||typeof raw.settings!=='object'||Array.isArray(raw.settings)))fail();
  p.words=raw.words;p.bars=Math.round(num(raw.bars,1,8));p.bpm=num(raw.bpm,45,200);
- p.instruments=list(raw.instruments,2,id=>bank.some(b=>b.id===id)?id:fail());
- for(const {id,settings} of bank)p.settings[id]=list(raw.settings?.[id]??settings,8,v=>num(v,0,100));
+ p.instruments=list(raw.instruments,2,id=>{const next=resolve(id);return bank.some(b=>b.id===next)?next:fail()});
+ const prior=Object.fromEntries([...retired].map(([old,id])=>[id,old]));
+ for(const {id,settings} of bank)p.settings[id]=list(raw.settings?.[id]??raw.settings?.[prior[id]]??settings,8,v=>num(v,0,100));
  p.mute=list(raw.mute,7,flag);
  for(const [k,a,b] of [['rows',0,127],['pitch',12,108],['length',.1,32]])
   p[k]=list(raw[k],7,row=>list(row,128,v=>num(v,a,b)));
@@ -4700,7 +4705,7 @@ async function silkWave(options,progress,rate=48000){
   for(let j=0;j<128&&base+j<frames;j++){
    const tail=Math.min(1,(frames-base-j-1)/(.025*rate));
    for(let ch=0;ch<2;ch++){
-    const x=Math.round(8388607*out[0][ch][j]*tail);
+    const x=Math.round(8388607*Math.max(-1,Math.min(1,out[0][ch][j]))*tail);
     view.setUint8(pos++,x);view.setUint8(pos++,x>>8);view.setUint8(pos++,x>>16)
    }
   }
@@ -5090,10 +5095,11 @@ async function silkWave(options,progress,rate=48000){
   for(const [key,name] of options)el(input,'option',name).value=key;
   input.value=value;input.onchange=()=>fn(input.value)
  }
+ const syncSolo=()=>q('Tools').querySelector('.pdsolo')?.setAttribute('aria-pressed',String(solo));
  function halt(){
   serial++;solo=false;dispose(handle);handle=null;
   if(source){source.stop();source=null}
-  q('Play').textContent='▶ Play';tick(-1)
+  q('Play').textContent='▶ Play';tick(-1);syncSolo()
  }
  function tick(step){
   q('Clock').textContent=step<0?'— · —':String(1+(step>>4)).padStart(2,'0')+' · '+String(1+step%16).padStart(2,'0');
@@ -5102,7 +5108,7 @@ async function silkWave(options,progress,rate=48000){
  const current=()=>solo?{...p,mute:ids.map((_,i)=>i!==5)}:p;
  const sync=()=>sendTo(handle,{production:current()});
  async function play(voiceOnly=false){
-  halt();solo=voiceOnly;const token=serial;
+  halt();solo=voiceOnly;syncSolo();const token=serial;
   try{
    const worklet=await prepare();
    if(token!==serial||!desk.open)return;
@@ -5125,7 +5131,7 @@ async function silkWave(options,progress,rate=48000){
   const g=q('Grid');g.replaceChildren();el(g,'span','Mute / lane');
   for(let i=0;i<16;i++)el(g,'div',i%4?['','e','&','a'][i%4]:i/4+1,'pdtick');
   ids.forEach((name,r)=>{
-   const m=btn(g,(p.mute[r]?'× ':'● ')+name,()=>{p.mute[r]=!p.mute[r];sync();grid()});
+   const m=btn(g,(p.mute[r]?'× ':'● ')+name,()=>{p.mute[r]=!p.mute[r];sync();grid()},p.mute[r]);
    m.className='pdname'+(p.mute[r]?' mute':'');m.style.setProperty('--ink',inks[r]);m.title='Mute '+name;
    for(let i=bar*16;i<bar*16+16;i++){
     const v=p.rows[r][i],n=p.pitch[r][i];
@@ -5157,7 +5163,7 @@ async function silkWave(options,progress,rate=48000){
  function copyBar(to){
   const lanes=[...p.rows,...p.pitch,...p.length,p.timing,p.color,p.region,p.automation.send,p.automation.throw];
   if(!to){clipboard=lanes.map(a=>a.slice(bar*16,bar*16+16));q('Paste').disabled=false;info('Bar copied. Select a destination and paste.')}
-  else{lanes.forEach((a,i)=>a.splice(bar*16,16,...clipboard[i]));sync();refresh()}
+  else if(clipboard){lanes.forEach((a,i)=>a.splice(bar*16,16,...clipboard[i]));sync();refresh();info('Pasted to bar '+(bar+1)+'.')}
  }
  function refresh(){
   q('Bars').value=p.bars;q('Tempo').value=p.bpm;pages();grid();edit();tools()
@@ -5219,7 +5225,7 @@ async function silkWave(options,progress,rate=48000){
     }
     p.mute[5]=false;bar=pos=0;row=5;sync();refresh()
    });
-   btn(controls,'Voice solo',()=>{if(solo)halt();else play(true)});
+   btn(controls,'Voice solo',()=>{if(solo)halt();else play(true)},solo).className='pdsolo';
    const parsed=el(b,'p');
    const parse=()=>{
     const list=api.syllables(p.words),hits=p.rows[5].slice(0,p.bars*16).filter(Boolean).length;
@@ -5246,7 +5252,8 @@ async function silkWave(options,progress,rate=48000){
  function sampleTools(box,controls,line,sliders){
   btn(controls,'Load local audio',()=>q('Audio').click());
   if(ref){
-   number(controls,'From · s',at,0,ref.duration-.01,n=>{at=n;draw()},.001);
+   const maxAt=Math.max(0,ref.duration-.01);at=Math.min(at,maxAt);
+   number(controls,'From · s',at,0,maxAt,n=>{at=n;draw()},.001);
    const end=()=>Math.min(ref.duration,at+p.bars*240/p.bpm);
    btn(controls,'Loop reference',()=>audition(ref,at,end()));
    btn(controls,'Take slice',()=>{
@@ -5259,8 +5266,10 @@ async function silkWave(options,progress,rate=48000){
    const graph=el(box,'canvas');graph.width=1024;graph.height=88;
    function draw(){
     const ctx=graph.getContext('2d'),wave=ref.getChannelData(0);
-    const a=Math.round(at*ref.sampleRate),w=(end()-at)*ref.sampleRate/1024;
+    const a=Math.round(at*ref.sampleRate),span=end()-at;
     ctx.clearRect(0,0,1024,88);
+    if(span<=0)return;
+    const w=span*ref.sampleRate/1024;
     for(let i=0;i<1024;i++){
      let peak=0;
      for(let j=a+Math.floor(i*w);j<Math.min(wave.length,a+(i+1)*w);j++)peak=Math.max(peak,Math.abs(wave[j]));
@@ -5268,7 +5277,7 @@ async function silkWave(options,progress,rate=48000){
     }
     for(let i=0;i<p.bars*16;i++){
      ctx.fillStyle=i%16===0?'#ffc08f':i%4===0?'#ffdbbb9c':'#bbdbfb38';
-     ctx.fillRect(Math.round(i*1024*15/p.bpm/(end()-at)),0,1,88)
+     ctx.fillRect(Math.round(i*1024*15/p.bpm/span),0,1,88)
     }
    }
    draw()
@@ -5305,6 +5314,7 @@ async function silkWave(options,progress,rate=48000){
   halt();sample=prior.sample;p.slice=prior.slice;prior=null;tools();info('Restored previous slice.')
  }
  async function audition(buffer,start,end){
+  if(!(end>start))return;
   halt();const token=serial;
   try{
    await prepare();if(token!==serial)return;

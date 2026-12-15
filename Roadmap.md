@@ -2,26 +2,28 @@
 
 ## Spectrum and transcription
 
-The [Duath studies and Spectrum tool](spectrum/README.md) are the foundation. Preserve the recording, visually trace one part, flag ambiguous events and compare the reconstructed notes against the source. Next, connect review flags and source offsets to the editor, then support multiple independent parts and pitch bends.
+The [Duath studies and Spectrum tool](spectrum/README.md) are the foundation. `spectrum/trace.py` preserves the recording, plots spectral peaks, checks a hand-picked monophonic note list into `notes.csv` (with source offsets and review flags), exports `Lead.mid` and renders a side-by-side comparison WAV. Next, import those review flags and source offsets directly into the editor, then support multiple independent parts and pitch bends.
 
 ## Current prototype
 
-The standalone HTML app plays the V4 chorus and supports ten lead cartridges, track monitoring, note editing, locks, MIDI export and JSON handoff. It imports eight bars of fixed-tempo 4/4 MIDI with selectable lead and backing assignments. Version 1 sessions preserve the original, draft, approved notes, cartridge, mixer and automation. Handoff previews check revisions and show timing, pitch and automation changes. The offline suite verifies all 518 V4 notes through MIDI export and reimport. The separate [Produce workspace](PRODUCE.md) adds local audio slicing, a seven-lane sequencer, phoneme singing, kick and bass controls, inserts and stereo sends.
+The standalone HTML app plays the V4 chorus and supports ten lead cartridges, track monitoring, note editing, locks, MIDI export and JSON handoff. It imports eight bars of fixed-tempo 4/4 MIDI with selectable lead and backing assignments. Version 1 sessions preserve the original, draft, approved notes, cartridge, mixer, Silk bank and automation. Handoff previews check revisions and show timing, pitch and automation changes. The offline suite verifies all 518 V4 notes through MIDI export and reimport. The separate [Produce workspace](PRODUCE.md) adds local audio slicing with eight per-step regions, a seven-lane sequencer, phoneme singing, kick and bass phase alignment, reorderable inserts and stereo sends. Outside the browser bundle, the [Glasshouse CC0 shelf](Samples/Glasshouse/Sources.md) and editable [The Tide Library score](Scores/Tide-Library.mjs) provide verified reference audio and an offline arrangement.
 
 ## Completed in the combined workstation
 
 - [x] Keep the MIDI file picker, track assignments, eight-bar excerpt, tempo, automation pause, locks, undo and revision checks alongside the title theme and synth panel.
 - [x] Add Flight, the two-minute edit of The Thirteenth Room, with synthesized wildlife and optional Silk backing. Keep the earlier five-minute score in the source archive.
-- [x] Ship [Silk 01 through 03](SILK.md) with 20 instruments, a playable keyboard, paired layers, eight controls per instrument, twelve bank files and 24-bit WAV export.
+- [x] Ship [Silk 01 through 04](SILK.md) (Originals, Resonance, Astral and Acoustics) with 23 instruments, a playable keyboard, paired layers, eight controls per instrument, twelve bank files, retired-voice migration and 24-bit WAV export.
+- [x] Add the [Produce workspace](PRODUCE.md) with a seven-lane sequencer, kick/bass alignment, phoneme singing, stereo sample slicing with eight per-step regions, reorderable inserts, stereo sends and standalone JSON/WAV export.
+- [x] Preserve the Duath V2/V3 studies, ship the portable [Spectrum transcription tool](spectrum/README.md) and verify the [Glasshouse CC0 sample shelf](Samples/Glasshouse/Sources.md) checksums in CI.
 - [x] Save the entire bank in session v1, restore older sessions with stock backing and reject inconsistent instrument assignments before changing the open project.
-- [x] Match Resonance comparison levels within 0.2 LU of −20 LUFS. Check four new ensembles at 48 kHz over one V4 loop each. All four finish without voice stealing. Moon Pool and Below the Archive reach the 32-voice ceiling.
-- [x] Check tuning, shared rotary motion and held-note control changes offline at 44.1, 48 and 96 kHz.
+- [x] Match all 23 Silk instruments within 0.3 LU of −20 LUFS on the shared comparison phrase (verified in CI). Check the Resonance, Astral and Acoustics ensembles at 48 kHz over one V4 loop each with zero voice stealing.
+- [x] Check tuning, procedural acoustics, shared rotary motion and held-note control changes offline at 44.1, 48 and 96 kHz.
 
 ## Next three milestones
 
-1. MIDI round trip follow-up. Verify file controls, cartridge changes and playback in desktop and mobile browsers. Extend interchange to tempo maps, pedal and expressive controllers. Preserve track identities through remapping. Add a revision history with parent IDs and seeds, plus exact envelope comparisons when envelopes are editable. Keep automated writes disabled until reviewed.
-2. Sound. Check the instrument panel, file picker, headphone balance and sustained layers on phones and desktops. Profile 32-voice playback under load, especially Moon Pool. Compare the exported and live mixes, listen in mono and check quiet attacks and transitions. Bring the remaining legacy instruments and kit into the shared patch controls. Test note-specific expression on imported tracks.
-3. Optional sampling. Implement WAV zones with root, ranges, gain, loop and releases. Add a documented subset of SFZ, then SF2 via local import. Use the same UI for independently licensed sample data. Preserve external ownership. Add filtered audition, installed size, download size, RAM, source, license and uninstall per instrument. No Kontakt dependency.
+1. MIDI and Spectrum round trip. Import Spectrum `notes.csv` review flags and source offsets into the editor so transcribed notes stay distinct from proposed variations. Verify file controls, cartridge changes and playback in desktop and mobile browsers. Extend MIDI interchange to tempo maps, pedal and expressive controllers, and preserve track identities through remapping. Add a parent-linked revision history with seeds, plus exact envelope comparisons when envelopes are editable. Keep automated writes disabled until reviewed.
+2. Sound and Produce polish. Verify Silk, Produce, headphone balance and sustained layers on phones and desktops. Profile 32-voice playback under load (especially Moon Pool and Acoustics) and compare exported vs. live mixes in mono, checking quiet attacks and transitions. Bring the remaining legacy cartridges and drum kit into shared patch controls, and test note-specific expression on imported tracks.
+3. Optional multi-zone sampling. Extend Produce's single-slice sampler to multi-zone WAV instruments with root note, key/velocity ranges, gain, loop and releases. Add a documented subset of SFZ, then SF2 via local import, reusing the same UI for independently licensed sample data while preserving external ownership. Add filtered audition, installed size, download size, RAM, source, license and uninstall per instrument. No Kontakt dependency.
 
 ## Sound shelf • targets, not measured downloads
 | Pack | Target | Audition first |
