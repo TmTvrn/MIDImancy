@@ -95,6 +95,24 @@ function decoded(prefix){
  assert.throws(()=>F.decodeWav(new TextEncoder().encode('not a wave file at all')),/Not a WAV/);
  const adpcm=wav({rate:8000,bits:16,data:[ref]});new DataView(adpcm.buffer).setUint16(20,2,true);
  assert.throws(()=>F.decodeWav(adpcm),/not supported/);
+ // NaN, infinities and absurd float levels decode as silence with a warning, so they never reach the bus.
+ const floatWav=(bits,xs)=>{const w=bits/8,b=new DataView(new ArrayBuffer(44+xs.length*w)),u=new Uint8Array(b.buffer),tag=(p,s)=>{for(let i=0;i<4;i++)u[p+i]=s.charCodeAt(i)};
+  tag(0,'RIFF');b.setUint32(4,36+xs.length*w,true);tag(8,'WAVE');tag(12,'fmt ');b.setUint32(16,16,true);b.setUint16(20,3,true);b.setUint16(22,1,true);
+  b.setUint32(24,RATE,true);b.setUint32(28,RATE*w,true);b.setUint16(32,w,true);b.setUint16(34,bits,true);tag(36,'data');b.setUint32(40,xs.length*w,true);
+  xs.forEach((x,i)=>bits===32?b.setFloat32(44+4*i,x,true):b.setFloat64(44+8*i,x,true));return u};
+ for(const bits of [32,64]){
+  const xs=Array.from({length:1200},(_,i)=>.5*Math.sin(i/10)),wild=[500,600,700,800,900];
+  [NaN,Infinity,-Infinity,100,bits===64?1e300:-8].forEach((x,k)=>{xs[wild[k]]=x});
+  const w=F.decodeWav(floatWav(bits,xs));
+  assert.ok(finite(w.data[0]),`float${bits} decodes finite`);
+  for(const i of wild)assert.equal(w.data[0][i],0,`float${bits} sample ${i} is silenced`);
+  assert.ok(Math.abs(w.data[0][499]-xs[499])<1e-7&&Math.abs(w.data[0][1100]-xs[1100])<1e-7,'ordinary samples are kept');
+  assert.ok(w.warnings.some(x=>/^5 samples were not a number or over \+18 dB/.test(x)),w.warnings.join());
+  const s=new S.Sampler(4);s.load('f',[{data:w.data,sampleRate:RATE}]);s.note('f',60,100);
+  const L=new Float32Array(1300),R=new Float32Array(1300);s.render(L,R,0,1300);
+  assert.ok(finite(L,R)&&peak(L)<1,`float${bits} output stays finite`)
+ }
+ assert.deepEqual(F.decodeWav(floatWav(32,[.25,-.5])).warnings,[]);
  assert.throws(()=>F.parseSf2(Uint8Array.from([82,73,70,70,0,0,0,0,115,102,98,107])),/SF2 is not supported yet/);
  checks.wavFormats=formats
 }

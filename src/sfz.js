@@ -194,15 +194,19 @@ function decodeWav(bytes){
  const {frames,channels,bits,align,dataOffset}=info,used=Math.min(2,channels),width=bits/8;
  if(channels>2)info.warnings.push(`Only the first two of ${channels} channels are used.`);
  const data=Array.from({length:used},()=>new Float32Array(frames));
+ // Float files can hold NaN, infinities or absurd levels. Those samples become
+ // silence here so they never reach the voice, the filter state or the bus.
+ let wild=0;
  for(let c=0;c<used;c++){
   const out=data[c];let p=dataOffset+c*width;
-  if(info.format==='float'&&bits===32)for(let i=0;i<frames;i++,p+=align)out[i]=v.getFloat32(p,true);
-  else if(info.format==='float')for(let i=0;i<frames;i++,p+=align)out[i]=v.getFloat64(p,true);
+  if(info.format==='float'&&bits===32)for(let i=0;i<frames;i++,p+=align){const x=v.getFloat32(p,true);if(Math.abs(x)<8)out[i]=x;else wild++}
+  else if(info.format==='float')for(let i=0;i<frames;i++,p+=align){const x=Math.fround(v.getFloat64(p,true));if(Math.abs(x)<8)out[i]=x;else wild++}
   else if(bits===16)for(let i=0;i<frames;i++,p+=align)out[i]=v.getInt16(p,true)/32768;
   else if(bits===24)for(let i=0;i<frames;i++,p+=align)out[i]=((u8[p]|u8[p+1]<<8|u8[p+2]<<16)<<8>>8)/8388608;
   else if(bits===32)for(let i=0;i<frames;i++,p+=align)out[i]=v.getInt32(p,true)/2147483648;
   else for(let i=0;i<frames;i++,p+=align)out[i]=(u8[p]-128)/128
  }
+ if(wild)info.warnings.push(`${wild} sample${wild>1?'s were':' was'} not a number or over +18 dB and ${wild>1?'play':'plays'} as silence.`);
  return Object.assign(info,{data})
 }
 // SF2 is the next step. Recognise the file so the message is specific.
