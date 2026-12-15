@@ -104,6 +104,9 @@ class ReworkSlice{
 
 // Two fourth-order allpass cascades in z^-2 with a one-sample offset
 // form a quadrature pair for single-sideband frequency translation.
+// Feedback state below this is inaudible and would decay into subnormals,
+// which run several times slower. NaN passes through for the caller to catch.
+const reworkTiny=v=>v<1e-15&&v>-1e-15?0:v;
 const reworkAllpass=[.479400866,.876218494,.97659759,.997499256,.161758498,.733028932,.9453497,.990599157];
 class ReworkChannel{
  constructor(rate){
@@ -116,6 +119,21 @@ class ReworkChannel{
  reset(){
   this.line.fill(0);this.stages.fill(0);this.quad.fill(0);
   this.lo=this.hi=this.mid0=this.top0=this.dc=this.fb=this.memory=this.tap=this.delay=this.parity=0
+ }
+ // Once per block, never per sample. Returns false when any state is not
+ // finite. The delay line holds float32, so it is only swept while its
+ // damping filter is already silent, over the block just written.
+ flush(comb){
+  const f=reworkTiny,s=this.stages,q=this.quad;
+  let sum=(this.lo=f(this.lo))+(this.hi=f(this.hi))+(this.mid0=f(this.mid0))+(this.top0=f(this.top0))
+   +(this.dc=f(this.dc))+(this.fb=f(this.fb))+(this.memory=f(this.memory))+(this.delay=f(this.delay));
+  for(let j=0;j<6;j++)sum+=s[j]=f(s[j]);
+  for(let j=0;j<16;j++)sum+=q[j]=f(q[j]);
+  if(comb&&!this.memory){
+   const b=this.line,n=b.length;
+   for(let j=1,i=this.tap;j<=128;j++){i=i?i-1:n-1;b[i]=f(b[i])}
+  }
+  return Number.isFinite(sum)
  }
  crunch(x,d){
   this.lo+=this.low*(x-this.lo);this.hi+=this.high*(x-this.hi);
@@ -170,7 +188,15 @@ class Rework{
   this.a=new ReworkChannel(rate);this.b=new ReworkChannel(rate);
   this.main=new ReworkSlice(rate);this.tail=new ReworkSlice(rate);
   this.fx={crunch:0,phaser:0,comb:0,shift:0,order:reworkModules};
+  this.faults=0;
   this.configure(fx);this.reset()
+ }
+ // One NaN would otherwise circulate through the feedback paths forever.
+ // Clear the inserts, keep the playing slice, and count the event.
+ guard(){
+  const comb=this.comb,ok=this.a.flush(comb)&this.b.flush(comb);
+  if(ok&&Number.isFinite(this.left+this.right))return;
+  this.a.reset();this.b.reset();this.left=this.right=0;this.faults++
  }
  configure(o){
   for(const k of reworkModules){
@@ -204,6 +230,7 @@ class Rework{
   const a=this.a,b=this.b;
   if((this.tick&15)===0){
    const t=this.tick/this.rate;
+   if((this.tick&127)===0)this.guard();
    for(const k of reworkModules){
     const diff=this.fx[k]-this[k];
     this[k]=Math.abs(diff)<1e-5?this.fx[k]:this[k]+diff*(1-Math.exp(-16/(.006*this.rate)))

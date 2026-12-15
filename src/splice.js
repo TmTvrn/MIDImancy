@@ -1,8 +1,11 @@
 // Resample the featured instrument before its room send. Cue each splice
 // with a lookback and a score of [length, pitch ratio, pan, grit, accent].
 // Lengths and lookbacks are sixteenths. Negative speed reads backwards.
+// Below this a decaying filter is inaudible and about to go subnormal.
+function quiet(v){return v<1e-15&&v>-1e-15?0:v}
 class Splice {
  constructor(beat){
+  this.faults=0;
   this.unit=beat/4;
   this.history=new Float32Array(Math.ceil(beat*8));
   this.comb=new Float32Array(Math.ceil(sampleRate*.018));
@@ -20,7 +23,16 @@ class Splice {
   this.rows=shape.slices;this.source=this.tick-shape.back*this.unit;
   this.start=this.stop=this.tick;this.index=0
  }
+ // Once per block: flush near-zero filter state, and drop the splice if
+ // anything stopped being finite, since a NaN would stay in the comb.
+ flush(){
+  const c=this.color;
+  this.low=quiet(this.low);this.smooth=quiet(this.smooth);c.x=quiet(c.x);c.y=quiet(c.y);
+  if(Number.isFinite(this.low+this.smooth+this.held+c.x+c.y+this.left+this.right))return;
+  this.reset();this.faults++
+ }
  next(input){
+  if((this.tick&127)===0)this.flush();
   const t=this.tick++,buf=this.history,n=buf.length;
   buf[t%n]=input;
   this.left=this.right=this.duck=0;
@@ -64,6 +76,11 @@ class Splice {
 class Patina {
  constructor(){this.reset()}
  reset(){this.bass=this.high=this.env=this.last=0;this.dc=drive(.18)}
+ // Per block. Returns a sum that is not finite if any state is not.
+ flush(){
+  this.bass=quiet(this.bass);this.high=quiet(this.high);this.env=quiet(this.env);this.last=quiet(this.last);
+  return this.bass+this.high+this.env+this.last+this.dc
+ }
  sample(x,amount){
   this.bass+=Math.min(1,1280/sampleRate)*(x-this.bass);
   const band=x-this.bass;

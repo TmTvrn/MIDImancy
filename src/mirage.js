@@ -6,7 +6,22 @@ class Mirage {
   this.colorL=new Patina();this.colorR=new Patina();
   this.tape=[new Float32Array(Math.ceil(4*this.beat)),new Float32Array(Math.ceil(4*this.beat))];
   this.hits=Array.from({length:16},()=>({n:0,i:0,end:0,g:0,p:0,z:0,filter:new Band()}));
+  this.faults=this.block=0;
   this.reset()
+ }
+ // Once per block: flush decayed filter state. If anything is not finite,
+ // clear the returns and tapes but keep the clock so the arrangement holds.
+ flush(){
+  this.veilL=quiet(this.veilL);this.veilR=quiet(this.veilR);this.low=quiet(this.low);
+  const sum=this.colorL.flush()+this.colorR.flush()+this.veilL+this.veilR+this.low
+   +this.left+this.right+this.roomL+this.roomR+this.duck+this.target;
+  if(Number.isFinite(sum))return;
+  this.colorL.reset();this.colorR.reset();
+  this.veilL=this.veilR=this.low=this.left=this.right=this.roomL=this.roomR=0;
+  this.duck=this.target=1;
+  for(const h of this.hits)h.end=0;
+  for(const t of this.tape)t.fill(0);
+  this.faults++
  }
  reset(){
   this.splice.reset();this.colorL.reset();this.colorR.reset();
@@ -41,6 +56,7 @@ class Mirage {
   if(k===36)this.target=.36
  }
  next(){
+  if((this.block++&127)===0)this.flush();
   let l=0,r=0,sl=0,sr=0;
   this.target+=(1-this.target)*25/sampleRate;
   this.duck+=(this.target-this.duck)*750/sampleRate;
