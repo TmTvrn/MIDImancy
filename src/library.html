@@ -9,13 +9,14 @@
    <button id="libClose" aria-label="Close sample library">Close &nbsp;×</button>
   </div>
  </div>
- <p class="lib-note" id="libNote">Pick an .sfz with its WAV files, or WAV files on their own. Files stay on this device and nothing is uploaded. MIDImancy itself includes no samples.</p>
+ <p class="lib-note" id="libNote">Pick an .sfz with its WAV files, or WAV files on their own. Files stay on this device and nothing is uploaded. MIDImancy itself includes no samples. Limits: 64 MB per file, 256 MB per instrument.</p>
  <div class="lib-body">
   <div class="lib-shelf">
    <label class="lib-filter">Filter <input id="libFilter" type="search" placeholder="Name, source or license" autocomplete="off"></label>
    <ul id="libList" aria-label="Installed instruments"></ul>
    <p id="libEmpty">No instruments yet. Import files to start.</p>
    <p id="libTotals"></p>
+   <p id="libSpace"></p>
   </div>
   <div class="lib-detail" id="libDetail">
    <div class="lib-head"><small id="libFormat">LIBRARY</small><h2 id="libName">No instrument selected</h2></div>
@@ -44,5 +45,6 @@
    </div>
   </div>
  </div>
+ <p id="libAlert" role="alert" hidden></p>
  <p id="libStatus" role="status" aria-live="polite"></p>
 </dialog>
