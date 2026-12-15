@@ -28,6 +28,9 @@ const sfzOpcodes={
 const sfzFilters=['lpf_2p'];
 // SFZ 1 spellings that sfizz also accepts.
 const sfzAliases={loopmode:'loop_mode',loopstart:'loop_start',loopend:'loop_end'};
+// The longest line a #define may expand to, and the longest value that can be a number.
+const sfzLineCap=65536,sfzNumberCap=40;
+const sfzClip=x=>x.length>40?x.slice(0,40)+'…':x;
 function parseSfz(text){
  const unsupported={},warnings=[],regions=[],defines=Object.create(null);
  const report=k=>unsupported[k]=(unsupported[k]||0)+1;
@@ -41,27 +44,33 @@ function parseSfz(text){
   skipped=null;
   if(region){regions.push(sfzResolve([...levels.global,...levels.master,...levels.group,...region.ops],region.line));region=null}
  };
+ // Every pattern below runs in linear time on one line. [\s\S] rather than .
+ // because . stops at U+2028, which made the anchored patterns backtrack
+ // quadratically; \b keeps an opcode name from being retried inside a long word.
  lines.forEach((raw,index)=>{
   const line=index+1;
-  let s=raw.replace(/\/\/.*$/,'');
-  const directive=/^\s*#(\w+)\s*(.*)$/.exec(s);
+  let s=raw.replace(/\/\/[\s\S]*$/,'');
+  const directive=/^\s*#(\w+)\s*([\s\S]*)$/.exec(s);
   if(directive){
    if(directive[1]==='define'){
-    const d=/^(\$\w+)\s+(.*?)\s*$/.exec(directive[2]);
-    if(d)defines[d[1]]=d[2];else warnings.push(`Line ${line}: malformed #define.`)
-   }else{report('#'+directive[1]);warnings.push(`Line ${line}: #${directive[1]} is not supported.`)}
+    const d=/^(\$\w+)\s+([\s\S]*)$/.exec(directive[2]);
+    if(d)defines[d[1]]=d[2].trim();else warnings.push(`Line ${line}: malformed #define.`)
+   }else{report('#'+directive[1]);warnings.push(`Line ${line}: #${sfzClip(directive[1])} is not supported.`)}
    return
   }
+  // Defines may nest only as far as one line can hold, so $a$a$a… cannot grow without bound.
+  const limit=Math.max(sfzLineCap,s.length);let grown=s.length;
   s=s.replace(/\$\w+/g,name=>{
-   if(name in defines)return defines[name];
-   warnings.push(`Line ${line}: ${name} is not defined.`);return name
+   if(!(name in defines)){warnings.push(`Line ${line}: ${sfzClip(name)} is not defined.`);return name}
+   grown+=defines[name].length-name.length;return grown>limit?'':defines[name]
   });
-  const tokens=[],re=/<(\w*)>|([A-Za-z_]\w*)=/g;let m;
+  if(grown>limit){warnings.push(`Line ${line}: its #define values make it longer than ${sfzLineCap} characters. Skipped.`);return}
+  const tokens=[],re=/<(\w*)>|\b([A-Za-z_]\w*)=/g;let m;
   while((m=re.exec(s))){
    if(m[2]&&m.index>0&&!/[\s>]/.test(s[m.index-1]))continue;
    tokens.push({at:m.index,end:re.lastIndex,header:m[1],op:m[2]})
   }
-  const loose=s.replace(/<\w*>|[A-Za-z_]\w*=.*/g,'').trim();
+  const loose=s.replace(/<\w*>|\b[A-Za-z_]\w*=[\s\S]*/g,'').trim();
   if(!tokens.length&&loose)warnings.push(`Line ${line}: ignored text “${loose.slice(0,40)}”.`);
   tokens.forEach((t,i)=>{
    if(t.header!==undefined){
@@ -82,7 +91,7 @@ function parseSfz(text){
    const kind=sfzOpcodes[name];
    if(!kind||(name==='default_path')!==(scope==='control')){report(name);return}
    const v=sfzValue(kind,value);
-   if(v===undefined){warnings.push(`Line ${line}: ${name}=${value} is not a valid value.`);return}
+   if(v===undefined){warnings.push(`Line ${line}: ${name}=${sfzClip(value)} is not a valid value.`);return}
    if(name==='trigger'&&v!=='attack')report('trigger='+v);
    if(name==='fil_type'&&!sfzFilters.includes(v))report('fil_type='+v);
    if(name==='default_path'){defaultPath=v;return}
@@ -113,7 +122,8 @@ function sfzValue([kind,lo,hi],value){
   if(value==='sample')return value;
   const n=sfzNote(value);return Number.isInteger(n)&&n>=0&&n<=127?n:undefined
  }
- if(!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(value))return undefined;
+ // Checked before the pattern, which backtracks on long runs of digits.
+ if(value.length>sfzNumberCap||!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(value))return undefined;
  const n=+value;
  if(kind==='int'&&!Number.isInteger(n))return undefined;
  return n<lo||n>hi?undefined:n

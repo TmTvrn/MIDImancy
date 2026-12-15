@@ -174,6 +174,26 @@ function decoded(prefix){
  const built=F.sampleZones(rr.regions.map(x=>({...x,file:'t'})),new Map([['t',tone]])).zones;
  assert.deepEqual(built.map(z=>[z.seqLength,z.seqPosition,z.lorand,z.hirand,z.cutoff,z.resonance,z.filVeltrack]),
   [[2,1,0,1,0,0,0],[2,2,0,1,0,0,0],[1,1,0,.5,900,6,0],[1,1,.5,1,900,6,600],[1,1,0,1,0,6,0],[1,1,0,1,900,6,0]]);
+ // Crafted lines finish in linear time. Each of these took seconds when a pattern backtracked.
+ const n=80000,slow=[];let worst=0;
+ for(const [label,line] of [['long number','<region> tune='+'1'.repeat(n)+'x'],['long word','<region> '+'a'.repeat(n)],['word after <','<region> <'+'a'.repeat(n)],
+  ['define with spaces','#define $a x'+' '.repeat(n)+'x'],['directive before U+2028','#include'+' '.repeat(n)+'x '],['slashes before U+2028','/'.repeat(n)+' '],
+  ['undefined $ word','<region> sample=$'+'a'.repeat(n)],['long filter','<region> fil_type='+'a'.repeat(n)+'_'],['many long lines',('<region> '+'a'.repeat(4000)+'\n').repeat(20)],
+  ['define growth','#define $a '+'x'.repeat(1<<20)+'\n<region> sample='+'$a'.repeat(600)]]){
+  let ms=Infinity,out;
+  // The machine may be busy: the best of three runs counts.
+  for(let k=0;k<3&&ms>=100;k++){const t=performance.now();out=F.parseSfz(line);ms=Math.min(ms,performance.now()-t)}
+  worst=Math.max(worst,ms);if(ms>=100)slow.push(`${label} ${ms.toFixed(0)} ms`);
+  assert.ok(out.warnings.every(w=>w.length<200),label+': warnings quote at most 40 characters')
+ }
+ assert.deepEqual(slow,[],'80k-character lines parse in under 100 ms');
+ const grown=F.parseSfz('#define $a '+'x'.repeat(1<<20)+'\n<region> sample='+'$a'.repeat(600)+'\n<region> sample=ok.wav');
+ assert.deepEqual(grown.regions.map(x=>x.sample),['ok.wav']);assert.ok(grown.warnings.some(w=>/Line 2: its #define values make it longer than 65536 characters\. Skipped\./.test(w)));
+ const spaced=F.parseSfz('#define $v  0.5  \n#define $e\n<region> sample=a.wav ampeg_release=$v');
+ assert.equal(spaced.regions[0].ampRelease,.5);assert.ok(spaced.warnings.some(w=>/Line 2: malformed #define/.test(w)));
+ assert.equal(F.parseSfz('<region> sample=a.wav tune='+'1'.repeat(41)).regions[0].tune,0,'a number longer than 40 characters is refused');
+ assert.equal(F.parseSfz('<region> sample=a.wav x.y=1 1key=60 key=62').regions[0].root,62,'only a name after a space or > is an opcode');
+ checks.sfzLinearMs=round(worst,1);
  checks.sfzUnsupported=r.unsupported;checks.sfzRegions=r.regions.length;checks.roundRobins='seq_length, seq_position, lorand, hirand';checks.filterOpcodes='cutoff, resonance, fil_veltrack, fil_type=lpf_2p'
 }
 
