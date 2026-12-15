@@ -211,6 +211,36 @@
       50,
       0,
       50
+    ],
+    "spring": [
+      58,
+      64,
+      46,
+      53,
+      50,
+      50,
+      0,
+      50
+    ],
+    "sirocco": [
+      47,
+      71,
+      55,
+      66,
+      50,
+      50,
+      0,
+      50
+    ],
+    "pewter": [
+      57,
+      60,
+      49,
+      36,
+      50,
+      50,
+      0,
+      50
     ]
   },
   "layers": {
@@ -233,7 +263,10 @@
     "tachyon": false,
     "helix": false,
     "sitara": false,
-    "terrarium": false
+    "terrarium": false,
+    "spring": false,
+    "sirocco": false,
+    "pewter": false
   },
   "effect": true
 }
