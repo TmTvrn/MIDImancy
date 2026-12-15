@@ -107,9 +107,11 @@ for(const kind of ['desktop','phone']){
 for(const [name,bytes] of Object.entries(fx)){
  const s=await open('desktop');
  try{
-  await s.page.evaluate(([n,b])=>window.midimancy.qa.scenario('import',{name:n,base64:b,replace:true}),[name,b64(bytes)]);
+  // Read the dialog's status and keep/drop summary before Replace clears them.
+  await s.page.evaluate(([n,b])=>window.midimancy.qa.scenario('import',{name:n,base64:b}),[name,b64(bytes)]);
   const status=await s.page.evaluate(()=>document.getElementById('fileStatus').textContent);
   const keepDrop=await s.page.evaluate(()=>document.getElementById('unsupported')?.textContent.trim()||'');
+  await s.page.evaluate(()=>{const b=document.getElementById('loadClip');if(!b.disabled)b.click()});
   const state=await s.page.evaluate(()=>window.midimancy.qa.telemetry());
   const imported=state.clip.imported;
   let diff=null,exported=null;
