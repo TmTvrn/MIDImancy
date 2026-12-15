@@ -1023,7 +1023,8 @@ function parseMidi(bytes){
    time+=delta();
    let status=byte();
    if(status<128){if(!running)throw Error('Invalid running status.');pos--;status=running}
-   running=status<240?status:0;
+   // Meta and SysEx events leave running status in place, as tolerant readers do.
+   if(status<240)running=status;
    if(status===255){
     const type=byte(),len=delta(),start=take(len),data=bytes.subarray(start,start+len);
     if(type===3){if(!title)title=new TextDecoder().decode(data.subarray(0,80)).trim()}

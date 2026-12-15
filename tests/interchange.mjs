@@ -376,7 +376,13 @@ try{
   }
   // Exactly 64 bytes is still a marker.
   assert.deepEqual(plain(ctx.parseMidi(marked('flag: check @'+'1'.repeat(6)+'.'+'5'.repeat(44))).lanes[0].events[0][4]),{reason:'check',sourceSeconds:+('1'.repeat(6)+'.'+'5'.repeat(44))});
-  say('Long text events that start like a review flag are counted as text.')
+  // Running status survives a meta or SysEx event between channel messages. A track cannot open with it.
+  const track=body=>{const b=[...body,0,255,47,0];return Uint8Array.from([77,84,104,100,0,0,0,6,0,0,0,1,1,224,77,84,114,107,0,0,0,b.length,...b])};
+  const song=ctx.parseMidi(track([0,0x90,60,90,0,0xff,1,1,65,96,60,0,0,62,90,0,0xf0,1,0xf7,96,62,0]));
+  assert.deepEqual(plain(song.lanes[0].events),[[0,96,60,90],[96,192,62,90]]);
+  assert.deepEqual(plain(song.dropped),{text:1,SysEx:1});
+  assert.throws(()=>ctx.parseMidi(track([0,0xff,1,1,65,0,60,90])),/Invalid running status/);
+  say('Long text events that start like a review flag are counted as text. Running status survives meta and SysEx events.')
  }
 
  // 11. Flags on a lead chord. trace.py writes every marker at a tick before its note-ons; each note takes its own.
