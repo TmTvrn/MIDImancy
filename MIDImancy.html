@@ -5605,7 +5605,7 @@ if(typeof location!=='undefined'&&/[?&]qa=1\b/.test(location.search))(()=>{
    // centred on it touches no other target. Visually hidden inputs behind
    // a larger control are not pointer targets and are skipped.
    const small=[],clipped=[],unnamed=[],targets=[];
-   for(const el of scope.querySelectorAll('button,input:not([type=hidden]),select,textarea,a[href],summary,[role=button],[role=slider]')){
+   for(const el of scope.querySelectorAll('button,input:not([type=hidden]),select,textarea,a[href],summary,[role=button],[role=slider],#grid .event')){
     if(!visible(el))continue;
     const r=el.getBoundingClientRect(),s=getComputedStyle(el);
     const label=el.getAttribute('aria-label')||el.labels?.[0]?.textContent?.trim()||el.textContent?.trim()||el.title||el.getAttribute('aria-labelledby');
@@ -5614,11 +5614,13 @@ if(typeof location!=='undefined'&&/[?&]qa=1\b/.test(location.search))(()=>{
     targets.push([el,r])
    }
    const touches=(cx,cy,r)=>{const x=Math.max(r.left,Math.min(cx,r.right)),y=Math.max(r.top,Math.min(cy,r.bottom));return (x-cx)**2+(y-cy)**2<144};
+   // Undersized targets also fail when their 24 px circles overlap each other.
    let spaced=0;
-   for(const [el,r] of targets){
-    if(r.width>=24&&r.height>=24)continue;
-    const cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2;
-    if(targets.some(([o,q])=>o!==el&&!o.contains(el)&&!el.contains(o)&&touches(cx,cy,q))){small.push(name(el)+' '+Math.round(r.width)+'×'+Math.round(r.height))}else spaced++
+   const under=targets.filter(([,r])=>r.width<24||r.height<24).map(([el,r])=>[el,r,(r.left+r.right)/2,(r.top+r.bottom)/2]);
+   for(const [el,r,cx,cy] of under){
+    const hit=targets.some(([o,q])=>o!==el&&!o.contains(el)&&!el.contains(o)&&touches(cx,cy,q))||
+     under.some(([o,,ox,oy])=>o!==el&&(ox-cx)**2+(oy-cy)**2<576);
+    if(hit)small.push(name(el)+' '+Math.round(r.width)+'×'+Math.round(r.height));else spaced++
    }
    for(const el of scope.querySelectorAll('*')){
     if(!visible(el)||![...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))continue;
