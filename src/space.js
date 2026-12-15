@@ -41,6 +41,12 @@ class SilkSpace{
   const lp=this.lp;for(let n=0;n<8;n++)lp[n]=tiny(lp[n]);
   this.ensemble.low=tiny(this.ensemble.low)
  }
+ // A method of its own, called with the integer tick, so its numbers stay unboxed.
+ drift(i){
+  const t=i/sampleRate,sw=sine(t*.17),sw2=sine(t*.11+.31);
+  this.dubFL.tune(920+680*(.5+.5*sw),2.15);
+  this.dubFR.tune(1120+760*(.5+.5*sw2),2.15)
+ }
  next(){
   const s=this.input,l=s[0],r=s[1],u=s[2],v=s[3],du=s[4],dv=s[5];
   const at=this.heads,i=this.tick++,a=at[0],b=at[1];
@@ -48,11 +54,7 @@ class SilkSpace{
   this.eR+=.37*(this.echoR[b]-this.eR);
   this.echoL[a]=v+.39*this.eR;this.echoR[b]=u+.34*this.eL;
   // Resonant dub delay with slow stereo filter drift for Ott/Shpongle trails.
-  if((i&63)===0){
-   const t=i/sampleRate,sw=sine(t*.17),sw2=sine(t*.11+.31);
-   this.dubFL.tune(920+680*(.5+.5*sw),2.15);
-   this.dubFR.tune(1120+760*(.5+.5*sw2),2.15)
-  }
+  if((i&63)===0)this.drift(i);
   const da=at[2],db=at[3];
   const dlRaw=this.dubL[da],drRaw=this.dubR[db];
   const dlF=this.dubFL.sample(dlRaw),drF=this.dubFR.sample(drRaw);
