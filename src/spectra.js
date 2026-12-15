@@ -19,14 +19,18 @@ const silkTables=(()=>{
   data[1024]=data[0];return data
  }))
 })();
-function silkRead(tab,phase){
- const i=phase*1024,k=i|0;
- return tab[k]+(i-k)*(tab[k+1]-tab[k])
-}
+// The four colors for each harmonic limit, interleaved with their slopes:
+// point k of color j at 8k+2j, its slope to point k+1 at 8k+2j+1.
+const silkColors=[0,1,2,3,4].map(i=>{
+ const t=new Float64Array(8*1024);
+ for(let j=0;j<4;j++){const x=silkTables[j][i];for(let k=0;k<1024;k++){t[8*k+2*j]=x[k];t[8*k+2*j+1]=x[k+1]-x[k]}}
+ return t
+});
+// The voice holds its colors for the note. One read position serves all four.
 function silkVector(v,p){
- const u=v.vectorX,y=v.vectorY,i=v.harmonic;
- const a=silkRead(silkTables[0][i],p),b=silkRead(silkTables[1][i],p);
- const c=silkRead(silkTables[2][i],p),d=silkRead(silkTables[3][i],p);
+ const u=v.vectorX,y=v.vectorY,i=p*1024,k=i|0,f=i-k,T=v.colors,j=8*k;
+ const a=T[j]+f*T[j+1],b=T[j+2]+f*T[j+3];
+ const c=T[j+4]+f*T[j+5],d=T[j+6]+f*T[j+7];
  return (1-y)*(a+u*(b-a))+y*(c+u*(d-c))
 }
 // A fractional-delay string. During the first circuit, a velocity-dependent
@@ -34,7 +38,9 @@ function silkVector(v,p){
 // through a lossy bridge filter. One-sample filter delay is subtracted explicitly.
 class SilkString{
  constructor(){
-  this.line=new Float32Array(Math.ceil(sampleRate/16)+8)
+  this.line=new Float32Array(Math.ceil(sampleRate/16)+8);
+  this.length=this.n=this.frac=this.position=this.x1=this.x2=this.last=this.out=0;
+  this.pick=this.pickHeight=this.pickSlope=this.decay=this.smoothing=0
  }
  pluck(v,nearBridge=false){
   this.length=sampleRate/v.hz;
@@ -47,6 +53,7 @@ class SilkString{
   this.smoothing=.235-.178*v.brightness;
   this.line.fill(0,0,this.n+1)
  }
+ // The result is left in this.out: a returned number would be boxed.
  sample(v){
   const j=this.position,buf=this.line;
   let x;
@@ -71,7 +78,7 @@ class SilkString{
   this.last=buf[j];
   if(j===this.n-1)buf[this.n]=this.last;
   buf[j]=x;this.position=j+1===this.n?0:j+1;
-  return x
+  this.out=x
  }
 }
 const chimeRatio=[1,2.006,2.756,4.017,5.419,8.96];

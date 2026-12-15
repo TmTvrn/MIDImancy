@@ -6,22 +6,58 @@ const laneTrim={spring:.65,sirocco:.52,pewter:.51,nacre:0.457,moire:0.55,cedar:0
 // Keys and plucks need different gains when installed in the lead socket.
 const leadTrim={opal:1.03,cedar:1.17};
 // The seven workstation lanes and the keyboard use one shared voice pool.
-// Retiring notes get a separate fade slot so that a hard steal does not click.
+// A stolen note moves to a fade slot of its own so that the steal does not
+// click. There are as many fade slots as voices: a full chord can be stolen.
+let silkWarm=false;
 class SilkRack{
  constructor(options,bpm){
   this.duration=options.duration;this.bpm=bpm||105;this.stage=options.mirage?new Mirage(this.bpm):null;
   this.solo=!!options.silkSolo;this.concert=!!options.concert;this.enabled=!this.concert;
   this.fx=new SilkSpace(this.bpm);this.cabinet=new SilkCabinet();
   this.voices=Array.from({length:32},()=>new SilkVoice());
-  this.retiring=Array.from({length:8},()=>new SilkVoice());
+  this.retiring=Array.from({length:32},()=>new SilkVoice());
   this.routes=Array(6).fill(-1);
   this.slots=silkBank.map(v=>v.settings.map(x=>x*.01));
   this.index=Object.fromEntries(silkBank.map((v,i)=>[v.id,i]));
-  this.layers={};this.effect=true;this.tone=-1;
-  this.configure(options.silk??{});this.reset()
+  this.layers={};this.effect=true;this.tone=-1;this.gains=new Float64Array(16);
+  this.configure(options.silk??{});this.reset();
+  if(!silkWarm){this.warm();this.reset()}
+ }
+ // Play every patch for a moment before the first block, once per engine.
+ // The first real notes then find optimized code and call sites that have
+ // already seen every patch, instead of compiling inside the audio budget.
+ // Controls and mixes arrive as integers and become fractional as they
+ // glide, so both kinds are played. Some notes are keyed, layered and shaped.
+ warm(){
+  silkWarm=true;
+  const ps=[[50,75,70,80,65,55],[50.5,75.5,70.5,80.5,65.5,55.5]];
+  const mixes=[Array(9).fill(1),[1,1,1,1,1,1,1,1,1],Array(9).fill(.95),[.95,.95,.95,.95,.95,.95,.95,.95,.95]];
+  const shape={vib:.6,pressure:.4,bend:-30.5,glide:.04,throw:.3},solo=this.solo;
+  // A number field that turns fractional changes the layout of every voice
+  // and discards the code compiled for it. Rare paths, such as a legato glide,
+  // would do that mid-performance, so make every fractional field a double
+  // first, then bring each pooled voice and its filters to the final layout.
+  const first=this.voices[0],ints=['age','part','note','dropIndex','shStep','seed'];
+  for(const k of Object.keys(first))if(typeof first[k]==='number'&&!ints.includes(k)){const x=first[k];first[k]=.5;first[k]=x}
+  const wet=this.wet;this.wet=.5;this.wet=wet;
+  for(let round=0;round<2;round++)for(const id of [this.index.sitara,this.index.cedar])
+   for(let k=0;k<64;k++){
+    const v=k<32?this.voices[k]:this.retiring[k-32];
+    v.begin([0,0,60,80,0,null],silkBank[id],this.slots[id],1.5,1,0,null);v.next(ps[1],0,false);v.dead=true
+   }
+  this.solo=false;
+  for(let pass=0;pass<2;pass++){
+   for(let id=0;id<silkBank.length;id++)
+    this.spawn([0,0,48+id+7*pass,70+20*pass,id%6,pass?shape:null],2400.5,pass?id:null,id,.5,0,pass>0,pass?this.slots[id]:null);
+   for(let i=0;i<3600;i++)this.render(ps[i&1],mixes[i&3])
+  }
+  // Let every voice finish, as at the end of a phrase.
+  this.message({panic:true});
+  for(let i=0;i<1600;i++)this.render(ps[i&1],mixes[i&3]);
+  this.solo=solo
  }
  reset(){
-  this.count=this.left=this.right=this.tick=this.serial=this.steals=this.lastLive=0;
+  this.count=this.left=this.right=this.tick=this.serial=this.steals=this.lastLive=this.fading=this.faults=0;
   this.stopAt=0;this.hpL=this.hpR=this.sideLow=this.sideLow2=0;this.lowCut=1-Math.exp(-TAU*155/sampleRate);this.dcCut=1-Math.exp(-TAU*14/sampleRate);this.wet=this.effect?1:0;
   this.stage?.reset();this.fx.reset();this.cabinet.reset();
   for(const v of this.voices)v.dead=true;
@@ -30,7 +66,11 @@ class SilkRack{
  configure(c){
   if(typeof c.enabled==='boolean')this.enabled=c.enabled;
   if(c.layers)this.layers=c.layers;
-  if(typeof c.effect==='boolean')this.effect=c.effect;
+  if(typeof c.effect==='boolean'){
+   // The space stops while its return is silent, so it restarts empty.
+   if(c.effect&&!this.effect&&!this.wet)this.fx.reset();
+   this.effect=c.effect
+  }
   if(Array.isArray(c.routes))for(let i=0;i<6;i++){
    const id=c.routes[i];this.routes[i]=Object.hasOwn(this.index,id)?this.index[id]:-1
   }
@@ -86,9 +126,15 @@ class SilkRack{
    }
   }
   if(!free){
+   // Take a fade slot that is already silent, or else the quietest one.
    const retiring=this.retiring;
-   let i=0;for(let j=1;j<retiring.length;j++)
-    if(retiring[j].dead||retiring[j].energy<retiring[i].energy)i=j;
+   let i=0,quiet=Infinity;
+   for(let j=0;j<retiring.length;j++){
+    const r=retiring[j];
+    if(r.dead){i=j;break}
+    if(r.energy<quiet){quiet=r.energy;i=j}
+   }
+   if(retiring[i].dead)this.fading++;
    const temp=retiring[i];retiring[i]=this.voices[chosen];this.voices[chosen]=temp;
    retiring[i].off(.006);this.steals++
   }
@@ -115,19 +161,39 @@ class SilkRack{
    for(const v of this.voices)if(!v.dead&&(m.panic||v.key===m.off))v.off(m.panic?.02:null)
   }
  }
+ // Every 128 samples: flush subnormal filter state, which is slow on most
+ // CPUs, and recover from a non-finite value before it latches in feedback.
+ guard(){
+  let bad=!Number.isFinite(this.left)||!Number.isFinite(this.right);
+  for(let k=0;k<64;k++){
+   const v=k<32?this.voices[k]:this.retiring[k-32];
+   if(!v.dead&&!(Number.isFinite(v.left)&&Number.isFinite(v.right))){
+    v.dead=true;bad=true;if(k<32)this.count--;else this.fading--
+   }
+  }
+  if(bad){
+   this.faults++;this.fx.reset();this.left=this.right=0;
+   this.hpL=this.hpR=this.sideLow=this.sideLow2=0
+  }
+  this.fx.flush();this.wet=tiny(this.wet);
+  this.hpL=tiny(this.hpL);this.hpR=tiny(this.hpR);this.sideLow=tiny(this.sideLow);this.sideLow2=tiny(this.sideLow2)
+ }
  render(p,mix){
   const now=this.tick++;
   if(!this.stage&&now>this.stopAt&&this.count===0){this.left=this.right=0;return}
+  if((now&127)===0)this.guard();
   let l=0,r=0,sl=0,sr=0,el=0,er=0,dl=0,dr=0,focusL=0,focusR=0;
-  const solo=this.solo,voices=this.voices;
-  for(let k=0;k<40;k++){
+  const solo=this.solo,voices=this.voices,gains=this.gains;
+  // Lane gains once per sample rather than once per voice.
+  if(!solo)for(let k=0,n=Math.min(16,mix.length);k<n;k++)gains[k]=mix[k]*(k===0?p[1]/75:k===2?p[2]/70:k===3?p[3]/80:1);
+  for(let k=0,n=this.fading?64:32;k<n;k++){
    const v=k<32?voices[k]:this.retiring[k-32];
    if(v.dead)continue;
-   if(v.patch.id==='orbit')this.cabinet.step(now,v.slot[1]);
+   if(v.organ)this.cabinet.step(now,v.slot[1]);
    v.next(p,now,solo);
-   if(v.dead&&k<32)this.count--;
+   if(v.dead){if(k<32)this.count--;else this.fading--}
    const lane=v.part;
-   const f=solo?1:mix[lane]*(lane===0?p[1]/75:lane===2?p[2]/70:lane===3?p[3]/80:1);
+   const f=solo?1:gains[lane];
    const a=v.left*f*(1-v.pan),b=v.right*f*(1+v.pan);
    l+=a;r+=b;sl+=a*v.fx;sr+=b*v.fx;el+=a*v.echo;er+=b*v.echo;
    if(this.stage&&(v.patch.home===0||v.patch.home===5||v.patch.family==='Acid')){
@@ -143,9 +209,14 @@ class SilkRack{
    l*=stage.duck;r*=stage.duck;
    sl+=stage.roomL;sr+=stage.roomR
   }
-  this.fx.next(sl,sr,el*send,er*send,dl*send,dr*send);
-  this.wet+=.002*((this.effect?1:0)-this.wet);
-  l+=this.fx.left*this.wet;r+=this.fx.right*this.wet;
+  // With the effect off and its return faded out, the space is skipped.
+  if(this.effect||this.wet){
+   const fx=this.fx,s=fx.input;
+   s[0]=sl;s[1]=sr;s[2]=el*send;s[3]=er*send;s[4]=dl*send;s[5]=dr*send;
+   fx.next();
+   this.wet+=.002*((this.effect?1:0)-this.wet);
+   l+=fx.left*this.wet;r+=fx.right*this.wet
+  }
   if(stage){
    const fade=clip((this.duration-now/stage.beat)/2);
    stage.perspective(l+stage.left,r+stage.right,this.wet);
