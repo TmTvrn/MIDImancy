@@ -206,4 +206,33 @@ await check('only SFZ, WAV and SF2 files are read; the rest are skipped by name'
  r=await w.lib.import([lazy('kit.sfz',40,new TextEncoder().encode('<region> sample=kick.flac key=36')),lazy('kick.flac',3e8)]);
  assert.equal(r.instruments.length,0);assert.match(r.errors[0],/kick\.flac is not a WAV file/);plain(w.alert())
 });
+await check('an uninstall racing a load or a list never leaves its PCM loaded',async()=>{
+ // The list refresh, the uninstall and the load interleave at every tick offset. A refresh
+ // that read the list before the uninstall used to put a fresh copy back, and a load then kept its PCM.
+ const ticks=async k=>{for(let j=0;j<k;j++)await new Promise(r=>setTimeout(r,0))};
+ let runs=0;
+ for(const last of ['select','audition','message'])for(let k1=0;k1<4;k1++)for(let k2=0;k2<4;k2++){
+  const w=world();await w.lib.open();
+  const [a]=(await w.lib.import(good(),{source:'test',license:'generated'})).instruments;
+  const [b]=(await w.lib.import(good('Flute'),{source:'test',license:'generated'})).instruments;
+  await w.lib.select(a.id);
+  const ps=[w.lib.open()];await ticks(k1);ps.push(w.lib.uninstall(b.id));await ticks(k2);
+  ps.push(w.lib[last](b.id).then(()=>'kept',e=>e.message));
+  const [,,how]=await Promise.all(ps);await ticks(4);runs++;
+  assert.deepEqual(w.lib.list().map(m=>m.id),[a.id],`${last} ${k1} ${k2}`);
+  assert.notEqual(w.lib.read().loaded,b.id,`${last} ${k1} ${k2}: the uninstalled instrument stays in memory`);
+  assert(how==='kept'||/was uninstalled|No such instrument/.test(how),how)
+ }
+ // A refresh while a load is in flight is not an uninstall: the load still lands.
+ // An identity check used to report “Flute was uninstalled.” here.
+ for(let k=0;k<5;k++){
+  const w=world();await w.lib.open();
+  const [a]=(await w.lib.import(good(),{source:'test',license:'generated'})).instruments;
+  const [b]=(await w.lib.import(good('Flute'),{source:'test',license:'generated'})).instruments;
+  await w.lib.select(a.id);
+  const listing=w.lib.open();await ticks(k);await Promise.all([listing,w.lib.select(b.id)]);
+  assert.equal(w.alert(),'',`refresh then load after ${k} ticks`);assert.equal(w.lib.read().loaded,b.id)
+ }
+ assert.equal(runs,48)
+});
 console.log(`library: ${cases} failure scenarios passed`);
