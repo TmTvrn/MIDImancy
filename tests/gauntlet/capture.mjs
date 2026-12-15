@@ -51,12 +51,14 @@ const server=http.createServer((q,r)=>{
 await new Promise(r=>server.listen(port,'127.0.0.1',r));
 const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
 const viewports={desktop:{viewport:{width:1440,height:900}},phone:{viewport:{width:375,height:812},isMobile:true,hasTouch:true}};
+const pages=[];
 const axePath=process.env.AXE_CORE&&fs.existsSync(process.env.AXE_CORE)?process.env.AXE_CORE:null;
 async function open(kind='desktop',extra={}){
  const context=await browser.newContext({...viewports[kind],deviceScaleFactor:1,acceptDownloads:true,...extra});
  const page=await context.newPage(),consoleErrors=[],pageErrors=[];
  page.on('console',m=>{if(m.type()==='error')consoleErrors.push(m.text())});
  page.on('pageerror',e=>pageErrors.push(String(e.message||e)));
+ pages.push({url:'',consoleErrors,pageErrors,page});
  await page.goto(`http://127.0.0.1:${port}/MIDImancy.html?qa=1`);
  await page.waitForFunction(()=>window.midimancy?.qa?.version===1,null,{timeout:15000});
  return {page,context,consoleErrors,pageErrors}
@@ -107,6 +109,7 @@ for(const [name,bytes] of Object.entries(fx)){
  try{
   await s.page.evaluate(([n,b])=>window.midimancy.qa.scenario('import',{name:n,base64:b,replace:true}),[name,b64(bytes)]);
   const status=await s.page.evaluate(()=>document.getElementById('fileStatus').textContent);
+  const keepDrop=await s.page.evaluate(()=>document.getElementById('unsupported')?.textContent.trim()||'');
   const state=await s.page.evaluate(()=>window.midimancy.qa.telemetry());
   const imported=state.clip.imported;
   let diff=null,exported=null;
@@ -119,7 +122,7 @@ for(const [name,bytes] of Object.entries(fx)){
    const rev=await s.page.evaluate(()=>{const before=window.midimancy.revision();window.midimancy.restoreSession(JSON.parse(JSON.stringify(window.midimancy.session())));return [before,window.midimancy.revision()]});
    diff.revisionStable=rev[0]===rev[1]
   }
-  T.interchange[name]={imported,status,clip:state.clip,bpm:state.bpm,diff,errors:[...s.consoleErrors,...s.pageErrors]};
+  T.interchange[name]={imported,status,keepDrop,clip:state.clip,bpm:state.bpm,diff,errors:[...s.consoleErrors,...s.pageErrors]};
   log('interchange',name,imported?`notes ${diff.notes.exact}/${diff.notes.in}`:'rejected: '+status)
  }finally{await s.context.close()}
 }
@@ -143,8 +146,10 @@ for(const [name,bytes] of Object.entries(fx)){
    const lead2=await s.page.evaluate(()=>window.midimancy.read().lead);
    T.transcription.editorNotes=lead2.length;
    T.transcription.flagFields=Object.keys(lead2[0]||{});
-   T.implemented.reviewFlagsInEditor=lead2.some(n=>'flag' in n||'flagged' in n||'uncertain' in n||'review' in n);
-   T.implemented.sourceOffsetsInEditor=lead2.some(n=>'sourceSeconds' in n||'source' in n||'offset' in n);
+   const expected=(T.transcription.notesCsv||[]).filter(l=>/,(check|no peak),/.test(l)).length;
+   T.transcription.flaggedInEditor=lead2.filter(n=>n.flag).length;T.transcription.flaggedInSource=expected;
+   T.implemented.reviewFlagsInEditor=expected>0&&T.transcription.flaggedInEditor===expected;
+   T.implemented.sourceOffsetsInEditor=lead2.length>0&&lead2.every(n=>Number.isFinite(n.sourceSeconds));
   }finally{await s.context.close()}
  }
 }
@@ -176,6 +181,9 @@ function spectrogram(file,png,title){sh('ffmpeg',['-hide_banner','-loglevel','er
   const loop=await s.page.evaluate(()=>32*60/window.midimancy.qa.telemetry().bpm);
   T.audio.loopSeconds=+loop.toFixed(4);
   T.audio.nullTest=await q('compare',{seconds:loop});
+  await q('loadBank',bankFile('Moon Pool'));
+  T.audio.nullTestMoonPool=await q('compare',{seconds:loop});
+  await s.page.reload();await s.page.waitForFunction(()=>window.midimancy?.qa?.version===1);
   log('null test',JSON.stringify(T.audio.nullTest));
   const renders={};
   async function capture(label,bank){
@@ -214,6 +222,17 @@ function spectrogram(file,png,title){sh('ffmpeg',['-hide_banner','-loglevel','er
  }finally{await s.context.close()}
 }
 
+// 7a. Null test on an imported clip with a tempo map, and the review probe.
+{
+ const s=await open('desktop');
+ try{
+  await s.page.evaluate(b=>window.midimancy.qa.scenario('import',{name:'tempo-map.mid',base64:b,replace:true}),b64(fx['tempo-map.mid']));
+  T.audio.nullTestTempoMap=await s.page.evaluate(()=>window.midimancy.qa.compare({}));
+  log('null test tempo-map',JSON.stringify(T.audio.nullTestTempoMap))
+ }finally{await s.context.close()}
+ const r=await open('desktop');
+ try{T.reviewProbe=await r.page.evaluate(()=>window.midimancy.qa.probe());log('probe',JSON.stringify(T.reviewProbe))}finally{await r.context.close()}
+}
 // 7b. Per-instrument audition renders through the Silk panel's WAV export:
 // the 'compare' phrase is the −20 LUFS matched comparison, 'touch' is a rising
 // velocity sweep and 'solo' ends on a release tail.
@@ -268,6 +287,18 @@ for(const [key,args] of [['load',['tests/load.mjs','--json']],['interchange',['t
  log('check',key,'exit',r.status)
 }
 
+// 7d. The sampler test's acceptance renders, with spectrograms.
+{
+ const src=path.join(root,'renders/sampler'),dst=path.join(out,'listening','sampler');
+ if(fs.existsSync(src)){
+  fs.mkdirSync(dst,{recursive:true});T.samplerRenders=[];
+  for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.wav'))){
+   fs.copyFileSync(path.join(src,f),path.join(dst,f));
+   spectrogram(path.join(dst,f),path.join(out,'audio','sampler-'+f.replace('.wav','.png')),'sampler '+f.replace('.wav',''));
+   T.samplerRenders.push({file:'listening/sampler/'+f,...loudness(path.join(dst,f))})
+  }
+ }
+}
 // 8. Listening packet at −20 LUFS. Gain only, no dynamics processing.
 {
  const L=path.join(out,'listening'),A=T.audio.renders,pairs=[];
@@ -295,13 +326,14 @@ for(const [key,args] of [['load',['tests/load.mjs','--json']],['interchange',['t
   Object.assign(T.implemented,await s.page.evaluate(()=>({
    sampler:!!window.midimancy.sampler,
    revisionHistory:typeof window.midimancy.history==='function',
-   unsupportedEventReport:!!document.querySelector('#importOptions [data-unsupported], #unsupported')
-  })))
+  })));
+  T.implemented.unsupportedEventReport=Object.values(T.interchange).some(x=>/Keeps|Drops/.test(x.keepDrop||''))
  }finally{await s.context.close()}
 }
 if(!T.implemented.sampler)T.scenarios['05_sampler.missing']={implemented:false,note:'No sampler or library view in this build; nothing to capture.'};
-T.errors={console:Object.values(T.scenarios).reduce((n,s)=>n+(s.consoleErrors?.length||0),0)+(T.audio.errors?.length||0),
- page:Object.values(T.scenarios).reduce((n,s)=>n+(s.pageErrors?.length||0),0)};
+// Every page the capture opened counts, including interchange, audio and probes.
+T.errors={console:pages.reduce((n,x)=>n+x.consoleErrors.length,0),page:pages.reduce((n,x)=>n+x.pageErrors.length,0),pages:pages.length,
+ examples:pages.flatMap(x=>[...x.consoleErrors,...x.pageErrors]).slice(0,10)};
 T.finished=new Date().toISOString();
 fs.writeFileSync(path.join(out,'telemetry.json'),JSON.stringify(T,null,1));
 await browser.close();server.close();

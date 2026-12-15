@@ -162,6 +162,31 @@ if(typeof location!=='undefined'&&/[?&]qa=1\b/.test(location.search))(()=>{
     overlaps:overlaps.length,overlapExamples:overlaps.slice(0,12),
     unnamedControls:unnamed.length,unnamedExamples:unnamed.slice(0,12)}
   },
+  // Exercise the review rules through the real controls: an approval lock,
+  // a stale reply, a locked-note reply, a valid reply and undo.
+  async probe(){
+   const api=window.midimancy,r={},lead=api.read().lead.filter(n=>!n.locked);
+   const reply=(revision,edits)=>{$('ai').click();$('assist').querySelector('details').open=true;$('reply').value=JSON.stringify({revision,edits});$('reply').oninput();$('inspect').click();return $('receipt').textContent};
+   const [a,b]=lead;
+   chosen=a.id;renderReview();$('approve').click();
+   r.lockApplied=api.read().lead.find(n=>n.id===a.id).locked;
+   r.lockedProposeChanged=api.propose([{id:a.id,ticks:a.ticks,pitch:a.pitch+1}]).length;
+   r.lockedReplyMessage=reply(api.revision(),[{id:a.id,ticks:a.ticks,pitch:a.pitch+1}]);
+   r.lockedReplyAcceptEnabled=!$('accept').disabled;
+   r.staleReplyMessage=reply('0000000000000000',[{id:b.id,ticks:b.ticks,pitch:b.pitch+1}]);
+   r.staleReplyAcceptEnabled=!$('accept').disabled;
+   const before=api.revision();
+   r.validReplyMessage=reply(before,[{id:b.id,ticks:b.ticks,pitch:b.pitch+1}]);
+   $('accept').click();
+   const applied=api.revision();r.validReplyApplied=applied!==before;r.acceptReceipt=$('receipt').textContent;
+   document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+   $('undo').click();
+   r.undoRestoresRevision=api.revision()===before;
+   const saved=JSON.parse(JSON.stringify(api.session()));api.restoreSession(saved);
+   r.sessionReloadKeepsRevision=api.revision()===before;
+   r.lockSurvivesReload=api.read().lead.find(n=>n.id===a.id).locked;
+   await settle();return r
+  },
   restoreState(){location.reload()}
  };
  const scenes={

@@ -38,7 +38,7 @@ sub('<style>/* src/studio.css */','<style>'+src('studio.css'))
 sub('</style><main>',src('desk.css')+src('panel.css')+src('library.css')+'</style><main>')
 sub('</script></html>',src('sequence.js')+src('panel.js').replace('// Production desk',src('desk.js')).replace('// Preset handlers',src('presets.js'))+'\n</script></html>')
 # The local sample library. Instruments are imported by the user and stored in IndexedDB.
-sub('</script></html>',src('sfz.js')+src('library.js')+'\n</script></html>')
+sub('</script></html>',src('sfz.js')+src('sf2.js')+src('library.js')+'\n</script></html>')
 sub('<small>Sample shelf · Empty · 0 MB</small>','<small id="shelfSize">Sample shelf · Empty · 0 MB</small>')
 # The Gauntlet QA bridge stays inert unless the page URL contains ?qa=1.
 sub('</script></html>',src('qa.js')+'\n</script></html>')

@@ -1969,8 +1969,11 @@ class SilkSpace{
 // Resample the featured instrument before its room send. Cue each splice
 // with a lookback and a score of [length, pitch ratio, pan, grit, accent].
 // Lengths and lookbacks are sixteenths. Negative speed reads backwards.
+// Below this a decaying filter is inaudible and about to go subnormal.
+function quiet(v){return v<1e-15&&v>-1e-15?0:v}
 class Splice {
  constructor(beat){
+  this.faults=0;
   this.unit=beat/4;
   this.history=new Float32Array(Math.ceil(beat*8));
   this.comb=new Float32Array(Math.ceil(sampleRate*.018));
@@ -1988,7 +1991,16 @@ class Splice {
   this.rows=shape.slices;this.source=this.tick-shape.back*this.unit;
   this.start=this.stop=this.tick;this.index=0
  }
+ // Once per block: flush near-zero filter state, and drop the splice if
+ // anything stopped being finite, since a NaN would stay in the comb.
+ flush(){
+  const c=this.color;
+  this.low=quiet(this.low);this.smooth=quiet(this.smooth);c.x=quiet(c.x);c.y=quiet(c.y);
+  if(Number.isFinite(this.low+this.smooth+this.held+c.x+c.y+this.left+this.right))return;
+  this.reset();this.faults++
+ }
  next(input){
+  if((this.tick&127)===0)this.flush();
   const t=this.tick++,buf=this.history,n=buf.length;
   buf[t%n]=input;
   this.left=this.right=this.duck=0;
@@ -2032,6 +2044,11 @@ class Splice {
 class Patina {
  constructor(){this.reset()}
  reset(){this.bass=this.high=this.env=this.last=0;this.dc=drive(.18)}
+ // Per block. Returns a sum that is not finite if any state is not.
+ flush(){
+  this.bass=quiet(this.bass);this.high=quiet(this.high);this.env=quiet(this.env);this.last=quiet(this.last);
+  return this.bass+this.high+this.env+this.last+this.dc
+ }
  sample(x,amount){
   this.bass+=Math.min(1,1280/sampleRate)*(x-this.bass);
   const band=x-this.bass;
@@ -2054,7 +2071,22 @@ class Mirage {
   this.colorL=new Patina();this.colorR=new Patina();
   this.tape=[new Float32Array(Math.ceil(4*this.beat)),new Float32Array(Math.ceil(4*this.beat))];
   this.hits=Array.from({length:16},()=>({n:0,i:0,end:0,g:0,p:0,z:0,filter:new Band()}));
+  this.faults=this.block=0;
   this.reset()
+ }
+ // Once per block: flush decayed filter state. If anything is not finite,
+ // clear the returns and tapes but keep the clock so the arrangement holds.
+ flush(){
+  this.veilL=quiet(this.veilL);this.veilR=quiet(this.veilR);this.low=quiet(this.low);
+  const sum=this.colorL.flush()+this.colorR.flush()+this.veilL+this.veilR+this.low
+   +this.left+this.right+this.roomL+this.roomR+this.duck+this.target;
+  if(Number.isFinite(sum))return;
+  this.colorL.reset();this.colorR.reset();
+  this.veilL=this.veilR=this.low=this.left=this.right=this.roomL=this.roomR=0;
+  this.duck=this.target=1;
+  for(const h of this.hits)h.end=0;
+  for(const t of this.tape)t.fill(0);
+  this.faults++
  }
  reset(){
   this.splice.reset();this.colorL.reset();this.colorR.reset();
@@ -2089,6 +2121,7 @@ class Mirage {
   if(k===36)this.target=.36
  }
  next(){
+  if((this.block++&127)===0)this.flush();
   let l=0,r=0,sl=0,sr=0;
   this.target+=(1-this.target)*25/sampleRate;
   this.duck+=(this.target-this.duck)*750/sampleRate;
@@ -3011,6 +3044,9 @@ class ReworkSlice{
 
 // Two fourth-order allpass cascades in z^-2 with a one-sample offset
 // form a quadrature pair for single-sideband frequency translation.
+// Feedback state below this is inaudible and would decay into subnormals,
+// which run several times slower. NaN passes through for the caller to catch.
+const reworkTiny=v=>v<1e-15&&v>-1e-15?0:v;
 const reworkAllpass=[.479400866,.876218494,.97659759,.997499256,.161758498,.733028932,.9453497,.990599157];
 class ReworkChannel{
  constructor(rate){
@@ -3023,6 +3059,21 @@ class ReworkChannel{
  reset(){
   this.line.fill(0);this.stages.fill(0);this.quad.fill(0);
   this.lo=this.hi=this.mid0=this.top0=this.dc=this.fb=this.memory=this.tap=this.delay=this.parity=0
+ }
+ // Once per block, never per sample. Returns false when any state is not
+ // finite. The delay line holds float32, so it is only swept while its
+ // damping filter is already silent, over the block just written.
+ flush(comb){
+  const f=reworkTiny,s=this.stages,q=this.quad;
+  let sum=(this.lo=f(this.lo))+(this.hi=f(this.hi))+(this.mid0=f(this.mid0))+(this.top0=f(this.top0))
+   +(this.dc=f(this.dc))+(this.fb=f(this.fb))+(this.memory=f(this.memory))+(this.delay=f(this.delay));
+  for(let j=0;j<6;j++)sum+=s[j]=f(s[j]);
+  for(let j=0;j<16;j++)sum+=q[j]=f(q[j]);
+  if(comb&&!this.memory){
+   const b=this.line,n=b.length;
+   for(let j=1,i=this.tap;j<=128;j++){i=i?i-1:n-1;b[i]=f(b[i])}
+  }
+  return Number.isFinite(sum)
  }
  crunch(x,d){
   this.lo+=this.low*(x-this.lo);this.hi+=this.high*(x-this.hi);
@@ -3077,7 +3128,15 @@ class Rework{
   this.a=new ReworkChannel(rate);this.b=new ReworkChannel(rate);
   this.main=new ReworkSlice(rate);this.tail=new ReworkSlice(rate);
   this.fx={crunch:0,phaser:0,comb:0,shift:0,order:reworkModules};
+  this.faults=0;
   this.configure(fx);this.reset()
+ }
+ // One NaN would otherwise circulate through the feedback paths forever.
+ // Clear the inserts, keep the playing slice, and count the event.
+ guard(){
+  const comb=this.comb,ok=this.a.flush(comb)&this.b.flush(comb);
+  if(ok&&Number.isFinite(this.left+this.right))return;
+  this.a.reset();this.b.reset();this.left=this.right=0;this.faults++
  }
  configure(o){
   for(const k of reworkModules){
@@ -3111,6 +3170,7 @@ class Rework{
   const a=this.a,b=this.b;
   if((this.tick&15)===0){
    const t=this.tick/this.rate;
+   if((this.tick&127)===0)this.guard();
    for(const k of reworkModules){
     const diff=this.fx[k]-this[k];
     this[k]=Math.abs(diff)<1e-5?this.fx[k]:this[k]+diff*(1-Math.exp(-16/(.006*this.rate)))
@@ -6697,6 +6757,197 @@ function sampleZones(regions,decoded){
  }
  return {zones,warnings}
 }
+// SoundFont 2 import for the local sample library. Runs on the main thread.
+// One preset becomes one instrument; zones have the shape sampleZones() gives.
+// Every generator or modulator that is not applied is counted, never dropped quietly.
+const sf2GenNames=['startAddrsOffset','endAddrsOffset','startloopAddrsOffset','endloopAddrsOffset','startAddrsCoarseOffset',
+ 'modLfoToPitch','vibLfoToPitch','modEnvToPitch','initialFilterFc','initialFilterQ','modLfoToFilterFc','modEnvToFilterFc',
+ 'endAddrsCoarseOffset','modLfoToVolume','unused1','chorusEffectsSend','reverbEffectsSend','pan','unused2','unused3','unused4',
+ 'delayModLFO','freqModLFO','delayVibLFO','freqVibLFO','delayModEnv','attackModEnv','holdModEnv','decayModEnv','sustainModEnv',
+ 'releaseModEnv','keynumToModEnvHold','keynumToModEnvDecay','delayVolEnv','attackVolEnv','holdVolEnv','decayVolEnv','sustainVolEnv',
+ 'releaseVolEnv','keynumToVolEnvHold','keynumToVolEnvDecay','instrument','reserved1','keyRange','velRange',
+ 'startloopAddrsCoarseOffset','keynum','velocity','initialAttenuation','reserved2','endloopAddrsCoarseOffset','coarseTune',
+ 'fineTune','sampleID','sampleModes','reserved3','scaleTuning','exclusiveClass','overridingRootKey'];
+// Generators applied at instrument level, and the subset that a preset may add to.
+const sf2Applied=new Set([0,1,2,3,4,12,17,34,35,36,37,38,43,44,45,48,50,51,52,53,54,56,58]);
+const sf2Additive=new Set([17,34,35,36,37,38,48,51,52,56]);
+// Spec defaults where they are not zero.
+const sf2Defaults={34:-12000,35:-12000,36:-12000,38:-12000,56:100,58:-1};
+// Timecents to seconds. −12000 is the spec's "instant" (about 1 ms), played as 0.
+const sf2Seconds=tc=>tc<=-12000?0:Math.min(100,2**(Math.min(8000,tc)/1200));
+function parseSf2(bytes){
+ const u8=ArrayBuffer.isView(bytes)?new Uint8Array(bytes.buffer,bytes.byteOffset,bytes.byteLength):new Uint8Array(bytes||[]);
+ const v=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+ const tag=p=>String.fromCharCode(u8[p],u8[p+1],u8[p+2],u8[p+3]);
+ if(u8.length<12||tag(0)!=='RIFF'||tag(8)!=='sfbk')throw Error('Not an SF2 file.');
+ const bad=what=>{throw Error('The SF2 file is damaged: '+what+'.')};
+ // Each step moves at least 8 bytes forward, so a hostile size cannot stall the walk.
+ const walk=(p,end,name,each)=>{
+  while(p+8<=end){
+   const id=tag(p),size=v.getUint32(p+4,true),body=p+8;
+   if(body+size>end)bad(`the ${id.trim()||'?'} chunk in ${name} runs past the end`);
+   each(id,body,size);p=body+size+(size&1)
+  }
+ };
+ const chunks={},warnings=[];
+ walk(12,Math.min(u8.length,8+v.getUint32(4,true)),'the file',(id,body,size)=>{
+  if(id!=='LIST'||size<4)return;
+  const list=tag(body);
+  if(list==='INFO'||list==='sdta'||list==='pdta')walk(body+4,body+size,list,(sub,at,n)=>{chunks[sub]??={at,n}})
+ });
+ const need=(id,rec)=>{
+  const c=chunks[id];
+  if(!c)throw Error(`The SF2 file has no ${id} chunk.`);
+  if(rec&&(c.n%rec||c.n<rec))bad(`the ${id} chunk has ${c.n} bytes, not a multiple of ${rec}`);
+  return {at:c.at,count:rec?c.n/rec:c.n}
+ };
+ const text=(p,n)=>{let s='';for(let i=0;i<n&&u8[p+i];i++)s+=String.fromCharCode(u8[p+i]);return s.trim()};
+ const smpl=need('smpl'),frames=smpl.count>>1;
+ const phdr=need('phdr',38),pbag=need('pbag',4),pgen=need('pgen',4),inst=need('inst',22),ibag=need('ibag',4),igen=need('igen',4),shdr=need('shdr',46);
+ const pmod=chunks.pmod?need('pmod',10):null,imod=chunks.imod?need('imod',10):null;
+ let sm24=chunks.sm24||null;
+ if(sm24&&sm24.n<frames){warnings.push('The sm24 chunk is too short and was ignored. Samples play at 16 bits.');sm24=null}
+ const name=chunks.INAM?text(chunks.INAM.at,chunks.INAM.n):'';
+ // Bag b of a header table covers generators [gen(b), gen(b+1)). Indices must rise.
+ const span=(table,rec,off,i,limit,what)=>{
+  const a=v.getUint16(table.at+rec*i+off,true),b=v.getUint16(table.at+rec*(i+1)+off,true);
+  if(a>b||b>limit)bad(what+' indices are out of order');
+  return [a,b]
+ };
+ const zoneOf=(bag,gens,mods,b,tally)=>{
+  const [g0,g1]=span(bag,4,0,b,gens.count-1,'generator'),z=new Map();
+  for(let g=g0;g<g1;g++){
+   const op=v.getUint16(gens.at+4*g,true);
+   z.set(op,v.getUint16(gens.at+4*g+2,true));
+   tally.push(op)
+  }
+  if(mods){const [m0,m1]=span(bag,4,2,b,mods.count-1,'modulator');tally.mods+=m1-m0}
+  return z
+ };
+ // Zones of one header: a first zone without the terminal generator is the global zone.
+ const zonesOf=(head,rec,i,bag,gens,mods,terminal,tally)=>{
+  const [b0,b1]=span(head,rec,rec===38?24:20,i,bag.count-1,'bag'),out=[];let global=new Map();
+  for(let b=b0;b<b1;b++){
+   const z=zoneOf(bag,gens,mods,b,tally);
+   if(z.has(terminal))out.push(new Map([...global,...z]));
+   else if(b===b0)global=z
+  }
+  return out
+ };
+ const signed=x=>x<<16>>16;
+ const cache=new Map();
+ const audio=(a,b)=>{
+  const k=a+':'+b;let d=cache.get(k);
+  if(!d){
+   d=new Float32Array(b-a);const p=smpl.at+2*a;
+   if(sm24)for(let i=0;i<d.length;i++)d[i]=(v.getInt16(p+2*i,true)*256+u8[sm24.at+a+i])/8388608;
+   else for(let i=0;i<d.length;i++)d[i]=v.getInt16(p+2*i,true)/32768;
+   cache.set(k,d)
+  }
+  return d
+ };
+ const header=s=>{
+  const p=shdr.at+46*s;
+  return {name:text(p,20),start:v.getUint32(p+20,true),end:v.getUint32(p+24,true),loopStart:v.getUint32(p+28,true),loopEnd:v.getUint32(p+32,true),
+   rate:v.getUint32(p+36,true),pitch:u8[p+40],fine:v.getInt8(p+41),link:v.getUint16(p+42,true),type:v.getUint16(p+44,true)}
+ };
+ const instruments=new Map();
+ const instrument=i=>{
+  if(!instruments.has(i)){const tally=Object.assign([],{mods:0});instruments.set(i,{name:text(inst.at+22*i,20),zones:zonesOf(inst,22,i,ibag,igen,imod,53,tally),tally})}
+  return instruments.get(i)
+ };
+ const presets=[],total={};
+ for(let p=0;p<phdr.count-1;p++){
+  const at=phdr.at+38*p,unsupported={},notes=[],tally=Object.assign([],{mods:0});
+  const report=(k,n=1)=>{if(n){unsupported[k]=(unsupported[k]||0)+n;total[k]=(total[k]||0)+n}};
+  const preset={name:text(at,20)||'Preset '+p,program:v.getUint16(at+20,true),bank:v.getUint16(at+22,true),zones:[],unsupported,warnings:notes};
+  const used=new Set(),rom=new Set();
+  for(const pz of zonesOf(phdr,38,p,pbag,pgen,pmod,41,tally)){
+   const n=pz.get(41);
+   if(n>=inst.count-1){notes.push(`${preset.name}: a zone names instrument ${n}, which does not exist.`);continue}
+   const ins=instrument(n),made=[];used.add(ins);
+   for(const iz of ins.zones){
+    const range=op=>{const a=iz.get(op)??0x7f00,b=pz.get(op)??0x7f00;return [Math.max(a&255,b&255),Math.min(a>>8,b>>8)]};
+    const [lokey,hikey]=range(43),[lovel,hivel]=range(44);
+    if(lokey>hikey||lovel>hivel)continue;
+    const id=iz.get(53);
+    if(id>=shdr.count-1){notes.push(`${ins.name}: a zone names sample ${id}, which does not exist.`);continue}
+    const h=header(id);
+    if(h.type&0x8000){rom.add(h.name);continue}
+    // Instrument value or spec default, plus the preset's relative offset.
+    const val=op=>signed(iz.get(op)??sf2Defaults[op]??0)+(sf2Additive.has(op)?signed(pz.get(op)??0):0);
+    const a=h.start+val(0)+32768*val(4),b=Math.min(h.end+val(1)+32768*val(12),frames);
+    if(!(a>=0&&b-a>1)){notes.push(`${h.name}: the sample lies outside the audio data and was skipped.`);continue}
+    const ls=h.loopStart+val(2)+32768*val(45)-a,le=h.loopEnd+val(3)+32768*val(50)-a,mode=val(54)&3;
+    // SF2 marks the frame after the loop; the sampler's loop end is the last frame inside it.
+    const looped=(mode===1||mode===3)&&ls>=0&&le-1>ls&&le<=b-a;
+    if((mode===1||mode===3)&&!looped)notes.push(`${h.name}: the loop points are not usable. The zone plays without a loop.`);
+    const rootKey=val(58),sus=Math.min(1000,Math.max(0,val(37)));
+    if(!h.rate)notes.push(`${h.name}: no sample rate. Using 44100 Hz.`);
+    made.push({name:h.name,lokey,hikey,lovel,hivel,root:rootKey>=0&&rootKey<=127?rootKey:h.pitch<=127?h.pitch:60,
+     tune:100*val(51)+val(52)+h.fine,gain:-Math.max(0,val(48))/10,pan:Math.min(100,Math.max(-100,val(17)/5)),
+     offset:0,end:undefined,loopMode:looped?mode===1?'loop_continuous':'loop_sustain':'no_loop',
+     loopStart:looped?ls:undefined,loopEnd:looped?le-1:undefined,
+     ampAttack:sf2Seconds(val(34)),ampHold:sf2Seconds(val(35)),ampDecay:sf2Seconds(val(36)),
+     // Sustain is centibels of attenuation; the sampler wants percent of full level.
+     ampSustain:100*10**(-sus/200),ampRelease:Math.max(.001,sf2Seconds(val(38))),
+     ampVeltrack:100,pitchKeytrack:Math.min(1200,Math.max(0,val(56))),
+     sampleRate:h.rate||44100,channels:1,data:[audio(a,b)],sf2:{id,link:h.link,type:h.type&15}})
+   }
+   // A left zone and the right zone its sample links to, over the same keys, become one stereo zone.
+   for(const z of made){
+    if(z.sf2.type!==4||z.dead)continue;
+    const r=made.find(q=>!q.dead&&q!==z&&q.sf2.type===2&&q.sf2.id===z.sf2.link&&q.lokey===z.lokey&&q.hikey===z.hikey&&q.lovel===z.lovel&&q.hivel===z.hivel);
+    if(!r)continue;
+    const len=Math.min(z.data[0].length,r.data[0].length);
+    z.data=[z.data[0].length===len?z.data[0]:z.data[0].subarray(0,len),r.data[0].length===len?r.data[0]:r.data[0].subarray(0,len)];
+    z.channels=2;z.pan=(z.pan+r.pan)/2;r.dead=true;
+    if(z.loopEnd>=len){z.loopMode='no_loop';z.loopStart=z.loopEnd=undefined}
+   }
+   for(const z of made)if(!z.dead){delete z.sf2;preset.zones.push(z)}
+  }
+  for(const op of tally)if(!sf2Additive.has(op)&&op!==41&&op!==43&&op!==44)report(sf2GenNames[op]||'generator '+op);
+  report('modulator',tally.mods);
+  for(const ins of used){
+   for(const op of ins.tally)if(!sf2Applied.has(op))report(sf2GenNames[op]||'generator '+op);
+   report('modulator',ins.tally.mods)
+  }
+  if(rom.size)notes.push(`${preset.name}: ${rom.size} ROM sample${rom.size>1?'s are':' is'} not in the file and cannot play.`);
+  if(!preset.zones.length)notes.push(`${preset.name}: no playable zones.`);
+  presets.push(preset)
+ }
+ if(!presets.length)throw Error('The SF2 file has no presets.');
+ presets.sort((a,b)=>a.bank-b.bank||a.program-b.program);
+ return {name,presets,unsupported:total,warnings:[...warnings,...presets.flatMap(p=>p.warnings)]}
+}
+// Library plans, one per playable preset, in the shape planSampleImport() returns.
+// Regions are the zones without audio; sf2Decode() finds the audio again by preset and index.
+function sf2Plan(file,key=String(file.path||file.name).toLowerCase()){
+ const parsed=parseSf2(file.bytes),size=file.size??file.bytes.length;
+ const instruments=parsed.presets.filter(p=>p.zones.length).map(p=>({name:p.name,format:'sf2',
+  regions:p.zones.map(({data,...z},zone)=>({...z,line:0,sample:z.name,file:key,sf2:{bank:p.bank,program:p.program,name:p.name,zone}})),
+  files:[{path:key,name:file.name,size,bytes:file.bytes}],unsupported:p.unsupported,warnings:p.warnings.slice(),downloadBytes:size}));
+ return {name:parsed.name,instruments,warnings:parsed.warnings}
+}
+// Same result shape as the library's decodeAll(): zones, warnings and a map of decoded files.
+function sf2Decode(regions,files){
+ const zones=[],warnings=[],decoded=new Map(),parsed=new Map();
+ for(const r of regions){
+  const f=files.find(x=>x.path===r.file);
+  if(!f){warnings.push(`${r.sample}: ${r.file} is missing.`);continue}
+  if(!parsed.has(r.file)){
+   try{parsed.set(r.file,parseSf2(f.bytes))}catch(e){parsed.set(r.file,null);warnings.push((f.name||f.path)+': '+e.message)}
+  }
+  const sf=parsed.get(r.file),s=r.sf2;
+  const z=sf?.presets.find(p=>p.bank===s.bank&&p.program===s.program&&p.name===s.name)?.zones[s.zone];
+  if(!z){if(sf)warnings.push(`${r.sample} could not be decoded.`);continue}
+  // The stored region wins, so edits made to it after import survive a reload.
+  zones.push({...r,data:z.data,channels:z.data.length,sampleRate:z.sampleRate});
+  const seen=decoded.get(r.file)||decoded.set(r.file,{data:[]}).get(r.file);
+  for(const d of z.data)if(!seen.data.includes(d))seen.data.push(d)
+ }
+ return {zones,warnings,decoded}
+}
 // Sample library. Imported instruments stay in this browser's IndexedDB
 // (database midimancy-samples). Nothing is uploaded and the app ships no
 // samples. Each instrument needs a source and license before it plays, and
@@ -7293,6 +7544,31 @@ if(typeof location!=='undefined'&&/[?&]qa=1\b/.test(location.search))(()=>{
     clippedText:clipped.length,clippedExamples:clipped.slice(0,12),
     overlaps:overlaps.length,overlapExamples:overlaps.slice(0,12),
     unnamedControls:unnamed.length,unnamedExamples:unnamed.slice(0,12)}
+  },
+  // Exercise the review rules through the real controls: an approval lock,
+  // a stale reply, a locked-note reply, a valid reply and undo.
+  async probe(){
+   const api=window.midimancy,r={},lead=api.read().lead.filter(n=>!n.locked);
+   const reply=(revision,edits)=>{$('ai').click();$('assist').querySelector('details').open=true;$('reply').value=JSON.stringify({revision,edits});$('reply').oninput();$('inspect').click();return $('receipt').textContent};
+   const [a,b]=lead;
+   chosen=a.id;renderReview();$('approve').click();
+   r.lockApplied=api.read().lead.find(n=>n.id===a.id).locked;
+   r.lockedProposeChanged=api.propose([{id:a.id,ticks:a.ticks,pitch:a.pitch+1}]).length;
+   r.lockedReplyMessage=reply(api.revision(),[{id:a.id,ticks:a.ticks,pitch:a.pitch+1}]);
+   r.lockedReplyAcceptEnabled=!$('accept').disabled;
+   r.staleReplyMessage=reply('0000000000000000',[{id:b.id,ticks:b.ticks,pitch:b.pitch+1}]);
+   r.staleReplyAcceptEnabled=!$('accept').disabled;
+   const before=api.revision();
+   r.validReplyMessage=reply(before,[{id:b.id,ticks:b.ticks,pitch:b.pitch+1}]);
+   $('accept').click();
+   const applied=api.revision();r.validReplyApplied=applied!==before;r.acceptReceipt=$('receipt').textContent;
+   document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+   $('undo').click();
+   r.undoRestoresRevision=api.revision()===before;
+   const saved=JSON.parse(JSON.stringify(api.session()));api.restoreSession(saved);
+   r.sessionReloadKeepsRevision=api.revision()===before;
+   r.lockSurvivesReload=api.read().lead.find(n=>n.id===a.id).locked;
+   await settle();return r
   },
   restoreState(){location.reload()}
  };
