@@ -106,7 +106,7 @@ async function silkWave(options,progress,rate=48000){
  function octave(n){
   oct=Math.min(6,Math.max(1,n));$('silkOctave').textContent='C'+oct+'–C'+(oct+2);
   $('silkDown').disabled=oct===1;$('silkUp').disabled=oct===6;
-  keys.forEach((el,i)=>{el.setAttribute('aria-label',nameOf((oct+1)*12+i));el.title=nameOf((oct+1)*12+i)});
+  keys.forEach((el,i)=>{const name=nameOf((oct+1)*12+i)+(letters[i]?' ('+letters[i].toUpperCase()+')':'');el.setAttribute('aria-label',name);el.title=name});
   mark()
  }
  function refresh(){
@@ -133,7 +133,19 @@ async function silkWave(options,progress,rate=48000){
   if(panel.open)scopePaint()
  }
  function broadcast(){
+  moved.clear();cancelAnimationFrame(frame);frame=0;
   const m={silk:silkState()};send(m);sendTo(live,m);sendTo(player,m);
+  if(preview)sendTo(preview,m);
+  handoff()
+ }
+ // A fader drag fires input events faster than the display refreshes. Coalesce them into
+ // one message per animation frame that carries only the moved sounds' rows. The change
+ // event flushes at once, so every audio node receives the final value.
+ const moved=new Set();let frame=0;
+ function flush(){
+  cancelAnimationFrame(frame);frame=0;if(!moved.size)return;
+  const settings={};for(const id of moved)settings[id]=silkControls[id].slice();moved.clear();
+  const m={silk:{settings}};send(m);sendTo(live,m);sendTo(player,m);
   if(preview)sendTo(preview,m);
   handoff()
  }
@@ -281,6 +293,10 @@ async function silkWave(options,progress,rate=48000){
  function allOff(){
   pressed.clear();sustained.clear();sendTo(live,{panic:true});mark()
  }
+ let roving=0;
+ function rove(j,move=true){
+  if(keys[roving])keys[roving].tabIndex=-1;roving=j;keys[j].tabIndex=0;if(move)keys[j].focus()
+ }
  function toggleHold(){
   hold=!hold;
   if(!hold){for(const n of sustained)sendTo(live,{off:n.key});sustained.clear();mark()}
@@ -297,20 +313,31 @@ async function silkWave(options,progress,rate=48000){
    el.innerHTML='<svg aria-hidden="true" viewBox="0 0 39 39" fill="none" stroke="currentColor">'+lines+'</svg><b>'+p.name+'</b><span>'+p.family+'</span>';
    el.style.setProperty('--tint',p.ink);el.onclick=()=>patch(id);$('silkBank').append(el);tabs.push(el)
   });
+  // --x places a black key on the 15-key keyboard, --xr within its octave row on phones.
   let w=0;
   for(let i=0;i<25;i++){
-   const el=document.createElement('button');
-   if(!white.includes(i%12)){el.className='black';el.style.left=(100*w/15-2.1)+'%'}else w++;
+   const el=document.createElement('button'),upper=i>11;
+   if(!white.includes(i%12)){el.className='black';el.style.setProperty('--x',w);el.style.setProperty('--xr',w-(upper?7:0))}else w++;
+   el.style.setProperty('--row',+upper);
    el.textContent=(letters[i]||'').toUpperCase();
+   if(letters[i])el.setAttribute('aria-keyshortcuts',letters[i].toUpperCase());
+   el.tabIndex=i===roving?0:-1;el.onfocus=()=>rove(i,false);
    el.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();el.setPointerCapture(e.pointerId);keyDown(i,'p'+e.pointerId)};
    el.onlostpointercapture=el.onpointercancel=el.onpointerup=e=>keyUp('p'+e.pointerId);
    el.onclick=e=>{if(e.detail===0){const q='a'+keySerial;keyDown(i,q);setTimeout(()=>keyUp(q),470)}};
    $('silkKeys').append(el);keys.push(el)
   }
+  // One Tab stop for the keyboard. Arrows move between keys, Enter or Space plays.
+  $('silkKeys').onkeydown=e=>{
+   const j={ArrowLeft:roving-1,ArrowRight:roving+1,Home:0,End:24}[e.key];
+   if(j===undefined||e.altKey||e.ctrlKey||e.metaKey)return;
+   e.preventDefault();rove(Math.max(0,Math.min(24,j)))
+  };
   for(let i=0;i<8;i++){
    const x=$('sf'+i);
    x.onpointerdown=remember;x.onkeydown=e=>{if(!e.repeat)remember()};
-   x.oninput=()=>{silkControls[active.id][i]=+x.value;$('sv'+i).textContent=x.value;broadcast()}
+   x.oninput=()=>{silkControls[active.id][i]=+x.value;$('sv'+i).textContent=x.value;moved.add(active.id);frame||=requestAnimationFrame(flush)};
+   x.onchange=flush
   }
  }
  const keyIndex=e=>letters.indexOf(e.key.toLowerCase());
@@ -331,7 +358,7 @@ async function silkWave(options,progress,rate=48000){
  };
  $('silkDone').onclick=()=>panel.close();
  panel.onclose=()=>{
-  generation++;renderId++;exporting=false;$('silkExport').textContent='WAV ↓';
+  flush();generation++;renderId++;exporting=false;$('silkExport').textContent='WAV ↓';
   stop();allOff();hold=false;dispose(live);live=null;
   cancelAnimationFrame(screen);window.removeEventListener('blur',onBlur);
   const c=context;context=ready=scope=null;

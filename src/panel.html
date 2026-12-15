@@ -13,14 +13,14 @@
     <span id="silkMeter">READY</span>
    </div>
    <div class="silk-faders" id="silkFaders">
-    <label>Brightness <output id="sv0"></output><input id="sf0" type="range" min="0" max="100" aria-label="Brightness"></label>
-    <label>Motion <output id="sv1"></output><input id="sf1" type="range" min="0" max="100" aria-label="Motion"></label>
-    <label>Release <output id="sv2"></output><input id="sf2" type="range" min="0" max="100" aria-label="Release"></label>
-    <label>Space <output id="sv3"></output><input id="sf3" type="range" min="0" max="100" aria-label="Space"></label>
-    <label title="Shorter or longer onset for new notes">Attack <output id="sv4"></output><input id="sf4" type="range" min="0" max="100" aria-label="Attack"></label>
-    <label title="How strongly velocity shapes the level of new notes">Dynamics <output id="sv5"></output><input id="sf5" type="range" min="0" max="100" aria-label="Dynamics"></label>
-    <label title="Blend in soft saturation">Drive <output id="sv6"></output><input id="sf6" type="range" min="0" max="100" aria-label="Drive"></label>
-    <label title="Turn on the partner sound to adjust its level">Layer level <output id="sv7"></output><input id="sf7" type="range" min="0" max="100" aria-label="Layer level"></label>
+    <label>Brightness <span class="silk-value" id="sv0" aria-hidden="true"></span><input id="sf0" type="range" min="0" max="100" aria-label="Brightness"></label>
+    <label>Motion <span class="silk-value" id="sv1" aria-hidden="true"></span><input id="sf1" type="range" min="0" max="100" aria-label="Motion"></label>
+    <label>Release <span class="silk-value" id="sv2" aria-hidden="true"></span><input id="sf2" type="range" min="0" max="100" aria-label="Release"></label>
+    <label>Space <span class="silk-value" id="sv3" aria-hidden="true"></span><input id="sf3" type="range" min="0" max="100" aria-label="Space"></label>
+    <label title="Shorter or longer onset for new notes">Attack <span class="silk-value" id="sv4" aria-hidden="true"></span><input id="sf4" type="range" min="0" max="100" aria-label="Attack"></label>
+    <label title="How strongly velocity shapes the level of new notes">Dynamics <span class="silk-value" id="sv5" aria-hidden="true"></span><input id="sf5" type="range" min="0" max="100" aria-label="Dynamics"></label>
+    <label title="Blend in soft saturation">Drive <span class="silk-value" id="sv6" aria-hidden="true"></span><input id="sf6" type="range" min="0" max="100" aria-label="Drive"></label>
+    <label title="Turn on the partner sound to adjust its level">Layer level <span class="silk-value" id="sv7" aria-hidden="true"></span><input id="sf7" type="range" min="0" max="100" aria-label="Layer level"></label>
    </div>
    <div class="silk-line">
     <div class="silk-actions">
@@ -34,7 +34,7 @@
    <div class="silk-line silk-position"><span id="silkNow">Ready to play</span><div class="silk-rail"><i id="silkProgress"></i></div><span id="silkTime"></span></div>
    <div class="silk-line silk-tools">
     <div class="silk-actions"><button id="silkDown" aria-label="Octave down">−</button><small id="silkOctave">C4</small><button id="silkUp" aria-label="Octave up">+</button></div>
-    <label>Touch <input id="silkVelocity" aria-label="Keyboard velocity" type="range" min="20" max="120" value="83"><output id="silkVelValue">83</output></label>
+    <label>Touch <input id="silkVelocity" aria-label="Keyboard velocity" type="range" min="20" max="120" value="83"><span class="silk-value" id="silkVelValue" aria-hidden="true">83</span></label>
     <button id="silkHold" title="Keep notes ringing after releasing the keys" aria-pressed="false">Sustain</button>
    </div>
    <div id="silkKeys" role="group" aria-label="Two octave keyboard"></div>
