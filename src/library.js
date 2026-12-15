@@ -93,7 +93,9 @@ const sampleLibrary=(()=>{
    await connect();
    const files=[];
    for(const f of list){
-    const bytes=ArrayBuffer.isView(f.bytes)?new Uint8Array(f.bytes.buffer,f.bytes.byteOffset,f.bytes.byteLength):f.bytes?new Uint8Array(f.bytes):new Uint8Array(await f.arrayBuffer());
+    // Real Files first: newer browsers give Blob a bytes() method of its own.
+    const bytes=typeof f.arrayBuffer==='function'?new Uint8Array(await f.arrayBuffer()):
+     ArrayBuffer.isView(f.bytes)?new Uint8Array(f.bytes.buffer,f.bytes.byteOffset,f.bytes.byteLength):new Uint8Array(f.bytes||0);
     files.push({name:String(f.name).replace(/^.*[\\/]/,''),path:String(f.webkitRelativePath||f.path||f.name).replace(/\\/g,'/'),size:f.size??bytes.byteLength,bytes})
    }
    const plan=planSampleImport(files);

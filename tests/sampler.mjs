@@ -434,7 +434,8 @@ const render=(zones,notes,seconds)=>{const s=new S.Sampler(32);s.load('i',zones)
  await api.open();
  assert.equal(ids.library.open,true);assert.equal(api.list().length,0);assert.match(text('libEmpty'),/No instruments yet/);
  assert.equal(api.read().storage,'memory');
- const r=await api.import(selection('Velocity Bell'));
+ // Real File objects, as a file input gives them. Blob has its own bytes() method in newer runtimes.
+ const r=await api.import(selection('Velocity Bell').map(f=>new File([f.bytes],f.name)));
  assert.equal(r.instruments.length,1);
  const bellItem=api.list()[0];
  assert.equal(bellItem.zones,3);assert.equal(bellItem.ready,false);
