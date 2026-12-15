@@ -26,14 +26,14 @@ class SilkVoice{
   this.contact=this.impactScale=0;
   this.blend=this.hi=this.vectorX=this.vectorY=this.tonePole=this.friction=0;
   this.dc=this.dw=this.fx=this.echo=this.pan=this.pressure=this.x=this.y=0;
-  this.tone=silkTones.halo;this.shape=silkShapes.halo;this.opal=false;
+  this.tone=silkTones.halo;this.shape=silkShapes.halo;this.opal=this.organ=false;
   this.time=this.lfo=this.slow=this.airLift=this.pitchF=this.beat=0;
   this.tabA=this.tabB=this.tabC=this.tabD=silkTables[0][0];
   // Phases and shapes for the patches that read many per sample.
   this.ph=new Float64Array(9);this.osc=new Float64Array(9)
  }
  begin(n,patch,slot,hold,serial,from,liveKey,offset=0,secondary=false){
-  this.patch=patch;this.tone=silkTones[patch.id];this.shape=silkShapes[patch.id];this.opal=patch.id==='opal';this.slot=slot;this.part=n[4];this.note=clip(n[2]+offset,12,108);this.key=liveKey;this.secondary=secondary;
+  this.patch=patch;this.tone=silkTones[patch.id];this.shape=silkShapes[patch.id];this.opal=patch.id==='opal';this.organ=patch.id==='orbit';this.slot=slot;this.part=n[4];this.note=clip(n[2]+offset,12,108);this.key=liveKey;this.secondary=secondary;
   this.hz=440*Math.pow(2,(this.note-69)/12);
   this.fund=this.hz/sampleRate;
   this.velocity=clip(n[3]/100,.01,1.27);

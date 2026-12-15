@@ -97,11 +97,11 @@ for(const bank of list)results.push(await new Promise((ok,fail)=>{
 }));
 
 // Forced steals. Hold a layered eight-note chord on top of a 32-voice bank for
-// the whole loop, then hit a full pad stack with another layered chord. A stolen
-// voice must keep sounding through its short fade in the retiring pool. Any
-// voice restarted while still audible is a cut: its last output is the jump.
+// the whole loop, then play sixteen more notes over 32 held pads. A stolen voice
+// must keep sounding through its short fade in the retiring pool. Any voice
+// restarted while still audible is a cut, and its last output is the jump.
 function steals(){
- const {instantiate,ui}=make(rate);
+ const {instantiate,ui}=make(rate,arg('--html')??'MIDImancy.html');
  const options=new Function(ui.slice(0,ui.indexOf('function send'))+';return silkOptions')();
  const watch=proc=>{
   const Voice=proc.silk.voices[0].constructor,begin=Voice.prototype.begin,log={cuts:0,jump:0};
@@ -115,35 +115,60 @@ function steals(){
   log.restore=()=>Voice.prototype.begin=begin;
   return log
  };
+ const step=(data,from=0)=>{let s=0;for(let i=from+2;i<data.length;i++)s=Math.max(s,Math.abs(data[i]-data[i-2]));return s};
  const moon=instantiate(bankOptions(readBank('Moon Pool')));
  const a=watch(moon);
  render(moon,rate);
  [52,55,59,62,64,67,71,74].forEach((pitch,key)=>send(moon,{on:{pitch,id:'nacre',velocity:84,key}}));
  render(moon,loopFrames);a.restore();
- // Pads only, so any step in the output comes from the steal itself.
- const pads=instantiate(options([],100,32,{layers:{halo:true}},false));
+ // Dark glass pads only: band-limited tables and a slow attack leave a small
+ // step from one sample to the next, so a click from a steal would stand out.
+ const pads=instantiate(options([],100,32,{settings:{nacre:[0,20,50,40,50,50,0,50]}},false));
  const b=watch(pads);
- for(let j=0;j<16;j++){send(pads,{on:{pitch:40+j,id:'halo',velocity:90,key:j}});render(pads,128)}
+ for(let j=0;j<32;j++){send(pads,{on:{pitch:36+j,id:'nacre',velocity:80,key:j}});render(pads,128)}
  const before=render(pads,rate).data;
- [70,72,74,75,77,79,81,82].forEach((pitch,j)=>send(pads,{on:{pitch,id:'halo',velocity:90,key:100+j}}));
+ for(let j=0;j<16;j++)send(pads,{on:{pitch:69+j,id:'nacre',velocity:80,key:100+j}});
  const after=render(pads,4096).data;b.restore();
- let step=Math.max(Math.abs(after[0]-before.at(-2)),Math.abs(after[1]-before.at(-1)));
- for(let i=2;i<after.length;i++)step=Math.max(step,Math.abs(after[i]-after[i-2]));
+ const joined=new Float32Array(after.length+2);joined.set(before.subarray(-2));joined.set(after,2);
  return {bank:{steals:moon.silk.steals,cuts:a.cuts,worstCut:ms(a.jump)},
-  pads:{steals:pads.silk.steals,cuts:b.cuts,worstCut:ms(b.jump),maxStep:+step.toFixed(4)}}
+  pads:{steals:pads.silk.steals,cuts:b.cuts,worstCut:ms(b.jump),stepBefore:+step(before).toFixed(4),stepAfter:+step(joined).toFixed(4)}}
 }
 const steal=steals();
+
+// A non-finite value is caught within a block and counted, and filter state
+// in the space and rack does not sink into subnormal numbers during silence.
+function guards(){
+ const {instantiate}=make(rate);
+ const proc=instantiate(bankOptions(readBank('Moon Pool')));
+ render(proc,rate);
+ proc.silk.voices.find(v=>!v.dead).gain=NaN;
+ render(proc,256);
+ const recovered=render(proc,rate).data.every(Number.isFinite);
+ const quiet=instantiate({silk:{routes:[null,'velour',null,null,'nacre',null]},notes:[],tone:'mistral'});
+ [60,64,67].forEach(pitch=>send(quiet,{on:{pitch,id:'nacre',velocity:90,key:pitch}}));
+ render(quiet,rate/2);[60,64,67].forEach(k=>send(quiet,{off:k}));render(quiet,4*rate);
+ const tiny=x=>x!==0&&Math.abs(x)<2.2250738585072014e-308;
+ let subnormal=0;
+ const scan=(o,seen=new Set())=>{
+  if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);
+  if(o instanceof Float64Array||o instanceof Float32Array){for(const x of o)subnormal+=tiny(x);return}
+  for(const k of Object.keys(o)){const x=o[k];if(typeof x==='number')subnormal+=tiny(x);else if(k!=='patch'&&k!=='slot'&&k!=='parent')scan(x,seen)}
+ };
+ scan(quiet.silk.fx);for(const k of ['hpL','hpR','sideLow','sideLow2'])subnormal+=tiny(quiet.silk[k]);
+ return {faults:proc.silk.faults,recovered,subnormal}
+}
+const guard=guards();
 
 // Budget: 2.67 ms per block in real time. Phone-class CPUs run about four
 // times slower than this machine, so every bank must hold a warmed p99 below
 // a quarter of the budget here. Cold start may spend up to the full budget.
 const limit={warmP99:.6,coldMax:budget};
-const report={rate,budgetMs:ms(budget),limit,banks:Object.fromEntries(results.map(r=>[r.bank,{...r,bank:undefined}])),steal};
+const report={rate,budgetMs:ms(budget),limit,banks:Object.fromEntries(results.map(r=>[r.bank,{...r,bank:undefined}])),steal,guard};
 if(json)console.log(JSON.stringify(report));
 else{
  console.table(results.map(r=>({bank:r.bank,p50:r.warm.p50,p99:r.warm.p99,max:r.warm.max,over:r.warm.over,
   coldMax:r.cold.max,coldOver:r.cold.over,voices:r.voices,steals:r.steals,gc:r.gc,gcMs:r.gcMs,...(r.allocMB!=null?{allocMB:r.allocMB}:{})})));
- console.log('steals',JSON.stringify(steal))
+ console.log('steals',JSON.stringify(steal));console.log('guards',JSON.stringify(guard))
 }
 if(!flag('--report')){
  for(const r of results){
@@ -152,5 +177,7 @@ if(!flag('--report')){
  }
  assert(steal.bank.steals>0&&steal.pads.steals===16);
  assert.equal(steal.bank.cuts+steal.pads.cuts,0,'A stolen voice was cut instead of faded');
- assert(steal.pads.maxStep<.05,'Steal step '+steal.pads.maxStep)
+ assert(steal.pads.stepAfter<.05,'Steal step '+steal.pads.stepAfter);
+ assert(guard.faults===1&&guard.recovered,'Non-finite output was not recovered');
+ assert.equal(guard.subnormal,0,'Subnormal filter state')
 }

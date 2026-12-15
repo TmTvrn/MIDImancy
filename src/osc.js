@@ -8,6 +8,8 @@ function sine(x){
  return sineTable[i]+(t-i)*sineSlope[i]
 }
 function wrap(x){return x-Math.floor(x)}
+// Filter state below -300 dB is cleared once per block (see SilkRack.guard).
+function tiny(x){return x<1e-15&&x>-1e-15?0:x}
 function clip(x,lo=0,hi=1){return Math.min(hi,Math.max(lo,x))}
 function drive(x){
  // Smooth bounded saturation with a linear region around the origin.

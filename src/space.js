@@ -18,6 +18,7 @@ class SilkSpace{
   // Sends arrive in a typed array and the echo, dub and pre-delay heads wrap
   // in place: a call with six number arguments would box them every sample.
   this.input=new Float64Array(6);this.heads=new Int32Array(6);
+  this.lengths=Int32Array.from([this.echoL,this.echoR,this.dubL,this.dubR,this.preL,this.preR],d=>d.length);
   this.air=1-Math.exp(-TAU*5350/sampleRate);
   this.roll=1-Math.exp(-TAU*215/sampleRate);
   this.decay=Float64Array.from(this.lines,d=>Math.pow(.001,d.length/(sampleRate*2.82)));
@@ -32,6 +33,13 @@ class SilkSpace{
   this.preL.fill(0);this.preR.fill(0);
   this.z.fill(0);this.lp.fill(0);this.indices.fill(0);this.input.fill(0);this.heads.fill(0);
   for(const d of this.lines)d.fill(0)
+ }
+ flush(){
+  this.eL=tiny(this.eL);this.eR=tiny(this.eR);this.hpL=tiny(this.hpL);this.hpR=tiny(this.hpR);
+  this.tailL=tiny(this.tailL);this.tailR=tiny(this.tailR);
+  const a=this.dubFL,b=this.dubFR;a.x=tiny(a.x);a.y=tiny(a.y);b.x=tiny(b.x);b.y=tiny(b.y);
+  const lp=this.lp;for(let n=0;n<8;n++)lp[n]=tiny(lp[n]);
+  this.ensemble.low=tiny(this.ensemble.low)
  }
  next(){
   const s=this.input,l=s[0],r=s[1],u=s[2],v=s[3],du=s[4],dv=s[5];
@@ -75,10 +83,11 @@ class SilkSpace{
   lines[5][ix[5]]=g*(h1+h3-h5-h7)+p;
   lines[6][ix[6]]=g*(h0-h2-h4+h6)-q;
   lines[7][ix[7]]=g*(h1-h3-h5+h7)-p;
-  for(let n=0;n<8;n++)if(++ix[n]===lines[n].length)ix[n]=0;
-  if(++at[0]===this.echoL.length)at[0]=0;if(++at[1]===this.echoR.length)at[1]=0;
-  if(++at[2]===this.dubL.length)at[2]=0;if(++at[3]===this.dubR.length)at[3]=0;
-  if(++at[4]===this.preL.length)at[4]=0;if(++at[5]===this.preR.length)at[5]=0;
+  // Heads wrap without a branch of their own: a store that first runs after
+  // a long delay has no type feedback and would discard the compiled code.
+  for(let n=0;n<8;n++){const j=ix[n]+1;ix[n]=j===lines[n].length?0:j}
+  const lengths=this.lengths;
+  for(let n=0;n<6;n++){const j=at[n]+1;at[n]=j===lengths[n]?0:j}
   const wl=.174*(z[0]+z[2]-z[5]+z[6])+.15*p;
   const wr=.174*(z[1]-z[3]+z[4]+z[7])+.15*q;
   this.tailL+=.006*(wl-this.tailL);this.tailR+=.006*(wr-this.tailR);
