@@ -41,8 +41,11 @@ assert(run('notes.every((n,i)=>!i||n[0]>=notes[i-1][0])'));
 assert(run('locks.add(chosen);!revise(chosen,0,1)'));
 assert.equal(run('propose([{id:chosen,ticks:200,pitch:66}]).length'),0);
 assert(run('locks.clear();revise(chosen,30,1)'));
-const midi=run('midiBytes()');
-assert.equal(midi.length-22,256*midi[20]+midi[21]);
+// Format 1: a conductor track, then one track per part with consistent chunk lengths.
+const midi=run('midiBytes()'),smf=Buffer.from(midi);
+assert.equal(smf.toString('latin1',0,4),'MThd');assert.equal(smf.readUInt16BE(8),1);assert.equal(smf.readUInt16BE(10),8);
+let chunkEnd=14;for(let t=0;t<8;t++){assert.equal(smf.toString('latin1',chunkEnd,chunkEnd+4),'MTrk');chunkEnd+=8+smf.readUInt32BE(chunkEnd+4)}
+assert.equal(chunkEnd,midi.length);
 assert(run('source[17][2]===74 && draft[17][2]===75'));
 assert(run('original=true;update();JSON.stringify(notes)===JSON.stringify(source)'));
 console.log('Review tests passed');

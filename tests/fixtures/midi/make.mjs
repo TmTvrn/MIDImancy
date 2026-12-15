@@ -51,8 +51,30 @@ export function fixtures(){
   'format0.mid':writeSmf({format:0,tracks:[[name('Glass study'),meter(0,4,4),tempo(0,105),...lead.slice(1),...keys.slice(1),...bass.slice(1),...kit.slice(1)]]})
  }
 }
+// Edge cases for the importer. They are not whole-file round trips, so the
+// capture's interchange table stays on the three fixtures above.
+export function edgeFixtures(){
+ const [lead,keys,bass,kit]=parts();
+ const late=e=>e.data[0]===0xff||(e.data[0]&0xf0)===0xc0?e:{...e,tick:e.tick+3*Q};
+ const coda=[...note(0,3*Q+8*BAR,3*Q,64,80)];
+ return {
+  // The only tempo event is at tick 96. The standard 120 BPM applies before it.
+  'late-tempo.mid':writeSmf({format:1,tracks:[[name('Conductor'),meter(0,4,4),tempo(96,96)],lead,keys,bass,kit]}),
+  // A 3/4 pickup bar, eight bars of 4/4 from bar 2 and a 6/8 coda after them.
+  'pickup-meter.mid':writeSmf({format:1,tracks:[[name('Conductor'),meter(0,3,4),tempo(0,96),meter(3*Q,4,4),meter(3*Q+8*BAR,6,8)],
+   [...lead.map(late),...note(0,2*Q,Q-30,59,64),...coda],keys.map(late),bass.map(late),kit.map(late)]}),
+  // Events the workstation cannot keep: SysEx, aftertouch, channel pressure, volume, a marker and an unknown chunk.
+  'unsupported.mid':chunk(writeSmf({format:1,tracks:[[name('Conductor'),tempo(0,100),meta(0,6,[...new TextEncoder().encode('Verse')])],
+   [...lead,{tick:0,order:-3,data:[0xf0,3,0x7e,0x7f,0xf7]},cc(0,0,7,100),cc(0,960,7,90),{tick:480,order:-1,data:[0xa0,64,30]},{tick:960,order:-1,data:[0xd0,40]}],keys,bass,kit]}))
+ }
+}
+// Insert a chunk of an unknown type after the header. Readers must skip it.
+function chunk(smf){
+ const extra=[...'XFIH'].map(c=>c.charCodeAt(0)).concat([0,0,0,4,1,2,3,4]);
+ return Uint8Array.from([...smf.subarray(0,14),...extra,...smf.subarray(14)])
+}
 if(process.argv[1]===fileURLToPath(import.meta.url)){
- const dir=fileURLToPath(new URL('.',import.meta.url));
- for(const [file,bytes] of Object.entries(fixtures()))fs.writeFileSync(dir+file,bytes);
- console.log('Wrote',Object.keys(fixtures()).join(', '))
+ const dir=fileURLToPath(new URL('.',import.meta.url)),all={...fixtures(),...edgeFixtures()};
+ for(const [file,bytes] of Object.entries(all))fs.writeFileSync(dir+file,bytes);
+ console.log('Wrote',Object.keys(all).join(', '))
 }
