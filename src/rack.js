@@ -66,7 +66,11 @@ class SilkRack{
  configure(c){
   if(typeof c.enabled==='boolean')this.enabled=c.enabled;
   if(c.layers)this.layers=c.layers;
-  if(typeof c.effect==='boolean')this.effect=c.effect;
+  if(typeof c.effect==='boolean'){
+   // The space stops while its return is silent, so it restarts empty.
+   if(c.effect&&!this.effect&&!this.wet)this.fx.reset();
+   this.effect=c.effect
+  }
   if(Array.isArray(c.routes))for(let i=0;i<6;i++){
    const id=c.routes[i];this.routes[i]=Object.hasOwn(this.index,id)?this.index[id]:-1
   }
@@ -171,7 +175,7 @@ class SilkRack{
    this.faults++;this.fx.reset();this.left=this.right=0;
    this.hpL=this.hpR=this.sideLow=this.sideLow2=0
   }
-  this.fx.flush();
+  this.fx.flush();this.wet=tiny(this.wet);
   this.hpL=tiny(this.hpL);this.hpR=tiny(this.hpR);this.sideLow=tiny(this.sideLow);this.sideLow2=tiny(this.sideLow2)
  }
  render(p,mix){
@@ -205,11 +209,14 @@ class SilkRack{
    l*=stage.duck;r*=stage.duck;
    sl+=stage.roomL;sr+=stage.roomR
   }
-  const fx=this.fx,s=fx.input;
-  s[0]=sl;s[1]=sr;s[2]=el*send;s[3]=er*send;s[4]=dl*send;s[5]=dr*send;
-  fx.next();
-  this.wet+=.002*((this.effect?1:0)-this.wet);
-  l+=this.fx.left*this.wet;r+=this.fx.right*this.wet;
+  // With the effect off and its return faded out, the space is skipped.
+  if(this.effect||this.wet){
+   const fx=this.fx,s=fx.input;
+   s[0]=sl;s[1]=sr;s[2]=el*send;s[3]=er*send;s[4]=dl*send;s[5]=dr*send;
+   fx.next();
+   this.wet+=.002*((this.effect?1:0)-this.wet);
+   l+=fx.left*this.wet;r+=fx.right*this.wet
+  }
   if(stage){
    const fade=clip((this.duration-now/stage.beat)/2);
    stage.perspective(l+stage.left,r+stage.right,this.wet);
