@@ -133,7 +133,7 @@ async function silkWave(options,progress,rate=48000){
   if(panel.open)scopePaint()
  }
  function broadcast(){
-  moved.clear();cancelAnimationFrame(frame);frame=0;
+  moved.clear();if(frame)cancelAnimationFrame(frame);frame=0;
   const m={silk:silkState()};send(m);sendTo(live,m);sendTo(player,m);
   if(preview)sendTo(preview,m);
   handoff()
@@ -143,7 +143,7 @@ async function silkWave(options,progress,rate=48000){
  // event flushes at once, so every audio node receives the final value.
  const moved=new Set();let frame=0;
  function flush(){
-  cancelAnimationFrame(frame);frame=0;if(!moved.size)return;
+  if(frame)cancelAnimationFrame(frame);frame=0;if(!moved.size)return;
   const settings={};for(const id of moved)settings[id]=silkControls[id].slice();moved.clear();
   const m={silk:{settings}};send(m);sendTo(live,m);sendTo(player,m);
   if(preview)sendTo(preview,m);
