@@ -80,7 +80,7 @@
 <section id="review">
 <div class="row strip"><button id="showBay" hidden>Instrument</button><h2>Lead editor</h2><div class="row"><button id="prev">‹</button><span id="page"></span><button id="next">›</button></div><div class="row" id="compare" role="group" aria-label="Audition"><button id="original">Original</button><button id="draft">Draft</button></div><button id="harmony" title="Show backing keyboard notes behind the lead" aria-pressed="false">Chords</button><button id="suggest" title="Cycle through two built-in variations">✦ &nbsp; Suggest riff</button><button id="focusMode" title="Expand editor">⛶ Focus</button></div>
 <div class="ruler"><small>Beat</small><div id="beats"></div></div>
-<div class="keys"><div id="keyboard"></div><div id="grid" tabindex="0" role="group" aria-label="Lead notes. Select and drag or use arrow keys."><i id="cursor"></i></div></div>
+<div class="keys"><div id="keyboard"></div><div id="grid" tabindex="0" role="group" aria-label="Lead notes. Arrow keys move the chosen note. Alt+Left and Alt+Right, Home and End choose another note."><i id="cursor"></i></div></div>
 <div class="velocity"><small>Vel</small><div id="vel"></div></div>
 <div class="row note"><div id="noteInfo" aria-live="polite"></div><div class="row"><button id="left" aria-label="Earlier">←</button><button id="right" aria-label="Later">→</button><button id="up" aria-label="Higher">↑</button><button id="down" aria-label="Lower">↓</button><select id="step" aria-label="Time grid"><option value="30">1/64</option><option value="60">1/32</option><option value="120">1/16</option></select></div><button id="approve">Approve</button><button id="revert">Revert</button><button id="undo">Undo</button></div>
 <div class="row foot"><span id="hint"></span><span id="count"></span></div>
@@ -543,7 +543,7 @@ function propose(edits){
  return applied
 }
 function renderReview(){
- const grid=$('grid');grid.querySelectorAll('.event').forEach(e=>e.remove());
+ const grid=$('grid'),had=!!document.activeElement?.closest?.('#grid');grid.querySelectorAll('.event').forEach(e=>e.remove());
  const start=page*3840;
  if(harmony)for(const [a,d,n,v,k] of source){
   if(k!==1||n<low||n>high||a+d<=start||a>=start+3840)continue;
@@ -556,7 +556,7 @@ function renderReview(){
   // A dashed amber edge, the review colour of the Spectrum pitch map. The chosen outline stays white.
   if(!ghost&&flagOf(i))x.style.border='2px dashed #ffb152';
   x.style.left=Math.max(0,(a-start)/38.4)+'%';x.style.width=(Math.min(a+d,start+3840)-Math.max(a,start))/38.4+'%';x.style.top=(high-n)*100/rows+'%';
-  if(!ghost){grab(x,i);x.title=pname(n)+' · tick '+a+(flagOf(i)?' · Flag: '+flagOf(i):'');x.setAttribute('aria-label',x.title);x.onclick=()=>{chosen=i;renderReview();grid.focus({preventScroll:true})}}
+  if(!ghost){grab(x,i);x.title=pname(n)+' · tick '+a+(flagOf(i)?' · Flag: '+flagOf(i):'');x.setAttribute('aria-label',x.title);x.tabIndex=i===chosen?0:-1;x.onclick=()=>{chosen=i;renderReview();gridFocus()}}
   grid.append(x)
  }
  const n=draft[chosen],o=source[chosen],delta=n[0]-o[0],locked=locks.has(chosen);
@@ -570,8 +570,22 @@ function renderReview(){
  $('undo').disabled=!history.length;
  $('original').setAttribute('aria-pressed',original);$('draft').setAttribute('aria-pressed',!original);
  $('hint').textContent=original?'Hearing original. Editing switches to draft.':locked?'Unlock to edit this note.':'Select a note and use arrows to move it. Approve to protect it. '+(clip.imported?'Imported MIDI.':'Suggestions are prewritten.');
+ // Roving tabindex: the grid is one Tab stop. The chosen note holds it; the grid itself only when that note is on another page.
+ grid.tabIndex=grid.querySelector('.chosen')?-1:0;if(had)gridFocus();
  decorate();cursorAt(beat)
 }
+function gridFocus(){($('grid').querySelector('.chosen')||$('grid')).focus({preventScroll:true})}
+// Plain arrows already move the note, so Alt+Left/Right step to the previous/next note in time and Home/End to the first/last on this page.
+function choose(d,edge){
+ const order=lead.slice().sort((a,b)=>draft[a][0]-draft[b][0]||draft[a][2]-draft[b][2]||a-b),here=order.filter(i=>Math.floor(draft[i][0]/3840)===page);
+ const i=edge?here.at(d<0?0:-1):order[order.indexOf(chosen)+d];
+ if(i===undefined)return;
+ chosen=i;page=Math.floor(draft[i][0]/3840);renderReview();gridFocus()
+}
+$('grid').addEventListener('keydown',e=>{
+ const d=e.altKey&&!e.ctrlKey&&!e.metaKey?{ArrowLeft:-1,ArrowRight:1}[e.key]:0,edge=!e.altKey&&!e.ctrlKey&&!e.metaKey?{Home:-1,End:1}[e.key]:0;
+ if(d||edge){e.preventDefault();choose(d||edge,!d)}
+});
 function cursorAt(t){let x=t/8-page;$('cursor').style.left=(x*100)+'%';$('cursor').hidden=x<0||x>=1}
 function move(dt,dp){
  checkpoint();if(!revise(chosen,dt,dp)){history.pop();$('hint').textContent='Move blocked by a lock, pitch limit, or neighbouring note.';return}
@@ -579,7 +593,7 @@ function move(dt,dp){
 }
 for(const [key,id,t,n] of [['ArrowLeft','left',-1,0],['ArrowRight','right',1,0],['ArrowUp','up',0,1],['ArrowDown','down',0,-1]]){
  $(id).onclick=()=>move(t*Number($('step').value),n);
- $('grid').addEventListener('keydown',e=>{if(e.key===key){e.preventDefault();$(id).click()}})
+ $('grid').addEventListener('keydown',e=>{if(e.key===key&&!e.altKey){e.preventDefault();$(id).click()}})
 }
 for(const [id,d] of [['prev',-1],['next',1]])$(id).onclick=()=>{page=(page+d+4)%4;chosen=lead.find(i=>Math.floor(draft[i][0]/3840)===page)??chosen;renderReview()};
 $('approve').onclick=()=>{
@@ -823,7 +837,7 @@ function grab(x,i){
   };
   x.onpointerup=x.onpointercancel=ev=>{
    x.onpointermove=x.onpointerup=x.onpointercancel=null;x.style.transform='';
-   if(ev.type==='pointerup'&&(dp||dt)){chosen=i;renderReview();move(dt,dp);grid.focus({preventScroll:true})}
+   if(ev.type==='pointerup'&&(dp||dt)){chosen=i;renderReview();move(dt,dp);gridFocus()}
   }
  }
 }

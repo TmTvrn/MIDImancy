@@ -605,7 +605,8 @@ h1#projectTitle{margin:0;font:inherit}
 #library #libList button[aria-pressed=true]{background:linear-gradient(110deg,#82efbe22,#ffffff05);border-color:var(--accent)}
 #libList b{font-size:14px;color:#f4fbff}
 #libList span{font-size:11px;font-weight:500;color:#aab7c4}
-#libEmpty,#libTotals{margin:8px 2px;font-size:12px;color:#aab7c4}
+#libEmpty,#libTotals,#libSpace{margin:8px 2px;font-size:12px;color:#aab7c4}
+#libSpace:empty{display:none}
 #library .lib-detail{display:grid;gap:12px;padding:16px 20px;min-width:0;align-content:start}
 #library .lib-head h2{margin:3px 0 0;font:normal 32px/1.05 Georgia,serif;letter-spacing:-1px;color:#f4fbff;overflow-wrap:anywhere}
 #library #libFormat{color:var(--cool)}
@@ -647,6 +648,8 @@ h1#projectTitle{margin:0;font:inherit}
 #library #libUninstall,#library #libDelete{color:#ffd0c8;border-color:#8a4a44;background:linear-gradient(#5a3534,#3a2424)}
 #libConfirm{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 #libConfirm[hidden]{display:none}
+#libAlert{margin:0;padding:10px 18px;border-top:1px solid #8a4a44;background:#3a2424;color:#ffd0c8;font-size:12px;overflow-wrap:anywhere}
+#libAlert[hidden]{display:none}
 #libStatus{margin:0;padding:10px 18px;min-height:2.6em;border-top:1px solid var(--edge-line);color:#c9faff;font-size:12px}
 @media(max-width:760px){
  #library{width:calc(100vw - 12px);max-height:96dvh}
@@ -668,7 +671,7 @@ h1#projectTitle{margin:0;font:inherit}
  #library .lib-actions button{padding:6px 9px}
  #library .lib-velocity input{width:110px}
  #library #libKeys button{font-size:9px}
- #libStatus{padding:8px 10px}
+ #libStatus,#libAlert{padding:8px 10px}
 }
 </style><main>
 <header>
@@ -751,7 +754,7 @@ h1#projectTitle{margin:0;font:inherit}
 <section id="review">
 <div class="row strip"><button id="showBay" hidden>Instrument</button><h2>Lead editor</h2><div class="row"><button id="prev">‹</button><span id="page"></span><button id="next">›</button></div><div class="row" id="compare" role="group" aria-label="Audition"><button id="original">Original</button><button id="draft">Draft</button></div><button id="harmony" title="Show backing keyboard notes behind the lead" aria-pressed="false">Chords</button><button id="suggest" title="Cycle through two built-in variations">✦ &nbsp; Suggest riff</button><button id="focusMode" title="Expand editor">⛶ Focus</button></div>
 <div class="ruler"><small>Beat</small><div id="beats"></div></div>
-<div class="keys"><div id="keyboard"></div><div id="grid" tabindex="0" role="group" aria-label="Lead notes. Select and drag or use arrow keys."><i id="cursor"></i></div></div>
+<div class="keys"><div id="keyboard"></div><div id="grid" tabindex="0" role="group" aria-label="Lead notes. Arrow keys move the chosen note. Alt+Left and Alt+Right, Home and End choose another note."><i id="cursor"></i></div></div>
 <div class="velocity"><small>Vel</small><div id="vel"></div></div>
 <div class="row note"><div id="noteInfo" aria-live="polite"></div><div class="row"><button id="left" aria-label="Earlier">←</button><button id="right" aria-label="Later">→</button><button id="up" aria-label="Higher">↑</button><button id="down" aria-label="Lower">↓</button><select id="step" aria-label="Time grid"><option value="30">1/64</option><option value="60">1/32</option><option value="120">1/16</option></select></div><button id="approve">Approve</button><button id="revert">Revert</button><button id="undo">Undo</button></div>
 <div class="row foot"><span id="hint"></span><span id="count"></span></div>
@@ -901,13 +904,14 @@ h1#projectTitle{margin:0;font:inherit}
    <button id="libClose" aria-label="Close sample library">Close &nbsp;×</button>
   </div>
  </div>
- <p class="lib-note" id="libNote">Pick an .sfz with its WAV files, or WAV files on their own. Files stay on this device and nothing is uploaded. MIDImancy itself includes no samples.</p>
+ <p class="lib-note" id="libNote">Pick an .sfz with its WAV files, or WAV files on their own. Files stay on this device and nothing is uploaded. MIDImancy itself includes no samples. Limits: 64 MB per file, 256 MB per instrument.</p>
  <div class="lib-body">
   <div class="lib-shelf">
    <label class="lib-filter">Filter <input id="libFilter" type="search" placeholder="Name, source or license" autocomplete="off"></label>
    <ul id="libList" aria-label="Installed instruments"></ul>
    <p id="libEmpty">No instruments yet. Import files to start.</p>
    <p id="libTotals"></p>
+   <p id="libSpace"></p>
   </div>
   <div class="lib-detail" id="libDetail">
    <div class="lib-head"><small id="libFormat">LIBRARY</small><h2 id="libName">No instrument selected</h2></div>
@@ -936,6 +940,7 @@ h1#projectTitle{margin:0;font:inherit}
    </div>
   </div>
  </div>
+ <p id="libAlert" role="alert" hidden></p>
  <p id="libStatus" role="status" aria-live="polite"></p>
 </dialog>
 </main>
@@ -2206,6 +2211,12 @@ class SampleZone{
   this.ampRelease=num(z.ampRelease,.001,0,100);
   this.ampVeltrack=num(z.ampVeltrack,100,-100,100);this.pitchKeytrack=num(z.pitchKeytrack,100,-1200,1200);
   this.interpolation=z.interpolation==='linear'?'linear':'cubic';
+  // Round robin: the zone plays on its turn of seqLength, or when the note's
+  // random draw lands in [lorand, hirand). seq counts the notes that reached it.
+  this.seqLength=num(z.seqLength,1,1,100)|0;this.seqPosition=num(z.seqPosition,1,1,100)|0;
+  this.lorand=num(z.lorand,0,0,1);this.hirand=num(z.hirand,1,0,1);this.seq=0;
+  // Two-pole low-pass. cutoff 0 is off; resonance is dB over Butterworth.
+  this.cutoff=num(z.cutoff,0,0,96000);this.resonance=num(z.resonance,0,0,40);this.filVeltrack=num(z.filVeltrack,0,-9600,9600);
   this.name=String(z.name??'')
  }
  get bytes(){let n=0;for(const d of this.data)n+=d.byteLength;return n}
@@ -2213,14 +2224,27 @@ class SampleZone{
 class SampleInstrument{
  constructor(zones=[]){
   this.zones=zones.map(z=>z instanceof SampleZone?z:new SampleZone(z)).filter(z=>z.frames>1);
-  this.hits=new Array(this.zones.length).fill(null)
+  this.hits=new Array(this.zones.length).fill(null);
+  this.seed=this.state=0x2545f491
  }
+ // The same seed and the same notes choose the same round robins, so a render repeats.
+ reseed(seed=this.seed){this.seed=this.state=seed|0;const zones=this.zones;for(let i=0;i<zones.length;i++)zones[i].seq=0}
  // Fills this.hits and returns the count. Overlapping zones are layers.
- match(pitch,vel){
+ // advance moves the round robins on; without it this only looks ahead.
+ match(pitch,vel,advance=false){
   const zones=this.zones,hits=this.hits;let n=0;
+  // mulberry32 on one integer: one draw per note, shared by its zones.
+  const state=this.state+0x6d2b79f5|0;
+  let t=Math.imul(state^state>>>15,1|state);t=t+Math.imul(t^t>>>7,61|t)^t;
+  const r=((t^t>>>14)>>>0)/4294967296;
+  if(advance)this.state=state;
   for(let i=0;i<zones.length;i++){
    const z=zones[i];
-   if(pitch>=z.lokey&&pitch<=z.hikey&&vel>=z.lovel&&vel<=z.hivel)hits[n++]=z
+   if(pitch>=z.lokey&&pitch<=z.hikey&&vel>=z.lovel&&vel<=z.hivel){
+    const turn=z.seq%z.seqLength===z.seqPosition-1;
+    if(advance)z.seq=(z.seq+1)%z.seqLength;
+    if(turn&&r>=z.lorand&&(r<z.hirand||z.hirand>=1))hits[n++]=z
+   }
   }
   return n
  }
@@ -2238,7 +2262,8 @@ class SampleVoice{
   this.dead=true;this.stereo=false;this.cubic=true;this.released=false;this.pedaled=false;this.looping=false;this.wrapped=false;
   this.key=-1;this.serial=0;this.pos=0;this.step=0;this.last=0;this.ls=0;this.le=0;this.len=1;this.mode=0;
   this.stage=6;this.level=0;this.attack=1;this.count=0;this.holdN=0;this.decayN=1;this.decayK=0;this.sus=1;
-  this.releaseK=0;this.floor=0;this.fall=0;this.gl=0;this.gr=0;this.countdown=-1;this.edge=1
+  this.releaseK=0;this.floor=0;this.fall=0;this.gl=0;this.gr=0;this.countdown=-1;this.edge=1;
+  this.filter=false;this.a1=this.a2=this.a3=0;this.l1=this.l2=this.r1=this.r2=0
  }
  // time: seconds before an automatic release, or null to hold until release().
  // gain: a linear trim from the caller, such as a mixer lane.
@@ -2266,6 +2291,13 @@ class SampleVoice{
   this.sus=zone.ampSustain/100;
   this.releaseK=Math.exp(Math.log(1e-3)/(Math.max(zone.ampRelease,.002)*r));
   this.edge=Math.max(1,.002*r);
+  // Trapezoidal state-variable low-pass (Simper). Coefficients are fixed for the note.
+  this.filter=zone.cutoff>0;this.l1=this.l2=this.r1=this.r2=0;
+  if(this.filter){
+   const fc=Math.min(.49*r,Math.max(5,zone.cutoff*Math.pow(2,zone.filVeltrack*v/1200)));
+   const g=Math.tan(Math.PI*fc/r),q=Math.SQRT2/Math.pow(10,zone.resonance/20);
+   this.a1=1/(1+g*(g+q));this.a2=g*this.a1;this.a3=g*this.a2
+  }
   this.stage=0;this.level=0;this.count=0;this.fall=0;this.floor=0;
   this.released=this.pedaled=false;this.dead=false;this.zone=zone;this.key=pitch;
   this.countdown=time==null||!(time<Infinity)?-1:Math.max(1,Math.round(time*r));
@@ -2298,7 +2330,9 @@ class SampleVoice{
   const a=this.a,b=this.b,stereo=this.stereo,cubic=this.cubic,step=this.step,last=this.last,stop=last+1;
   const ls=this.ls,le=this.le,len=this.len,wrapAt=le+1,gl=this.gl,gr=this.gr,edge=this.edge;
   const sus=this.sus,dk=this.decayK,rk=this.releaseK,atk=this.attack,fall=this.fall,floor=this.floor;
+  const filter=this.filter,a1=this.a1,a2=this.a2,a3=this.a3;
   let pos=this.pos,level=this.level,stage=this.stage,count=this.count,looping=this.looping,wrapped=this.wrapped,alive=true;
+  let l1=this.l1,l2=this.l2,r1=this.r1,r2=this.r2;
   for(let i=o,e=o+n;i<e;i++){
    switch(stage){
     case 0:level+=atk;if(level>=1){level=1;stage=1;count=this.holdN}break;
@@ -2323,6 +2357,11 @@ class SampleVoice{
     if(looping){if(k1>le)k1-=len}else if(k1>last)k1=last;
     x=a[k]+(a[k1]-a[k])*f;y=stereo?b[k]+(b[k1]-b[k])*f:x
    }
+   if(filter){
+    // The 1e-18 bias keeps the state out of subnormals under a silent input.
+    let v3=x-l2+1e-18,v1=a1*l1+a2*v3,v2=l2+a2*l1+a3*v3;l1=2*v1-l1;l2=2*v2-l2;x=v2;
+    if(stereo){v3=y-r2+1e-18;v1=a1*r1+a2*v3;v2=r2+a2*r1+a3*v3;r1=2*v1-r1;r2=2*v2-r2;y=v2}else y=x
+   }
    let g=level;
    // An unlooped sample fades over its last 2 ms in case the file ends off zero.
    if(!looping){const rest=(stop-pos)/step;if(rest<edge)g*=rest/edge}
@@ -2332,6 +2371,7 @@ class SampleVoice{
    else if(pos>=stop){alive=false;break}
   }
   this.pos=pos;this.level=level;this.stage=stage;this.count=count;this.looping=looping;this.wrapped=wrapped;
+  this.l1=l1;this.l2=l2;this.r1=r1;this.r2=r2;
   if(!alive)this.kill()
  }
 }
@@ -2377,7 +2417,7 @@ class Sampler{
  note(id,pitch,vel,length=null,gain=1){
   const inst=this.instruments.get(id);
   if(!inst||!(vel>0))return 0;
-  const n=inst.match(pitch,vel);
+  const n=inst.match(pitch,vel,true);
   for(let k=0;k<n;k++){
    const v=this.allocate();
    v.start(inst.hits[k],pitch,vel,length,gain);v.inst=id;v.serial=++this.serial
@@ -2396,7 +2436,8 @@ class Sampler{
  }
  stop(seconds=.005){const voices=this.voices;for(let i=0;i<voices.length;i++)voices[i].stop(seconds);this.sustain=false}
  // Transport reset: silence at once, as the rack does for its own voices.
- reset(){for(const v of this.voices)v.kill();for(const v of this.retiring)v.kill();this.sustain=false;this.count=0;this.left=this.right=0}
+ // Round robins start over too, so playing from the top always renders the same.
+ reset(){for(const v of this.voices)v.kill();for(const v of this.retiring)v.kill();for(const i of this.instruments.values())i.reseed();this.sustain=false;this.count=0;this.left=this.right=0}
  active(){
   let n=0;const voices=this.voices,retiring=this.retiring;
   for(let i=0;i<voices.length;i++)if(!voices[i].dead)n++;
@@ -3128,6 +3169,14 @@ const tract={
 };
 const consonants={s:6500,z:5800,sh:3200,zh:3100,f:4650,v:4070,th:5400,dh:4510,
  h:1500,p:980,b:900,t:4400,d:3600,k:2140,g:1820,ch:3320,j:2970};
+// Per-phone constants, fixed at load so the sample loop never tests a regex.
+const phoneInfo=Object.create(null);
+for(const x of [...Object.keys(tract),...Object.keys(consonants)]){
+ const vowel=!!tract[x],voiced=vowel||/^(z|zh|v|dh|b|g|d|j)$/.test(x),stop=/^(p|t|k|b|d|g|ch|j)$/.test(x);
+ phoneInfo[x]={stop,amp:voiced?(x==='m'||x==='n'||x==='ng'?.55:vowel?1:.28):0,
+  weight:consonants[x]?.067:x.length===1||x==='ng'?.08:0,
+  air:x==='h'?.8:0,hiss:consonants[x]?(stop?.86:.44):0}
+}
 function syllables(line){
  const words={the:'dh ax',a:'ax',one:'w ah n',two:'t oo',you:'y oo',your:'y oh r',i:'aa iy',
   are:'aa r',we:'w iy',to:'t oo',of:'ah v',and:'ae n d',through:'th r oo',into:'ih n/t oo',
@@ -3149,7 +3198,8 @@ function syllables(line){
 class PhonemeVoice{
  constructor(){
   this.formants=[new Band(),new Band(),new Band()];this.hiss=new Band();
-  this.age=this.length=this.phase=this.out=this.fade=0;this.seed=7741
+  this.age=this.length=this.phase=this.out=this.fade=0;this.seed=7741;
+  this.ends=new Float64Array(16);this.info=phoneInfo.ax
  }
  sing(phones,midi,frames,vel,settings){
   if(!phones?.length)return;
@@ -3158,20 +3208,24 @@ class PhonemeVoice{
   this.tone=2**((settings.formant-50)/145);this.breath=settings.air/100;
   this.vib=settings.vibrato/100;
   // Keep consonants short when the vowel sustains over multiple steps.
-  const weight=phones.map(x=>Object.hasOwn(consonants,x)?.067:x.length===1||x==='ng'?.08:0);
-  const fixed=weight.reduce((a,b)=>a+b,0),vowels=weight.filter(x=>!x).length;
+  // Two passes over the phones, no temporary arrays on the audio thread.
+  let fixed=0,vowels=0,sum=0;
+  for(const x of phones){const w=(phoneInfo[x]||phoneInfo.ax).weight;fixed+=w;if(!w)vowels++}
   const scale=vowels?Math.min(.54*this.length/Math.max(.001,fixed),sampleRate):this.length/fixed;
-  let sum=0;
-  this.ends=weight.map(x=>sum+=x?scale*x:(this.length-fixed*scale)/vowels);
+  if(phones.length>this.ends.length)this.ends=new Float64Array(2*phones.length);
+  for(let i=0;i<phones.length;i++){
+   const w=(phoneInfo[phones[i]]||phoneInfo.ax).weight;
+   this.ends[i]=sum+=w?scale*w:(this.length-fixed*scale)/vowels
+  }
  }
  next(){
   if(this.age>=this.length)return 0;
   const i=this.age++;
   while(i>=this.ends[this.index]&&this.index+1<this.phones.length)this.index++;
-  const k=this.index,x=this.phones[k],start=this.ends[k-1]||0;
+  const k=this.index,x=this.phones[k],start=k?this.ends[k-1]:0;
   const age=(i-start)/sampleRate,t=i/sampleRate;
   if(!(i&15)||this.phone!==x){
-   this.phone=x;
+   this.phone=x;this.info=phoneInfo[x]||phoneInfo.ax;
    const vowel=tract[x]||tract[this.phones[k+1]]||tract[this.phones[k-1]]||tract.ax;
    const next=tract[this.phones[k+1]]||vowel;
    const u=.5-.5*Math.cos(Math.PI*clip(1-(this.ends[k]-i)/(.048*sampleRate)));
@@ -3186,14 +3240,11 @@ class PhonemeVoice{
   const noise=this.seed/2147483648-1;
   this.phase=wrap(this.phase+this.inc);
   const glottal=.76*ramp(this.phase,this.inc)+.24*sine(this.phase);
-  const voiced=tract[x]||/^(z|zh|v|dh|b|g|d|j)$/.test(x);
-  const stop=/^(p|t|k|b|d|g|ch|j)$/.test(x);
-  const nasal=x==='m'||x==='n'||x==='ng';
-  const amp=voiced?(nasal?.55:tract[x]?1:.28):0;
-  const src=amp*glottal+noise*(.15*this.breath+(x==='h'?.8:0));
+  const {stop,amp}=this.info;
+  const src=amp*glottal+noise*(.15*this.breath+this.info.air);
   const sound=this.formants[0].sample(src)*1.9+this.formants[1].sample(src)*1.32+this.formants[2].sample(src)*.69;
   const env=stop?Math.exp(-age*76):Math.min(1,age*220,(this.ends[k]-i)*180/sampleRate);
-  const hiss=this.hiss.sample(noise)*(consonants[x]?env*(stop?.86:.44):0);
+  const hiss=this.hiss.sample(noise)*(env*this.info.hiss);
   const value=.34*this.vel*Math.min(1,(this.length-i)/(.018*sampleRate))*(sound+hiss+.15*amp*glottal);
   this.out=value+(this.prev-value)*Math.max(0,1-t*260);
   return this.out
@@ -3201,6 +3252,18 @@ class PhonemeVoice{
 }
 
 // A standalone transport inside Loom. The private clock keeps the V4 take intact.
+// Everything that decides which events exist and when they fall.
+const scoreKeys=['rows','bars','bpm','timing','swing','human','transition','locked','seed','automation','words'];
+function sameScore(a,b){
+ if(a===b||a!==a&&b!==b)return true;
+ if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;
+ if(a.length!==b.length)return false;
+ if(a.length>=0){for(let i=0;i<a.length;i++)if(!sameScore(a[i],b[i]))return false;return true}
+ let n=0;
+ for(const k in a){if(!sameScore(a[k],b[k]))return false;n++}
+ for(const k in b)n--;
+ return !n
+}
 class Production{
  constructor(options,port){
   this.port=port;this.frame=this.cursor=0;this.step=-1;
@@ -3211,7 +3274,9 @@ class Production{
   this.voice=new PhonemeVoice();
   this.deck=new Rework(c.fx);this.deck.load(options.sample);
   this.space=new OrbitSpace(sampleRate,c.bpm,c.space);
-  this.once=!!options.once;this.ended=false;
+  this.once=!!options.once;this.ended=false;this.builds=0;
+  // Reused for every hit: the players copy what they need before returning.
+  this.drum=[0,0,0,0,6,null,null,0];this.key=[0,0,0,0,0];this.cut={};
   this.update(c);
   port.onmessage=({data:m})=>{
    if(m.dispose)this.done=true;
@@ -3219,9 +3284,14 @@ class Production{
   }
  }
  update(c){
-  this.config=c;
   this.low.configure(c.low);this.deck.configure(c.fx);this.space.configure(c.space,c.bpm);
   this.silk.configure({settings:c.settings});
+  // A slider move leaves the events alone. Only a changed score recompiles.
+  const old=this.config;
+  this.config=c;
+  // The same object may have been edited in place, so it always recompiles.
+  if(old&&old!==c&&scoreKeys.every(k=>sameScore(old[k],c[k])))return;
+  this.builds++;
   this.line=syllables(c.words);
   this.clock=new StepTimeline(c,sampleRate);
   this.cursor=0;let word=0;
@@ -3238,20 +3308,25 @@ class Production{
   switch(row){
    case 0:this.low.kick(n,v);break;
    case 1:this.low.bass(n,v,len/4);break;
-   case 2:this.kit.hit([0,0,n,v,6,null,null,(step%3-1)*.24]);break;
+   case 2:{const d=this.drum;d[2]=n;d[3]=v;d[7]=(step%3-1)*.24;this.kit.hit(d);break}
    case 3:case 4:{
-    const s=this.silk,patch=s.index[c.instruments[row-3]];
-    s.note([0,0,n,v,row],frames,null,patch);
-    if(row===4)for(const interval of [7,c.color[step]])if(interval&&n+interval<=108)
-     s.note([0,0,n+interval,v*.74,row],frames,null,patch);
+    const s=this.silk,patch=s.index[c.instruments[row-3]],k=this.key;
+    k[2]=n;k[3]=v;k[4]=row;
+    s.note(k,frames,null,patch);
+    if(row===4)for(let j=0;j<2;j++){
+     const interval=j?c.color[step]:7;
+     if(interval&&n+interval<=108){k[2]=n+interval;k[3]=v*.74;s.note(k,frames,null,patch)}
+    }
     break
    }
    case 5:this.voice.sing(e.syllable,n,frames,v,c.voice);break;
    case 6:{
     // Split the current selection before pitching, stretching or reversing.
     const {start,end}=c.slice,region=c.region?.[step]||0,span=(end-start)/8;
-    this.deck.trigger({...c.slice,start:region?start+(region-1)*span:start,
-     end:region?start+region*span:end,pitch:c.slice.pitch+n-60,gain:v*.006});
+    const o=Object.assign(this.cut,c.slice);
+    o.start=region?start+(region-1)*span:start;o.end=region?start+region*span:end;
+    o.pitch=c.slice.pitch+n-60;o.gain=v*.006;
+    this.deck.trigger(o);
     break
    }
   }
@@ -4234,7 +4309,7 @@ function propose(edits){
  return applied
 }
 function renderReview(){
- const grid=$('grid');grid.querySelectorAll('.event').forEach(e=>e.remove());
+ const grid=$('grid'),had=!!document.activeElement?.closest?.('#grid');grid.querySelectorAll('.event').forEach(e=>e.remove());
  const start=page*3840;
  if(harmony)for(const [a,d,n,v,k] of source){
   if(k!==1||n<low||n>high||a+d<=start||a>=start+3840)continue;
@@ -4247,7 +4322,7 @@ function renderReview(){
   // A dashed amber edge, the review colour of the Spectrum pitch map. The chosen outline stays white.
   if(!ghost&&flagOf(i))x.style.border='2px dashed #ffb152';
   x.style.left=Math.max(0,(a-start)/38.4)+'%';x.style.width=(Math.min(a+d,start+3840)-Math.max(a,start))/38.4+'%';x.style.top=(high-n)*100/rows+'%';
-  if(!ghost){grab(x,i);x.title=pname(n)+' · tick '+a+(flagOf(i)?' · Flag: '+flagOf(i):'');x.setAttribute('aria-label',x.title);x.onclick=()=>{chosen=i;renderReview();grid.focus({preventScroll:true})}}
+  if(!ghost){grab(x,i);x.title=pname(n)+' · tick '+a+(flagOf(i)?' · Flag: '+flagOf(i):'');x.setAttribute('aria-label',x.title);x.tabIndex=i===chosen?0:-1;x.onclick=()=>{chosen=i;renderReview();gridFocus()}}
   grid.append(x)
  }
  const n=draft[chosen],o=source[chosen],delta=n[0]-o[0],locked=locks.has(chosen);
@@ -4261,8 +4336,22 @@ function renderReview(){
  $('undo').disabled=!history.length;
  $('original').setAttribute('aria-pressed',original);$('draft').setAttribute('aria-pressed',!original);
  $('hint').textContent=original?'Hearing original. Editing switches to draft.':locked?'Unlock to edit this note.':'Select a note and use arrows to move it. Approve to protect it. '+(clip.imported?'Imported MIDI.':'Suggestions are prewritten.');
+ // Roving tabindex: the grid is one Tab stop. The chosen note holds it; the grid itself only when that note is on another page.
+ grid.tabIndex=grid.querySelector('.chosen')?-1:0;if(had)gridFocus();
  decorate();cursorAt(beat)
 }
+function gridFocus(){($('grid').querySelector('.chosen')||$('grid')).focus({preventScroll:true})}
+// Plain arrows already move the note, so Alt+Left/Right step to the previous/next note in time and Home/End to the first/last on this page.
+function choose(d,edge){
+ const order=lead.slice().sort((a,b)=>draft[a][0]-draft[b][0]||draft[a][2]-draft[b][2]||a-b),here=order.filter(i=>Math.floor(draft[i][0]/3840)===page);
+ const i=edge?here.at(d<0?0:-1):order[order.indexOf(chosen)+d];
+ if(i===undefined)return;
+ chosen=i;page=Math.floor(draft[i][0]/3840);renderReview();gridFocus()
+}
+$('grid').addEventListener('keydown',e=>{
+ const d=e.altKey&&!e.ctrlKey&&!e.metaKey?{ArrowLeft:-1,ArrowRight:1}[e.key]:0,edge=!e.altKey&&!e.ctrlKey&&!e.metaKey?{Home:-1,End:1}[e.key]:0;
+ if(d||edge){e.preventDefault();choose(d||edge,!d)}
+});
 function cursorAt(t){let x=t/8-page;$('cursor').style.left=(x*100)+'%';$('cursor').hidden=x<0||x>=1}
 function move(dt,dp){
  checkpoint();if(!revise(chosen,dt,dp)){history.pop();$('hint').textContent='Move blocked by a lock, pitch limit, or neighbouring note.';return}
@@ -4270,7 +4359,7 @@ function move(dt,dp){
 }
 for(const [key,id,t,n] of [['ArrowLeft','left',-1,0],['ArrowRight','right',1,0],['ArrowUp','up',0,1],['ArrowDown','down',0,-1]]){
  $(id).onclick=()=>move(t*Number($('step').value),n);
- $('grid').addEventListener('keydown',e=>{if(e.key===key){e.preventDefault();$(id).click()}})
+ $('grid').addEventListener('keydown',e=>{if(e.key===key&&!e.altKey){e.preventDefault();$(id).click()}})
 }
 for(const [id,d] of [['prev',-1],['next',1]])$(id).onclick=()=>{page=(page+d+4)%4;chosen=lead.find(i=>Math.floor(draft[i][0]/3840)===page)??chosen;renderReview()};
 $('approve').onclick=()=>{
@@ -4522,7 +4611,7 @@ function grab(x,i){
   };
   x.onpointerup=x.onpointercancel=ev=>{
    x.onpointermove=x.onpointerup=x.onpointercancel=null;x.style.transform='';
-   if(ev.type==='pointerup'&&(dp||dt)){chosen=i;renderReview();move(dt,dp);grid.focus({preventScroll:true})}
+   if(ev.type==='pointerup'&&(dp||dt)){chosen=i;renderReview();move(dt,dp);gridFocus()}
   }
  }
 }
@@ -6317,10 +6406,12 @@ const sfzOpcodes={
  loop_mode:['mode'],loop_start:['int',0,4294967295],loop_end:['int',0,4294967295],
  ampeg_attack:['num',0,100],ampeg_hold:['num',0,100],ampeg_decay:['num',0,100],ampeg_sustain:['num',0,100],ampeg_release:['num',0,100],
  amp_veltrack:['num',-100,100],pitch_keytrack:['num',-1200,1200],trigger:['trigger'],
- // Round robins are not supported yet. These are read only to keep the first
- // region of each set, so a set does not sound as stacked layers. Still reported.
- seq_position:['int',1,100,'partial'],lorand:['num',0,1,'partial']
+ // Round robins: a sequence per region, or one random draw per note.
+ seq_length:['int',1,100],seq_position:['int',1,100],lorand:['num',0,1],hirand:['num',0,1],
+ // One low-pass per zone. Other filter types are reported and play unfiltered.
+ cutoff:['num',0,96000],resonance:['num',0,40],fil_veltrack:['num',-9600,9600],fil_type:['filter']
 };
+const sfzFilters=['lpf_2p'];
 // SFZ 1 spellings that sfizz also accepts.
 const sfzAliases={loopmode:'loop_mode',loopstart:'loop_start',loopend:'loop_end'};
 function parseSfz(text){
@@ -6379,29 +6470,30 @@ function parseSfz(text){
    const v=sfzValue(kind,value);
    if(v===undefined){warnings.push(`Line ${line}: ${name}=${value} is not a valid value.`);return}
    if(name==='trigger'&&v!=='attack')report('trigger='+v);
-   if(kind[3]==='partial')report(name);
+   if(name==='fil_type'&&!sfzFilters.includes(v))report('fil_type='+v);
    if(name==='default_path'){defaultPath=v;return}
    (scope==='region'?region.ops:levels[scope]).push([name,v])
   })
  });
  close();
- let rotations=0;
  const kept=regions.filter(r=>{
   if(r.trigger!=='attack'){warnings.push(`Line ${r.line}: trigger=${r.trigger} regions are skipped. Only attack is played.`);return false}
   if(r.end===-1){warnings.push(`Line ${r.line}: end=-1 disables this region.`);return false}
   if(!r.sample){warnings.push(`Line ${r.line}: region has no sample.`);return false}
   if(/^\*/.test(r.sample)){report('sample='+r.sample);warnings.push(`Line ${r.line}: generator ${r.sample} is not supported.`);return false}
-  if(r.seqPosition>1||r.lorand>0){rotations++;return false}
+  if(r.seqPosition>r.seqLength)warnings.push(`Line ${r.line}: seq_position=${r.seqPosition} is past seq_length=${r.seqLength}, so this region never plays.`);
+  if(r.lorand>=r.hirand&&r.hirand<1)warnings.push(`Line ${r.line}: empty lorand to hirand range.`);
+  if(r.cutoff!=null&&!sfzFilters.includes(r.filType)){warnings.push(`Line ${r.line}: fil_type=${r.filType} is not supported. Only lpf_2p is filtered, so this region plays unfiltered.`);r.cutoff=null}
   if(r.lokey>r.hikey||r.lovel>r.hivel)warnings.push(`Line ${r.line}: empty key or velocity range.`);
   r.sample=sfzJoin(defaultPath,r.sample);
   return true
  });
- if(rotations)warnings.push(`Round robins are not supported yet. Only the first of each set plays, so ${rotations} region${rotations>1?'s were':' was'} skipped.`);
  return {regions:kept,unsupported,warnings,defaultPath}
 }
 function sfzValue([kind,lo,hi],value){
  if(kind==='path')return value?value.replace(/\\/g,'/'):undefined;
  if(kind==='mode')return ['no_loop','one_shot','loop_continuous','loop_sustain'].includes(value)?value:undefined;
+ if(kind==='filter')return /^[a-z]+_\dp(_sv)?$|^(pink|lsh|hsh|peq|comb|apf_1p)$/.test(value)?value:undefined;
  if(kind==='trigger')return ['attack','release','first','legato','release_key'].includes(value)?value:undefined;
  if(kind==='note'){
   if(value==='sample')return value;
@@ -6417,11 +6509,13 @@ function sfzValue([kind,lo,hi],value){
 function sfzResolve(ops,line){
  const r={line,sample:'',lokey:0,hikey:127,lovel:1,hivel:127,root:60,tune:0,transpose:0,gain:0,pan:0,offset:0,end:null,
   loopMode:null,loopStart:null,loopEnd:null,ampAttack:0,ampHold:0,ampDecay:0,ampSustain:100,ampRelease:.001,
-  ampVeltrack:100,pitchKeytrack:100,trigger:'attack',seqPosition:1,lorand:0};
+  ampVeltrack:100,pitchKeytrack:100,trigger:'attack',
+  seqLength:1,seqPosition:1,lorand:0,hirand:1,cutoff:null,resonance:0,filVeltrack:0,filType:'lpf_2p'};
  const field={lokey:'lokey',hikey:'hikey',lovel:'lovel',hivel:'hivel',pitch_keycenter:'root',tune:'tune',transpose:'transpose',
   volume:'gain',pan:'pan',offset:'offset',end:'end',loop_mode:'loopMode',loop_start:'loopStart',loop_end:'loopEnd',
   ampeg_attack:'ampAttack',ampeg_hold:'ampHold',ampeg_decay:'ampDecay',ampeg_sustain:'ampSustain',ampeg_release:'ampRelease',
-  amp_veltrack:'ampVeltrack',pitch_keytrack:'pitchKeytrack',trigger:'trigger',sample:'sample',seq_position:'seqPosition',lorand:'lorand'};
+  amp_veltrack:'ampVeltrack',pitch_keytrack:'pitchKeytrack',trigger:'trigger',sample:'sample',seq_length:'seqLength',seq_position:'seqPosition',lorand:'lorand',hirand:'hirand',
+  cutoff:'cutoff',resonance:'resonance',fil_veltrack:'filVeltrack',fil_type:'filType'};
  for(const [name,v] of ops){
   if(name==='key'){r.lokey=r.hikey=r.root=v}
   else r[field[name]]=v
@@ -6596,7 +6690,10 @@ function sampleZones(regions,decoded){
    offset:r.offset,end:r.end==null?undefined:r.end,loopMode:r.loopMode??undefined,
    loopStart:loop?loop.start:r.loopStart??undefined,loopEnd:loop?loop.end:r.loopEnd??undefined,
    ampAttack:r.ampAttack,ampHold:r.ampHold,ampDecay:r.ampDecay,ampSustain:r.ampSustain,ampRelease:r.ampRelease,
-   ampVeltrack:r.ampVeltrack,pitchKeytrack:r.pitchKeytrack,sampleRate:w.sampleRate,channels:w.data.length,data:w.data,file:r.file})
+   ampVeltrack:r.ampVeltrack,pitchKeytrack:r.pitchKeytrack,
+   // Loose WAV regions carry none of these, so each falls back to off.
+   seqLength:r.seqLength??1,seqPosition:r.seqPosition??1,lorand:r.lorand??0,hirand:r.hirand??1,
+   cutoff:r.cutoff??0,resonance:r.resonance??0,filVeltrack:r.filVeltrack??0,sampleRate:w.sampleRate,channels:w.data.length,data:w.data,file:r.file})
  }
  return {zones,warnings}
 }
@@ -6610,8 +6707,24 @@ const sampleLibrary=(()=>{
  const bytesText=n=>n==null?'—':n<1000?n+' B':n<1e6?(n/1e3).toFixed(1)+' kB':n<1e9?(n/1e6).toFixed(n<1e8?1:0)+' MB':(n/1e9).toFixed(2)+' GB';
  const noteName=n=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][(n%12+12)%12]+(Math.floor(n/12)-1);
  const ready=m=>!!(m&&m.source.trim()&&m.license.trim());
- const say=text=>{byId('libStatus').textContent=text};
- let store=null,items=[],selected=null,loaded=null,octave=60,context=null,cache=null,lastZone=null,lastErrors=[],busy=false;
+ // Failures go to the role=alert line and progress to the role=status line.
+ const warn=text=>{const a=byId('libAlert');if(a){a.textContent=text;a.hidden=!text}};
+ const say=(text,bad=false)=>{byId('libStatus').textContent=bad?'':text;warn(bad?text:'')};
+ // Caps: one file and one instrument. They keep an import inside a tab's
+ // memory, since every file is read whole and the selected instrument is decoded.
+ const FILE_CAP=64e6,INSTRUMENT_CAP=256e6;
+ // Storage errors in words a player can act on.
+ const why=e=>e?.name==='QuotaExceededError'?'This browser has no room left for samples. Uninstall an instrument or free disk space.':
+  e?.name==='VersionError'?'The sample library was made by a newer MIDImancy. Reload this page.':
+  e?.name==='InvalidStateError'||e?.name==='AbortError'?'Storage was interrupted. Try again.':e?.message||'Storage failed.';
+ let store=null,items=[],selected=null,loaded=null,octave=60,context=null,cache=null,lastZone=null,lastErrors=[],busy=false,space=null;
+ const playing=new Set();
+ // Bytes this origin may still store, or null when the browser does not say.
+ async function room(){
+  space=null;
+  if(store?.persistent)try{const e=await navigator.storage.estimate();if(e.quota>=0&&e.usage>=0)space=Math.max(0,e.quota-e.usage)}catch{}
+  return space
+ }
  function memoryStore(){
   const meta=new Map(),files=new Map(),copy=m=>JSON.parse(JSON.stringify(m));
   return {persistent:false,
@@ -6625,15 +6738,19 @@ const sampleLibrary=(()=>{
   const open=()=>opening??=new Promise((ok,fail)=>{
    const r=indexedDB.open('midimancy-samples',1);
    r.onupgradeneeded=()=>{const db=r.result;db.createObjectStore('instruments',{keyPath:'id'});db.createObjectStore('files')};
-   r.onsuccess=()=>ok(r.result);r.onerror=()=>{opening=null;fail(r.error)};
-   r.onblocked=()=>fail(Error('Close other MIDImancy tabs to open the sample library.'))
+   // Another tab upgrading or deleting the database must not hang on this one: let go and reopen on the next call.
+   r.onsuccess=()=>{const db=r.result;db.onversionchange=db.onclose=()=>{try{db.close()}catch{}opening=null};ok(db)};
+   r.onerror=()=>{opening=null;fail(r.error)};
+   r.onblocked=()=>{opening=null;fail(Error('Close other MIDImancy tabs to open the sample library.'))}
   });
-  const run=async(names,mode,work)=>{
-   const db=await open();
+  const run=async(names,mode,work,again=true)=>{
+   const db=await open();let t;
+   // A connection closed under us throws here. Reopen once.
+   try{t=db.transaction(names,mode)}catch(e){opening=null;if(again)return run(names,mode,work,false);throw e}
    return new Promise((ok,fail)=>{
-    const t=db.transaction(names,mode),req=work(t);let out;
-    if(req)req.onsuccess=()=>{out=req.result};
-    t.oncomplete=()=>ok(out);t.onerror=t.onabort=()=>fail(t.error||Error('Storage failed.'))
+    let out;
+    t.oncomplete=()=>ok(out);t.onerror=t.onabort=()=>fail(t.error||Error('Storage failed.'));
+    try{const req=work(t);if(req)req.onsuccess=()=>{out=req.result}}catch(e){try{t.abort()}catch{}fail(e)}
    })
   };
   // Files are keyed [instrument id, path], so one range covers an instrument.
@@ -6651,7 +6768,7 @@ const sampleLibrary=(()=>{
   if(store)return store;
   if(typeof indexedDB!=='undefined'){
    try{const s=idbStore();items=await s.list();return store=s}
-   catch(e){say('Storage is unavailable here, so instruments last until the page closes. '+(e?.message||''))}
+   catch(e){say('Storage is unavailable here, so instruments last until the page closes. '+why(e),true)}
   }
   return store=memoryStore()
  }
@@ -6659,7 +6776,7 @@ const sampleLibrary=(()=>{
   await connect();
   items=(await store.list()).sort((a,b)=>a.name.localeCompare(b.name));
   if(!items.some(m=>m.id===selected))selected=items[0]?.id??null;
-  draw()
+  await room();draw()
  }
  const current=()=>items.find(m=>m.id===selected)||null;
  // Bytes in IndexedDB: the original files plus this manifest.
@@ -6689,23 +6806,37 @@ const sampleLibrary=(()=>{
  }
  async function importFiles(input,extra={}){
   const list=[...(input||[])],added=[];
-  if(!list.length||busy)return {instruments:[],errors:busy?['An import is already running.']:['No files were chosen.'],notes:[]};
+  // The running import keeps its progress line. Only the alert changes.
+  if(busy){warn('An import is already running. Wait for it to finish, then import again.');return {instruments:[],errors:['An import is already running.'],notes:[]}}
+  if(!list.length)return {instruments:[],errors:['No files were chosen.'],notes:[]};
   busy=true;draw();say(`Reading ${list.length} file${list.length>1?'s':''}…`);
   try{
    await connect();
-   const files=[];
+   const files=[],refused=[];
    for(const f of list){
+    const label=String(f?.name??'file').replace(/^.*[\\/]/,''),size=f?.size??f?.bytes?.byteLength??0;
+    // Checked before reading, so an oversized file never enters memory.
+    if(size>FILE_CAP){refused.push(`${label} is ${bytesText(size)}. The limit is ${bytesText(FILE_CAP)} per file.`);continue}
+    try{
     // Real Files first: newer browsers give Blob a bytes() method of its own.
     const bytes=typeof f.arrayBuffer==='function'?new Uint8Array(await f.arrayBuffer()):
      ArrayBuffer.isView(f.bytes)?new Uint8Array(f.bytes.buffer,f.bytes.byteOffset,f.bytes.byteLength):new Uint8Array(f.bytes||0);
-    files.push({name:String(f.name).replace(/^.*[\\/]/,''),path:String(f.webkitRelativePath||f.path||f.name).replace(/\\/g,'/'),size:f.size??bytes.byteLength,bytes})
+    files.push({name:label,path:String(f.webkitRelativePath||f.path||f.name).replace(/\\/g,'/'),size:f.size??bytes.byteLength,bytes})
+    }catch(e){refused.push(`${label} could not be read. ${e?.message||''}`.trim())}
    }
-   const plan=planSampleImport(files);
+   const plan=files.length?planSampleImport(files):{instruments:[],errors:[],notes:[]};
+   plan.errors.unshift(...refused);
    for(const p of plan.instruments){
-    const {zones,warnings,decoded}=decodeAll(p.regions,p.files);
+    if(p.downloadBytes>INSTRUMENT_CAP){plan.errors.push(`${p.name} is ${bytesText(p.downloadBytes)}. The limit is ${bytesText(INSTRUMENT_CAP)} per instrument.`);continue}
+    let zones,warnings,decoded;
+    try{({zones,warnings,decoded}=decodeAll(p.regions,p.files))}catch(e){plan.errors.push(p.name+': '+(e?.message||'could not be decoded.'));continue}
     if(!zones.length){plan.errors.push(p.name+': no zone could be decoded. '+(warnings[0]||''));continue}
+    // Ask before writing: a refused import costs nothing, a half-written one would.
+    const free=await room();
+    if(free!==null&&p.downloadBytes>free){plan.errors.push(`${p.name} needs ${bytesText(p.downloadBytes)} but this browser has ${bytesText(free)} free. Uninstall an instrument or free disk space.`);continue}
     let name=p.name,k=2;
     while(items.some(m=>m.name===name)||added.some(m=>m.name===name))name=p.name+' '+k++;
+    if(name!==p.name)warnings.unshift(`“${p.name}” is already installed, so this copy is named “${name}”.`);
     const meta={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,format:p.format,created:new Date().toISOString(),
      source:extra.source||'',license:extra.license||'',demo:!!extra.demo,
      regions:p.regions.filter(r=>decoded.has(r.file)),
@@ -6713,8 +6844,9 @@ const sampleLibrary=(()=>{
      downloadBytes:p.downloadBytes,decodedBytes:[...decoded.values()].reduce((n,w)=>n+w.data.reduce((a,d)=>a+d.byteLength,0),0),
      unsupported:p.unsupported,warnings:[...p.warnings,...warnings.filter(w=>!p.warnings.includes(w))],notes:plan.notes,installedBytes:0};
     const stored=p.files.map(f=>({path:f.path,bytes:f.bytes.byteOffset||f.bytes.byteLength!==f.bytes.buffer.byteLength?f.bytes.slice():f.bytes}));
-    await store.put(measure(meta,stored),stored);
-    loaded={id:meta.id,zones};added.push(meta)
+    // One transaction per instrument: it is stored whole or not at all.
+    try{await store.put(measure(meta,stored),stored)}catch(e){plan.errors.push(`${name} was not stored. ${why(e)}`);continue}
+    loaded={id:meta.id,zones};added.push(Object.defineProperty(meta,'given',{value:p.name,enumerable:false}))
    }
    lastErrors=plan.errors;
    await refresh();
@@ -6722,10 +6854,16 @@ const sampleLibrary=(()=>{
    draw();
    byId('libReport').open=true;
    const first=added[0];
-   say(added.length?`Imported ${added.map(m=>m.name).join(', ')}. ${first.regions.length} zone${first.regions.length>1?'s':''}, ${bytesText(first.installedBytes)} on this device.`+(ready(first)?'':' Add a source and license before use.')+(plan.errors.length?' '+plan.errors.join(' '):'')
-    :'Nothing was imported. '+plan.errors.join(' '));
+   if(added.length){
+    say(`Imported ${added.map(m=>m.name).join(', ')}. ${first.regions.length} zone${first.regions.length>1?'s':''}, ${bytesText(first.installedBytes)} on this device.`+(first.name!==first.given?` Named “${first.name}” because “${first.given}” is already installed.`:'')+(ready(first)?'':' Add a source and license before use.'));
+    warn(plan.errors.length?'Not imported: '+plan.errors.join(' '):'')
+   }else say('Nothing was imported. '+plan.errors.join(' '),true);
    return {instruments:added.map(summary),errors:plan.errors,notes:plan.notes}
-  }catch(e){say('Import failed. '+e.message);return {instruments:[],errors:[e.message],notes:[]}}
+  }catch(e){
+   // Whatever was stored before the failure stays; show the list as it really is.
+   try{await refresh()}catch{}
+   say('Import failed. The library is unchanged. '+why(e),true);return {instruments:added.map(summary),errors:[why(e)],notes:[]}
+  }
   finally{busy=false;draw()}
  }
  // Decodes the stored files of one instrument and frees the previous one.
@@ -6734,21 +6872,29 @@ const sampleLibrary=(()=>{
   const meta=items.find(m=>m.id===id);if(!meta)throw Error('No such instrument.');
   loaded=null;draw();
   const files=(await store.files(id)).map(f=>({...f,name:meta.files.find(x=>x.path===f.path)?.name}));
+  // An uninstall may have finished while the files were being read.
+  if(!items.includes(meta))throw Error(meta.name+' was uninstalled.');
   const {zones}=decodeAll(meta.regions,files);
-  if(!zones.length)throw Error(meta.name+' has no decodable zones.');
+  if(!zones.length)throw Error(meta.name+' has no decodable zones. Its stored files may be damaged. Uninstall it and import it again.');
   if(selected===id||!loaded)loaded={id,zones};
   draw();return zones
  }
  async function select(id){
   selected=id;byId('libConfirm').hidden=true;lastZone=null;draw();
   if(!id)return;
-  try{await ensure(id)}catch(e){say(e.message)}
+  try{await ensure(id)}catch(e){say(why(e),true)}
  }
  async function uninstall(id){
   const meta=items.find(m=>m.id===id);if(!meta)throw Error('No such instrument.');
-  await connect();await store.remove(id);
+  if(busy)throw Error('Wait for the import to finish, then uninstall.');
+  await connect();
+  try{await store.remove(id)}catch(e){throw Error(`${meta.name} was not uninstalled. ${why(e)}`)}
+  // Gone from the list first, so a decode still in flight cannot start a note.
+  items=items.filter(m=>m!==meta);
+  // Stop its audition notes: their buffers are about to be released.
+  for(const p of playing)if(p.id===id){try{p.node.stop()}catch{}playing.delete(p)}
   if(loaded?.id===id)loaded=null;
-  if(selected===id)selected=null;
+  lastZone=null;if(selected===id)selected=null;
   await refresh();
   say(`${meta.name} was uninstalled. Its files and memory were released.`);
   return true
@@ -6788,13 +6934,16 @@ const sampleLibrary=(()=>{
   const meta=items.find(m=>m.id===id);if(!meta)throw Error('No such instrument.');
   if(!ready(meta))throw Error('Add a source and license before use.');
   if(!Number.isInteger(pitch)||pitch<0||pitch>127||!(vel>=1&&vel<=127))throw Error('Expected a MIDI pitch 0–127 and velocity 1–127.');
-  const zones=await ensure(id),ctx=audio(),rate=ctx?.sampleRate||48000,E=engine(rate);
+  const zones=await ensure(id);
+  if(!items.includes(meta))throw Error(meta.name+' was uninstalled.');
+  const ctx=audio(),rate=ctx?.sampleRate||48000,E=engine(rate);
   const instrument=new E.SampleInstrument(zones),hits=instrument.find(pitch,vel).map(describe);
   const out=renderNote(E,instrument,pitch,vel,rate);
   if(ctx&&out.frames){
    const buffer=ctx.createBuffer(2,out.frames,rate);
    buffer.copyToChannel(out.L,0);buffer.copyToChannel(out.R,1);
-   const node=ctx.createBufferSource();node.buffer=buffer;node.connect(ctx.destination);node.start()
+   const node=ctx.createBufferSource();node.buffer=buffer;node.connect(ctx.destination);
+   const p={id,node};playing.add(p);node.onended=()=>playing.delete(p);node.start()
   }
   lastZone={pitch,velocity:vel,zones:hits};draw();
   return {pitch,velocity:vel,zones:hits,frames:out.frames,seconds:+(out.frames/rate).toFixed(3),peak:+out.peak.toFixed(4),played:!!ctx}
@@ -6894,7 +7043,7 @@ ${regions.filter((r,i)=>i%2).join('\n')}
    keys.replaceChildren(...Array.from({length:13},(_,i)=>{
     const b=document.createElement('button'),n=octave+i;
     b.textContent=noteName(n);b.className=[1,3,6,8,10].includes(i%12)?'black':'white';
-    b.onclick=()=>audition(selected,n,+byId('libVelocity').value).catch(e=>say(e.message));
+    b.onclick=()=>audition(selected,n,+byId('libVelocity').value).catch(e=>say(why(e),true));
     return b
    }))
   }
@@ -6917,6 +7066,8 @@ ${regions.filter((r,i)=>i%2).join('\n')}
   byId('libEmpty').hidden=!!shown.length;
   const total=items.reduce((n,m)=>n+m.installedBytes,0);
   byId('libTotals').textContent=items.length?`${items.length} instrument${items.length>1?'s':''} · ${bytesText(total)} on this device`+(store&&!store.persistent?' until the page closes':''):'';
+  const free=byId('libSpace');
+  if(free)free.textContent=store&&!store.persistent?'Storage is unavailable, so instruments last until the page closes.':space===null?'':`${bytesText(space)} free in this browser`;
   const shelf=byId('shelfSize');
   if(shelf)shelf.textContent=items.length?`Sample shelf · ${items.length} instrument${items.length>1?'s':''} · ${bytesText(total)}`:'Sample shelf · Empty · 0 MB';
   const m=current();
@@ -6945,13 +7096,13 @@ ${regions.filter((r,i)=>i%2).join('\n')}
   const files=byId('libFiles'),folder=byId('libFolder');
   byId('libImport').onclick=()=>files.click();
   if('webkitdirectory' in folder)byId('libImportFolder').onclick=()=>folder.click();else byId('libImportFolder').hidden=true;
-  files.onchange=folder.onchange=e=>{const t=e.target;importFiles(t.files).finally(()=>{t.value=''})};
+  files.onchange=folder.onchange=e=>{const t=e.target;if(t.files?.length)importFiles(t.files).finally(()=>{t.value=''})};
   byId('libClose').onclick=()=>dialog.close();
   byId('libFilter').oninput=draw;
   for(const [id,key] of [['libSource','source'],['libLicense','license']]){
    const input=byId(id);
    input.oninput=()=>{const m=current();if(m){m[key]=input.value;draw()}};
-   input.onchange=()=>{const m=current();if(m)setRights(m.id,{[key]:input.value}).then(()=>say(ready(m)?`${m.name} is ready to play.`:'Saved.')).catch(e=>say(e.message))}
+   input.onchange=()=>{const m=current();if(m)setRights(m.id,{[key]:input.value}).then(()=>say(ready(m)?`${m.name} is ready to play.`:'Saved.')).catch(e=>say(why(e),true))}
   }
   byId('libVelocity').oninput=()=>{byId('libVelValue').textContent=byId('libVelocity').value};
   byId('libDown').onclick=()=>{octave=Math.max(36,octave-12);draw()};
@@ -6962,9 +7113,9 @@ ${regions.filter((r,i)=>i%2).join('\n')}
    byId('libConfirm').hidden=false;byId('libKeep').focus()
   };
   byId('libKeep').onclick=()=>{byId('libConfirm').hidden=true;byId('libUninstall').focus()};
-  byId('libDelete').onclick=()=>{byId('libConfirm').hidden=true;if(selected)uninstall(selected).catch(e=>say(e.message))};
+  byId('libDelete').onclick=()=>{byId('libConfirm').hidden=true;if(selected)uninstall(selected).catch(e=>say(why(e),true))};
   dialog.addEventListener('dragover',e=>e.preventDefault());
-  dialog.addEventListener('drop',e=>{e.preventDefault();importFiles(e.dataTransfer?.files)});
+  dialog.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer?.files?.length)importFiles(e.dataTransfer.files);else warn('Drop .sfz or .wav files here.')});
   const opener=byId('libOpen');if(opener)opener.onclick=openLibrary
  }
  async function open(){
@@ -6974,7 +7125,7 @@ ${regions.filter((r,i)=>i%2).join('\n')}
   if(!items.length)byId('libImport').focus()
  }
  const api={open,list:()=>items.map(summary),import:importFiles,uninstall,audition,select,setRights,message,demo,
-  read:()=>({open:!!dialog?.open,selected,storage:store?store.persistent?'indexeddb':'memory':null,lastZone:lastZone&&JSON.parse(JSON.stringify(lastZone)),errors:lastErrors.slice(),items:items.map(summary)})};
+  read:()=>({open:!!dialog?.open,selected,storage:store?store.persistent?'indexeddb':'memory':null,freeBytes:space,limits:{fileBytes:FILE_CAP,instrumentBytes:INSTRUMENT_CAP},busy,playing:playing.size,alert:byId('libAlert')?.textContent||'',status:byId('libStatus')?.textContent||'',lastZone:lastZone&&JSON.parse(JSON.stringify(lastZone)),errors:lastErrors.slice(),items:items.map(summary)})};
  if(typeof window!=='undefined')(window.midimancy??={}).sampler=api;
  return api
 })();
