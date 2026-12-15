@@ -129,6 +129,7 @@ try{
   assert.deepEqual(plain(run('parts')),['Flute lead','Felt piano','Upright bass','Glass reply','Aurora pad','Pulse clav','Kit']);
   assert.equal(run('partLabels[0].title'),'Track 2 · Ch 1 · Flute lead · Program 74');
   assert.equal(run('monitorButtons[0][0].title'),'Mute Flute lead');
+  assert.equal(run('partLabels[6].textContent'),'Kit');
   const rev=studio.revision(),saved=plain(studio.session());
   for(const change of [s=>s.clip.parts[3]=flute,s=>s.clip.parts[0].program=128,s=>s.clip.file.format=2,s=>s.clip.parts.pop()]){
    const bad=plain(saved);change(bad);assert.throws(()=>studio.restoreSession(bad));assert.equal(studio.revision(),rev)

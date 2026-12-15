@@ -735,6 +735,8 @@ const parts=[...partNames],partLabels=[];
 function labelParts(){
  parts.forEach((_,k)=>{
   const from=clip.parts?.[k];parts[k]=from?.title||partNames[k];
+  // Silk routes relabel rows 1–5 after this. The lead row shows the cartridge unless the source names it.
+  if(k)partLabels[k].textContent=parts[k];
   partLabels[k].title=from?'Track '+from.track+' · Ch '+(from.channel+1)+(from.title?' · '+from.title:'')+(from.program===null?'':' · Program '+(from.program+1)):'';
  });
  for(const [button,set,k] of monitorButtons)button.title=(set===muted?'Mute ':'Solo ')+parts[k]
