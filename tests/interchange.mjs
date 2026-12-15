@@ -408,6 +408,26 @@ try{
   studio.restoreSession(plain(studio.session()));assert.equal(studio.revision(),rev);
   say('Each note of a flagged lead chord keeps its own flag through export and import, and flags move the revision.')
  }
+
+ // 12. A lineage at its 256-entry cap still follows undo. A reply that applies nothing adds no entry.
+ {
+  studio.restoreSession(run('demoSession'));
+  const start=studio.revision(),full=plain(studio.session());
+  full.lineage=Array.from({length:256},(_,i)=>({id:i.toString(16).padStart(16,'0'),parent:start,seed:null,kind:'edits'}));
+  studio.restoreSession(full);
+  ids.suggest.onclick();
+  assert.equal(studio.history().length,256);assert.equal(studio.history().at(-1).kind,'suggest');
+  ids.undo.onclick();
+  assert.equal(studio.revision(),start);
+  assert.deepEqual(plain(studio.history()),full.lineage.slice(1));
+  // Review and accept check the same rules, so only a stub can make the apply step change nothing.
+  ids.reply.value=JSON.stringify({revision:start,edits:[{id:17,ticks:342,pitch:74}]});ids.reply.oninput();ids.inspect.onclick();
+  run('var realPropose=propose;propose=()=>[]');
+  try{ids.accept.onclick()}finally{run('propose=realPropose')}
+  assert.equal(studio.revision(),start);assert.equal(studio.history().length,255);
+  studio.restoreSession(run('demoSession'));
+  say('Undo trims the lineage at its cap, and a reply that changes nothing is not recorded.')
+ }
 }catch(e){failure=e}
 if(json)console.log(JSON.stringify({fixtures:report,edges,passed:!failure,...failure&&{error:String(failure.message)}}));
 if(failure){if(!json)throw failure;process.exitCode=1}
