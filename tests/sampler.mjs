@@ -8,7 +8,7 @@ import vm from 'node:vm';
 import v8 from 'node:v8';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
-import {fixtures,wav,sine,bell,cymbal,periodLoop,midiHz} from './fixtures/samples/make.mjs';
+import {fixtures,wav,sine,saw,bell,cymbal,periodLoop,midiHz} from './fixtures/samples/make.mjs';
 v8.setFlagsFromString('--expose-gc');
 const gc=vm.runInNewContext('gc');
 const root=fileURLToPath(new URL('..',import.meta.url));
@@ -137,18 +137,26 @@ function decoded(prefix){
  assert.deepEqual([c.lovel,c.hivel,c.loopMode,c.loopStart,c.loopEnd,c.offset,c.end,c.ampAttack,c.ampHold,c.ampDecay,c.ampSustain,c.ampVeltrack,c.pitchKeytrack,c.tune,c.pan],
   [41,127,'loop_sustain',100,900,12,44000,.01,.02,.3,60,50,0,0,-20]);
  assert.deepEqual([d.sample,d.root,d.lovel,d.hivel],['samples/piano/Late.wav',69,41,127]);
- assert.deepEqual(r.unsupported,{note_offset:1,cutoff:1,seq_length:2,'trigger=release':1,'sample=*sine':1,'<curve>':1,'#include':1,fil_veltrack:1});
+ assert.deepEqual(r.unsupported,{note_offset:1,'trigger=release':1,'sample=*sine':1,'<curve>':1,'#include':1});
+ assert.deepEqual([c.seqLength,c.seqPosition,c.cutoff,d.seqLength,d.filVeltrack,a.cutoff,a.filType,a.resonance],[2,1,1200,2,1200,1200,'lpf_2p',0]);
  for(const pattern of [/Line 14: lokey=h9 is not a valid value/,/Line 14: trigger=release regions are skipped/,/<curve> is not supported\. Skipped 3 opcodes/,/#include is not supported/,/generator \*sine/])
   assert.ok(r.warnings.some(w=>pattern.test(w)),String(pattern));
  assert.ok(!r.warnings.some(w=>/ghost/.test(w)),'block comments are removed');
  const loose=F.parseSfz('sample=a.wav\n<region> sample=b.wav $MISSING=1');
  assert.equal(loose.regions.length,1);assert.ok(loose.warnings.some(w=>/before any header/.test(w)));assert.ok(loose.warnings.some(w=>/\$MISSING is not defined/.test(w)));
- // Round robins: only the first region of a set plays, and the set is reported.
- const rr=F.parseSfz('<group> seq_length=2 key=60\n<region> sample=a1.wav seq_position=1\n<region> sample=a2.wav seq_position=2\n<group> key=62\n<region> sample=b1.wav lorand=0 hirand=0.5\n<region> sample=b2.wav lorand=0.5 hirand=1');
- assert.deepEqual(rr.regions.map(x=>x.sample),['a1.wav','b1.wav']);
- assert.deepEqual(rr.unsupported,{seq_length:1,seq_position:2,lorand:2,hirand:2});
- assert.ok(rr.warnings.some(w=>/Round robins are not supported yet.*2 regions were skipped/.test(w)));
- checks.sfzUnsupported=r.unsupported;checks.sfzRegions=r.regions.length;checks.roundRobins='first of each set plays, reported'
+ // Round robins and the low-pass are parsed, kept and no longer reported. Other filter types still are.
+ const rr=F.parseSfz('<group> seq_length=2 key=60\n<region> sample=a1.wav seq_position=1\n<region> sample=a2.wav seq_position=2\n<group> key=62 cutoff=900 resonance=6\n<region> sample=b1.wav lorand=0 hirand=0.5\n<region> sample=b2.wav lorand=0.5 hirand=1 fil_veltrack=600\n<region> sample=c.wav key=64 cutoff=500 fil_type=hpf_2p\n<region> sample=d.wav key=65 fil_type=wah');
+ assert.deepEqual(rr.regions.map(x=>[x.sample,x.seqLength,x.seqPosition,x.lorand,x.hirand,x.cutoff,x.resonance,x.filVeltrack]),
+  [['a1.wav',2,1,0,1,null,0,0],['a2.wav',2,2,0,1,null,0,0],['b1.wav',1,1,0,.5,900,6,0],['b2.wav',1,1,.5,1,900,6,600],['c.wav',1,1,0,1,null,6,0],['d.wav',1,1,0,1,900,6,0]]);
+ assert.deepEqual(rr.unsupported,{'fil_type=hpf_2p':1});
+ assert.ok(rr.warnings.some(w=>/Line 7: fil_type=hpf_2p is not supported.*plays unfiltered/.test(w)));
+ assert.ok(rr.warnings.some(w=>/Line 8: fil_type=wah is not a valid value/.test(w)));
+ assert.ok(!rr.warnings.some(w=>/Round robin/.test(w)));
+ const tone={sampleRate:RATE,data:[new Float32Array(8)],loops:[],unity:null,fine:0};
+ const built=F.sampleZones(rr.regions.map(x=>({...x,file:'t'})),new Map([['t',tone]])).zones;
+ assert.deepEqual(built.map(z=>[z.seqLength,z.seqPosition,z.lorand,z.hirand,z.cutoff,z.resonance,z.filVeltrack]),
+  [[2,1,0,1,0,0,0],[2,2,0,1,0,0,0],[1,1,0,.5,900,6,0],[1,1,.5,1,900,6,600],[1,1,0,1,0,6,0],[1,1,0,1,900,6,0]]);
+ checks.sfzUnsupported=r.unsupported;checks.sfzRegions=r.regions.length;checks.roundRobins='seq_length, seq_position, lorand, hirand';checks.filterOpcodes='cutoff, resonance, fil_veltrack, fil_type=lpf_2p'
 }
 
 // 4. Import plans from generated files: SFZ with layers, loose WAVs by name or smpl, SF2 refusal.
@@ -156,7 +164,7 @@ function decoded(prefix){
  const bellPlan=F.planSampleImport(selection('Velocity Bell')),p=bellPlan.instruments[0];
  assert.equal(bellPlan.instruments.length,1);assert.equal(p.name,'Velocity Bell');assert.equal(p.format,'sfz');
  assert.deepEqual(p.regions.map(r=>[r.sample,r.lokey,r.hikey,r.lovel,r.hivel,r.root]),[['layers/bell p.wav',48,83,1,50,60],['layers/bell mf.wav',48,83,51,100,60],['layers/bell f.wav',48,83,101,127,60]]);
- assert.deepEqual(p.unsupported,{cutoff:1,fil_type:1,'trigger=release':1});
+ assert.deepEqual(p.unsupported,{'trigger=release':1});
  assert.ok(bellPlan.notes.some(n=>/LICENSE\.txt/.test(n)));
  assert.equal(p.downloadBytes,p.files.reduce((n,f)=>n+f.size,0));assert.equal(p.files.length,4);
  const harp=F.planSampleImport(selection('Loose Harp')).instruments[0];
@@ -307,6 +315,70 @@ const render=(zones,notes,seconds)=>{const s=new S.Sampler(32);s.load('i',zones)
  checks.allocationBytes=growth;checks.noteAllocationBytes=notes;checks.renders=10000;checks.blockMs32Voices=round((performance.now()-t)/2000,4)
 }
 
+// 11b. Round robins and the per-zone low-pass.
+{
+ const data=[sine(440,.05,RATE)],z=(name,o)=>({data,sampleRate:RATE,name,...o});
+ const zones=()=>[z('A',{lokey:60,hikey:60,seqLength:2,seqPosition:1}),z('B',{lokey:60,hikey:60,seqLength:2,seqPosition:2}),
+  z('C',{lokey:62,hikey:62,seqLength:3,seqPosition:1}),z('D',{lokey:62,hikey:62,seqLength:3,seqPosition:2}),z('E',{lokey:62,hikey:62,seqLength:3,seqPosition:3}),
+  z('X',{lokey:64,hikey:64,lorand:0,hirand:.25}),z('Y',{lokey:64,hikey:64,lorand:.25,hirand:.5}),z('Z',{lokey:64,hikey:64,lorand:.5,hirand:1})];
+ const s=new S.Sampler(8),inst=s.load('r',zones());
+ // The name of the zone each note started; exactly one voice per note.
+ const play=p=>{assert.equal(s.note('r',p,100,.01),1,'one zone of the set per note');let name='';for(const v of s.voices)if(!v.dead&&v.serial===s.serial)name=v.zone.name;return name};
+ const run=(p,n)=>Array.from({length:n},()=>play(p)).join('');
+ assert.equal(inst.find(60,100).map(x=>x.name).join(''),'A');assert.equal(inst.find(60,100).length,1,'looking ahead does not advance the set');
+ assert.equal(run(60,6),'ABABAB','two-way sequence alternates');
+ assert.equal(play(62),'C','each key group keeps its own position');assert.equal(play(60),'A');assert.equal(run(62,5),'DECDE');
+ s.reset();assert.equal(run(60,3)+run(62,3),'ABACDE','a transport reset starts every set over');
+ s.reset();const first=run(64,400);s.reset();const again=run(64,400);
+ assert.equal(first,again,'the same seed repeats the random choices');
+ const share=c=>first.split(c).length-1;
+ assert.ok(Math.abs(share('X')-100)<40&&Math.abs(share('Y')-100)<40&&Math.abs(share('Z')-200)<50,`random shares ${share('X')}/${share('Y')}/${share('Z')} of 400`);
+ inst.reseed(12345);const other=run(64,400);assert.notEqual(other,first,'another seed chooses differently');
+ inst.reseed(12345);assert.equal(run(64,400),other);
+ const take=()=>{const q=new S.Sampler(8);q.load('r',zones());return perform(q,Array.from({length:24},(_,k)=>({t:k*.02,on:['r',64,100,.01]})),.6)};
+ const one=take(),two=take();
+ assert.deepEqual(one.L,two.L,'two renders of a random round robin are identical');
+ checks.roundRobin={sequence:'ABABAB',threeWay:'CDECDE',randomShares:[share('X'),share('Y'),share('Z')],seeded:true,renderRepeats:true};
+
+ // Low-pass on a band-limited saw at 100 Hz: 480 samples per period, so 50 periods give exact bins.
+ const tooth=[saw(100,.8,RATE)],base={data:tooth,sampleRate:RATE,root:60,ampVeltrack:0};
+ const bin=(x,hz)=>{let re=0,im=0;for(let i=9600;i<33600;i++){const w=2*Math.PI*hz*i/RATE;re+=x[i]*Math.cos(w);im+=x[i]*Math.sin(w)}return Math.hypot(re,im)};
+ const tone=(o,vel=127)=>render([{...base,...o}],[[0,60,vel,null]],.75).L;
+ const dry=tone({}),wet=tone({cutoff:400}),loss=(x,hz)=>db(bin(x,hz)/bin(dry,hz));
+ const at=[100,400,800,1600].map(hz=>round(loss(wet,hz),2));
+ assert.ok(finite(wet));
+ assert.ok(Math.abs(at[0])<.2,'passband is flat: '+at[0]+' dB at a quarter of the cutoff');
+ assert.ok(Math.abs(at[1]+3.01)<.2,'−3 dB at the cutoff, measured '+at[1]);
+ assert.ok(at[2]<=-10&&at[2]>-14,'two poles: at least 10 dB down at twice the cutoff, measured '+at[2]);
+ assert.ok(at[3]<=-20&&at[3]>-27,'two poles: at least 20 dB down at four times the cutoff, measured '+at[3]);
+ const peaky=round(loss(tone({cutoff:400,resonance:12}),400),2);
+ assert.ok(Math.abs(peaky-8.99)<.3,'resonance=12 lifts the cutoff 12 dB over Butterworth, measured '+peaky);
+ // fil_veltrack=1200 opens the filter an octave at full velocity and not at all near zero.
+ const open=round(loss(tone({cutoff:400,filVeltrack:1200}),800),2),shut=round(loss(tone({cutoff:400,filVeltrack:1200},1),800),2);
+ assert.ok(Math.abs(open+3.01)<.2,'full velocity moves the cutoff to 800 Hz, measured '+open);
+ assert.ok(Math.abs(shut-at[2])<.3,'velocity 1 leaves it near 400 Hz, measured '+shut);
+ const st=render([{...base,cutoff:400,channels:2,data:[tooth[0],tooth[0]]}],[[0,60,127,null]],.75);
+ assert.ok(Math.abs(db(bin(st.R,800)/bin(st.L,800)))<1e-6,'both channels are filtered alike');
+ // Silence in: the filter state must not sink into subnormals or leave the voice ringing.
+ const quiet=new S.Sampler(2);quiet.load('q',[{data:[new Float32Array(4800)],sampleRate:RATE,cutoff:200,loopMode:'loop_continuous',loopStart:0,loopEnd:4799}]);
+ const q=perform(quiet,[{t:0,on:['q',60,100,null]}],.5);
+ assert.ok(peak(q.L)<1e-15&&Math.abs(quiet.voices.find(v=>!v.dead).l2)>1e-30,'a silent input leaves a bias far above subnormal');
+ // No allocation with filtered stereo voices and round-robin note starts.
+ const hot=new S.Sampler(32);hot.load('i',[{...pad(),cutoff:900,resonance:6,filVeltrack:600,seqLength:2,seqPosition:1},{...pad(),cutoff:1500,seqLength:2,seqPosition:2,channels:2,data:[sineC4.data[0],sineC4.data[0]]},
+  {...pad(),lorand:0,hirand:.5,cutoff:700},{...pad(),lorand:.5,hirand:1}]);
+ for(let k=0;k<16;k++)hot.note('i',48+k,100);
+ assert.equal(hot.count,32);assert.ok(hot.voices.filter(v=>v.filter).length>=16);
+ const L=new Float32Array(128),R=new Float32Array(128);
+ const heap=(warm,runs,fn)=>{for(let k=0;k<warm;k++)fn(k);gc();const before=process.memoryUsage().heapUsed;for(let k=0;k<runs;k++)fn(k);return process.memoryUsage().heapUsed-before};
+ const growth=heap(4000,10000,()=>hot.render(L,R,0,128));
+ const notes=heap(40000,10000,k=>{hot.noteOff('i',48+k%16);hot.note('i',48+k%16,90)});
+ assert.ok(finite(L,R)&&hot.count>=32);
+ assert.ok(growth<64*1024,'filtered render: heap grew '+growth+' bytes over 10,000 blocks');
+ assert.ok(notes<64*1024,'round-robin note on and off: heap grew '+notes+' bytes over 10,000 pairs');
+ checks.filter={cutoffHz:400,dbAtQuarter:at[0],dbAtCutoff:at[1],dbAt2x:at[2],dbAt4x:at[3],resonance12Db:peaky,veltrackOpenDb:open,veltrackShutDb:shut,
+  allocationBytes:growth,noteAllocationBytes:notes}
+}
+
 // 12. Sustain pedal and the port protocol.
 {
  const s=new S.Sampler(8);
@@ -444,7 +516,7 @@ const render=(zones,notes,seconds)=>{const s=new S.Sampler(32);s.load('i',zones)
  assert.equal(bellItem.ramBytes,3*2*2*RATE*4,'RAM counts the decoded Float32 buffers');
  assert.equal(bellItem.decodedBytes,bellItem.ramBytes);
  assert.ok(bellItem.files.every(f=>/^[0-9a-f]{64}$/.test(f.sha256)),'files carry SHA-256 checksums');
- assert.match(text('libReportBody'),/cutoff × 1/);assert.match(text('libReportBody'),/trigger=release × 1/);assert.match(text('libReportBody'),/LICENSE\.txt/);
+ assert.match(text('libReportBody'),/trigger=release × 1/);assert.match(text('libReportBody'),/trigger=release × 1/);assert.match(text('libReportBody'),/LICENSE\.txt/);
  assert.equal(ids.libReport.open,true);
  assert.match(text('libRightsNote'),/Add a source and license before use/);
  assert.equal(ids.libKeys.children.length,13);assert.ok(ids.libKeys.children.every(b=>b.disabled));assert.equal(ids.libKeys.children[0].textContent,'C4');
@@ -459,7 +531,7 @@ const render=(zones,notes,seconds)=>{const s=new S.Sampler(32);s.load('i',zones)
  assert.ok(ids.libMap.children.some(c=>c.attrs.class==='lib-zone hit'),'the zone map highlights the matched zone');
  const demo=await api.demo();
  assert.ok(demo.demo&&demo.ready&&demo.zones===6,'demo instrument is generated, labelled and ready');
- assert.deepEqual(plain(Object.keys(demo.unsupported).sort()),['cutoff','fil_type']);
+ assert.deepEqual(plain(Object.keys(demo.unsupported).sort()),[],'the demo low-pass is inside the subset now');
  assert.match(text('libFormat'),/GENERATED TEST TONE/);
  const tone=await api.audition(demo.id,62,110);
  assert.ok(tone.zones.length===1&&tone.zones[0].loop&&/hard/.test(tone.zones[0].name));

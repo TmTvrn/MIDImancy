@@ -91,7 +91,7 @@ export const velocityBellSfz=`// Velocity Bell. Generated test tones in three ve
 <region> sample=bell p.wav lovel=1 hivel=50 volume=-2
 <region> sample=bell mf.wav lovel=51 hivel=100
 <region> sample=bell f.wav lovel=101 hivel=127 volume=1
-// Not part of the subset, so the import report lists it.
+// Release triggers are not part of the subset, so the import report lists them.
 <group> cutoff=2000 fil_type=lpf_2p trigger=release
 <region> sample=bell p.wav
 `;
