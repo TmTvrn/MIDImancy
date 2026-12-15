@@ -292,6 +292,11 @@ const render=(zones,notes,seconds)=>{const s=new S.Sampler(32);s.load('i',zones)
   assert.ok(c/top<natural+.001,`no discontinuity anywhere after the onset at pitch ${pitch}: ${c/top}`)
  }
  assert.ok(worst<.05,'seam jump '+worst);
+ // Loop points at or past 2^31 clamp to the sample end instead of wrapping negative.
+ const blank=[new Float32Array(1000)],zone=o=>{const z=new S.SampleZone({data:blank,...o});return [z.loopStart,z.loopEnd,z.loopMode]};
+ assert.deepEqual(zone({loopStart:100,loopEnd:3e9}),[100,999,'loop_continuous']);
+ assert.deepEqual(zone({loopStart:2**31,loopEnd:2**32-1}),[999,999,'no_loop']);
+ assert.deepEqual(zone({loopStart:100.7,loopEnd:500.9}),[100,500,'loop_continuous']);
  checks.loopSeamJump=round(worst,4);checks.loopSeamCurvature=round(worstExcess,5);checks.loopSeams=seams
 }
 

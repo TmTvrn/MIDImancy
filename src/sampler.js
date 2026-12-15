@@ -26,8 +26,9 @@ class SampleZone{
   this.end=num(z.end,top,this.offset,top)|0;
   // Without loop points a looping mode cycles the whole played range, as in sfizz.
   const marked=Number.isFinite(z.loopStart)&&Number.isFinite(z.loopEnd)&&z.loopEnd>z.loopStart;
-  this.loopStart=marked?Math.min(this.end,Math.max(0,z.loopStart|0)):this.offset;
-  this.loopEnd=marked?Math.min(this.end,Math.max(this.loopStart,z.loopEnd|0)):this.end;
+  // Math.trunc, not |0: SFZ allows loop points up to 2^32−1, which |0 wraps negative.
+  this.loopStart=marked?Math.min(this.end,Math.max(0,Math.trunc(z.loopStart))):this.offset;
+  this.loopEnd=marked?Math.min(this.end,Math.max(this.loopStart,Math.trunc(z.loopEnd))):this.end;
   let mode=Object.hasOwn(sampleLoops,z.loopMode)?z.loopMode:marked?'loop_continuous':'no_loop';
   if(mode.startsWith('loop')&&this.loopEnd<=this.loopStart)mode='no_loop';
   this.loopMode=mode;
