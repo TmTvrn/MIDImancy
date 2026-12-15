@@ -1,5 +1,6 @@
 // Local sample import: a documented SFZ subset, a WAV decoder and the plan
-// that turns a file selection into instruments. Runs on the main thread.
+// that turns a file selection into instruments. SF2 is read by src/sf2.js,
+// which the build places next to this file. Runs on the main thread.
 // Anything the subset cannot play is counted and reported, never dropped quietly.
 const sfzNames={c:0,d:2,e:4,f:5,g:7,a:9,b:11};
 // MIDI note from a number or a name. c4 is 60, c-1 is 0.
@@ -28,9 +29,14 @@ const sfzOpcodes={
 const sfzFilters=['lpf_2p'];
 // SFZ 1 spellings that sfizz also accepts.
 const sfzAliases={loopmode:'loop_mode',loopstart:'loop_start',loopend:'loop_end'};
+// The longest line a #define may expand to, and the longest value that can be a number.
+const sfzLineCap=65536,sfzNumberCap=40;
+const sfzClip=x=>x.length>40?x.slice(0,40)+'…':x;
 function parseSfz(text){
- const unsupported={},warnings=[],regions=[],defines=Object.create(null);
- const report=k=>unsupported[k]=(unsupported[k]||0)+1;
+ // Counted in a Map: names such as constructor or __proto__ are counted under
+ // their own names, not looked up on Object.prototype.
+ const tally=new Map(),warnings=[],regions=[],defines=Object.create(null);
+ const report=k=>tally.set(k,(tally.get(k)||0)+1);
  let defaultPath='';
  // Blank out comments but keep line numbers for warnings.
  const lines=String(text).replace(/\r\n?/g,'\n').replace(/\/\*[\s\S]*?\*\//g,m=>m.replace(/[^\n]/g,' ')).split('\n');
@@ -41,27 +47,33 @@ function parseSfz(text){
   skipped=null;
   if(region){regions.push(sfzResolve([...levels.global,...levels.master,...levels.group,...region.ops],region.line));region=null}
  };
+ // Every pattern below runs in linear time on one line. [\s\S] rather than .
+ // because . stops at U+2028, which made the anchored patterns backtrack
+ // quadratically; \b keeps an opcode name from being retried inside a long word.
  lines.forEach((raw,index)=>{
   const line=index+1;
-  let s=raw.replace(/\/\/.*$/,'');
-  const directive=/^\s*#(\w+)\s*(.*)$/.exec(s);
+  let s=raw.replace(/\/\/[\s\S]*$/,'');
+  const directive=/^\s*#(\w+)\s*([\s\S]*)$/.exec(s);
   if(directive){
    if(directive[1]==='define'){
-    const d=/^(\$\w+)\s+(.*?)\s*$/.exec(directive[2]);
-    if(d)defines[d[1]]=d[2];else warnings.push(`Line ${line}: malformed #define.`)
-   }else{report('#'+directive[1]);warnings.push(`Line ${line}: #${directive[1]} is not supported.`)}
+    const d=/^(\$\w+)\s+([\s\S]*)$/.exec(directive[2]);
+    if(d)defines[d[1]]=d[2].trim();else warnings.push(`Line ${line}: malformed #define.`)
+   }else{report('#'+directive[1]);warnings.push(`Line ${line}: #${sfzClip(directive[1])} is not supported.`)}
    return
   }
+  // Defines may nest only as far as one line can hold, so $a$a$a… cannot grow without bound.
+  const limit=Math.max(sfzLineCap,s.length);let grown=s.length;
   s=s.replace(/\$\w+/g,name=>{
-   if(name in defines)return defines[name];
-   warnings.push(`Line ${line}: ${name} is not defined.`);return name
+   if(!(name in defines)){warnings.push(`Line ${line}: ${sfzClip(name)} is not defined.`);return name}
+   grown+=defines[name].length-name.length;return grown>limit?'':defines[name]
   });
-  const tokens=[],re=/<(\w*)>|([A-Za-z_]\w*)=/g;let m;
+  if(grown>limit){warnings.push(`Line ${line}: its #define values make it longer than ${sfzLineCap} characters. Skipped.`);return}
+  const tokens=[],re=/<(\w*)>|\b([A-Za-z_]\w*)=/g;let m;
   while((m=re.exec(s))){
    if(m[2]&&m.index>0&&!/[\s>]/.test(s[m.index-1]))continue;
    tokens.push({at:m.index,end:re.lastIndex,header:m[1],op:m[2]})
   }
-  const loose=s.replace(/<\w*>|[A-Za-z_]\w*=.*/g,'').trim();
+  const loose=s.replace(/<\w*>|\b[A-Za-z_]\w*=[\s\S]*/g,'').trim();
   if(!tokens.length&&loose)warnings.push(`Line ${line}: ignored text “${loose.slice(0,40)}”.`);
   tokens.forEach((t,i)=>{
    if(t.header!==undefined){
@@ -75,14 +87,14 @@ function parseSfz(text){
     else{scope=null;report('<'+h+'>');skipped={header:h,line,count:0}}
     return
    }
-   const name=sfzAliases[t.op]||t.op;
+   const name=Object.hasOwn(sfzAliases,t.op)?sfzAliases[t.op]:t.op;
    const value=s.slice(t.end,i+1<tokens.length?tokens[i+1].at:s.length).trim();
    if(skipped){skipped.count++;return}
    if(!scope){warnings.push(`Line ${line}: ${name} appears before any header and was skipped.`);return}
-   const kind=sfzOpcodes[name];
+   const kind=Object.hasOwn(sfzOpcodes,name)?sfzOpcodes[name]:undefined;
    if(!kind||(name==='default_path')!==(scope==='control')){report(name);return}
    const v=sfzValue(kind,value);
-   if(v===undefined){warnings.push(`Line ${line}: ${name}=${value} is not a valid value.`);return}
+   if(v===undefined){warnings.push(`Line ${line}: ${name}=${sfzClip(value)} is not a valid value.`);return}
    if(name==='trigger'&&v!=='attack')report('trigger='+v);
    if(name==='fil_type'&&!sfzFilters.includes(v))report('fil_type='+v);
    if(name==='default_path'){defaultPath=v;return}
@@ -102,7 +114,7 @@ function parseSfz(text){
   r.sample=sfzJoin(defaultPath,r.sample);
   return true
  });
- return {regions:kept,unsupported,warnings,defaultPath}
+ return {regions:kept,unsupported:Object.fromEntries(tally),warnings,defaultPath}
 }
 function sfzValue([kind,lo,hi],value){
  if(kind==='path')return value?value.replace(/\\/g,'/'):undefined;
@@ -113,7 +125,8 @@ function sfzValue([kind,lo,hi],value){
   if(value==='sample')return value;
   const n=sfzNote(value);return Number.isInteger(n)&&n>=0&&n<=127?n:undefined
  }
- if(!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(value))return undefined;
+ // Checked before the pattern, which backtracks on long runs of digits.
+ if(value.length>sfzNumberCap||!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(value))return undefined;
  const n=+value;
  if(kind==='int'&&!Number.isInteger(n))return undefined;
  return n<lo||n>hi?undefined:n
@@ -194,22 +207,20 @@ function decodeWav(bytes){
  const {frames,channels,bits,align,dataOffset}=info,used=Math.min(2,channels),width=bits/8;
  if(channels>2)info.warnings.push(`Only the first two of ${channels} channels are used.`);
  const data=Array.from({length:used},()=>new Float32Array(frames));
+ // Float files can hold NaN, infinities or absurd levels. Those samples become
+ // silence here so they never reach the voice, the filter state or the bus.
+ let wild=0;
  for(let c=0;c<used;c++){
   const out=data[c];let p=dataOffset+c*width;
-  if(info.format==='float'&&bits===32)for(let i=0;i<frames;i++,p+=align)out[i]=v.getFloat32(p,true);
-  else if(info.format==='float')for(let i=0;i<frames;i++,p+=align)out[i]=v.getFloat64(p,true);
+  if(info.format==='float'&&bits===32)for(let i=0;i<frames;i++,p+=align){const x=v.getFloat32(p,true);if(Math.abs(x)<8)out[i]=x;else wild++}
+  else if(info.format==='float')for(let i=0;i<frames;i++,p+=align){const x=Math.fround(v.getFloat64(p,true));if(Math.abs(x)<8)out[i]=x;else wild++}
   else if(bits===16)for(let i=0;i<frames;i++,p+=align)out[i]=v.getInt16(p,true)/32768;
   else if(bits===24)for(let i=0;i<frames;i++,p+=align)out[i]=((u8[p]|u8[p+1]<<8|u8[p+2]<<16)<<8>>8)/8388608;
   else if(bits===32)for(let i=0;i<frames;i++,p+=align)out[i]=v.getInt32(p,true)/2147483648;
   else for(let i=0;i<frames;i++,p+=align)out[i]=(u8[p]-128)/128
  }
+ if(wild)info.warnings.push(`${wild} sample${wild>1?'s were':' was'} not a number or over +18 dB and ${wild>1?'play':'plays'} as silence.`);
  return Object.assign(info,{data})
-}
-// SF2 is the next step. Recognise the file so the message is specific.
-function parseSf2(bytes){
- const u8=ArrayBuffer.isView(bytes)?new Uint8Array(bytes.buffer,bytes.byteOffset,bytes.byteLength):new Uint8Array(bytes||[]);
- const sf=u8.length>=12&&String.fromCharCode(...u8.subarray(8,12))==='sfbk';
- throw Error(sf?'SF2 is not supported yet. Convert the SoundFont to SFZ and WAV, then import those files.':'Not an SF2 file.')
 }
 // Root note from a file name such as "Harp C4.wav" or "harp_db3.wav".
 function sampleNoteFromName(name){
@@ -218,8 +229,8 @@ function sampleNoteFromName(name){
  for(let i=all.length-1;i>=0;i--){const n=sfzNote(all[i][1]+all[i][2]+all[i][3]);if(n>=0&&n<=127)return n}
  return null
 }
-// files: [{name, path, size, bytes: Uint8Array}]. Each SFZ becomes one
-// instrument. Without an SFZ the WAVs become one instrument, one zone per file.
+// files: [{name, path, size, bytes: Uint8Array or null when not read}]. Each SFZ
+// becomes one instrument. Without an SFZ the WAVs become one instrument, one zone per file.
 function planSampleImport(files){
  const out={instruments:[],errors:[],notes:[]};
  const key=f=>sfzJoin(f.path||f.name).toLowerCase();
@@ -229,7 +240,8 @@ function planSampleImport(files){
  const sfz=files.filter(f=>/\.sfz$/i.test(f.name)),wavs=files.filter(f=>/\.wave?$/i.test(f.name));
  const used=new Set();let other=0;
  for(const f of files){
-  if(/\.sf2$/i.test(f.name)){try{parseSf2(f.bytes)}catch(e){out.errors.push(f.name+': '+e.message)}}
+  // SoundFonts come from src/sf2.js: one instrument per playable preset.
+  if(/\.sf2$/i.test(f.name)){try{const p=sf2Plan(f,key(f));out.instruments.push(...p.instruments);if(!p.instruments.length)out.errors.push(f.name+': no playable presets.')}catch(e){out.errors.push(f.name+': '+e.message)}}
   else if(/licen[cs]e|readme|copying|credits|notice|terms/i.test(f.name))out.notes.push(`Found ${f.name}. Read its terms before filling in the license.`);
   else if(!/\.(sfz|wave?)$/i.test(f.name))other++
  }
@@ -241,6 +253,8 @@ function planSampleImport(files){
   const regions=parsed.regions.filter(r=>{
    const hit=byPath.get(sfzJoin(dir,r.sample).toLowerCase())||byName.get(r.sample.replace(/^.*\//,'').toLowerCase());
    if(!hit){warnings.push(`Line ${r.line}: ${r.sample} was not in the selection.`);return false}
+   // The library passes files it does not read, such as FLAC or Ogg, by name only.
+   if(!hit.bytes){warnings.push(`Line ${r.line}: ${r.sample} is not a WAV file, so this region was skipped.`);return false}
    r.file=key(hit);members.set(r.file,hit);used.add(r.file);return true
   });
   if(!regions.length){out.errors.push(f.name+': no playable regions.'+(warnings.length?' '+warnings[0]:''));continue}
@@ -275,7 +289,7 @@ function planSampleImport(files){
    out.instruments.push(sampleInstrumentPlan(sampleCommonName(zones.map(z=>z.f)),'wav',regions,members,{},warnings))
   }else out.errors.push(...warnings)
  }
- if(!out.instruments.length&&!out.errors.length)out.errors.push('Choose an .sfz file with its WAV files, or WAV files on their own.');
+ if(!out.instruments.length&&!out.errors.length)out.errors.push('Choose an .sfz file with its WAV files, WAV files on their own, or an .sf2 file.');
  return out
 }
 function sampleInstrumentPlan(name,format,regions,members,unsupported,warnings){

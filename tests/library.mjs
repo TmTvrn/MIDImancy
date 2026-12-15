@@ -47,7 +47,7 @@ function world({idb=fakeIdb(),estimate=()=>({quota:1e9,usage:0}),audio=true}={})
   createBufferSource(){const n={stopped:false,connect(){},start(){},stop(){n.stopped=true}};nodes.push(n);return n}}
  const g={AudioContext:audio?AC:undefined},navigator={storage:{estimate:async()=>estimate()}};
  const lib=new Function('document','indexedDB','IDBKeyRange','navigator','globalThis','window','sampleRate',
-  read('src/sampler.js')+read('src/sfz.js')+read('src/library.js')+'\nreturn sampleLibrary')(document,idb.indexedDB,idb.IDBKeyRange,navigator,g,undefined,48000);
+  read('src/sampler.js')+read('src/sfz.js')+read('src/sf2.js')+read('src/library.js')+'\nreturn sampleLibrary')(document,idb.indexedDB,idb.IDBKeyRange,navigator,g,undefined,48000);
  const text=id=>document.getElementById(id).textContent;
  return {lib,idb,document,nodes,alert:()=>text('libAlert'),status:()=>text('libStatus'),stored:()=>[idb.data.instruments.size,idb.data.files.size]}
 }
@@ -83,7 +83,7 @@ await check('malformed, truncated and unsupported WAV files',async()=>{
   [[file('empty C3.wav',new Uint8Array(0))],/Not a WAV file/],
   [[file('adpcm C3.wav',wav(480,{code:2,bits:4}))],/not supported/],
   [[file('rf64 C3.wav',Uint8Array.from(wav(),(x,i)=>i<4?'RF64'.charCodeAt(i):x))],/RF64/],
-  [[file('font.sf2','RIFF0000sfbk')],/SF2 is not supported/]]){
+  [[file('font.sf2','RIFF0000sfbk')],/font\.sf2: The SF2 file has no smpl chunk/]]){
   const r=await w.lib.import(bad);
   assert.equal(r.instruments.length,0);assert.match(w.alert(),want);assert.match(w.alert(),/Nothing was imported/);plain(w.alert());
   assert.equal(w.status(),'');assert.deepEqual(w.stored(),[1,2])
@@ -188,5 +188,51 @@ await check('uninstall while auditioning stops the note and frees the instrument
  // A failed uninstall keeps the instrument.
  w.idb.db.transaction=()=>{throw Object.assign(Error('x'),{name:'UnknownError'})};
  await assert.rejects(w.lib.uninstall(c.id),/was not uninstalled/);assert.equal(w.lib.list().length,1)
+});
+await check('only SFZ, WAV and SF2 files are read; the rest are skipped by name',async()=>{
+ const w=world();await w.lib.open();const reads=[];
+ const lazy=(name,size,bytes=new Uint8Array(8))=>({name,size,arrayBuffer:async()=>{reads.push(name);return bytes.slice().buffer}});
+ let r=await w.lib.import([lazy('movie.mkv',4e9),lazy('notes.pdf',5e7),lazy('LICENSE.txt',900),lazy('Harp C4.wav',wav().length,wav()),lazy('Harp G4.WAVE',wav().length,wav())]);
+ assert.deepEqual(reads,['Harp C4.wav','Harp G4.WAVE'],'files that cannot be imported are never read');
+ assert.equal(r.instruments.length,1);assert.deepEqual(r.errors,[],'a large unusable file is skipped, not refused');
+ assert(r.notes.some(n=>/Skipped 2 files that are not SFZ, WAV or SF2/.test(n)),r.notes.join(' '));
+ assert(r.notes.some(n=>/Found LICENSE\.txt/.test(n)));
+ // An SFZ that names a FLAC sample: the FLAC is not read and its region is skipped by name.
+ reads.length=0;
+ r=await w.lib.import([lazy('kit.sfz',60,new TextEncoder().encode('<region> sample=kick.flac key=36\n<region> sample=snare.wav key=38')),lazy('kick.flac',3e8),lazy('snare.wav',wav().length,wav())]);
+ assert.deepEqual(reads,['kit.sfz','snare.wav']);assert.equal(r.instruments.length,1);
+ assert(r.instruments[0].warnings.some(x=>/Line 1: kick\.flac is not a WAV file, so this region was skipped/.test(x)),r.instruments[0].warnings.join(' '));
+ assert.deepEqual(r.instruments[0].files.map(f=>f.name).sort(),['kit.sfz','snare.wav']);
+ r=await w.lib.import([lazy('kit.sfz',40,new TextEncoder().encode('<region> sample=kick.flac key=36')),lazy('kick.flac',3e8)]);
+ assert.equal(r.instruments.length,0);assert.match(r.errors[0],/kick\.flac is not a WAV file/);plain(w.alert())
+});
+await check('an uninstall racing a load or a list never leaves its PCM loaded',async()=>{
+ // The list refresh, the uninstall and the load interleave at every tick offset. A refresh
+ // that read the list before the uninstall used to put a fresh copy back, and a load then kept its PCM.
+ const ticks=async k=>{for(let j=0;j<k;j++)await new Promise(r=>setTimeout(r,0))};
+ let runs=0;
+ for(const last of ['select','audition','message'])for(let k1=0;k1<4;k1++)for(let k2=0;k2<4;k2++){
+  const w=world();await w.lib.open();
+  const [a]=(await w.lib.import(good(),{source:'test',license:'generated'})).instruments;
+  const [b]=(await w.lib.import(good('Flute'),{source:'test',license:'generated'})).instruments;
+  await w.lib.select(a.id);
+  const ps=[w.lib.open()];await ticks(k1);ps.push(w.lib.uninstall(b.id));await ticks(k2);
+  ps.push(w.lib[last](b.id).then(()=>'kept',e=>e.message));
+  const [,,how]=await Promise.all(ps);await ticks(4);runs++;
+  assert.deepEqual(w.lib.list().map(m=>m.id),[a.id],`${last} ${k1} ${k2}`);
+  assert.notEqual(w.lib.read().loaded,b.id,`${last} ${k1} ${k2}: the uninstalled instrument stays in memory`);
+  assert(how==='kept'||/was uninstalled|No such instrument/.test(how),how)
+ }
+ // A refresh while a load is in flight is not an uninstall: the load still lands.
+ // An identity check used to report “Flute was uninstalled.” here.
+ for(let k=0;k<5;k++){
+  const w=world();await w.lib.open();
+  const [a]=(await w.lib.import(good(),{source:'test',license:'generated'})).instruments;
+  const [b]=(await w.lib.import(good('Flute'),{source:'test',license:'generated'})).instruments;
+  await w.lib.select(a.id);
+  const listing=w.lib.open();await ticks(k);await Promise.all([listing,w.lib.select(b.id)]);
+  assert.equal(w.alert(),'',`refresh then load after ${k} ticks`);assert.equal(w.lib.read().loaded,b.id)
+ }
+ assert.equal(runs,48)
 });
 console.log(`library: ${cases} failure scenarios passed`);

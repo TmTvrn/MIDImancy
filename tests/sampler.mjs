@@ -15,7 +15,7 @@ const root=fileURLToPath(new URL('..',import.meta.url));
 const read=p=>fs.readFileSync(root+p,'utf8');
 const RATE=48000,json=process.argv.includes('--json'),write=process.argv.includes('--write');
 const S=new Function('sampleRate',read('src/sampler.js')+'\nreturn {SampleZone,SampleInstrument,SampleVoice,Sampler}')(RATE);
-const F=new Function(read('src/sfz.js')+'\nreturn {parseSfz,decodeWav,wavInfo,parseSf2,sfzNote,sampleNoteFromName,planSampleImport,sampleZones}')();
+const F=new Function(read('src/sfz.js')+read('src/sf2.js')+'\nreturn {parseSfz,decodeWav,wavInfo,parseSf2,sfzNote,sampleNoteFromName,planSampleImport,sampleZones}')();
 const checks={},acceptance={},renders={};
 // With --json a failing run still prints one summary line, marked failed.
 let failure=null;
@@ -95,7 +95,25 @@ function decoded(prefix){
  assert.throws(()=>F.decodeWav(new TextEncoder().encode('not a wave file at all')),/Not a WAV/);
  const adpcm=wav({rate:8000,bits:16,data:[ref]});new DataView(adpcm.buffer).setUint16(20,2,true);
  assert.throws(()=>F.decodeWav(adpcm),/not supported/);
- assert.throws(()=>F.parseSf2(Uint8Array.from([82,73,70,70,0,0,0,0,115,102,98,107])),/SF2 is not supported yet/);
+ // NaN, infinities and absurd float levels decode as silence with a warning, so they never reach the bus.
+ const floatWav=(bits,xs)=>{const w=bits/8,b=new DataView(new ArrayBuffer(44+xs.length*w)),u=new Uint8Array(b.buffer),tag=(p,s)=>{for(let i=0;i<4;i++)u[p+i]=s.charCodeAt(i)};
+  tag(0,'RIFF');b.setUint32(4,36+xs.length*w,true);tag(8,'WAVE');tag(12,'fmt ');b.setUint32(16,16,true);b.setUint16(20,3,true);b.setUint16(22,1,true);
+  b.setUint32(24,RATE,true);b.setUint32(28,RATE*w,true);b.setUint16(32,w,true);b.setUint16(34,bits,true);tag(36,'data');b.setUint32(40,xs.length*w,true);
+  xs.forEach((x,i)=>bits===32?b.setFloat32(44+4*i,x,true):b.setFloat64(44+8*i,x,true));return u};
+ for(const bits of [32,64]){
+  const xs=Array.from({length:1200},(_,i)=>.5*Math.sin(i/10)),wild=[500,600,700,800,900];
+  [NaN,Infinity,-Infinity,100,bits===64?1e300:-8].forEach((x,k)=>{xs[wild[k]]=x});
+  const w=F.decodeWav(floatWav(bits,xs));
+  assert.ok(finite(w.data[0]),`float${bits} decodes finite`);
+  for(const i of wild)assert.equal(w.data[0][i],0,`float${bits} sample ${i} is silenced`);
+  assert.ok(Math.abs(w.data[0][499]-xs[499])<1e-7&&Math.abs(w.data[0][1100]-xs[1100])<1e-7,'ordinary samples are kept');
+  assert.ok(w.warnings.some(x=>/^5 samples were not a number or over \+18 dB/.test(x)),w.warnings.join());
+  const s=new S.Sampler(4);s.load('f',[{data:w.data,sampleRate:RATE}]);s.note('f',60,100);
+  const L=new Float32Array(1300),R=new Float32Array(1300);s.render(L,R,0,1300);
+  assert.ok(finite(L,R)&&peak(L)<1,`float${bits} output stays finite`)
+ }
+ assert.deepEqual(F.decodeWav(floatWav(32,[.25,-.5])).warnings,[]);
+ assert.throws(()=>F.parseSf2(Uint8Array.from([82,73,70,70,0,0,0,0,115,102,98,107])),/The SF2 file has no smpl chunk/);
  checks.wavFormats=formats
 }
 
@@ -156,10 +174,36 @@ function decoded(prefix){
  const built=F.sampleZones(rr.regions.map(x=>({...x,file:'t'})),new Map([['t',tone]])).zones;
  assert.deepEqual(built.map(z=>[z.seqLength,z.seqPosition,z.lorand,z.hirand,z.cutoff,z.resonance,z.filVeltrack]),
   [[2,1,0,1,0,0,0],[2,2,0,1,0,0,0],[1,1,0,.5,900,6,0],[1,1,.5,1,900,6,600],[1,1,0,1,0,6,0],[1,1,0,1,900,6,0]]);
+ // Crafted lines finish in linear time. Each of these took seconds when a pattern backtracked.
+ const n=80000,slow=[];let worst=0;
+ for(const [label,line] of [['long number','<region> tune='+'1'.repeat(n)+'x'],['long word','<region> '+'a'.repeat(n)],['word after <','<region> <'+'a'.repeat(n)],
+  ['define with spaces','#define $a x'+' '.repeat(n)+'x'],['directive before U+2028','#include'+' '.repeat(n)+'x '],['slashes before U+2028','/'.repeat(n)+' '],
+  ['undefined $ word','<region> sample=$'+'a'.repeat(n)],['long filter','<region> fil_type='+'a'.repeat(n)+'_'],['many long lines',('<region> '+'a'.repeat(4000)+'\n').repeat(20)],
+  ['define growth','#define $a '+'x'.repeat(1<<20)+'\n<region> sample='+'$a'.repeat(600)]]){
+  let ms=Infinity,out;
+  // The machine may be busy: the best of three runs counts.
+  for(let k=0;k<3&&ms>=100;k++){const t=performance.now();out=F.parseSfz(line);ms=Math.min(ms,performance.now()-t)}
+  worst=Math.max(worst,ms);if(ms>=100)slow.push(`${label} ${ms.toFixed(0)} ms`);
+  assert.ok(out.warnings.every(w=>w.length<200),label+': warnings quote at most 40 characters')
+ }
+ assert.deepEqual(slow,[],'80k-character lines parse in under 100 ms');
+ const grown=F.parseSfz('#define $a '+'x'.repeat(1<<20)+'\n<region> sample='+'$a'.repeat(600)+'\n<region> sample=ok.wav');
+ assert.deepEqual(grown.regions.map(x=>x.sample),['ok.wav']);assert.ok(grown.warnings.some(w=>/Line 2: its #define values make it longer than 65536 characters\. Skipped\./.test(w)));
+ const spaced=F.parseSfz('#define $v  0.5  \n#define $e\n<region> sample=a.wav ampeg_release=$v');
+ assert.equal(spaced.regions[0].ampRelease,.5);assert.ok(spaced.warnings.some(w=>/Line 2: malformed #define/.test(w)));
+ assert.equal(F.parseSfz('<region> sample=a.wav tune='+'1'.repeat(41)).regions[0].tune,0,'a number longer than 40 characters is refused');
+ assert.equal(F.parseSfz('<region> sample=a.wav x.y=1 1key=60 key=62').regions[0].root,62,'only a name after a space or > is an opcode');
+ // Opcode names that are also Object.prototype names are reported under their own names.
+ const proto=F.parseSfz('<region> sample=a.wav constructor=1 __proto__=1 toString=x hasOwnProperty=1 valueOf=2 constructor=3 loopmode=one_shot');
+ assert.deepEqual(Object.entries(proto.unsupported),[['constructor',2],['__proto__',1],['toString',1],['hasOwnProperty',1],['valueOf',1]]);
+ assert.equal(proto.regions[0].loopMode,'one_shot');assert.equal(Object.getPrototypeOf(proto.unsupported),Object.prototype);
+ assert.equal(JSON.parse(JSON.stringify(proto.unsupported)).__proto__,1,'the report survives JSON as data');
+ checks.sfzLinearMs=round(worst,1);
  checks.sfzUnsupported=r.unsupported;checks.sfzRegions=r.regions.length;checks.roundRobins='seq_length, seq_position, lorand, hirand';checks.filterOpcodes='cutoff, resonance, fil_veltrack, fil_type=lpf_2p'
 }
 
-// 4. Import plans from generated files: SFZ with layers, loose WAVs by name or smpl, SF2 refusal.
+// 4. Import plans from generated files: SFZ with layers, loose WAVs by name or smpl, a damaged SF2.
+// tests/sf2.mjs imports a generated SoundFont through the plan and the library.
 {
  const bellPlan=F.planSampleImport(selection('Velocity Bell')),p=bellPlan.instruments[0];
  assert.equal(bellPlan.instruments.length,1);assert.equal(p.name,'Velocity Bell');assert.equal(p.format,'sfz');
@@ -171,12 +215,12 @@ function decoded(prefix){
  assert.equal(harp.name,'Loose Harp');
  assert.deepEqual(harp.regions.map(r=>[r.root,r.lokey,r.hikey]),[[48,0,51],[55,52,57],[60,58,66],[72,67,127]]);
  const sf2=F.planSampleImport([{name:'Grand.sf2',path:'Grand.sf2',size:12,bytes:Uint8Array.from([82,73,70,70,0,0,0,0,115,102,98,107])}]);
- assert.equal(sf2.instruments.length,0);assert.match(sf2.errors[0],/SF2 is not supported yet/);
+ assert.equal(sf2.instruments.length,0);assert.equal(sf2.errors[0],'Grand.sf2: The SF2 file has no smpl chunk.');
  const missing=F.planSampleImport(selection('Velocity Bell').filter(f=>!/bell f\.wav/.test(f.name)));
  assert.ok(missing.instruments[0].warnings.some(w=>/bell f\.wav was not in the selection/.test(w)));
  const sineZone=decoded('Test Sine').zones[0];
  assert.deepEqual([sineZone.root,sineZone.loopStart,sineZone.loopEnd],[60,...periodLoop(44100,midiHz(60),.25*44100)]);
- checks.importPlan={velocityBell:p.regions.length,looseHarp:harp.regions.length,sf2:'refused with message'}
+ checks.importPlan={velocityBell:p.regions.length,looseHarp:harp.regions.length,sf2:'damaged file refused with message'}
 }
 
 // 5. Zone selection by key and velocity, with an overlapping layer.
@@ -249,6 +293,11 @@ const render=(zones,notes,seconds)=>{const s=new S.Sampler(32);s.load('i',zones)
   assert.ok(c/top<natural+.001,`no discontinuity anywhere after the onset at pitch ${pitch}: ${c/top}`)
  }
  assert.ok(worst<.05,'seam jump '+worst);
+ // Loop points at or past 2^31 clamp to the sample end instead of wrapping negative.
+ const blank=[new Float32Array(1000)],zone=o=>{const z=new S.SampleZone({data:blank,...o});return [z.loopStart,z.loopEnd,z.loopMode]};
+ assert.deepEqual(zone({loopStart:100,loopEnd:3e9}),[100,999,'loop_continuous']);
+ assert.deepEqual(zone({loopStart:2**31,loopEnd:2**32-1}),[999,999,'no_loop']);
+ assert.deepEqual(zone({loopStart:100.7,loopEnd:500.9}),[100,500,'loop_continuous']);
  checks.loopSeamJump=round(worst,4);checks.loopSeamCurvature=round(worstExcess,5);checks.loopSeams=seams
 }
 
@@ -296,6 +345,26 @@ const render=(zones,notes,seconds)=>{const s=new S.Sampler(32);s.load('i',zones)
  const order=new S.Sampler(2);order.load('i',[pad()]);
  order.note('i',60,100);order.note('i',62,100);order.noteOff('i',62);order.note('i',64,100);
  assert.deepEqual(order.voices.map(v=>v.key).sort(),[60,64],'a released voice is stolen before an older held one');
+ // A 12-note chord over 32 sounding voices steals 12 and every one of them fades: no hard cut on the bus.
+ {
+  const dc=new Float32Array(RATE).fill(.5),wide=new S.Sampler(32);
+  wide.load('i',[{data:[dc],sampleRate:RATE,ampVeltrack:0,ampAttack:.01,loopMode:'loop_continuous',loopStart:0,loopEnd:RATE-1}]);
+  const n=4096,L=new Float32Array(n),R=new Float32Array(n);
+  for(let i=0;i<32;i++)wide.note('i',30+i,127);
+  wide.render(L,R,0,1024);
+  for(let i=0;i<12;i++)wide.note('i',80+i,127);
+  assert.equal(wide.steals,12);assert.equal(wide.active(),44,'all 12 stolen voices are still fading');
+  wide.render(L,R,1024,n-1024);
+  let step=0;for(let i=1;i<n;i++)step=Math.max(step,Math.abs(L[i]-L[i-1]),Math.abs(R[i]-R[i-1]));
+  assert.ok(step<=.05,'chord steal jump '+step);assert.equal(wide.active(),32);
+  checks.chordStealJump=round(step,4)
+ }
+ // A pool of zero (or a bad count) still has one voice, and the next note steals it.
+ for(const size of [0,-4,NaN,.5]){
+  const one=new S.Sampler(size);one.load('i',[pad()]);
+  assert.equal(one.voices.length,1,'pool of '+size);assert.equal(one.note('i',60,100),1);assert.equal(one.note('i',62,100),1);
+  assert.equal(one.steals,1);assert.deepEqual(one.voices.map(v=>v.key),[62])
+ }
  checks.stealJump=round(jump,4);checks.stealFadeMs=round(fade/RATE*1000,2)
 }
 
@@ -500,7 +569,7 @@ const render=(zones,notes,seconds)=>{const s=new S.Sampler(32);s.load('i',zones)
  const doc={activeElement:null,getElementById:id=>ids[id]||null,createElement:t=>new El(t),createElementNS:(_,t)=>new El(t)};
  const ctx=vm.createContext({document:doc,TextEncoder,TextDecoder,crypto,console,Float32Array,Uint8Array,ArrayBuffer,DataView,Map,Set,Promise,setTimeout,performance});
  ctx.window=ctx;ctx.globalThis=ctx;
- vm.runInContext('var sampleRate=48000;\n'+read('src/sampler.js')+'\n'+read('src/sfz.js')+'\n'+read('src/library.js'),ctx);
+ vm.runInContext('var sampleRate=48000;\n'+read('src/sampler.js')+'\n'+read('src/sfz.js')+'\n'+read('src/sf2.js')+'\n'+read('src/library.js'),ctx);
  const api=ctx.midimancy.sampler,text=id=>ids[id].textContent,plain=x=>JSON.parse(JSON.stringify(x));
  assert.equal(typeof ctx.openLibrary,'function');
  await api.open();
@@ -552,9 +621,9 @@ const render=(zones,notes,seconds)=>{const s=new S.Sampler(32);s.load('i',zones)
  await api.uninstall(bellItem.id);
  assert.deepEqual(plain(api.list().map(m=>m.name)),['Test tone (generated)']);assert.match(text('libStatus'),/uninstalled/);
  const sf2=await api.import([{name:'Grand.sf2',bytes:Uint8Array.from([82,73,70,70,0,0,0,0,115,102,98,107])}]);
- assert.match(sf2.errors[0],/SF2 is not supported yet/);assert.match(text('libReportBody'),/Not imported/);
+ assert.match(sf2.errors[0],/Grand\.sf2: The SF2 file has no smpl chunk/);assert.match(text('libReportBody'),/Not imported/);
  checks.library={importInstalledBytes:bellItem.installedBytes,downloadBytes:bellItem.downloadBytes,ramBytes:bellItem.ramBytes,
-  rightsRequired:true,filter:true,uninstall:true,demoZones:demo.zones,protocol:true,sf2:'refused with message'}
+  rightsRequired:true,filter:true,uninstall:true,demoZones:demo.zones,protocol:true,sf2:'damaged file refused with message'}
 }
 
 const summary={checks,acceptance,passed:true};
