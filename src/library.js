@@ -8,8 +8,24 @@ const sampleLibrary=(()=>{
  const bytesText=n=>n==null?'—':n<1000?n+' B':n<1e6?(n/1e3).toFixed(1)+' kB':n<1e9?(n/1e6).toFixed(n<1e8?1:0)+' MB':(n/1e9).toFixed(2)+' GB';
  const noteName=n=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][(n%12+12)%12]+(Math.floor(n/12)-1);
  const ready=m=>!!(m&&m.source.trim()&&m.license.trim());
- const say=text=>{byId('libStatus').textContent=text};
- let store=null,items=[],selected=null,loaded=null,octave=60,context=null,cache=null,lastZone=null,lastErrors=[],busy=false;
+ // Failures go to the role=alert line and progress to the role=status line.
+ const warn=text=>{const a=byId('libAlert');if(a){a.textContent=text;a.hidden=!text}};
+ const say=(text,bad=false)=>{byId('libStatus').textContent=bad?'':text;warn(bad?text:'')};
+ // Caps: one file and one instrument. They keep an import inside a tab's
+ // memory, since every file is read whole and the selected instrument is decoded.
+ const FILE_CAP=64e6,INSTRUMENT_CAP=256e6;
+ // Storage errors in words a player can act on.
+ const why=e=>e?.name==='QuotaExceededError'?'This browser has no room left for samples. Uninstall an instrument or free disk space.':
+  e?.name==='VersionError'?'The sample library was made by a newer MIDImancy. Reload this page.':
+  e?.name==='InvalidStateError'||e?.name==='AbortError'?'Storage was interrupted. Try again.':e?.message||'Storage failed.';
+ let store=null,items=[],selected=null,loaded=null,octave=60,context=null,cache=null,lastZone=null,lastErrors=[],busy=false,space=null;
+ const playing=new Set();
+ // Bytes this origin may still store, or null when the browser does not say.
+ async function room(){
+  space=null;
+  if(store?.persistent)try{const e=await navigator.storage.estimate();if(e.quota>=0&&e.usage>=0)space=Math.max(0,e.quota-e.usage)}catch{}
+  return space
+ }
  function memoryStore(){
   const meta=new Map(),files=new Map(),copy=m=>JSON.parse(JSON.stringify(m));
   return {persistent:false,
@@ -23,15 +39,19 @@ const sampleLibrary=(()=>{
   const open=()=>opening??=new Promise((ok,fail)=>{
    const r=indexedDB.open('midimancy-samples',1);
    r.onupgradeneeded=()=>{const db=r.result;db.createObjectStore('instruments',{keyPath:'id'});db.createObjectStore('files')};
-   r.onsuccess=()=>ok(r.result);r.onerror=()=>{opening=null;fail(r.error)};
-   r.onblocked=()=>fail(Error('Close other MIDImancy tabs to open the sample library.'))
+   // Another tab upgrading or deleting the database must not hang on this one: let go and reopen on the next call.
+   r.onsuccess=()=>{const db=r.result;db.onversionchange=db.onclose=()=>{try{db.close()}catch{}opening=null};ok(db)};
+   r.onerror=()=>{opening=null;fail(r.error)};
+   r.onblocked=()=>{opening=null;fail(Error('Close other MIDImancy tabs to open the sample library.'))}
   });
-  const run=async(names,mode,work)=>{
-   const db=await open();
+  const run=async(names,mode,work,again=true)=>{
+   const db=await open();let t;
+   // A connection closed under us throws here. Reopen once.
+   try{t=db.transaction(names,mode)}catch(e){opening=null;if(again)return run(names,mode,work,false);throw e}
    return new Promise((ok,fail)=>{
-    const t=db.transaction(names,mode),req=work(t);let out;
-    if(req)req.onsuccess=()=>{out=req.result};
-    t.oncomplete=()=>ok(out);t.onerror=t.onabort=()=>fail(t.error||Error('Storage failed.'))
+    let out;
+    t.oncomplete=()=>ok(out);t.onerror=t.onabort=()=>fail(t.error||Error('Storage failed.'));
+    try{const req=work(t);if(req)req.onsuccess=()=>{out=req.result}}catch(e){try{t.abort()}catch{}fail(e)}
    })
   };
   // Files are keyed [instrument id, path], so one range covers an instrument.
@@ -49,7 +69,7 @@ const sampleLibrary=(()=>{
   if(store)return store;
   if(typeof indexedDB!=='undefined'){
    try{const s=idbStore();items=await s.list();return store=s}
-   catch(e){say('Storage is unavailable here, so instruments last until the page closes. '+(e?.message||''))}
+   catch(e){say('Storage is unavailable here, so instruments last until the page closes. '+why(e),true)}
   }
   return store=memoryStore()
  }
@@ -57,7 +77,7 @@ const sampleLibrary=(()=>{
   await connect();
   items=(await store.list()).sort((a,b)=>a.name.localeCompare(b.name));
   if(!items.some(m=>m.id===selected))selected=items[0]?.id??null;
-  draw()
+  await room();draw()
  }
  const current=()=>items.find(m=>m.id===selected)||null;
  // Bytes in IndexedDB: the original files plus this manifest.
@@ -87,23 +107,37 @@ const sampleLibrary=(()=>{
  }
  async function importFiles(input,extra={}){
   const list=[...(input||[])],added=[];
-  if(!list.length||busy)return {instruments:[],errors:busy?['An import is already running.']:['No files were chosen.'],notes:[]};
+  // The running import keeps its progress line. Only the alert changes.
+  if(busy){warn('An import is already running. Wait for it to finish, then import again.');return {instruments:[],errors:['An import is already running.'],notes:[]}}
+  if(!list.length)return {instruments:[],errors:['No files were chosen.'],notes:[]};
   busy=true;draw();say(`Reading ${list.length} file${list.length>1?'s':''}…`);
   try{
    await connect();
-   const files=[];
+   const files=[],refused=[];
    for(const f of list){
+    const label=String(f?.name??'file').replace(/^.*[\\/]/,''),size=f?.size??f?.bytes?.byteLength??0;
+    // Checked before reading, so an oversized file never enters memory.
+    if(size>FILE_CAP){refused.push(`${label} is ${bytesText(size)}. The limit is ${bytesText(FILE_CAP)} per file.`);continue}
+    try{
     // Real Files first: newer browsers give Blob a bytes() method of its own.
     const bytes=typeof f.arrayBuffer==='function'?new Uint8Array(await f.arrayBuffer()):
      ArrayBuffer.isView(f.bytes)?new Uint8Array(f.bytes.buffer,f.bytes.byteOffset,f.bytes.byteLength):new Uint8Array(f.bytes||0);
-    files.push({name:String(f.name).replace(/^.*[\\/]/,''),path:String(f.webkitRelativePath||f.path||f.name).replace(/\\/g,'/'),size:f.size??bytes.byteLength,bytes})
+    files.push({name:label,path:String(f.webkitRelativePath||f.path||f.name).replace(/\\/g,'/'),size:f.size??bytes.byteLength,bytes})
+    }catch(e){refused.push(`${label} could not be read. ${e?.message||''}`.trim())}
    }
-   const plan=planSampleImport(files);
+   const plan=files.length?planSampleImport(files):{instruments:[],errors:[],notes:[]};
+   plan.errors.unshift(...refused);
    for(const p of plan.instruments){
-    const {zones,warnings,decoded}=decodeAll(p.regions,p.files);
+    if(p.downloadBytes>INSTRUMENT_CAP){plan.errors.push(`${p.name} is ${bytesText(p.downloadBytes)}. The limit is ${bytesText(INSTRUMENT_CAP)} per instrument.`);continue}
+    let zones,warnings,decoded;
+    try{({zones,warnings,decoded}=decodeAll(p.regions,p.files))}catch(e){plan.errors.push(p.name+': '+(e?.message||'could not be decoded.'));continue}
     if(!zones.length){plan.errors.push(p.name+': no zone could be decoded. '+(warnings[0]||''));continue}
+    // Ask before writing: a refused import costs nothing, a half-written one would.
+    const free=await room();
+    if(free!==null&&p.downloadBytes>free){plan.errors.push(`${p.name} needs ${bytesText(p.downloadBytes)} but this browser has ${bytesText(free)} free. Uninstall an instrument or free disk space.`);continue}
     let name=p.name,k=2;
     while(items.some(m=>m.name===name)||added.some(m=>m.name===name))name=p.name+' '+k++;
+    if(name!==p.name)warnings.unshift(`“${p.name}” is already installed, so this copy is named “${name}”.`);
     const meta={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,format:p.format,created:new Date().toISOString(),
      source:extra.source||'',license:extra.license||'',demo:!!extra.demo,
      regions:p.regions.filter(r=>decoded.has(r.file)),
@@ -111,8 +145,9 @@ const sampleLibrary=(()=>{
      downloadBytes:p.downloadBytes,decodedBytes:[...decoded.values()].reduce((n,w)=>n+w.data.reduce((a,d)=>a+d.byteLength,0),0),
      unsupported:p.unsupported,warnings:[...p.warnings,...warnings.filter(w=>!p.warnings.includes(w))],notes:plan.notes,installedBytes:0};
     const stored=p.files.map(f=>({path:f.path,bytes:f.bytes.byteOffset||f.bytes.byteLength!==f.bytes.buffer.byteLength?f.bytes.slice():f.bytes}));
-    await store.put(measure(meta,stored),stored);
-    loaded={id:meta.id,zones};added.push(meta)
+    // One transaction per instrument: it is stored whole or not at all.
+    try{await store.put(measure(meta,stored),stored)}catch(e){plan.errors.push(`${name} was not stored. ${why(e)}`);continue}
+    loaded={id:meta.id,zones};added.push(Object.defineProperty(meta,'given',{value:p.name,enumerable:false}))
    }
    lastErrors=plan.errors;
    await refresh();
@@ -120,10 +155,16 @@ const sampleLibrary=(()=>{
    draw();
    byId('libReport').open=true;
    const first=added[0];
-   say(added.length?`Imported ${added.map(m=>m.name).join(', ')}. ${first.regions.length} zone${first.regions.length>1?'s':''}, ${bytesText(first.installedBytes)} on this device.`+(ready(first)?'':' Add a source and license before use.')+(plan.errors.length?' '+plan.errors.join(' '):'')
-    :'Nothing was imported. '+plan.errors.join(' '));
+   if(added.length){
+    say(`Imported ${added.map(m=>m.name).join(', ')}. ${first.regions.length} zone${first.regions.length>1?'s':''}, ${bytesText(first.installedBytes)} on this device.`+(first.name!==first.given?` Named “${first.name}” because “${first.given}” is already installed.`:'')+(ready(first)?'':' Add a source and license before use.'));
+    warn(plan.errors.length?'Not imported: '+plan.errors.join(' '):'')
+   }else say('Nothing was imported. '+plan.errors.join(' '),true);
    return {instruments:added.map(summary),errors:plan.errors,notes:plan.notes}
-  }catch(e){say('Import failed. '+e.message);return {instruments:[],errors:[e.message],notes:[]}}
+  }catch(e){
+   // Whatever was stored before the failure stays; show the list as it really is.
+   try{await refresh()}catch{}
+   say('Import failed. The library is unchanged. '+why(e),true);return {instruments:added.map(summary),errors:[why(e)],notes:[]}
+  }
   finally{busy=false;draw()}
  }
  // Decodes the stored files of one instrument and frees the previous one.
@@ -132,21 +173,29 @@ const sampleLibrary=(()=>{
   const meta=items.find(m=>m.id===id);if(!meta)throw Error('No such instrument.');
   loaded=null;draw();
   const files=(await store.files(id)).map(f=>({...f,name:meta.files.find(x=>x.path===f.path)?.name}));
+  // An uninstall may have finished while the files were being read.
+  if(!items.includes(meta))throw Error(meta.name+' was uninstalled.');
   const {zones}=decodeAll(meta.regions,files);
-  if(!zones.length)throw Error(meta.name+' has no decodable zones.');
+  if(!zones.length)throw Error(meta.name+' has no decodable zones. Its stored files may be damaged. Uninstall it and import it again.');
   if(selected===id||!loaded)loaded={id,zones};
   draw();return zones
  }
  async function select(id){
   selected=id;byId('libConfirm').hidden=true;lastZone=null;draw();
   if(!id)return;
-  try{await ensure(id)}catch(e){say(e.message)}
+  try{await ensure(id)}catch(e){say(why(e),true)}
  }
  async function uninstall(id){
   const meta=items.find(m=>m.id===id);if(!meta)throw Error('No such instrument.');
-  await connect();await store.remove(id);
+  if(busy)throw Error('Wait for the import to finish, then uninstall.');
+  await connect();
+  try{await store.remove(id)}catch(e){throw Error(`${meta.name} was not uninstalled. ${why(e)}`)}
+  // Gone from the list first, so a decode still in flight cannot start a note.
+  items=items.filter(m=>m!==meta);
+  // Stop its audition notes: their buffers are about to be released.
+  for(const p of playing)if(p.id===id){try{p.node.stop()}catch{}playing.delete(p)}
   if(loaded?.id===id)loaded=null;
-  if(selected===id)selected=null;
+  lastZone=null;if(selected===id)selected=null;
   await refresh();
   say(`${meta.name} was uninstalled. Its files and memory were released.`);
   return true
@@ -186,13 +235,16 @@ const sampleLibrary=(()=>{
   const meta=items.find(m=>m.id===id);if(!meta)throw Error('No such instrument.');
   if(!ready(meta))throw Error('Add a source and license before use.');
   if(!Number.isInteger(pitch)||pitch<0||pitch>127||!(vel>=1&&vel<=127))throw Error('Expected a MIDI pitch 0–127 and velocity 1–127.');
-  const zones=await ensure(id),ctx=audio(),rate=ctx?.sampleRate||48000,E=engine(rate);
+  const zones=await ensure(id);
+  if(!items.includes(meta))throw Error(meta.name+' was uninstalled.');
+  const ctx=audio(),rate=ctx?.sampleRate||48000,E=engine(rate);
   const instrument=new E.SampleInstrument(zones),hits=instrument.find(pitch,vel).map(describe);
   const out=renderNote(E,instrument,pitch,vel,rate);
   if(ctx&&out.frames){
    const buffer=ctx.createBuffer(2,out.frames,rate);
    buffer.copyToChannel(out.L,0);buffer.copyToChannel(out.R,1);
-   const node=ctx.createBufferSource();node.buffer=buffer;node.connect(ctx.destination);node.start()
+   const node=ctx.createBufferSource();node.buffer=buffer;node.connect(ctx.destination);
+   const p={id,node};playing.add(p);node.onended=()=>playing.delete(p);node.start()
   }
   lastZone={pitch,velocity:vel,zones:hits};draw();
   return {pitch,velocity:vel,zones:hits,frames:out.frames,seconds:+(out.frames/rate).toFixed(3),peak:+out.peak.toFixed(4),played:!!ctx}
@@ -292,7 +344,7 @@ ${regions.filter((r,i)=>i%2).join('\n')}
    keys.replaceChildren(...Array.from({length:13},(_,i)=>{
     const b=document.createElement('button'),n=octave+i;
     b.textContent=noteName(n);b.className=[1,3,6,8,10].includes(i%12)?'black':'white';
-    b.onclick=()=>audition(selected,n,+byId('libVelocity').value).catch(e=>say(e.message));
+    b.onclick=()=>audition(selected,n,+byId('libVelocity').value).catch(e=>say(why(e),true));
     return b
    }))
   }
@@ -315,6 +367,8 @@ ${regions.filter((r,i)=>i%2).join('\n')}
   byId('libEmpty').hidden=!!shown.length;
   const total=items.reduce((n,m)=>n+m.installedBytes,0);
   byId('libTotals').textContent=items.length?`${items.length} instrument${items.length>1?'s':''} · ${bytesText(total)} on this device`+(store&&!store.persistent?' until the page closes':''):'';
+  const free=byId('libSpace');
+  if(free)free.textContent=store&&!store.persistent?'Storage is unavailable, so instruments last until the page closes.':space===null?'':`${bytesText(space)} free in this browser`;
   const shelf=byId('shelfSize');
   if(shelf)shelf.textContent=items.length?`Sample shelf · ${items.length} instrument${items.length>1?'s':''} · ${bytesText(total)}`:'Sample shelf · Empty · 0 MB';
   const m=current();
@@ -343,13 +397,13 @@ ${regions.filter((r,i)=>i%2).join('\n')}
   const files=byId('libFiles'),folder=byId('libFolder');
   byId('libImport').onclick=()=>files.click();
   if('webkitdirectory' in folder)byId('libImportFolder').onclick=()=>folder.click();else byId('libImportFolder').hidden=true;
-  files.onchange=folder.onchange=e=>{const t=e.target;importFiles(t.files).finally(()=>{t.value=''})};
+  files.onchange=folder.onchange=e=>{const t=e.target;if(t.files?.length)importFiles(t.files).finally(()=>{t.value=''})};
   byId('libClose').onclick=()=>dialog.close();
   byId('libFilter').oninput=draw;
   for(const [id,key] of [['libSource','source'],['libLicense','license']]){
    const input=byId(id);
    input.oninput=()=>{const m=current();if(m){m[key]=input.value;draw()}};
-   input.onchange=()=>{const m=current();if(m)setRights(m.id,{[key]:input.value}).then(()=>say(ready(m)?`${m.name} is ready to play.`:'Saved.')).catch(e=>say(e.message))}
+   input.onchange=()=>{const m=current();if(m)setRights(m.id,{[key]:input.value}).then(()=>say(ready(m)?`${m.name} is ready to play.`:'Saved.')).catch(e=>say(why(e),true))}
   }
   byId('libVelocity').oninput=()=>{byId('libVelValue').textContent=byId('libVelocity').value};
   byId('libDown').onclick=()=>{octave=Math.max(36,octave-12);draw()};
@@ -360,9 +414,9 @@ ${regions.filter((r,i)=>i%2).join('\n')}
    byId('libConfirm').hidden=false;byId('libKeep').focus()
   };
   byId('libKeep').onclick=()=>{byId('libConfirm').hidden=true;byId('libUninstall').focus()};
-  byId('libDelete').onclick=()=>{byId('libConfirm').hidden=true;if(selected)uninstall(selected).catch(e=>say(e.message))};
+  byId('libDelete').onclick=()=>{byId('libConfirm').hidden=true;if(selected)uninstall(selected).catch(e=>say(why(e),true))};
   dialog.addEventListener('dragover',e=>e.preventDefault());
-  dialog.addEventListener('drop',e=>{e.preventDefault();importFiles(e.dataTransfer?.files)});
+  dialog.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer?.files?.length)importFiles(e.dataTransfer.files);else warn('Drop .sfz or .wav files here.')});
   const opener=byId('libOpen');if(opener)opener.onclick=openLibrary
  }
  async function open(){
@@ -372,7 +426,7 @@ ${regions.filter((r,i)=>i%2).join('\n')}
   if(!items.length)byId('libImport').focus()
  }
  const api={open,list:()=>items.map(summary),import:importFiles,uninstall,audition,select,setRights,message,demo,
-  read:()=>({open:!!dialog?.open,selected,storage:store?store.persistent?'indexeddb':'memory':null,lastZone:lastZone&&JSON.parse(JSON.stringify(lastZone)),errors:lastErrors.slice(),items:items.map(summary)})};
+  read:()=>({open:!!dialog?.open,selected,storage:store?store.persistent?'indexeddb':'memory':null,freeBytes:space,limits:{fileBytes:FILE_CAP,instrumentBytes:INSTRUMENT_CAP},busy,playing:playing.size,alert:byId('libAlert')?.textContent||'',status:byId('libStatus')?.textContent||'',lastZone:lastZone&&JSON.parse(JSON.stringify(lastZone)),errors:lastErrors.slice(),items:items.map(summary)})};
  if(typeof window!=='undefined')(window.midimancy??={}).sampler=api;
  return api
 })();

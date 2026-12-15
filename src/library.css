@@ -30,7 +30,8 @@
 #library #libList button[aria-pressed=true]{background:linear-gradient(110deg,#82efbe22,#ffffff05);border-color:var(--accent)}
 #libList b{font-size:14px;color:#f4fbff}
 #libList span{font-size:11px;font-weight:500;color:#aab7c4}
-#libEmpty,#libTotals{margin:8px 2px;font-size:12px;color:#aab7c4}
+#libEmpty,#libTotals,#libSpace{margin:8px 2px;font-size:12px;color:#aab7c4}
+#libSpace:empty{display:none}
 #library .lib-detail{display:grid;gap:12px;padding:16px 20px;min-width:0;align-content:start}
 #library .lib-head h2{margin:3px 0 0;font:normal 32px/1.05 Georgia,serif;letter-spacing:-1px;color:#f4fbff;overflow-wrap:anywhere}
 #library #libFormat{color:var(--cool)}
@@ -72,6 +73,8 @@
 #library #libUninstall,#library #libDelete{color:#ffd0c8;border-color:#8a4a44;background:linear-gradient(#5a3534,#3a2424)}
 #libConfirm{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 #libConfirm[hidden]{display:none}
+#libAlert{margin:0;padding:10px 18px;border-top:1px solid #8a4a44;background:#3a2424;color:#ffd0c8;font-size:12px;overflow-wrap:anywhere}
+#libAlert[hidden]{display:none}
 #libStatus{margin:0;padding:10px 18px;min-height:2.6em;border-top:1px solid var(--edge-line);color:#c9faff;font-size:12px}
 @media(max-width:760px){
  #library{width:calc(100vw - 12px);max-height:96dvh}
@@ -93,5 +96,5 @@
  #library .lib-actions button{padding:6px 9px}
  #library .lib-velocity input{width:110px}
  #library #libKeys button{font-size:9px}
- #libStatus{padding:8px 10px}
+ #libStatus,#libAlert{padding:8px 10px}
 }
