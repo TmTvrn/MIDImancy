@@ -19,7 +19,10 @@ const sfzOpcodes={
  offset:['int',0,4294967295],end:['int',-1,4294967295],
  loop_mode:['mode'],loop_start:['int',0,4294967295],loop_end:['int',0,4294967295],
  ampeg_attack:['num',0,100],ampeg_hold:['num',0,100],ampeg_decay:['num',0,100],ampeg_sustain:['num',0,100],ampeg_release:['num',0,100],
- amp_veltrack:['num',-100,100],pitch_keytrack:['num',-1200,1200],trigger:['trigger']
+ amp_veltrack:['num',-100,100],pitch_keytrack:['num',-1200,1200],trigger:['trigger'],
+ // Round robins are not supported yet. These are read only to keep the first
+ // region of each set, so a set does not sound as stacked layers. Still reported.
+ seq_position:['int',1,100,'partial'],lorand:['num',0,1,'partial']
 };
 // SFZ 1 spellings that sfizz also accepts.
 const sfzAliases={loopmode:'loop_mode',loopstart:'loop_start',loopend:'loop_end'};
@@ -79,20 +82,25 @@ function parseSfz(text){
    const v=sfzValue(kind,value);
    if(v===undefined){warnings.push(`Line ${line}: ${name}=${value} is not a valid value.`);return}
    if(name==='trigger'&&v!=='attack')report('trigger='+v);
+   if(kind[3]==='partial')report(name);
    if(name==='default_path'){defaultPath=v;return}
    (scope==='region'?region.ops:levels[scope]).push([name,v])
   })
  });
  close();
- return {regions:regions.filter(r=>{
+ let rotations=0;
+ const kept=regions.filter(r=>{
   if(r.trigger!=='attack'){warnings.push(`Line ${r.line}: trigger=${r.trigger} regions are skipped. Only attack is played.`);return false}
   if(r.end===-1){warnings.push(`Line ${r.line}: end=-1 disables this region.`);return false}
   if(!r.sample){warnings.push(`Line ${r.line}: region has no sample.`);return false}
   if(/^\*/.test(r.sample)){report('sample='+r.sample);warnings.push(`Line ${r.line}: generator ${r.sample} is not supported.`);return false}
+  if(r.seqPosition>1||r.lorand>0){rotations++;return false}
   if(r.lokey>r.hikey||r.lovel>r.hivel)warnings.push(`Line ${r.line}: empty key or velocity range.`);
   r.sample=sfzJoin(defaultPath,r.sample);
   return true
- }),unsupported,warnings,defaultPath}
+ });
+ if(rotations)warnings.push(`Round robins are not supported yet. Only the first of each set plays, so ${rotations} region${rotations>1?'s were':' was'} skipped.`);
+ return {regions:kept,unsupported,warnings,defaultPath}
 }
 function sfzValue([kind,lo,hi],value){
  if(kind==='path')return value?value.replace(/\\/g,'/'):undefined;
@@ -112,11 +120,11 @@ function sfzValue([kind,lo,hi],value){
 function sfzResolve(ops,line){
  const r={line,sample:'',lokey:0,hikey:127,lovel:1,hivel:127,root:60,tune:0,transpose:0,gain:0,pan:0,offset:0,end:null,
   loopMode:null,loopStart:null,loopEnd:null,ampAttack:0,ampHold:0,ampDecay:0,ampSustain:100,ampRelease:.001,
-  ampVeltrack:100,pitchKeytrack:100,trigger:'attack'};
+  ampVeltrack:100,pitchKeytrack:100,trigger:'attack',seqPosition:1,lorand:0};
  const field={lokey:'lokey',hikey:'hikey',lovel:'lovel',hivel:'hivel',pitch_keycenter:'root',tune:'tune',transpose:'transpose',
   volume:'gain',pan:'pan',offset:'offset',end:'end',loop_mode:'loopMode',loop_start:'loopStart',loop_end:'loopEnd',
   ampeg_attack:'ampAttack',ampeg_hold:'ampHold',ampeg_decay:'ampDecay',ampeg_sustain:'ampSustain',ampeg_release:'ampRelease',
-  amp_veltrack:'ampVeltrack',pitch_keytrack:'pitchKeytrack',trigger:'trigger',sample:'sample'};
+  amp_veltrack:'ampVeltrack',pitch_keytrack:'pitchKeytrack',trigger:'trigger',sample:'sample',seq_position:'seqPosition',lorand:'lorand'};
  for(const [name,v] of ops){
   if(name==='key'){r.lokey=r.hikey=r.root=v}
   else r[field[name]]=v

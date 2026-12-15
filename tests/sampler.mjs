@@ -143,7 +143,12 @@ function decoded(prefix){
  assert.ok(!r.warnings.some(w=>/ghost/.test(w)),'block comments are removed');
  const loose=F.parseSfz('sample=a.wav\n<region> sample=b.wav $MISSING=1');
  assert.equal(loose.regions.length,1);assert.ok(loose.warnings.some(w=>/before any header/.test(w)));assert.ok(loose.warnings.some(w=>/\$MISSING is not defined/.test(w)));
- checks.sfzUnsupported=r.unsupported;checks.sfzRegions=r.regions.length
+ // Round robins: only the first region of a set plays, and the set is reported.
+ const rr=F.parseSfz('<group> seq_length=2 key=60\n<region> sample=a1.wav seq_position=1\n<region> sample=a2.wav seq_position=2\n<group> key=62\n<region> sample=b1.wav lorand=0 hirand=0.5\n<region> sample=b2.wav lorand=0.5 hirand=1');
+ assert.deepEqual(rr.regions.map(x=>x.sample),['a1.wav','b1.wav']);
+ assert.deepEqual(rr.unsupported,{seq_length:1,seq_position:2,lorand:2,hirand:2});
+ assert.ok(rr.warnings.some(w=>/Round robins are not supported yet.*2 regions were skipped/.test(w)));
+ checks.sfzUnsupported=r.unsupported;checks.sfzRegions=r.regions.length;checks.roundRobins='first of each set plays, reported'
 }
 
 // 4. Import plans from generated files: SFZ with layers, loose WAVs by name or smpl, SF2 refusal.
