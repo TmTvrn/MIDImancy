@@ -34,6 +34,7 @@ sub('if(this.silk&&n[4]!==6','if(this.silk?.stage&&n[6]==="drum"){this.silk.stag
 sub('if(this.silk&&this.silk.serial)', 'if(this.silk&&(this.silk.serial||this.silk.stage))')
 sub('function send(m){',src('bank.js')+src('phrases.js')+'\nfunction send(m){')
 sub('</main>',src('desk.html')+src('panel.html')+'</main>')
+sub('<style>/* src/studio.css */','<style>'+src('studio.css'))
 sub('</style><main>',src('desk.css')+src('panel.css')+'</style><main>')
 sub('</script></html>',src('sequence.js')+src('panel.js').replace('// Production desk',src('desk.js')).replace('// Preset handlers',src('presets.js'))+'\n</script></html>')
 # The Gauntlet QA bridge stays inert unless the page URL contains ?qa=1.
