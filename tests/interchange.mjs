@@ -328,6 +328,38 @@ try{
   assert(!('flags' in studio.session()));
   say('Spectrum review flags import, show, clear on approval, undo and survive sessions.')
  }
+
+ // 9. Revision lineage: accepted replies and suggestions record where each take came from.
+ {
+  studio.restoreSession(run('demoSession'));
+  const start=studio.revision();
+  ids.reply.value=JSON.stringify({revision:start,edits:[{id:17,ticks:342,pitch:74}]});ids.reply.oninput();ids.inspect.onclick();ids.accept.onclick();
+  const accepted=studio.revision();
+  assert.notEqual(accepted,start);
+  assert.deepEqual(plain(studio.history()),[{id:accepted,parent:start,seed:null,kind:'edits'}]);
+  ids.suggest.onclick();
+  const suggested=studio.revision();
+  assert.deepEqual(plain(studio.history()[1]),{id:suggested,parent:accepted,seed:0,kind:'suggest'});
+  const score=plain(studio.read().score);score.Delay=[[0,20],[32,20]];
+  ids.reply.value=JSON.stringify({revision:suggested,score});ids.reply.oninput();ids.inspect.onclick();ids.accept.onclick();
+  assert.equal(studio.history()[2].kind,'score');
+  // The lineage is not part of the revision, and it survives a session.
+  const saved=plain(studio.session()),rev=studio.revision();
+  assert.equal(saved.lineage.length,3);
+  const without=plain(saved);delete without.lineage;studio.restoreSession(without);assert.equal(studio.revision(),rev);
+  studio.restoreSession(saved);assert.deepEqual(plain(studio.history()),saved.lineage);
+  for(const change of [s=>s.lineage[0].id='nope',s=>s.lineage[1].kind='merge',s=>s.lineage[1].seed=-1,s=>s.lineage={}]){
+   const bad=plain(saved);change(bad);assert.throws(()=>studio.restoreSession(bad),/lineage/)
+  }
+  // Undo trims the lineage with the take it undoes.
+  studio.restoreSession(run('demoSession'));
+  ids.reply.value=JSON.stringify({revision:start,edits:[{id:17,ticks:342,pitch:74}]});ids.reply.oninput();ids.inspect.onclick();ids.accept.onclick();
+  ids.suggest.onclick();assert.equal(studio.history().length,2);
+  ids.undo.onclick();assert.equal(studio.history().length,1);
+  ids.undo.onclick();assert.equal(studio.history().length,0);
+  assert.equal(studio.revision(),start);assert(!('lineage' in studio.session()));
+  say('Revision lineage records accepted replies and suggestions, survives sessions and follows undo.')
+ }
 }catch(e){failure=e}
 if(json)console.log(JSON.stringify({fixtures:report,edges,passed:!failure,...failure&&{error:String(failure.message)}}));
 if(failure){if(!json)throw failure;process.exitCode=1}

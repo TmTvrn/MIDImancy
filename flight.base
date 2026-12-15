@@ -466,6 +466,10 @@ let harmony=false;
 let draft=source.map(n=>n.slice()),locks=new Set(),chosen=lead[0],page=0,original=false,history=[],variant=0;
 // Review notes from a Spectrum trace: lead ID → {reason, sourceSeconds}. A null reason is not flagged.
 let flags=null;
+// Where each take came from: {id, parent, seed, kind} per accepted reply or suggestion.
+// It is not hashed. Undo checkpoints record its length, so undo trims it.
+let lineage=[];
+function descend(parent,kind,seed=null){lineage.push({id:revision(),parent,seed,kind});if(lineage.length>256)lineage.shift()}
 const flagOf=i=>flags?.[i]?.reason??null,flagCount=()=>lead.filter(flagOf).length;
 const order=(a,b)=>a[0]-b[0];
 const changes=i=>draft[i][0]!==source[i][0]||draft[i][2]!==source[i][2];
@@ -485,13 +489,13 @@ function proposal(){
  const edits=variant%2===0?[[1,-30,0],[3,60,2],[8,30,0],[14,-60,4],[19,0,-2],[24,60,0],[29,-30,3],[38,30,0],[41,0,3]]:[[1,0,2],[3,-30,0],[8,0,3],[14,30,0],[19,0,-4],[24,-30,4],[29,0,6],[38,-30,2],[41,30,0]];
  return edits.map(([j,t,p])=>({id:lead[j],ticks:source[lead[j]][0]+t,pitch:source[lead[j]][2]+p}))
 }
-function snapshot(){return {notes:lead.map(i=>draft[i].slice()),locks:[...locks],chosen,variant,...flags&&{flags:structuredClone(flags)}}}
+function snapshot(){return {notes:lead.map(i=>draft[i].slice()),locks:[...locks],chosen,variant,lineage:lineage.length,...flags&&{flags:structuredClone(flags)}}}
 function checkpoint(entry=snapshot()){
  history.push(entry);if(history.length>64)history.shift()
 }
 function controlCheckpoint(gesture){
  if(gesture&&history.at(-1)?.gesture===gesture)return;
- checkpoint({gesture,curves,held:held.slice(),auto,frozen});$('undo').disabled=false
+ checkpoint({gesture,curves,held:held.slice(),auto,frozen,lineage:lineage.length});$('undo').disabled=false
 }
 // What the engine hears from an imported clip. A held pedal lengthens notes
 // to its release, bends and modulation become the voice's per-note expression
@@ -587,6 +591,7 @@ $('approve').onclick=()=>{
 $('revert').onclick=()=>move(source[chosen][0]-draft[chosen][0],source[chosen][2]-draft[chosen][2]);
 $('undo').onclick=()=>{
  const h=history.pop();if(!h)return;
+ if(h.lineage<lineage.length)lineage.length=h.lineage;
  if(h.curves){
   curves=h.curves;held=h.held;auto=h.auto;frozen=h.frozen;send({curves,held,auto,frozen});edit();
   $('auto').textContent=auto?'Pause moves':'Resume moves';$('undo').disabled=!history.length;
@@ -597,7 +602,7 @@ $('undo').onclick=()=>{
  page=Math.floor(draft[chosen][0]/3840);original=false;update()
 };
 $('original').onclick=()=>{original=true;update()};$('draft').onclick=()=>{original=false;update()};
-$('suggest').onclick=()=>{propose(proposal());variant++};
+$('suggest').onclick=()=>{const parent=revision();if(propose(proposal()).length)descend(parent,'suggest',variant);variant++};
 function midiBytes(song){
  const vlq=x=>{let a=[x&127];while(x>>=7)a.unshift(128|(x&127));return a};
  let body=song?[0,255,81,3,9,137,104]:[],last=0;
@@ -711,6 +716,7 @@ $('accept').onclick=()=>{
   const x=JSON.parse(reviewed);reviewReply(x);
   if(x.edits)$('receipt').textContent=propose(x.edits).length+' notes updated. Undo restores the previous take.';
   else{apply(x.score);$('receipt').textContent='Performance applied. Undo restores the previous controls.'}
+  descend(x.revision,x.edits?'edits':'score');
   handoff()
  }catch(e){$('receipt').textContent=e.message}
  finally{clearReview()}
@@ -1162,7 +1168,7 @@ function excerpt(song,index,bar,title,backing=defaultParts(song,index)){
 let silkSession=null;
 function session(){
  return structuredClone({format:'MIDImancy',version:1,silk:silkSession?.capture(),clip,source,draft,locks:[...locks],chosen,page,original,variant,
-  tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]])),...flags&&{flags}})
+  tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]])),...flags&&{flags},...lineage.length&&{lineage}})
 }
 function validateSession(s){
  const integer=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
@@ -1209,6 +1215,9 @@ function validateSession(s){
   if(ids.some(i=>s.draft[i][2]<min||s.draft[i][2]>max))throw Error('Draft outside lead range.');
  }
  const idSet=new Set(ids);
+ const hex=v=>typeof v==='string'&&/^[0-9a-f]{16}$/.test(v);
+ if(s.lineage!==undefined&&!(Array.isArray(s.lineage)&&s.lineage.length<=256&&s.lineage.every(e=>e&&typeof e==='object'&&hex(e.id)&&hex(e.parent)&&
+    (e.seed===null||integer(e.seed,0,Number.MAX_SAFE_INTEGER))&&['edits','score','suggest'].includes(e.kind))))throw Error('Invalid revision lineage.');
  if(s.flags!==undefined){
   const entries=s.flags&&typeof s.flags==='object'&&!Array.isArray(s.flags)?Object.entries(s.flags):[null];
   if(!entries.every(e=>e&&idSet.has(+e[0])&&String(+e[0])===e[0]&&e[1]&&typeof e[1]==='object'&&
@@ -1237,7 +1246,7 @@ function restoreSession(input){
  if(ctx){ctx.close().catch(()=>{});ctx=null}
  $('play').textContent='▶ Play';beat=0;
  clip=s.clip;source=s.source;draft=s.draft.map(n=>n.slice());lead=ids;locks=new Set(s.locks);
- chosen=s.chosen;page=s.page;original=s.original;variant=s.variant;history=[];flags=s.flags??null;
+ chosen=s.chosen;page=s.page;original=s.original;variant=s.variant;history=[];flags=s.flags??null;lineage=s.lineage??[];
  curves=lanes;held=s.held;auto=s.auto;frozen=s.frozen;p=targets(0);
  for(const [set,tracks] of [[muted,s.muted],[solo,s.solo]]){
   set.clear();for(const k of tracks)set.add(k)
@@ -1327,7 +1336,7 @@ $('loadClip').onclick=()=>{
  const s=describeFile();if(!s)return;
  try{restoreSession(s);clearFile();$('filePanel').close()}catch(err){$('fileStatus').textContent=err.message}
 };
-Object.assign(window.midimancy,{session,restoreSession});
+Object.assign(window.midimancy,{session,restoreSession,history:()=>structuredClone(lineage)});
 
 // Decorative vector board. Rebuild only on a seed change, never on the audio clock.
 function circuit(seed){
