@@ -142,7 +142,7 @@ for(const [name,bytes] of Object.entries(fx)){
    T.transcription.editorNotes=lead2.length;
    T.transcription.flagFields=Object.keys(lead2[0]||{});
    T.implemented.reviewFlagsInEditor=lead2.some(n=>'flag' in n||'flagged' in n||'uncertain' in n||'review' in n);
-   T.implemented.sourceOffsetsInEditor=lead2.some(n=>'source' in n||'offset' in n||'seconds' in n);
+   T.implemented.sourceOffsetsInEditor=lead2.some(n=>'sourceSeconds' in n||'source' in n||'offset' in n);
   }finally{await s.context.close()}
  }
 }

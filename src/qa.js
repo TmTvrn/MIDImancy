@@ -15,7 +15,7 @@ if(typeof location!=='undefined'&&/[?&]qa=1\b/.test(location.search))(()=>{
   return btoa(s)
  };
  const interleave=(l,r)=>{const out=new Float32Array(2*l.length);for(let i=0;i<l.length;i++){out[2*i]=l[i];out[2*i+1]=r[i]}return out};
- const loopSeconds=()=>32*60/bpm();
+ const loopSeconds=()=>clipSeconds();
  const silk=()=>window.midimancy.silk;
  async function worklet(opts,frames,rate){
   const context=new OfflineAudioContext(2,frames,rate);

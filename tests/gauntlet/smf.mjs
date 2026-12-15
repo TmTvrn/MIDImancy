@@ -9,7 +9,8 @@ export function readSmf(input){
  const format=u16(8),count=u16(10),division=u16(12),tracks=[];
  let p=8+u32(4);
  for(let t=0;t<count&&p<b.length;t++){
-  if(text(p,4)!=='MTrk')throw Error('Missing track '+t);
+  // Skip chunks that are not tracks, as the specification asks.
+  if(text(p,4)!=='MTrk'){p+=8+u32(p+4);t--;continue}
   const end=p+8+u32(p+4);p+=8;
   let tick=0,status=0;const events=[],track={name:null,events};
   const vlq=()=>{let v=0,c;do{c=b[p++];v=v<<7|c&127}while(c&128);return v};

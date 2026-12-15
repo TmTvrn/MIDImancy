@@ -26,7 +26,7 @@ python3 spectrum/trace.py references/input.wav --start 0 --length 5 --bpm 105 --
 
 - `Pitch-map.svg` overlays the proposed notes. Amber means a manual flag or no matching peak.
 - `notes.csv` lists absolute recording times and average pitch offsets. Velocity comes from the strongest matching frame. Neither measure is a confidence score.
-- `Lead.mid` keeps the timing of your proposals at 480 ticks per quarter. BPM maps time to ticks and does not quantize the line.
+- `Lead.mid` keeps the timing of your proposals at 480 ticks per quarter. BPM maps time to ticks and does not quantize the line. It records each note's time in the recording. Import it through **Files** in MIDImancy: notes flagged here show a dashed amber edge in the lead editor, with the reason and source time in the note line. Approving a note clears its flag.
 - `Review.wav` plays the source, a simple pitched reconstruction and the two together. It contains the input recording. Keep it local.
 - `peaks.json` stores peaks at 20 ms intervals from overlapping 1,450-sample windows at 12 kHz, zero-padded to a 4,096-point FFT.
 
