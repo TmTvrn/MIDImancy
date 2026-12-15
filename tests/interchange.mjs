@@ -61,6 +61,49 @@ try{
   assert.deepEqual(plain(odd.dropped),{marker:1,SysEx:1,'CC7 volume':2,aftertouch:1,'channel pressure':1});
   say('Parser keeps tracks, names, programs, tempo and meter ticks and controllers; unknown chunks are skipped.')
  }
+
+ // 2. Tempo maps play in the engine and show on the transport. Meters outside the window are fine.
+ {
+  let Engine;
+  vm.runInNewContext(engine,{sampleRate:48000,registerProcessor:(_,ctor)=>Engine=ctor,AudioWorkletProcessor:class{port={postMessage(){}}}});
+  const beatsAfter=seconds=>{
+   const proc=new Engine({processorOptions:run('mainOptions()')}),out=[[new Float32Array(128),new Float32Array(128)]];
+   for(let i=0;i<seconds*48000/128;i++)proc.process([],out);
+   return proc.beat
+  };
+  assert((await load('tempo-map.mid',all['tempo-map.mid'])).imported);
+  assert.deepEqual(plain(run('clip.tempos')),[[0,625000],[7680,500000]]);
+  assert.equal(run('bpm()'),96);assert.equal(ids.tempo.textContent,96);
+  run('paint(17,p,0,0)');assert.equal(ids.tempo.textContent,120);
+  run('paint(15.9,p,0,0)');assert.equal(ids.tempo.textContent,96);
+  assert.equal(run('clipSeconds()'),18);
+  // 96 BPM for 16 beats is 10 s. Two more seconds at 120 BPM reach beat 20.
+  assert(Math.abs(beatsAfter(12)-20)<1e-3);
+  const rev=studio.revision();
+  studio.restoreSession(plain(studio.session()));
+  assert.equal(studio.revision(),rev);
+  const bad=plain(studio.session());bad.clip.tempos[1][0]=0;
+  assert.throws(()=>studio.restoreSession(bad),/tempo map/);
+  assert.equal(studio.revision(),rev);
+  // A lone tempo event at tick 96: 120 BPM until then.
+  assert((await load('late-tempo.mid',all['late-tempo.mid'])).imported);
+  assert.deepEqual(plain(run('clip.tempos')),[[0,500000],[96,625000]]);
+  assert.equal(run('bpm()'),120);
+  assert(Math.abs(beatsAfter(1)-(.2+(1-.2*.5)*1.6))<1e-3);
+  // A 3/4 pickup bar: the dialog opens on bar 2, where eight bars of 4/4 begin.
+  const pickup=await load('pickup-meter.mid',all['pickup-meter.mid']);
+  assert(pickup.imported,pickup.status);
+  assert.equal(run('clip.bar'),2);
+  assert.equal(run('source.length'),169);
+  assert.deepEqual(plain(run('source[0]')),[0,930,64,94,0]);
+  ids.files.onclick();await ids.songFile.onchange(file('pickup-meter.mid',all['pickup-meter.mid']));
+  for(const [bar,message] of [[1,/Bar 1 is in 3\/4/],[3,/Bar 10 is in 6\/8/]]){
+   ids.startBar.value=bar;ids.startBar.oninput();
+   assert.match(ids.fileStatus.textContent,message);assert.match(ids.fileStatus.textContent,/4\/4/);assert(ids.loadClip.disabled)
+  }
+  ids.filePanel.close();
+  say('Tempo maps play, display and survive sessions; meters outside the window are accepted.')
+ }
 }catch(e){failure=e}
 if(json)console.log(JSON.stringify({fixtures:report,passed:!failure,...failure&&{error:String(failure.message)}}));
 if(failure){if(!json)throw failure;process.exitCode=1}
