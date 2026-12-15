@@ -222,6 +222,31 @@ try{
   assert.equal(late.entry.notesExact,169);
   say('Exports keep notes, tempo maps, meters, programs, controllers, bends, track names and format.')
  }
+
+ // 6. The import panel says what it keeps and counts what it drops.
+ {
+  assert.equal(report['expressive.mid'].unsupported,'Keeps one tempo, 17 sustain, 33 modulation, 16 expression and 8 bend events, 3 programs and 4 track names. Drops: 0 events.');
+  assert.match(report['tempo-map.mid'].unsupported,/^Keeps the tempo map \(1 change\), 17 sustain/);
+  const odd=await load('unsupported.mid',all['unsupported.mid']);
+  assert(odd.imported,odd.status);
+  assert.equal(odd.summary,'Keeps one tempo, 17 sustain, 33 modulation, 16 expression and 8 bend events, 3 programs and 4 track names. '+
+   'Drops: 2 CC7 volume, 1 marker, 1 SysEx, 1 aftertouch, 1 channel pressure.');
+  // The reference reader does not skip unknown chunks, so it reads the file without one.
+  const bytes=all['unsupported.mid'],plainFile=Uint8Array.from([...bytes.subarray(0,14),...bytes.subarray(26)]);
+  const diff=diffSmf(readSmf(plainFile),readSmf(exported()));
+  edges['unsupported.mid']={imported:true,unsupported:odd.summary,notesExact:diff.notes.exact,notesIn:diff.notes.in,events:diff.events};
+  assert.equal(diff.notes.exact,169);
+  assert.deepEqual(diff.events.otherCC,{in:2,out:0});
+  // Choosing another bar refreshes the summary. A bar that cannot load clears it.
+  ids.files.onclick();await ids.songFile.onchange(file('tempo-map.mid',all['tempo-map.mid']));
+  assert.match(ids.unsupported.textContent,/tempo map \(1 change\)/);
+  ids.startBar.value=5;ids.startBar.oninput();
+  assert.match(ids.unsupported.textContent,/^Keeps one tempo, 9 sustain/);
+  ids.startBar.value=9;ids.startBar.oninput();
+  assert.equal(ids.unsupported.textContent,'');
+  ids.filePanel.close();
+  say('The import panel lists what is kept and counts what is dropped.')
+ }
 }catch(e){failure=e}
 if(json)console.log(JSON.stringify({fixtures:report,edges,passed:!failure,...failure&&{error:String(failure.message)}}));
 if(failure){if(!json)throw failure;process.exitCode=1}

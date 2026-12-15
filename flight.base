@@ -103,8 +103,9 @@
 <label>Lead track<select id="melody"></select></label>
 <label>First bar<input id="startBar" type="number" min="1" max="99992" value="1"></label>
 <div id="backing"></div>
+<p id="unsupported" role="status"></p>
 </div>
-<p>Only the selected tracks will be loaded. MIDI imports eight bars in 4/4 with their tempo changes. Notes are trimmed at the edges. Up to six melodic parts and channel 10 drums play through the built-in synths. Controller and patch changes are skipped.</p>
+<p>Only the selected tracks will be loaded. MIDI imports eight bars in 4/4 with tempo changes, programs, track names, pedal, modulation, expression and bends. Notes are trimmed at the edges. Up to six melodic parts and channel 10 drums play through the built-in synths.</p>
 <p id="fileStatus" role="status"></p>
 <div class="row"><button id="loadDemo">Select V4 demo</button><button id="loadClip" disabled>Replace current session</button></div>
 </section>
@@ -1237,20 +1238,34 @@ const demoSession=session();
 let pending=null,readID=0;
 function clearFile(){
  pending=null;readID++;$('loadClip').disabled=true;$('importOptions').hidden=true;
- $('fileStatus').textContent='';$('songFile').value=''
+ $('fileStatus').textContent=$('unsupported').textContent='';$('songFile').value=''
 }
 $('files').onclick=()=>{clearFile();$('filePanel').showModal()};
 $('saveProject').onclick=$('save').onclick=saveSession;
 $('loadDemo').onclick=()=>{clearFile();pending={saved:demoSession};describeFile()};
+// What an import keeps from the selection, and what the file holds that it cannot keep.
+function importSummary(song,s){
+ const c=s.clip,list=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):a[0];
+ const plural=(n,word)=>n+' '+word+(n===1?'':'s'),total=kind=>(c.controls||[]).reduce((n,x)=>n+(x?.[kind]?.length||0),0);
+ const kept=[c.tempos?'the tempo map ('+plural(c.tempos.length-1,'change')+')':'one tempo'];
+ const moves=['sustain','modulation','expression','bend'].filter(total).map(kind=>total(kind)+' '+kind);
+ if(moves.length)kept.push(list(moves)+' events');
+ const from=(c.parts||[]).filter(Boolean),programs=from.filter(x=>x.program!==null).length,named=from.filter(x=>x.title).length;
+ if(programs)kept.push(plural(programs,'program'));
+ if(named)kept.push(plural(named,'track name'));
+ const drops=Object.entries(song.dropped||{}).sort((a,b)=>b[1]-a[1]).map(([kind,n])=>n+' '+kind);
+ return 'Keeps '+list(kept)+'. Drops: '+(drops.length?drops.join(', '):'0 events')+'.'
+}
 function describeFile(){
- const info=$('fileStatus');
+ const info=$('fileStatus');$('unsupported').textContent='';
  try{
   const s=pending.saved||excerpt(pending.song,+$('melody').value,+$('startBar').value,pending.title,pending.selectors.map(el=>+el.value));
   validateSession(s);
   info.textContent=s.clip.title+' · '+tempoText(s.clip)+' · '+s.source.length+' notes · '+s.locks.length+' approved';
   if(pending.song){
    const skipped=pending.song.lanes.length-1-pending.selectors.filter(el=>+el.value!==-1).length;
-   if(skipped)info.textContent+=' · '+skipped+' unselected'
+   if(skipped)info.textContent+=' · '+skipped+' unselected';
+   $('unsupported').textContent=importSummary(pending.song,s)
   }
   $('loadClip').disabled=false;return s
  }catch(e){info.textContent=e.message;$('loadClip').disabled=true}
