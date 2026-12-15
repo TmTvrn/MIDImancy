@@ -389,7 +389,7 @@ function send(m){
 function edit(){ $('score').value='{\n'+names.map((n,i)=>'  "'+n+'": '+JSON.stringify(curves[i])).join(',\n')+'\n}' }
 function validateScore(obj){
  let next=names.map(n=>obj[n]);
- if(Object.keys(obj).length!==6||!next.every(c=>Array.isArray(c)&&c.length>=2&&c.length<=128&&c[0][0]===0&&c.at(-1)[0]===32&&c.every(point=>Array.isArray(point)&&point.length===2)&&c.every(([t,v],i)=>Number.isFinite(t)&&Number.isFinite(v)&&v>=0&&v<=100&&(!i||c[i-1][0]<t))))throw Error('Use all six controls with ascending beats from 0 to 32, values 0–100.');
+ if(Object.keys(obj).length!==6||!next.every(c=>Array.isArray(c)&&c.length>=2&&c.length<=128&&c.every(point=>Array.isArray(point)&&point.length===2)&&c[0][0]===0&&c.at(-1)[0]===32&&c.every(([t,v],i)=>Number.isFinite(t)&&Number.isFinite(v)&&v>=0&&v<=100&&(!i||c[i-1][0]<t))))throw Error('Use all six controls with ascending beats from 0 to 32, values 0–100.');
  return structuredClone(next)
 }
 function apply(obj){
@@ -1004,7 +1004,7 @@ function parseMidi(bytes){
    if(status===255){
     const type=byte(),len=delta(),start=take(len),data=bytes.subarray(start,start+len);
     if(type===3){if(!title)title=new TextDecoder().decode(data.subarray(0,80)).trim()}
-    else if(type===1&&/^(flag: .{1,40}|source) @\d{1,6}(\.\d+)?$/.test(String.fromCharCode(...data.subarray(0,64)))){
+    else if(type===1&&/^(flag: [\w .,:;()+#'-]{1,40}|source) @\d{1,6}(\.\d+)?$/.test(String.fromCharCode(...data.subarray(0,64)))){
      const [,reason,seconds]=String.fromCharCode(...data).match(/^(?:flag: (.+)|source) @(.+)$/);
      mark={time,reason:reason??null,sourceSeconds:+seconds}
     }
@@ -1186,7 +1186,7 @@ function validateSession(s){
  if(c.file!==undefined&&!(c.imported&&c.file&&(c.file.format===0||c.file.format===1)&&text(c.file.name)))throw Error('Invalid source file.');
  let controlled=0;
  if(c.controls!==undefined&&!(c.imported&&Array.isArray(c.controls)&&c.controls.length===7&&c.controls.every(x=>x===null||typeof x==='object'&&!Array.isArray(x)&&
-    Object.keys(x).length&&Object.entries(x).every(([kind,list])=>kind in controlRest&&Array.isArray(list)&&list.length&&(controlled+=list.length)<=16384&&
+    Object.keys(x).length&&Object.entries(x).every(([kind,list])=>Object.hasOwn(controlRest,kind)&&Array.isArray(list)&&list.length&&(controlled+=list.length)<=16384&&
     list.every((e,i)=>Array.isArray(e)&&e.length===2&&integer(e[0],0,15360)&&(kind==='bend'?integer(e[1],-8192,8191):integer(e[1],0,127))&&(!i||e[0]>=list[i-1][0]))))))
   throw Error('Invalid controller data.');
  if(!Array.isArray(s.source)||!integer(s.source.length,1,4096)||!Array.isArray(s.draft)||s.draft.length!==s.source.length)
@@ -1221,7 +1221,7 @@ function validateSession(s){
  if(s.flags!==undefined){
   const entries=s.flags&&typeof s.flags==='object'&&!Array.isArray(s.flags)?Object.entries(s.flags):[null];
   if(!entries.every(e=>e&&idSet.has(+e[0])&&String(+e[0])===e[0]&&e[1]&&typeof e[1]==='object'&&
-     (e[1].reason===null||typeof e[1].reason==='string'&&e[1].reason.length>0&&e[1].reason.length<=40)&&
+     (e[1].reason===null||typeof e[1].reason==='string'&&/^[\w .,:;()+#'-]{1,40}$/.test(e[1].reason))&&
      (e[1].sourceSeconds===null||Number.isFinite(e[1].sourceSeconds)&&e[1].sourceSeconds>=0)))throw Error('Invalid review flags.')
  }
  if(!idSet.has(s.chosen)||!list(s.locks,ids.length,i=>idSet.has(i))||!integer(s.variant,0,Number.MAX_SAFE_INTEGER)||
@@ -1245,8 +1245,12 @@ function restoreSession(input){
  if(node){node.port.onmessage=null;node.port.postMessage({dispose:true});node.disconnect();node=null}
  if(ctx){ctx.close().catch(()=>{});ctx=null}
  $('play').textContent='▶ Play';beat=0;
- clip=s.clip;source=s.source;draft=s.draft.map(n=>n.slice());lead=ids;locks=new Set(s.locks);
- chosen=s.chosen;page=s.page;original=s.original;variant=s.variant;history=[];flags=s.flags??null;lineage=s.lineage??[];
+ // Keep only known fields, so unknown data in a file is not carried into later saves.
+ const pick=(o,keys)=>Object.fromEntries(keys.filter(k=>o[k]!==undefined).map(k=>[k,o[k]]));
+ clip=pick(s.clip,['title','bar','us','imported','tempos','parts','file','controls']);source=s.source;draft=s.draft.map(n=>n.slice());lead=ids;locks=new Set(s.locks);
+ chosen=s.chosen;page=s.page;original=s.original;variant=s.variant;history=[];
+ flags=s.flags?Object.fromEntries(Object.entries(s.flags).map(([id,f])=>[id,pick(f,['reason','sourceSeconds'])])):null;
+ lineage=(s.lineage??[]).map(e=>pick(e,['id','parent','seed','kind']));
  curves=lanes;held=s.held;auto=s.auto;frozen=s.frozen;p=targets(0);
  for(const [set,tracks] of [[muted,s.muted],[solo,s.solo]]){
   set.clear();for(const k of tracks)set.add(k)

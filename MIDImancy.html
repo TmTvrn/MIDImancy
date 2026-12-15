@@ -334,6 +334,67 @@ h1#projectTitle{margin:0;font:inherit}
 #studio{reading-flow:grid-rows}
 /* Panel finish previews live, so its modal backdrop stays clear. */
 #finish{inset:91px auto auto 12px}#finish::backdrop{background:transparent}
+/* Files and AI handoff wear the workstation's dark glass: an ice/lilac/mint hairline on top,
+   inset readouts for text, and a cartridge slot for the file picker. */
+#filePanel,#panel{
+ --lcd:linear-gradient(#0d141c,#111a24);
+ border:1px solid #5d7183;border-radius:16px;padding:22px 20px 18px;color:#e6eef6;
+ background:linear-gradient(90deg,var(--ice),var(--lilac) 55%,var(--mint)) top/100% 2px no-repeat,
+  linear-gradient(#ffffff12,transparent 64px),linear-gradient(#2b343fee,#171d26f2);
+ backdrop-filter:blur(14px) saturate(1.3);
+ box-shadow:inset 0 1px #ffffff3d,inset 0 0 0 1px #ffffff0a,0 24px 60px #000b,0 0 0 1px #05080c;
+ scrollbar-width:thin;scrollbar-color:#8399a8 #131822}
+#filePanel::backdrop,#panel::backdrop{background:radial-gradient(#0a1220b0,#04070ce0)}
+#filePanel h2,#panel h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#f1f7fd;text-shadow:0 0 12px #88e3ff55}
+#filePanel h2{margin:6px 0 16px}
+#panel h2{margin:6px 0}
+#panel #assist>.row{justify-content:flex-start;gap:12px;flex-wrap:wrap}
+#panel #assist>.row small{color:#a9bccb}
+#filePanel p,#panel p{color:#c6d2dd}
+#filePanel>small{display:block;color:#b9a8dc;letter-spacing:.06em}
+#filePanel section{border-color:#3f4d5b;border-radius:12px;background:linear-gradient(#ffffff0a,#0000001f);box-shadow:inset 0 1px #ffffff1c,inset 0 -1px #0006}
+#filePanel label{color:#a9bccb;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+#filePanel #backing label{text-transform:none;letter-spacing:0;font-size:13px;color:#d5dfe8}
+#filePanel input,#filePanel select,#panel #task{min-height:36px;border:1px solid #47596a;border-radius:8px;background:var(--lcd);color:#e5f3ff;box-shadow:inset 0 2px 5px #000a,0 1px #ffffff1c;font-size:13px;text-transform:none;letter-spacing:0}
+#panel #task{max-width:100%;padding:8px 10px;margin-top:4px}
+/* The file picker reads as a slot: dashed seat, with the browser's button as the key cap. */
+#filePanel input[type=file]{width:100%;padding:7px;border:1px dashed #6f8698;color:#a9dff5;font:12px ui-monospace,SFMono-Regular,Menlo,monospace;cursor:pointer;text-overflow:ellipsis}
+#filePanel input[type=file]:hover{border-color:var(--ice);background:linear-gradient(#101a24,#14222e)}
+#filePanel input[type=file]::file-selector-button{
+ min-height:30px;margin:0 12px 0 0;padding:6px 14px;border:1px solid #0b0e14;border-radius:6px;cursor:pointer;
+ font:600 12px -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#eaf9ff;
+ background:linear-gradient(#34809a,#1f5870 48%,#174a60 51%,#1f566b);box-shadow:inset 0 1px #ffffff4a,inset 0 -1px #0007,0 1px 3px #0009}
+#filePanel input[type=file]::file-selector-button:hover{filter:brightness(1.2)}
+#filePanel :is(input,select):focus-visible,#panel :is(textarea,select,summary,button,a):focus-visible,#filePanel button:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px #88e3ff59}
+/* Status lines sit on a small lit rail so an import result or an error is not lost in the copy. */
+#filePanel #fileStatus:not(:empty),#panel :is(#io,#receipt,#msg):not(:empty){margin:10px 0;padding:6px 10px;border-left:2px solid var(--ice);border-radius:0 6px 6px 0;background:#88e3ff12;color:#b4ecff;overflow-wrap:anywhere}
+#filePanel #fileStatus:empty{min-height:0;margin:0}
+/* What an import keeps and drops: a mint-railed note beside the track choices. */
+#unsupported{grid-column:1/-1;margin:0}
+#unsupported:not(:empty){padding:9px 12px;border:1px solid #2f5d50;border-left:3px solid var(--mint);border-radius:4px 8px 8px 4px;background:linear-gradient(90deg,#82efbe1c,#82efbe08);color:#d3f7e6;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+#panel textarea{display:block;min-height:96px;border:1px solid #47596a;border-radius:8px;background:var(--lcd);color:#dff3ff;caret-color:var(--ice);font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical;scrollbar-width:thin;scrollbar-color:#6f8698 #0d141c}
+#panel textarea::selection{background:#88e3ff55}
+#panel #reply{border-color:#6a5a8f}
+#panel #score{border-color:#3e6f5f}
+#panel details{border-top:1px solid #ffffff1f;padding:4px 0}
+#panel details[open]{padding-bottom:12px}
+#panel summary{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 8px;margin-inline:-8px;border-radius:8px;list-style:none;font-weight:600;color:#dbe6f0;overflow-wrap:anywhere}
+#panel summary::-webkit-details-marker{display:none}
+#panel summary::before{content:"";flex:none;width:7px;height:7px;border:solid var(--lilac);border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 3px 0 2px}
+#panel details[open]>summary{color:#f3faff}
+#panel details[open]>summary::before{transform:rotate(45deg);border-color:var(--ice)}
+#panel summary:hover{background:#ffffff0f}
+#panel #assist>details{margin-top:12px}
+/* The preview is a readout: one note per line, before → after, under a small legend. */
+#panel #differences{margin:10px 0;padding:10px 12px;border:1px solid #2f5d50;border-left:3px solid var(--mint);border-radius:4px 8px 8px 4px;background:var(--lcd);box-shadow:inset 0 2px 6px #000a;color:#d9fbea!important;font:13px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;scrollbar-width:thin;scrollbar-color:#6f8698 #0d141c}
+#panel #differences:empty{display:none}
+#panel #differences::before{content:"Proposed · note   before → after";display:block;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #ffffff1f;color:#b9a8dc;font:600 11px/1.3 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;white-space:normal}
+#panel #accept:not(:disabled){background:linear-gradient(#2f9478,#1c6652 48%,#175746 51%,#1e6452);color:#eafff5}
+#panel #copy,#panel #inspect{background:linear-gradient(#34809a,#1f5870 48%,#174a60 51%,#1f566b)}
+#panel article{border-color:#3f4d5b}
+@media(prefers-reduced-motion:no-preference){#panel summary::before{transition:transform .12s ease-out}#filePanel input[type=file],#panel textarea{transition:border-color .12s}}
+@media(forced-colors:active){#filePanel :is(input,select,button):focus-visible,#panel :is(textarea,select,summary,button,a):focus-visible{outline:2px solid Highlight}#panel summary::before{border-color:CanvasText}}
+@media(max-width:480px){#filePanel,#panel{padding:18px 14px 14px}#filePanel input[type=file]::file-selector-button{margin-right:8px;padding-inline:10px}}
 #pdOpen{color:#98f4df;border-color:#5c9a96}
 @media(min-width:991px) and (max-width:1660px){header .levels{display:none}header>.row:last-child button{padding:5px;font-size:11px}}
 @media(min-width:991px) and (max-width:1270px){header .project{display:none}}
@@ -360,6 +421,7 @@ h1#projectTitle{margin:0;font:inherit}
 #pdGrid button:nth-child(17n+2),#pdGrid button:nth-child(17n+6),#pdGrid button:nth-child(17n+10),#pdGrid button:nth-child(17n+14){background:#445460}
 #pdGrid button.on{background:color-mix(in srgb,var(--ink) var(--vel),#1c2b39);color:#0a1724}
 #pdGrid button.selected{outline:2px solid #fff;outline-offset:1px}
+#pdGrid button:focus-visible{outline:3px dashed #ffd76a;outline-offset:2px;box-shadow:0 0 0 2px #0a1724;position:relative;z-index:1}
 #pdGrid button.pdname{color:var(--ink);background:#151e27;text-align:left;padding:0 8px}
 #pdGrid button.mute{color:#a3adbb;text-decoration:line-through}
 #pdEdit{background:#111a23;border-radius:7px;padding:8px 12px}
@@ -772,7 +834,7 @@ h1#projectTitle{margin:0;font:inherit}
  <div class="pdbody">
  <div class="pdbar"><b>Sequence</b><div id="pdPages"></div>
  <button id="pdCopy">Copy bar</button><button id="pdPaste" disabled>Paste</button>
- <div class="pdspace"></div><span>Click to toggle · Shift-click to inspect</span></div>
+ <div class="pdspace"></div><span>Click to toggle · Shift-click to inspect · arrows move</span></div>
  <div id="pdScroll"><div id="pdGrid"></div></div>
  <div class="pdbar" id="pdEdit"></div>
  <div id="pdTabs" class="pdbar"></div>
@@ -3630,6 +3692,7 @@ function silkPhrase(id,mode,settings){
    chord(0,18,[47,54,62,66],77,.26);chord(19,14,[43,55,59,62,69],72,.17);
    chord(33,14,[45,52,59,64],78,.31);chord(48,16,[38,54,57,64,69],74,.21);
    duration=24;break;
+  // Echo tails here need two clear beats to fall below -60 dBFS before the export fade.
   case 'mycelium':{
    const bars=[
     [[0,1,50,82],[1,1,50,72],[2,2,62,102,{glide:.05}],[4,1,51,78],[5,1,54,96],[6,2,57,104,{glide:.055}],[8,1,50,76],[9,1,62,98],[10,1,58,86],[11,1,57,90],[12,2,54,102,{glide:.045}],[14,2,51,88]],
@@ -3638,7 +3701,7 @@ function silkPhrase(id,mode,settings){
     [[0,1,57,84],[1,1,58,76],[2,2,61,102,{glide:.05}],[4,1,64,82],[5,1,67,98],[6,2,70,104,{glide:.055}],[8,1,69,80],[9,1,67,96],[10,1,64,86],[11,1,61,92],[12,2,58,100,{glide:.05}],[14,2,62,96,{throw:.38}]]
    ];
    bars.forEach((row,r)=>{for(const [t,d,n,v,s] of row)add(r*16+t,d*.88,n,v,s)});
-   duration=18;break
+   duration=20;break
   }
   case 'tachyon':{
    const seq=[
@@ -3650,7 +3713,7 @@ function silkPhrase(id,mode,settings){
     [56,2,74,88],[58,2,70,84],[60,4,62,94,{throw:.48}]
    ];
    for(const [t,d,n,v,s] of seq)add(t,d,n,v,s);
-   duration=19;break
+   duration=20;break
   }
   case 'helix':{
    // Polymetric 3-note cell across a voice-led D -> EbMaj7 -> Gm -> A7b9 cycle.
@@ -3660,7 +3723,7 @@ function silkPhrase(id,mode,settings){
     const n=pool[step%pool.length]+(i===31?-12:0);
     add(i*2,.92,n,74+(i%3)*9,i%8===7?{throw:.38}:null)
    }
-   duration=18;break
+   duration=20;break
   }
   case 'sitara':{
    // Sthayi (lower Hijaz motif) into Antara (upper register climax & cadence).
@@ -4017,7 +4080,7 @@ function send(m){
 function edit(){ $('score').value='{\n'+names.map((n,i)=>'  "'+n+'": '+JSON.stringify(curves[i])).join(',\n')+'\n}' }
 function validateScore(obj){
  let next=names.map(n=>obj[n]);
- if(Object.keys(obj).length!==6||!next.every(c=>Array.isArray(c)&&c.length>=2&&c.length<=128&&c[0][0]===0&&c.at(-1)[0]===32&&c.every(point=>Array.isArray(point)&&point.length===2)&&c.every(([t,v],i)=>Number.isFinite(t)&&Number.isFinite(v)&&v>=0&&v<=100&&(!i||c[i-1][0]<t))))throw Error('Use all six controls with ascending beats from 0 to 32, values 0–100.');
+ if(Object.keys(obj).length!==6||!next.every(c=>Array.isArray(c)&&c.length>=2&&c.length<=128&&c.every(point=>Array.isArray(point)&&point.length===2)&&c[0][0]===0&&c.at(-1)[0]===32&&c.every(([t,v],i)=>Number.isFinite(t)&&Number.isFinite(v)&&v>=0&&v<=100&&(!i||c[i-1][0]<t))))throw Error('Use all six controls with ascending beats from 0 to 32, values 0–100.');
  return structuredClone(next)
 }
 function apply(obj){
@@ -4646,7 +4709,7 @@ function parseMidi(bytes){
    if(status===255){
     const type=byte(),len=delta(),start=take(len),data=bytes.subarray(start,start+len);
     if(type===3){if(!title)title=new TextDecoder().decode(data.subarray(0,80)).trim()}
-    else if(type===1&&/^(flag: .{1,40}|source) @\d{1,6}(\.\d+)?$/.test(String.fromCharCode(...data.subarray(0,64)))){
+    else if(type===1&&/^(flag: [\w .,:;()+#'-]{1,40}|source) @\d{1,6}(\.\d+)?$/.test(String.fromCharCode(...data.subarray(0,64)))){
      const [,reason,seconds]=String.fromCharCode(...data).match(/^(?:flag: (.+)|source) @(.+)$/);
      mark={time,reason:reason??null,sourceSeconds:+seconds}
     }
@@ -4828,7 +4891,7 @@ function validateSession(s){
  if(c.file!==undefined&&!(c.imported&&c.file&&(c.file.format===0||c.file.format===1)&&text(c.file.name)))throw Error('Invalid source file.');
  let controlled=0;
  if(c.controls!==undefined&&!(c.imported&&Array.isArray(c.controls)&&c.controls.length===7&&c.controls.every(x=>x===null||typeof x==='object'&&!Array.isArray(x)&&
-    Object.keys(x).length&&Object.entries(x).every(([kind,list])=>kind in controlRest&&Array.isArray(list)&&list.length&&(controlled+=list.length)<=16384&&
+    Object.keys(x).length&&Object.entries(x).every(([kind,list])=>Object.hasOwn(controlRest,kind)&&Array.isArray(list)&&list.length&&(controlled+=list.length)<=16384&&
     list.every((e,i)=>Array.isArray(e)&&e.length===2&&integer(e[0],0,15360)&&(kind==='bend'?integer(e[1],-8192,8191):integer(e[1],0,127))&&(!i||e[0]>=list[i-1][0]))))))
   throw Error('Invalid controller data.');
  if(!Array.isArray(s.source)||!integer(s.source.length,1,4096)||!Array.isArray(s.draft)||s.draft.length!==s.source.length)
@@ -4863,7 +4926,7 @@ function validateSession(s){
  if(s.flags!==undefined){
   const entries=s.flags&&typeof s.flags==='object'&&!Array.isArray(s.flags)?Object.entries(s.flags):[null];
   if(!entries.every(e=>e&&idSet.has(+e[0])&&String(+e[0])===e[0]&&e[1]&&typeof e[1]==='object'&&
-     (e[1].reason===null||typeof e[1].reason==='string'&&e[1].reason.length>0&&e[1].reason.length<=40)&&
+     (e[1].reason===null||typeof e[1].reason==='string'&&/^[\w .,:;()+#'-]{1,40}$/.test(e[1].reason))&&
      (e[1].sourceSeconds===null||Number.isFinite(e[1].sourceSeconds)&&e[1].sourceSeconds>=0)))throw Error('Invalid review flags.')
  }
  if(!idSet.has(s.chosen)||!list(s.locks,ids.length,i=>idSet.has(i))||!integer(s.variant,0,Number.MAX_SAFE_INTEGER)||
@@ -4887,8 +4950,12 @@ function restoreSession(input){
  if(node){node.port.onmessage=null;node.port.postMessage({dispose:true});node.disconnect();node=null}
  if(ctx){ctx.close().catch(()=>{});ctx=null}
  $('play').textContent='▶ Play';beat=0;
- clip=s.clip;source=s.source;draft=s.draft.map(n=>n.slice());lead=ids;locks=new Set(s.locks);
- chosen=s.chosen;page=s.page;original=s.original;variant=s.variant;history=[];flags=s.flags??null;lineage=s.lineage??[];
+ // Keep only known fields, so unknown data in a file is not carried into later saves.
+ const pick=(o,keys)=>Object.fromEntries(keys.filter(k=>o[k]!==undefined).map(k=>[k,o[k]]));
+ clip=pick(s.clip,['title','bar','us','imported','tempos','parts','file','controls']);source=s.source;draft=s.draft.map(n=>n.slice());lead=ids;locks=new Set(s.locks);
+ chosen=s.chosen;page=s.page;original=s.original;variant=s.variant;history=[];
+ flags=s.flags?Object.fromEntries(Object.entries(s.flags).map(([id,f])=>[id,pick(f,['reason','sourceSeconds'])])):null;
+ lineage=(s.lineage??[]).map(e=>pick(e,['id','parent','seed','kind']));
  curves=lanes;held=s.held;auto=s.auto;frozen=s.frozen;p=targets(0);
  for(const [set,tracks] of [[muted,s.muted],[solo,s.solo]]){
   set.clear();for(const k of tracks)set.add(k)
@@ -5807,7 +5874,11 @@ async function silkWave(options,progress,rate=48000){
   q('Grid').querySelectorAll('.pdtick').forEach((e,i)=>e.classList.toggle('lit',step===bar*16+i))
  }
  const current=()=>solo?{...p,mute:ids.map((_,i)=>i!==5)}:p;
- const sync=()=>sendTo(handle,{production:current()});
+ let due=0;
+ const sync=()=>{if(due){cancelAnimationFrame(due);due=0}sendTo(handle,{production:current()})};
+ // A slider drag fires many inputs per frame; each send makes the audio thread reparse the whole config.
+ const soon=()=>{due||=requestAnimationFrame(()=>{due=0;sync()})};
+ const flush=()=>{if(due)sync()};
  async function play(voiceOnly=false){
   halt();solo=voiceOnly;const token=serial;
   try{
@@ -5836,15 +5907,18 @@ async function silkWave(options,progress,rate=48000){
    m.className='pdname'+(p.mute[r]?' mute':'');m.style.setProperty('--ink',inks[r]);m.title='Mute '+name;
    for(let i=bar*16;i<bar*16+16;i++){
     const v=p.rows[r][i],n=p.pitch[r][i];
-    const b=btn(g,v?(r===0?'◆':r===2?n:r===6&&p.region[i]?'#'+p.region[i]:note(n)):'',e=>{
+    const text=v?(r===0?'◆':r===2?n:r===6&&p.region[i]?'#'+p.region[i]:note(n)):'';
+    const b=btn(g,text,e=>{
      row=r;pos=i;
      if(!e.shiftKey)p.rows[r][i]=v?0:85;
      sync();grid();edit();
      if(tab===1||r===5&&tab===2)tools();
      g.children[17*(r+1)+1+i%16].focus({preventScroll:true})
     },!!v);
-    b.setAttribute('aria-label',name+' step '+(i+1)+' velocity '+v);
+    // The name carries the visible text so speech input can target what is on screen.
+    b.setAttribute('aria-label',name+' step '+(i+1)+(v&&r?' '+text:'')+' velocity '+v);
     b.className=(v?'on':'')+(pos===i&&row===r?' selected':'');
+    b.tabIndex=pos===i&&row===r?0:-1;// one Tab stop; arrows rove
     b.style.setProperty('--ink',inks[r]);b.style.setProperty('--vel',(44+.44*v)+'%')
    }
   })
@@ -5879,7 +5953,8 @@ async function silkWave(options,progress,rate=48000){
     const [key,title,min=0,max=1,step=.01]=field;
     const label=el(group,'label',title),value=el(label,'output',obj[key]),input=el(label,'input');
     Object.assign(input,{type:'range',min,max,step,value:obj[key]});
-    input.oninput=()=>{obj[key]=+input.value;value.textContent=input.value;after?.(key,input,value);sync()}
+    input.oninput=()=>{obj[key]=+input.value;value.textContent=input.value;after?.(key,input,value);soon()};
+    input.onchange=flush
    }
   }
   const percent=(key,name)=>[key,name,0,100,1];
@@ -6042,6 +6117,21 @@ async function silkWave(options,progress,rate=48000){
    for(let i=1;i<=8;i++)el(q('Bars'),'option',i).value=i
   }
   desk.showModal();refresh()
+ };
+ // Roving focus over the step grid: arrows move, Enter/Space toggle natively, Shift+Enter inspects.
+ q('Grid').onkeydown=e=>{
+  const g=q('Grid'),k=[...g.children].indexOf(e.target),r=Math.floor(k/17)-1,c=k%17-1;
+  if(r<0||c<0)return;
+  let y=r,x=c;
+  if(e.key==='ArrowLeft')x--;else if(e.key==='ArrowRight')x++;
+  else if(e.key==='ArrowUp')y--;else if(e.key==='ArrowDown')y++;
+  else if(e.key==='Home')x=0;else if(e.key==='End')x=15;
+  else if(e.key==='Enter'&&e.shiftKey){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{shiftKey:true}));return}
+  else return;
+  e.preventDefault();
+  const next=g.children[17*(Math.max(0,Math.min(ids.length-1,y))+1)+1+Math.max(0,Math.min(15,x))];
+  if(next===e.target)return;
+  e.target.tabIndex=-1;next.tabIndex=0;next.focus()
  };
  q('Done').onclick=()=>desk.close();
  desk.onclose=()=>{
