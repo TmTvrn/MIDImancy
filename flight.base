@@ -909,7 +909,8 @@ async function audition(){
   }
   await Promise.all([previewContext.resume(),previewReady]);
   if(preview!==take)return;
-  const start=page*3840,phrase=notes.filter(n=>n[4]===0&&n[0]>=start&&n[0]<start+1920).map(n=>[n[0]-start,...n.slice(1)]);
+  // The phrase as Play hears it: pedal, CC11, bends and tempo-crossing lengths included.
+  const start=page*3840,phrase=performed(notes).filter(n=>n[4]===0&&n[0]>=start&&n[0]<start+1920).map(n=>[n[0]-start,...n.slice(1)]);
   const gain=take.gain=previewContext.createGain();
   const params=(auto?targets(start/480):p).slice();
   take.base=params;take.node=new AudioWorkletNode(previewContext,'loom',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions:{bpm:bpm(),notes:phrase,curves,held:params,auto:false,tone:currentCart().id,...clip.tempos&&{bpm:tempoAt(start/480),tempos:tempoSlice(start)}}});

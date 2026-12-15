@@ -428,6 +428,24 @@ try{
   studio.restoreSession(run('demoSession'));
   say('Undo trims the lineage at its cap, and a reply that changes nothing is not recorded.')
  }
+
+ // 13. The cartridge Preview plays the lead as Play does: through performed(), with bends and modulation.
+ {
+  assert((await load('expressive.mid',all['expressive.mid'])).imported);
+  let heard=null;
+  const param={setValueAtTime(){},linearRampToValueAtTime(){},cancelScheduledValues(){},setTargetAtTime(){}};
+  Object.assign(ctx,{setTimeout:()=>0,clearTimeout(){},Blob:class{},URL:{createObjectURL:()=>'',revokeObjectURL(){}},
+   AudioContext:class{currentTime=0;destination={};audioWorklet={addModule:async()=>{}};async resume(){};async suspend(){};async close(){};
+    createGain(){return {gain:param,connect(){},disconnect(){}}}},
+   AudioWorkletNode:class{constructor(_,name,o){heard=o.processorOptions;this.port={postMessage(){}}};connect(){};disconnect(){}}});
+  run('page=0;chooseCart(1)');await run('audition()');
+  assert(heard,ids.status.textContent);
+  const want=plain(run('performed(notes).filter(n=>n[4]===0&&n[0]<1920)'));
+  assert.deepEqual(plain(heard.notes),want);
+  assert(want.some(n=>n[5]?.vib>1),'The first bar of the flute lead carries modulation');
+  run('stopPreview();seat(false,false)');
+  say('The cartridge Preview hears pedal, expression, bends and modulation like Play.')
+ }
 }catch(e){failure=e}
 if(json)console.log(JSON.stringify({fixtures:report,edges,passed:!failure,...failure&&{error:String(failure.message)}}));
 if(failure){if(!json)throw failure;process.exitCode=1}
