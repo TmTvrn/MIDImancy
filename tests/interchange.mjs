@@ -247,6 +247,36 @@ try{
   ids.filePanel.close();
   say('The import panel lists what is kept and counts what is dropped.')
  }
+
+ // 7. Revision IDs recorded before tempo maps, provenance and controllers existed do not move.
+ {
+  const before={demo:'2b51e636a2421fa2',proposed:'b26243c9470bd795',approved:'69899119a3f49f25',bell:'a875df3546d949c1',
+   held:'bbc571ee042f3d72',paused:'900423e9ff6f5575',suggested:'86adf23c4a790268',moonPool:'a73b58b2e1af30d6',tune:'9220dcf79f480e53'};
+  const now={};
+  studio.restoreSession(run('demoSession'));now.demo=studio.revision();
+  studio.propose([{id:17,ticks:342,pitch:74}]);now.proposed=studio.revision();
+  ids.approve.onclick();now.approved=studio.revision();
+  studio.insert('bell');now.bell=studio.revision();
+  studio.set('Bass',0);now.held=studio.revision();
+  ids.auto.onclick();now.paused=studio.revision();
+  run('propose(proposal())');now.suggested=studio.revision();
+  studio.restoreSession(run('demoSession'));
+  studio.silk.recall(JSON.parse(fs.readFileSync(new URL('../Banks/Moon Pool.json',import.meta.url),'utf8')));now.moonPool=studio.revision();
+  studio.restoreSession(run('demoSession'));
+  // The excerpt from session-test.mjs, saved by a build without the new optional fields.
+  const track=body=>{const events=[...body,0,255,47,0];return [77,84,114,107,0,0,0,events.length,...events]};
+  const song=Uint8Array.from([77,84,104,100,0,0,0,6,0,1,0,3,0,96,
+   ...track([0,255,81,3,7,161,32,0,255,88,4,4,2,24,8]),
+   ...track([0,145,38,100,131,48,129,38,0]),
+   ...track([0,255,3,4,76,101,97,100,0,192,1,131,0,144,91,80,48,91,0,0,94,99,48,94,0])]);
+  const older=plain(ctx.excerpt(ctx.parseMidi(song),1,2,'Excerpt'));
+  assert.deepEqual(Object.keys(older.clip),['title','bar','us','imported','parts','file']);
+  delete older.clip.parts;delete older.clip.file;
+  studio.restoreSession(older);now.tune=studio.revision();
+  assert.deepEqual(now,before);
+  studio.restoreSession(run('demoSession'));
+  say('Revision IDs from earlier builds are unchanged.')
+ }
 }catch(e){failure=e}
 if(json)console.log(JSON.stringify({fixtures:report,edges,passed:!failure,...failure&&{error:String(failure.message)}}));
 if(failure){if(!json)throw failure;process.exitCode=1}
