@@ -25,10 +25,11 @@ class SilkVoice{
   this.cutA=this.cutB=this.smooth=this.edge=this.harmonic=0;
   this.contact=this.impactScale=0;
   this.blend=this.hi=this.vectorX=this.vectorY=this.tonePole=this.friction=0;
-  this.dc=this.dw=this.fx=this.echo=this.pan=this.pressure=0
+  this.dc=this.dw=this.fx=this.echo=this.pan=this.pressure=this.x=this.y=0;
+  this.tone=silkTones.halo;this.opal=false
  }
  begin(n,patch,slot,hold,serial,from,liveKey,offset=0,secondary=false){
-  this.patch=patch;this.slot=slot;this.part=n[4];this.note=clip(n[2]+offset,12,108);this.key=liveKey;this.secondary=secondary;
+  this.patch=patch;this.tone=silkTones[patch.id];this.opal=patch.id==='opal';this.slot=slot;this.part=n[4];this.note=clip(n[2]+offset,12,108);this.key=liveKey;this.secondary=secondary;
   this.hz=440*Math.pow(2,(this.note-69)/12);
   this.fund=this.hz/sampleRate;
   this.velocity=clip(n[3]/100,.01,1.27);
@@ -375,214 +376,13 @@ class SilkVoice{
  next(p,frame,solo){
   if(!this.end&&this.age>=this.hold)this.off();
   if((this.age&15)===0)this.modulate(p,frame,solo);
-  const kind=this.patch.id,w=this.f+=this.df,m=this.motion,b=this.brightness;
-  const mod=this.control+=this.dc,pw=this.width+=this.dw;
-  const a=this.a,h=this.b,c=this.c;
-  let x=0,y=0;
-  switch(kind){
-   case 'nacre':{
-    let u=silkVector(this,h),v=silkVector(this,c);
-    const core=silkVector(this,a);
-    if(this.lift>0){
-     u-=this.lift*this.b1.sample(u);v-=this.lift*this.b2.sample(v)
-    }
-    const glint=mod*(sine(2*this.d)+sine(3*this.e));
-    x=.58*core+.29*(u+v)+glint;
-    y=(.19+.29*m)*(u-v)+.72*mod*(sine(2*this.d)-sine(3*this.e));
-    x*=this.gate;y*=this.gate;
-    this.d=wrap(this.d+w*(1+.0014*m));this.e=wrap(this.e+w*(1-.002*m));
-    break
-   }
-   case 'moire':{
-    this.seed=(1664525*this.seed+1013904223)>>>0;
-    const white=this.seed/2147483648-1;
-    const l=ramp(h,w)+.61*pulse(this.d,w,pw);
-    const r=ramp(c,w)+.61*pulse(this.e,w,1-pw);
-    const bow=.65*ramp(a,w)+.33*(l+r)+this.friction*white;
-    this.cutA+=this.tonePole*(bow-this.cutA);
-    this.cutB+=this.tonePole*(this.cutA-this.cutB);
-    x=mod*(1.23*this.cutB+.34*this.b1.sample(bow)+.31*this.b2.sample(this.cutA))
-      +this.lift*(sine(2*h)+sine(2*c))-.215*sine(a);
-    this.smooth+=this.tonePole*(l-r-this.smooth);
-    y=(.11+.18*m)*this.smooth;
-    this.d=wrap(this.d+w*this.inc4);this.e=wrap(this.e+w*this.inc5);break
-   }
-   case 'spring':
-    x=water(this,w,b,m)+this.friction*this.b1.sample(airNoise(this));
-    y=this.panPing;break;
-   case 'pewter':
-    x=roll(this,b,m);y=this.panPing;break;
-   case 'sirocco':{
-    const gust=airNoise(this);
-    const pipe=this.b1.sample(gust),overtone=this.b2.sample(gust);
-    const air=this.b3.sample(gust);
-    x=mod*(.67*sine(a)+this.lift*this.hi*sine(2*a)+2.8*pipe+this.lift*4*overtone+.51*air);
-    y=m*mod*(pipe-overtone+.19*air+.14*(sine(h)-sine(c)));break
-   }
-   case 'mistral':{
-    this.seed=(1664525*this.seed+1013904223)>>>0;
-    const white=this.seed/2147483648-1;
-    this.air+=.18*(white-this.air);
-    const breath=this.friction*(this.b2.sample(white)+this.air);
-    const reed=clip((b-.24)*1.85);
-    const air=this.pressure?this.pressure*this.b3.sample(breath):0;
-    const fundamental=sine(a+.014*mod*sine(2*a)+.018*breath);
-    const upper=(.46+.24*reed)*sine(2*a)+(.17+.67*reed)*this.hi*sine(3*a)+.35*reed*this.edge*sine(5*a);
-    const tone=fundamental+mod*upper+1.7*air;
-    x=this.lift*(.8*tone+.34*this.b1.sample(tone+breath)+breath);
-    y=m*(.075*breath+.026*sine(h));break
-   }
-   case 'cedar':{
-    const body=this.string.sample(this);
-    // A short pick scrape drives the same soundboard as the string.
-    const air=this.b3.sample(body+this.friction*airNoise(this));
-    x=mod*body+.25*this.b1.sample(body)+.19*this.b2.sample(body)+.16*air+this.lift*sine(5*h);
-    y=.09*m*(body-this.string.x2);break
-   }
-   case 'velour':{
-    this.seed=(1664525*this.seed+1013904223)>>>0;
-    const strike=this.b1.sample(this.seed/2147483648-1)*this.friction;
-    const i=sine(a),j=sine(h),k=sine(c);
-    const top=.51*sine(2*a)+.37*this.hi*sine(3*this.d)+.21*this.edge*sine(4*this.e);
-    this.d=wrap(this.d+w*this.inc4);this.e=wrap(this.e+w*this.inc5);
-    x=this.lift*(.58*i+.28*(j+k)+mod*top)+strike;
-    y=this.lift*(.28*m*(j-k)+.12*mod*(sine(2*h)-sine(2*c)));break
-   }
-   case 'lumen':{
-    const phases=this.chimePhase;
-    let body=0,metal=0;
-    for(let j=0;j<6;j++){
-     const z=this.modes[j]*sine(phases[j]);
-     phases[j]=wrap(phases[j]+this.partials[j]);
-     this.modes[j]*=this.decays[j];
-     if(j===0)body=z;else metal+=z
-    }
-    const beat=this.modes[0]*sine(h);
-    x=.78*body+.3*beat+mod*metal+this.friction*this.b1.sample(airNoise(this));
-    y=.28*m*(body-beat)+.12*mod*metal;break
-   }
-   case 'orbit':{
-    this.seed=(1664525*this.seed+1013904223)>>>0;
-    const {high,low}=this.cabinet;
-    const flute=.72*sine(a)+.16*sine(2*a);
-    const horn=(.44*sine(2*a+.014*m*high)+this.hi*(.29+this.lift)*sine(3*a)+.21*this.edge*sine(4*a-.021*m*high));
-    const key=this.b1.sample(this.seed/2147483648-1)*this.friction;
-    x=flute*(1+.061*low)+mod*horn*(1+.135*high)+key;
-    y=m*(.19*low*flute+.44*high*mod*horn);
-    break
-   }
-   case 'caldera':{
-    const core=sine(a),color=drive((1+3*b)*(core+.24*sine(2*a)));
-    const teeth=ladder(this,.65*color-.43*ramp(a,w)+.22*sine(2*a));
-    x=mod*(.67*core+.37*color+.89*teeth);break
-   }
-   case 'mycelium':{
-    const osc=(1-.35*b)*ramp(a,w)+(.35*b)*pulse(a,w,.5);
-    const sq=ladder(this,drive(osc*(1.45+.95*b+.65*m)));
-    x=mod*drive(1.62*sq+.16*sine(a));
-    y=.06*m*(sq-sine(a));break
-   }
-   case 'tachyon':{
-    const nextA=a+w;
-    if(nextA>=1)this.syncP=wrap((nextA-1)*this.syncRatio);
-    else this.syncP=wrap(this.syncP+w*this.syncRatio);
-    const syncWave=ramp(this.syncP,Math.min(.45,w*this.syncRatio))*clip(Math.min(a,1-a)*14);
-    const modOsc=sine(2*a+.135*this.edge*this.fmFb);this.fmFb=modOsc;
-    const fm=sine(a+this.fmIndex*modOsc);
-    const raw=drive((.52*syncWave+.58*fm)*(1.2+.6*b));
-    this.b1.sample(raw);
-    const vowel=1.33*this.b2.sample(raw)+1.14*this.b3.sample(raw);
-    x=mod*(.51*this.b1.lp+.28*this.b1.bp+.76*vowel)+.24*sine(a);
-    y=(.14+.22*m)*(this.b1.bp-.35*fm);break
-   }
-   case 'helix':{
-    const fm=sine(a+this.fmIndex*sine(3*a));
-    const folded=fold(fm*(1.05+1.45*b*this.edge));
-    const raw=.55*fm+.52*folded+.22*ramp(a,w);
-    this.b1.sample(raw);
-    x=mod*(.72*this.b1.lp+.62*this.b1.bp)+.18*sine(a);
-    x*=this.lift;y=x*this.panPing;break
-   }
-   case 'sitara':{
-    const body=this.string.sample(this);
-    // Only the crest touches the bridge. Contact falls away with the note.
-    const contact=Math.max(0,body*(.58+.58*this.velocity)-(.76-.68*b));
-    // Bridge velocity excites a short rasp. Scale by the string period,
-    // soften the impact and roll it off in the highest register.
-    const speed=(contact-this.contact)*this.impactScale;
-    this.contact=contact;
-    const rasp=this.edge*speed/(1+Math.abs(speed));
-    const mix=body-1.24*b*contact+1.2*b*rasp;
-    const f1=this.b1.sample(mix),f2=this.b2.sample(mix),f3=this.b3.sample(mix);
-    const bridge=contact+rasp+.34*mix;
-    const octave=this.ringA.sample(bridge),twelfth=this.hi*this.ringB.sample(bridge);
-    const symp=this.lift*(octave+.83*twelfth);
-    x=mod*(.72*mix+.36*f1+.34*f2+.22*f3)+symp;
-    y=.16*m*(f2-f1)+.22*m*(octave-twelfth);break
-   }
-   case 'terrarium':{
-    const raw=.62*sine(a)+.32*pulse(h,w,this.width)+.28*sine(2*c)+.18*this.hi*sine(3*a);
-    this.b1.sample(raw);
-    x=this.lift*(.74*this.b1.lp+.64*mod*this.b1.bp+.22*sine(a));
-    y=this.lift*(.12+.22*m)*(this.b1.bp-.25*sine(h));break
-   }
-   case 'ember':{
-    const i=ramp(a,w),j=pulse(h,w,pw),k=ramp(c,w);
-    const warm=i*.71+j*.47+k*.38;
-    x=mod*(1.44*ladder(this,drive(warm*1.39))+.32*sine(a));
-    y=(j-k)*(.028+.065*m);
-    break
-   }
-   case 'atlas':{
-    const i=ramp(a,w),j=pulse(h,w,pw);
-    const source=drive((.86*i+.44*j+.21*ramp(wrap(2*a),w*2))*(1.55+.55*b));
-    // The fundamental is phase locked to the main saw, never stereo detuned.
-    const core=ladder(this,source);
-    x=mod*drive(core*1.68-.55*sine(a)+.14*sine(2*a));
-    break
-   }
-   case 'halo':{
-    const u=ramp(h,w),v=ramp(c,w),j=ramp(this.d,w),k=ramp(this.e,w);
-    const haze=(u+v)*.39+(j+k)*.24;
-    const line=(sine(h)+sine(c))*.27;
-    x=.58*sine(a)+line+.18*sine(2*a)+mod*(haze+.11*(ramp(wrap(h*2),2*w)+ramp(wrap(c*2),2*w)))+
-     this.lift*(sine(2*h)+sine(2*c)+.43*sine(3*a));
-    y=(.25+.42*m)*(.31*(sine(h)-sine(c))+.205*(sine(this.d)-sine(this.e))+
-       mod*(.5*(u-v)+.38*(j-k))+.12*(sine(2*h)-sine(2*c)));
-    this.d=wrap(this.d+w*this.inc4);this.e=wrap(this.e+w*this.inc5);
-    break
-   }
-   case 'opal':{
-    const f=mod*sine(2*a+.045*sine(3*a))/TAU;
-    x=this.lift*(.89*sine(a+f)+.34*sine(h+f*.7)+.105*sine(2*a))+
-      this.trim*sine(this.c);
-    y=this.lift*m*.32*(sine(a+f)-sine(h+f*.7));
-    break
-   }
-   case 'copper':{
-    const u=ramp(a,w),v=ramp(h,w),j=ramp(c,w);
-    x=1.65*mod*ladder(this,drive(1.1*u+.68*v+.57*j+.24*pulse(a,w,pw)));
-    y=(v-j)*(.036+.07*m)*mod;
-    break
-   }
-   case 'vesper':{
-    const i=ramp(h,w),j=ramp(c,w);
-    this.seed=(1664525*this.seed+1013904223)>>>0;
-    this.air+=.5*(this.seed/2147483648-1-this.air);
-    const mix=.66*ramp(a,w)+.36*(i+j)+.09*this.air;
-    const low=this.b1.sample(mix),mid=this.b2.sample(mix),top=this.b3.sample(mix);
-    x=.27*sine(a)+.12*(sine(h)+sine(c))+1.52*low+1.29*mid+.87*top*mod;
-    y=(.22*(sine(h)-sine(c))+.13*(i-j))*(.48+.65*m);
-    break
-   }
-   case 'jet':{
-    const mix=.64*pulse(h,w,pw)+.73*ramp(a,w);
-    x=drive(.54*sine(a)+1.36*this.b1.sample(mix)+mod*1.32*this.b2.sample(mix));
-    break
-   }
-  }
-  this.a=wrap(a+w);this.b=wrap(h+w*this.inc2);
-  this.c=wrap(c+w*(kind==='opal'?7.013:this.inc3));
+  const w=this.f+=this.df;
+  this.control+=this.dc;this.width+=this.dw;
+  // Each patch writes this.x and this.y and advances its own extra phases.
+  this.tone(this);
+  let x=this.x,y=this.y;
+  this.a=wrap(this.a+w);this.b=wrap(this.b+w*this.inc2);
+  this.c=wrap(this.c+w*(this.opal?7.013:this.inc3));
   if(!this.end)this.amp=Math.min(1,this.amp+this.attack);
   else{
    this.rel=Math.max(0,this.rel-this.release);
@@ -605,3 +405,222 @@ class SilkVoice{
   this.age++
  }
 }
+// One small render function per patch, chosen when a note begins. A single
+// switch over every patch is too large for V8 to inline the oscillator
+// helpers, which then box every intermediate number on the audio thread.
+// Each reads its voice's phases a, b and c before they advance this sample.
+const silkTones={
+ nacre(v){
+  const w=v.f,m=v.motion,mod=v.control;
+  let u=silkVector(v,v.b),q=silkVector(v,v.c);
+  const core=silkVector(v,v.a);
+  if(v.lift>0){
+   u-=v.lift*v.b1.sample(u);q-=v.lift*v.b2.sample(q)
+  }
+  const d2=sine(2*v.d),e3=sine(3*v.e);
+  const glint=mod*(d2+e3);
+  v.x=(.58*core+.29*(u+q)+glint)*v.gate;
+  v.y=((.19+.29*m)*(u-q)+.72*mod*(d2-e3))*v.gate;
+  v.d=wrap(v.d+w*(1+.0014*m));v.e=wrap(v.e+w*(1-.002*m))
+ },
+ moire(v){
+  const w=v.f,m=v.motion,pw=v.width,a=v.a,h=v.b,c=v.c;
+  v.seed=(1664525*v.seed+1013904223)>>>0;
+  const white=v.seed/2147483648-1;
+  const l=ramp(h,w)+.61*pulse(v.d,w,pw);
+  const r=ramp(c,w)+.61*pulse(v.e,w,1-pw);
+  const bow=.65*ramp(a,w)+.33*(l+r)+v.friction*white;
+  v.cutA+=v.tonePole*(bow-v.cutA);
+  v.cutB+=v.tonePole*(v.cutA-v.cutB);
+  v.x=v.control*(1.23*v.cutB+.34*v.b1.sample(bow)+.31*v.b2.sample(v.cutA))
+    +v.lift*(sine(2*h)+sine(2*c))-.215*sine(a);
+  v.smooth+=v.tonePole*(l-r-v.smooth);
+  v.y=(.11+.18*m)*v.smooth;
+  v.d=wrap(v.d+w*v.inc4);v.e=wrap(v.e+w*v.inc5)
+ },
+ spring(v){
+  v.x=water(v,v.f,v.brightness,v.motion)+v.friction*v.b1.sample(airNoise(v));
+  v.y=v.panPing
+ },
+ pewter(v){v.x=roll(v,v.brightness,v.motion);v.y=v.panPing},
+ sirocco(v){
+  const mod=v.control,a=v.a;
+  const gust=airNoise(v);
+  const pipe=v.b1.sample(gust),overtone=v.b2.sample(gust);
+  const air=v.b3.sample(gust);
+  v.x=mod*(.67*sine(a)+v.lift*v.hi*sine(2*a)+2.8*pipe+v.lift*4*overtone+.51*air);
+  v.y=v.motion*mod*(pipe-overtone+.19*air+.14*(sine(v.b)-sine(v.c)))
+ },
+ mistral(v){
+  const mod=v.control,a=v.a;
+  v.seed=(1664525*v.seed+1013904223)>>>0;
+  const white=v.seed/2147483648-1;
+  v.air+=.18*(white-v.air);
+  const breath=v.friction*(v.b2.sample(white)+v.air);
+  const reed=clip((v.brightness-.24)*1.85);
+  const air=v.pressure?v.pressure*v.b3.sample(breath):0;
+  const a2=sine(2*a);
+  const fundamental=sine(a+.014*mod*a2+.018*breath);
+  const upper=(.46+.24*reed)*a2+(.17+.67*reed)*v.hi*sine(3*a)+.35*reed*v.edge*sine(5*a);
+  const tone=fundamental+mod*upper+1.7*air;
+  v.x=v.lift*(.8*tone+.34*v.b1.sample(tone+breath)+breath);
+  v.y=v.motion*(.075*breath+.026*sine(v.b))
+ },
+ cedar(v){
+  const body=v.string.sample(v);
+  // A short pick scrape drives the same soundboard as the string.
+  const air=v.b3.sample(body+v.friction*airNoise(v));
+  v.x=v.control*body+.25*v.b1.sample(body)+.19*v.b2.sample(body)+.16*air+v.lift*sine(5*v.b);
+  v.y=.09*v.motion*(body-v.string.x2)
+ },
+ velour(v){
+  const w=v.f,mod=v.control,a=v.a,h=v.b,c=v.c;
+  v.seed=(1664525*v.seed+1013904223)>>>0;
+  const strike=v.b1.sample(v.seed/2147483648-1)*v.friction;
+  const i=sine(a),j=sine(h),k=sine(c);
+  const top=.51*sine(2*a)+.37*v.hi*sine(3*v.d)+.21*v.edge*sine(4*v.e);
+  v.d=wrap(v.d+w*v.inc4);v.e=wrap(v.e+w*v.inc5);
+  v.x=v.lift*(.58*i+.28*(j+k)+mod*top)+strike;
+  v.y=v.lift*(.28*v.motion*(j-k)+.12*mod*(sine(2*h)-sine(2*c)))
+ },
+ lumen(v){
+  const phases=v.chimePhase,modes=v.modes,partials=v.partials,decays=v.decays,mod=v.control;
+  let body=0,metal=0;
+  for(let j=0;j<6;j++){
+   const z=modes[j]*sine(phases[j]);
+   phases[j]=wrap(phases[j]+partials[j]);
+   modes[j]*=decays[j];
+   if(j===0)body=z;else metal+=z
+  }
+  const beat=modes[0]*sine(v.b);
+  v.x=.78*body+.3*beat+mod*metal+v.friction*v.b1.sample(airNoise(v));
+  v.y=.28*v.motion*(body-beat)+.12*mod*metal
+ },
+ orbit(v){
+  const m=v.motion,mod=v.control,a=v.a,high=v.cabinet.high,low=v.cabinet.low;
+  v.seed=(1664525*v.seed+1013904223)>>>0;
+  const flute=.72*sine(a)+.16*sine(2*a);
+  const horn=(.44*sine(2*a+.014*m*high)+v.hi*(.29+v.lift)*sine(3*a)+.21*v.edge*sine(4*a-.021*m*high));
+  const key=v.b1.sample(v.seed/2147483648-1)*v.friction;
+  v.x=flute*(1+.061*low)+mod*horn*(1+.135*high)+key;
+  v.y=m*(.19*low*flute+.44*high*mod*horn)
+ },
+ caldera(v){
+  const a=v.a,a2=sine(2*a);
+  const core=sine(a),color=drive((1+3*v.brightness)*(core+.24*a2));
+  const teeth=ladder(v,.65*color-.43*ramp(a,v.f)+.22*a2);
+  v.x=v.control*(.67*core+.37*color+.89*teeth);v.y=0
+ },
+ mycelium(v){
+  const w=v.f,b=v.brightness,m=v.motion,a=v.a;
+  const osc=(1-.35*b)*ramp(a,w)+(.35*b)*pulse(a,w,.5);
+  const sq=ladder(v,drive(osc*(1.45+.95*b+.65*m)));
+  const s=sine(a);
+  v.x=v.control*drive(1.62*sq+.16*s);
+  v.y=.06*m*(sq-s)
+ },
+ tachyon(v){
+  const w=v.f,a=v.a,ratio=v.syncRatio;
+  const nextA=a+w;
+  if(nextA>=1)v.syncP=wrap((nextA-1)*ratio);
+  else v.syncP=wrap(v.syncP+w*ratio);
+  const syncWave=ramp(v.syncP,Math.min(.45,w*ratio))*clip(Math.min(a,1-a)*14);
+  const modOsc=sine(2*a+.135*v.edge*v.fmFb);v.fmFb=modOsc;
+  const fm=sine(a+v.fmIndex*modOsc);
+  const raw=drive((.52*syncWave+.58*fm)*(1.2+.6*v.brightness));
+  const f1=v.b1;f1.sample(raw);
+  const vowel=1.33*v.b2.sample(raw)+1.14*v.b3.sample(raw);
+  v.x=v.control*(.51*f1.lp+.28*f1.bp+.76*vowel)+.24*sine(a);
+  v.y=(.14+.22*v.motion)*(f1.bp-.35*fm)
+ },
+ helix(v){
+  const a=v.a;
+  const fm=sine(a+v.fmIndex*sine(3*a));
+  const folded=fold(fm*(1.05+1.45*v.brightness*v.edge));
+  const raw=.55*fm+.52*folded+.22*ramp(a,v.f);
+  const f1=v.b1;f1.sample(raw);
+  let x=v.control*(.72*f1.lp+.62*f1.bp)+.18*sine(a);
+  x*=v.lift;v.x=x;v.y=x*v.panPing
+ },
+ sitara(v){
+  const b=v.brightness,m=v.motion;
+  const body=v.string.sample(v);
+  // Only the crest touches the bridge. Contact falls away with the note.
+  const contact=Math.max(0,body*(.58+.58*v.velocity)-(.76-.68*b));
+  // Bridge velocity excites a short rasp. Scale by the string period,
+  // soften the impact and roll it off in the highest register.
+  const speed=(contact-v.contact)*v.impactScale;
+  v.contact=contact;
+  const rasp=v.edge*speed/(1+Math.abs(speed));
+  const mix=body-1.24*b*contact+1.2*b*rasp;
+  const f1=v.b1.sample(mix),f2=v.b2.sample(mix),f3=v.b3.sample(mix);
+  const bridge=contact+rasp+.34*mix;
+  const octave=v.ringA.sample(bridge),twelfth=v.hi*v.ringB.sample(bridge);
+  const symp=v.lift*(octave+.83*twelfth);
+  v.x=v.control*(.72*mix+.36*f1+.34*f2+.22*f3)+symp;
+  v.y=.16*m*(f2-f1)+.22*m*(octave-twelfth)
+ },
+ terrarium(v){
+  const w=v.f,a=v.a,h=v.b,sa=sine(a);
+  const raw=.62*sa+.32*pulse(h,w,v.width)+.28*sine(2*v.c)+.18*v.hi*sine(3*a);
+  const f1=v.b1;f1.sample(raw);
+  v.x=v.lift*(.74*f1.lp+.64*v.control*f1.bp+.22*sa);
+  v.y=v.lift*(.12+.22*v.motion)*(f1.bp-.25*sine(h))
+ },
+ ember(v){
+  const w=v.f,a=v.a;
+  const i=ramp(a,w),j=pulse(v.b,w,v.width),k=ramp(v.c,w);
+  const warm=i*.71+j*.47+k*.38;
+  v.x=v.control*(1.44*ladder(v,drive(warm*1.39))+.32*sine(a));
+  v.y=(j-k)*(.028+.065*v.motion)
+ },
+ atlas(v){
+  const w=v.f,a=v.a;
+  const i=ramp(a,w),j=pulse(v.b,w,v.width);
+  const source=drive((.86*i+.44*j+.21*ramp(wrap(2*a),w*2))*(1.55+.55*v.brightness));
+  // The fundamental is phase locked to the main saw, never stereo detuned.
+  const core=ladder(v,source);
+  v.x=v.control*drive(core*1.68-.55*sine(a)+.14*sine(2*a));v.y=0
+ },
+ halo(v){
+  const w=v.f,mod=v.control,a=v.a,h=v.b,c=v.c;
+  const u=ramp(h,w),q=ramp(c,w),j=ramp(v.d,w),k=ramp(v.e,w);
+  const sh=sine(h),sc=sine(c),h2=sine(2*h),c2=sine(2*c);
+  const haze=(u+q)*.39+(j+k)*.24;
+  const line=(sh+sc)*.27;
+  v.x=.58*sine(a)+line+.18*sine(2*a)+mod*(haze+.11*(ramp(wrap(h*2),2*w)+ramp(wrap(c*2),2*w)))+
+   v.lift*(h2+c2+.43*sine(3*a));
+  v.y=(.25+.42*v.motion)*(.31*(sh-sc)+.205*(sine(v.d)-sine(v.e))+
+     mod*(.5*(u-q)+.38*(j-k))+.12*(h2-c2));
+  v.d=wrap(v.d+w*v.inc4);v.e=wrap(v.e+w*v.inc5)
+ },
+ opal(v){
+  const a=v.a,h=v.b;
+  const f=v.control*sine(2*a+.045*sine(3*a))/TAU;
+  const s=sine(a+f),t=sine(h+f*.7);
+  v.x=v.lift*(.89*s+.34*t+.105*sine(2*a))+v.trim*sine(v.c);
+  v.y=v.lift*v.motion*.32*(s-t)
+ },
+ copper(v){
+  const w=v.f,mod=v.control,a=v.a;
+  const u=ramp(a,w),q=ramp(v.b,w),j=ramp(v.c,w);
+  v.x=1.65*mod*ladder(v,drive(1.1*u+.68*q+.57*j+.24*pulse(a,w,v.width)));
+  v.y=(q-j)*(.036+.07*v.motion)*mod
+ },
+ vesper(v){
+  const w=v.f,a=v.a,h=v.b,c=v.c;
+  const i=ramp(h,w),j=ramp(c,w);
+  v.seed=(1664525*v.seed+1013904223)>>>0;
+  v.air+=.5*(v.seed/2147483648-1-v.air);
+  const mix=.66*ramp(a,w)+.36*(i+j)+.09*v.air;
+  const low=v.b1.sample(mix),mid=v.b2.sample(mix),top=v.b3.sample(mix);
+  const sh=sine(h),sc=sine(c);
+  v.x=.27*sine(a)+.12*(sh+sc)+1.52*low+1.29*mid+.87*top*v.control;
+  v.y=(.22*(sh-sc)+.13*(i-j))*(.48+.65*v.motion)
+ },
+ jet(v){
+  const w=v.f,a=v.a;
+  const mix=.64*pulse(v.b,w,v.width)+.73*ramp(a,w);
+  v.x=drive(.54*sine(a)+1.36*v.b1.sample(mix)+v.control*1.32*v.b2.sample(mix));v.y=0
+ }
+};
