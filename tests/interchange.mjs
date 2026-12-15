@@ -104,6 +104,30 @@ try{
   ids.filePanel.close();
   say('Tempo maps play, display and survive sessions; meters outside the window are accepted.')
  }
+
+ // 3. Each assigned part remembers its source track, channel, name and program.
+ {
+  assert((await load('expressive.mid',all['expressive.mid'])).imported);
+  const flute={track:2,channel:0,title:'Flute lead',program:73};
+  assert.deepEqual(plain(run('clip.parts')),[flute,{track:3,channel:1,title:'Felt piano',program:0},
+   {track:4,channel:2,title:'Upright bass',program:32},null,null,null,{track:5,channel:9,title:'Kit',program:null}]);
+  assert.deepEqual(plain(run('clip.file')),{format:1,name:'Conductor'});
+  assert.deepEqual(plain(run('parts')),['Flute lead','Felt piano','Upright bass','Glass reply','Aurora pad','Pulse clav','Kit']);
+  assert.equal(run('partLabels[0].title'),'Track 2 · Ch 1 · Flute lead · Program 74');
+  assert.equal(run('monitorButtons[0][0].title'),'Mute Flute lead');
+  const rev=studio.revision(),saved=plain(studio.session());
+  for(const change of [s=>s.clip.parts[3]=flute,s=>s.clip.parts[0].program=128,s=>s.clip.file.format=2,s=>s.clip.parts.pop()]){
+   const bad=plain(saved);change(bad);assert.throws(()=>studio.restoreSession(bad));assert.equal(studio.revision(),rev)
+  }
+  // Provenance is part of the revision only when present.
+  const older=plain(saved);delete older.clip.parts;studio.restoreSession(older);
+  assert.notEqual(studio.revision(),rev);
+  studio.restoreSession(saved);assert.equal(studio.revision(),rev);
+  studio.restoreSession(run('demoSession'));
+  assert.deepEqual(plain(run('parts')),plain(run('partNames')));
+  assert.equal(run('partLabels[1].title'),'');
+  say('Imported parts keep their source track, channel, name and program, and label the arrangement.')
+ }
 }catch(e){failure=e}
 if(json)console.log(JSON.stringify({fixtures:report,passed:!failure,...failure&&{error:String(failure.message)}}));
 if(failure){if(!json)throw failure;process.exitCode=1}

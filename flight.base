@@ -578,7 +578,7 @@ $('task').onchange=handoff;
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('instructions').value);$('io').textContent='Copied. Paste into your AI session.'}catch(e){$('instructions').select();$('io').textContent='Text selected. Press Command+C or Ctrl+C.'}};
 // Content-based revision IDs survive reopening a session and returning to a take.
 // Optional clip fields join the hash only when present, so older IDs never change.
-const clipExtras=['tempos'];
+const clipExtras=['tempos','parts','file'];
 function revision(){
  const data=JSON.stringify([clip.title,clip.bar,clip.us,clip.imported,source,draft,[...locks].sort((a,b)=>a-b),library[installed].id,curves,held,auto,frozen,silkState(),
   ...clipExtras.filter(k=>clip[k]!==undefined).map(k=>[k,clip[k]])]);
@@ -670,6 +670,15 @@ compare.onpointerdown=e=>{
 
 const colors=['#77dbff','#b196ff','#ffc478','#77e1ca','#92a9fd','#e391d4','#ff8a98'];
 const parts=['Prism Lead','Electric keys','Rubber bass','Glass reply','Aurora pad','Pulse clav','Volt kit'];
+// Imported clips rename the arrangement rows after their source tracks. The built-in names stay for V4 and the import slots.
+const partNames=parts.slice(),partLabels=[];
+function labelParts(){
+ parts.forEach((_,k)=>{
+  const from=clip.parts?.[k];parts[k]=from?.title||partNames[k];
+  partLabels[k].title=from?'Track '+from.track+' · Ch '+(from.channel+1)+(from.title?' · '+from.title:'')+(from.program===null?'':' · Program '+(from.program+1)):'';
+ });
+ for(const [button,set,k] of monitorButtons)button.title=(set===muted?'Mute ':'Solo ')+parts[k]
+}
 const monitorButtons=[],muted=new Set(),solo=new Set();
 const audible=k=>!muted.has(k)&&(!solo.size||solo.has(k));
 function arrangement(){
@@ -691,7 +700,7 @@ parts.forEach((part,k)=>{
   let btn=document.createElement('button');btn.textContent=label[0];btn.title=label+' '+part;btn.setAttribute('aria-pressed',false);
   monitorButtons.push([btn,set,k]);btn.onclick=()=>{if(set.has(k))set.delete(k);else set.add(k);btn.setAttribute('aria-pressed',set.has(k));send({mix:parts.map((_,i)=>+audible(i))});arrangement();if(trial!==null)previewControls()};row.append(btn)
  }
- $('tracks').append(row)
+ partLabels.push(title);$('tracks').append(row)
 });
 $('bars').innerHTML=Array.from({length:8},(_,i)=>'<span>'+(17+i)+'</span>').join('');
 function pitchRange(pitches){
@@ -811,7 +820,7 @@ async function audition(){
 }
 function displayCart(){
  const c=currentCart();
- $('tracks').querySelector('b').textContent=c.name;
+ $('tracks').querySelector('b').textContent=clip.parts?.[0]?.title||c.name;
  knobs[0][0].querySelector('small').textContent=c.control;
  knobs[0][1].setAttribute('aria-label',c.control+' (Morph)');
  send({tone:c.id});paint(beat,p,0,0);
@@ -892,7 +901,7 @@ function parseMidi(bytes){
  const format=word(),count=word(),division=word();take(head-6);
  if(format>1||!count||(!format&&count!==1)||count>256||!division||division>=32768)
   throw Error('Use format 0 or 1 MIDI with ticks per quarter note and up to 256 tracks.');
- const lanes=[],tempos=[],meters=[],programs=new Map(),dropped={};
+ const lanes=[],names=[],tempos=[],meters=[],programs=new Map(),dropped={};
  const drop=(key,n=1)=>dropped[key]=(dropped[key]||0)+n;
  for(let track=1;track<=count;){
   end=bytes.length;
@@ -944,7 +953,7 @@ function parseMidi(bytes){
    }else drop(type===10?'aftertouch':'channel pressure')
   }
   if(!finished||active.size)throw Error('Incomplete track or missing note-off.');
-  pos=end;
+  pos=end;names.push(title);
   for(const [channel,{events,program,controls}] of [...channels].sort((a,b)=>a[0]-b[0])){
    if(!events.length){for(const list of Object.values(controls))drop('controller on a channel without notes',list.length);continue}
    lanes.push({track,channel,title,program,controls,events,label:(title||'Track '+track)+' · Ch '+(channel+1)+' · '+events.length+' notes'})
@@ -959,7 +968,9 @@ function parseMidi(bytes){
  const changes=map.filter((m,i)=>!i||m[1]!==map[i-1][1]);
  meters.sort((a,b)=>a[0]-b[0]);
  if(!lanes.some(l=>l.channel!==9))throw Error('No melodic channel found.');
- return {format,division,us:changes[0][1],tempos:changes,meters,lanes,dropped}
+ // Format 0 names its one track. In format 1 a first track without notes is the conductor.
+ const name=!format||!lanes.some(l=>l.track===1)?names[0]:'';
+ return {format,division,us:changes[0][1],tempos:changes,meters,lanes,names,name,dropped}
 }
 function defaultParts(song,index){
  const melodic=[],kit=[];
@@ -971,7 +982,7 @@ function mapParts(){
  const box=$('backing');box.innerHTML='';
  pending.selectors=defaults.map((selected,k)=>{
   const label=document.createElement('label'),select=document.createElement('select');
-  label.textContent=parts[k+1];
+  label.textContent=partNames[k+1];
   function add(i,text){
    const option=document.createElement('option');option.value=i;option.textContent=text;select.append(option)
   }
@@ -1023,7 +1034,7 @@ function excerpt(song,index,bar,title,backing=defaultParts(song,index)){
  if(map.some(([,u])=>u<150000||u>3000000))throw Error('Use tempos between 20 and 400 BPM.');
  if(map.length>1024)throw Error('Choose a passage with fewer tempo changes (1,024 maximum).');
  const events=[];
- const selected=[index,...backing],used=new Set();
+ const selected=[index,...backing],used=new Set(),sources=Array(7).fill(null);
  for(const [part,i] of selected.entries()){
   if(i===-1)continue;
   const lane=lanes[i];
@@ -1038,11 +1049,13 @@ function excerpt(song,index,bar,title,backing=defaultParts(song,index)){
   }
   if(!rows.length){if(lane===melody)throw Error('The selected lead is silent here. Try another bar.');continue}
   if(events.length+rows.length>4096)throw Error('Choose a less dense excerpt (4,096 notes maximum).');
+  if(Number.isInteger(lane.track))sources[part]={track:lane.track,channel:lane.channel,title:lane.title||'',program:lane.program??null};
   for(const row of rows)events.push([...row,part])
  }
  events.sort(order);
  const first=events.findIndex(n=>n[4]===0);
- return {format:'MIDImancy',version:1,clip:{title,bar,us,imported:true,...map.length>1&&{tempos:map}},source:events,draft:events,locks:[],chosen:first,
+ return {format:'MIDImancy',version:1,clip:{title,bar,us,imported:true,...map.length>1&&{tempos:map},...sources.some(Boolean)&&{parts:sources},
+  ...Number.isInteger(song.format)&&{file:{format:song.format,name:song.name||''}}},source:events,draft:events,locks:[],chosen:first,
   page:Math.floor(events[first][0]/3840),original:false,variant:0,tone:'prism',muted:[],solo:[],auto:true,frozen:null,
   held:names.map(()=>null),score:demo}
 }
@@ -1062,6 +1075,11 @@ function validateSession(s){
     !integer(c.bar,1,99992)||!integer(c.us,150000,3000000))throw Error('Invalid clip information.');
  if(c.tempos!==undefined&&!(c.imported&&Array.isArray(c.tempos)&&integer(c.tempos.length,2,1024)&&c.tempos.every((e,i)=>Array.isArray(e)&&e.length===2&&
     integer(e[0],0,15359)&&integer(e[1],150000,3000000)&&(i?e[0]>c.tempos[i-1][0]&&e[1]!==c.tempos[i-1][1]:e[0]===0&&e[1]===c.us))))throw Error('Invalid tempo map.');
+ const text=v=>typeof v==='string'&&v.length<=80;
+ if(c.parts!==undefined&&!(c.imported&&Array.isArray(c.parts)&&c.parts.length===7&&c.parts.every((x,k)=>x===null||typeof x==='object'&&integer(x.track,1,256)&&
+    integer(x.channel,0,15)&&(x.channel===9)===(k===6)&&text(x.title)&&(x.program===null||integer(x.program,0,127)))&&
+    new Set(c.parts.filter(Boolean).map(x=>x.track*16+x.channel)).size===c.parts.filter(Boolean).length))throw Error('Invalid source parts.');
+ if(c.file!==undefined&&!(c.imported&&c.file&&(c.file.format===0||c.file.format===1)&&text(c.file.name)))throw Error('Invalid source file.');
  if(!Array.isArray(s.source)||!integer(s.source.length,1,4096)||!Array.isArray(s.draft)||s.draft.length!==s.source.length)
   throw Error('Invalid note count.');
  const valid=n=>Array.isArray(n)&&n.length===5&&integer(n[0],0,15359)&&integer(n[1],1,15360-n[0])&&
@@ -1125,7 +1143,7 @@ function restoreSession(input){
  $('bars').innerHTML=Array.from({length:8},(_,i)=>'<span>'+(clip.bar+i)+'</span>').join('');
  $('suggest').disabled=clip.imported;
  clearReview();$('reply').value=$('receipt').textContent=$('msg').textContent=$('io').textContent='';
- silkSession.restore(s.silk);
+ labelParts();silkSession.restore(s.silk);
  drawKeys();edit();window.midimancy.insert(tone);update();handoff();
  $('status').textContent='Loaded '+clip.title+' · '+source.length+' notes. Press Play to listen.'
 }
