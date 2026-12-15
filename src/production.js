@@ -1,4 +1,16 @@
 // A standalone transport inside Loom. The private clock keeps the V4 take intact.
+// Everything that decides which events exist and when they fall.
+const scoreKeys=['rows','bars','bpm','timing','swing','human','transition','locked','seed','automation','words'];
+function sameScore(a,b){
+ if(a===b||a!==a&&b!==b)return true;
+ if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;
+ if(a.length!==b.length)return false;
+ if(a.length>=0){for(let i=0;i<a.length;i++)if(!sameScore(a[i],b[i]))return false;return true}
+ let n=0;
+ for(const k in a){if(!sameScore(a[k],b[k]))return false;n++}
+ for(const k in b)n--;
+ return !n
+}
 class Production{
  constructor(options,port){
   this.port=port;this.frame=this.cursor=0;this.step=-1;
@@ -9,7 +21,9 @@ class Production{
   this.voice=new PhonemeVoice();
   this.deck=new Rework(c.fx);this.deck.load(options.sample);
   this.space=new OrbitSpace(sampleRate,c.bpm,c.space);
-  this.once=!!options.once;this.ended=false;
+  this.once=!!options.once;this.ended=false;this.builds=0;
+  // Reused for every hit: the players copy what they need before returning.
+  this.drum=[0,0,0,0,6,null,null,0];this.key=[0,0,0,0,0];this.cut={};
   this.update(c);
   port.onmessage=({data:m})=>{
    if(m.dispose)this.done=true;
@@ -17,9 +31,13 @@ class Production{
   }
  }
  update(c){
-  this.config=c;
   this.low.configure(c.low);this.deck.configure(c.fx);this.space.configure(c.space,c.bpm);
   this.silk.configure({settings:c.settings});
+  // A slider move leaves the events alone. Only a changed score recompiles.
+  const old=this.config;
+  this.config=c;
+  if(old&&scoreKeys.every(k=>sameScore(old[k],c[k])))return;
+  this.builds++;
   this.line=syllables(c.words);
   this.clock=new StepTimeline(c,sampleRate);
   this.cursor=0;let word=0;
@@ -36,20 +54,25 @@ class Production{
   switch(row){
    case 0:this.low.kick(n,v);break;
    case 1:this.low.bass(n,v,len/4);break;
-   case 2:this.kit.hit([0,0,n,v,6,null,null,(step%3-1)*.24]);break;
+   case 2:{const d=this.drum;d[2]=n;d[3]=v;d[7]=(step%3-1)*.24;this.kit.hit(d);break}
    case 3:case 4:{
-    const s=this.silk,patch=s.index[c.instruments[row-3]];
-    s.note([0,0,n,v,row],frames,null,patch);
-    if(row===4)for(const interval of [7,c.color[step]])if(interval&&n+interval<=108)
-     s.note([0,0,n+interval,v*.74,row],frames,null,patch);
+    const s=this.silk,patch=s.index[c.instruments[row-3]],k=this.key;
+    k[2]=n;k[3]=v;k[4]=row;
+    s.note(k,frames,null,patch);
+    if(row===4)for(let j=0;j<2;j++){
+     const interval=j?c.color[step]:7;
+     if(interval&&n+interval<=108){k[2]=n+interval;k[3]=v*.74;s.note(k,frames,null,patch)}
+    }
     break
    }
    case 5:this.voice.sing(e.syllable,n,frames,v,c.voice);break;
    case 6:{
     // Split the current selection before pitching, stretching or reversing.
     const {start,end}=c.slice,region=c.region?.[step]||0,span=(end-start)/8;
-    this.deck.trigger({...c.slice,start:region?start+(region-1)*span:start,
-     end:region?start+region*span:end,pitch:c.slice.pitch+n-60,gain:v*.006});
+    const o=Object.assign(this.cut,c.slice);
+    o.start=region?start+(region-1)*span:start;o.end=region?start+region*span:end;
+    o.pitch=c.slice.pitch+n-60;o.gain=v*.006;
+    this.deck.trigger(o);
     break
    }
   }

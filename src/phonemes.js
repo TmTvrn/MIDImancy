@@ -9,6 +9,14 @@ const tract={
 };
 const consonants={s:6500,z:5800,sh:3200,zh:3100,f:4650,v:4070,th:5400,dh:4510,
  h:1500,p:980,b:900,t:4400,d:3600,k:2140,g:1820,ch:3320,j:2970};
+// Per-phone constants, fixed at load so the sample loop never tests a regex.
+const phoneInfo=Object.create(null);
+for(const x of [...Object.keys(tract),...Object.keys(consonants)]){
+ const vowel=!!tract[x],voiced=vowel||/^(z|zh|v|dh|b|g|d|j)$/.test(x),stop=/^(p|t|k|b|d|g|ch|j)$/.test(x);
+ phoneInfo[x]={stop,amp:voiced?(x==='m'||x==='n'||x==='ng'?.55:vowel?1:.28):0,
+  weight:consonants[x]?.067:x.length===1||x==='ng'?.08:0,
+  air:x==='h'?.8:0,hiss:consonants[x]?(stop?.86:.44):0}
+}
 function syllables(line){
  const words={the:'dh ax',a:'ax',one:'w ah n',two:'t oo',you:'y oo',your:'y oh r',i:'aa iy',
   are:'aa r',we:'w iy',to:'t oo',of:'ah v',and:'ae n d',through:'th r oo',into:'ih n/t oo',
@@ -30,7 +38,8 @@ function syllables(line){
 class PhonemeVoice{
  constructor(){
   this.formants=[new Band(),new Band(),new Band()];this.hiss=new Band();
-  this.age=this.length=this.phase=this.out=this.fade=0;this.seed=7741
+  this.age=this.length=this.phase=this.out=this.fade=0;this.seed=7741;
+  this.ends=new Float64Array(16);this.info=phoneInfo.ax
  }
  sing(phones,midi,frames,vel,settings){
   if(!phones?.length)return;
@@ -39,20 +48,24 @@ class PhonemeVoice{
   this.tone=2**((settings.formant-50)/145);this.breath=settings.air/100;
   this.vib=settings.vibrato/100;
   // Keep consonants short when the vowel sustains over multiple steps.
-  const weight=phones.map(x=>Object.hasOwn(consonants,x)?.067:x.length===1||x==='ng'?.08:0);
-  const fixed=weight.reduce((a,b)=>a+b,0),vowels=weight.filter(x=>!x).length;
+  // Two passes over the phones, no temporary arrays on the audio thread.
+  let fixed=0,vowels=0,sum=0;
+  for(const x of phones){const w=(phoneInfo[x]||phoneInfo.ax).weight;fixed+=w;if(!w)vowels++}
   const scale=vowels?Math.min(.54*this.length/Math.max(.001,fixed),sampleRate):this.length/fixed;
-  let sum=0;
-  this.ends=weight.map(x=>sum+=x?scale*x:(this.length-fixed*scale)/vowels);
+  if(phones.length>this.ends.length)this.ends=new Float64Array(2*phones.length);
+  for(let i=0;i<phones.length;i++){
+   const w=(phoneInfo[phones[i]]||phoneInfo.ax).weight;
+   this.ends[i]=sum+=w?scale*w:(this.length-fixed*scale)/vowels
+  }
  }
  next(){
   if(this.age>=this.length)return 0;
   const i=this.age++;
   while(i>=this.ends[this.index]&&this.index+1<this.phones.length)this.index++;
-  const k=this.index,x=this.phones[k],start=this.ends[k-1]||0;
+  const k=this.index,x=this.phones[k],start=k?this.ends[k-1]:0;
   const age=(i-start)/sampleRate,t=i/sampleRate;
   if(!(i&15)||this.phone!==x){
-   this.phone=x;
+   this.phone=x;this.info=phoneInfo[x]||phoneInfo.ax;
    const vowel=tract[x]||tract[this.phones[k+1]]||tract[this.phones[k-1]]||tract.ax;
    const next=tract[this.phones[k+1]]||vowel;
    const u=.5-.5*Math.cos(Math.PI*clip(1-(this.ends[k]-i)/(.048*sampleRate)));
@@ -67,14 +80,11 @@ class PhonemeVoice{
   const noise=this.seed/2147483648-1;
   this.phase=wrap(this.phase+this.inc);
   const glottal=.76*ramp(this.phase,this.inc)+.24*sine(this.phase);
-  const voiced=tract[x]||/^(z|zh|v|dh|b|g|d|j)$/.test(x);
-  const stop=/^(p|t|k|b|d|g|ch|j)$/.test(x);
-  const nasal=x==='m'||x==='n'||x==='ng';
-  const amp=voiced?(nasal?.55:tract[x]?1:.28):0;
-  const src=amp*glottal+noise*(.15*this.breath+(x==='h'?.8:0));
+  const {stop,amp}=this.info;
+  const src=amp*glottal+noise*(.15*this.breath+this.info.air);
   const sound=this.formants[0].sample(src)*1.9+this.formants[1].sample(src)*1.32+this.formants[2].sample(src)*.69;
   const env=stop?Math.exp(-age*76):Math.min(1,age*220,(this.ends[k]-i)*180/sampleRate);
-  const hiss=this.hiss.sample(noise)*(consonants[x]?env*(stop?.86:.44):0);
+  const hiss=this.hiss.sample(noise)*(env*this.info.hiss);
   const value=.34*this.vel*Math.min(1,(this.length-i)/(.018*sampleRate))*(sound+hiss+.15*amp*glottal);
   this.out=value+(this.prev-value)*Math.max(0,1-t*260);
   return this.out
