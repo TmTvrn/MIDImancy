@@ -1,5 +1,7 @@
 # MIDImancy music credits
 
+The per-file [rights manifest](RIGHTS.md) records the status of every tracked file and the open questions about the Duath Maethor material.
+
 ## The Tide Library
 
 A 40-second arrangement at 105 BPM, made for MIDImancy. The [editable score](Scores/Tide-Library.mjs) contains the notes, sample cues, mix and effects. Steven Casteel selected Duath V3 and Shpongle’s “Ineffable Mysteries” and directed the new age jazz-fusion treatment. Codex arranged and rendered this version.

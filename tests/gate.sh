@@ -22,6 +22,7 @@ check(){
 }
 check 'Spectrum studies' python3 tests/spectrum.py
 check 'Glasshouse checksums' bash -c 'cd Samples/Glasshouse && sha256sum -c --quiet SHA256SUMS.txt'
+check 'Rights manifest covers every tracked file' node tests/rights.mjs
 check 'Build reproduces MIDImancy.html' bash -c 'python3 build.py && git diff --exit-code --stat -- MIDImancy.html'
 for t in test.mjs cartridge-test.mjs handoff-test.mjs session-test.mjs museum-test.mjs \
  tests/panel.mjs tests/flight.mjs tests/pocket.mjs tests/rework.mjs tests/production-space.mjs \

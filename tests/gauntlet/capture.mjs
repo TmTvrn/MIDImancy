@@ -253,7 +253,7 @@ function readWav24(buf){
  }finally{await s.context.close()}
 }
 // 7c. Builder checks that report JSON, when they exist.
-for(const [key,args] of [['load',['tests/load.mjs','--json']],['interchange',['tests/interchange.mjs','--json']],['sampler',['tests/sampler.mjs','--json']]]){
+for(const [key,args] of [['load',['tests/load.mjs','--json']],['interchange',['tests/interchange.mjs','--json']],['sampler',['tests/sampler.mjs','--json']],['rights',['tests/rights.mjs','--json']]]){
  if(!fs.existsSync(path.join(root,args[0]))){T[key+'Check']={exists:false};continue}
  const r=sh('node',args,{cwd:root,allowFail:true});
  let json=null;try{json=JSON.parse(r.stdout.trim().split('\n').filter(l=>l.startsWith('{')).at(-1))}catch{}

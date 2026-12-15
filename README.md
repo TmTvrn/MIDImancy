@@ -100,6 +100,7 @@ Run the offline audio, editing, cartridge and handoff checks with Node.js 22 or 
 
 ```sh
 python3 tests/spectrum.py
+node tests/rights.mjs
 node tests/pocket.mjs
 node tests/rework.mjs
 node tests/production-space.mjs
@@ -126,4 +127,4 @@ Each push to `main` runs the workstation and instrument checks. When they pass, 
 
 ## License
 
-A public license has not yet been selected.
+A public license has not yet been selected. [RIGHTS.md](RIGHTS.md) lists the author, source, license and status of every tracked file, including the questions that remain open.
