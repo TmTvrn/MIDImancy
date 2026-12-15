@@ -55,6 +55,21 @@ for(const rate of [44100,48000,96000]){
  const pass=render(take,Math.round(rate*(p.bars*240/p.bpm+3)));
  assert.deepEqual(pass.data.subarray(0,rate*2),bars.data.subarray(0,rate*2));
  assert(Math.max(...pass.data.subarray(-4000).map(Math.abs))<.05);
+ // A slider move must not recompile the score, and hits must reuse their buffers.
+ const live=start(structuredClone(p),restored),P=live.production,events=P.clock.events,ends=P.voice.ends;
+ assert.equal(P.builds,1);
+ const moved=structuredClone(p);moved.voice.formant=31;moved.fx={...moved.fx};moved.mute[2]=true;
+ send(live,{production:moved});
+ assert.equal(P.builds,1);assert.equal(P.clock.events,events);assert.equal(P.config.voice.formant,31);
+ const args=new Set;
+ for(const [o,k] of [[P.kit,'hit'],[P.silk,'note'],[P.deck,'trigger']]){
+  const f=o[k];o[k]=function(x,...rest){args.add(x);return f.call(this,x,...rest)}
+ }
+ moved.mute[2]=false;moved.rows[6][0]=90;
+ send(live,{production:moved});assert.equal(P.builds,2);
+ render(live,rate*2);
+ assert.deepEqual([...args].sort(),[P.drum,P.key,P.cut].sort());assert.equal(P.voice.ends,ends);
+ send(live,{production:{...structuredClone(moved),words:'/sh aa'}});assert.equal(P.builds,3);
  send(mix,{dispose:true});assert.equal(mix.process([],[[new Float32Array(128),new Float32Array(128)]]),false);
  console.log(rate,'voice RMS',voice.rms.toFixed(3),'mix peak',bars.peak.toFixed(3),'loop, slice, tail and stop passed')
 }

@@ -36,7 +36,8 @@ class Production{
   // A slider move leaves the events alone. Only a changed score recompiles.
   const old=this.config;
   this.config=c;
-  if(old&&scoreKeys.every(k=>sameScore(old[k],c[k])))return;
+  // The same object may have been edited in place, so it always recompiles.
+  if(old&&old!==c&&scoreKeys.every(k=>sameScore(old[k],c[k])))return;
   this.builds++;
   this.line=syllables(c.words);
   this.clock=new StepTimeline(c,sampleRate);
