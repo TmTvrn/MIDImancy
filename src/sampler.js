@@ -205,7 +205,9 @@ class SampleVoice{
 class Sampler{
  constructor(maxVoices=32,rate=sampleRate){
   this.rate=rate;this.sustain=false;
-  this.voices=Array.from({length:maxVoices},()=>new SampleVoice(rate,this));
+  // At least one voice, so a note always has somewhere to go.
+  const size=Math.max(1,maxVoices|0);
+  this.voices=Array.from({length:size},()=>new SampleVoice(rate,this));
   this.retiring=Array.from({length:8},()=>new SampleVoice(rate,this));
   this.instruments=new Map();
   this.steals=this.count=this.serial=this.left=this.right=0;

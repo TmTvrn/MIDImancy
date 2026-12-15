@@ -339,6 +339,12 @@ const render=(zones,notes,seconds)=>{const s=new S.Sampler(32);s.load('i',zones)
  const order=new S.Sampler(2);order.load('i',[pad()]);
  order.note('i',60,100);order.note('i',62,100);order.noteOff('i',62);order.note('i',64,100);
  assert.deepEqual(order.voices.map(v=>v.key).sort(),[60,64],'a released voice is stolen before an older held one');
+ // A pool of zero (or a bad count) still has one voice, and the next note steals it.
+ for(const size of [0,-4,NaN,.5]){
+  const one=new S.Sampler(size);one.load('i',[pad()]);
+  assert.equal(one.voices.length,1,'pool of '+size);assert.equal(one.note('i',60,100),1);assert.equal(one.note('i',62,100),1);
+  assert.equal(one.steals,1);assert.deepEqual(one.voices.map(v=>v.key),[62])
+ }
  checks.stealJump=round(jump,4);checks.stealFadeMs=round(fade/RATE*1000,2)
 }
 
