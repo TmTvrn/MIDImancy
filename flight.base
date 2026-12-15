@@ -676,11 +676,12 @@ function handoff(){
 $('task').onchange=handoff;
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('instructions').value);$('io').textContent='Copied. Paste into your AI session.'}catch(e){$('instructions').select();$('io').textContent='Text selected. Press Command+C or Ctrl+C.'}};
 // Content-based revision IDs survive reopening a session and returning to a take.
-// Optional clip fields join the hash only when present, so older IDs never change.
+// Optional clip fields and review flags join the hash only when present, so older IDs never change.
+// Flags go in as [id, reason, seconds] so the order of their properties cannot move the ID.
 const clipExtras=['tempos','parts','file','controls'];
 function revision(){
  const data=JSON.stringify([clip.title,clip.bar,clip.us,clip.imported,source,draft,[...locks].sort((a,b)=>a-b),library[installed].id,curves,held,auto,frozen,silkState(),
-  ...clipExtras.filter(k=>clip[k]!==undefined).map(k=>[k,clip[k]])]);
+  ...clipExtras.filter(k=>clip[k]!==undefined).map(k=>[k,clip[k]]),...flags?[['flags',Object.entries(flags).map(([id,f])=>[+id,f.reason,f.sourceSeconds])]]:[]]);
  let a=0x811c9dc5,b=0x9e3779b9;
  for(let i=0;i<data.length;i++){
   const unit=data.charCodeAt(i);

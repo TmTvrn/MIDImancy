@@ -398,7 +398,15 @@ try{
   delete saved.flags[low];studio.restoreSession(saved);
   assert((await load('chord-partial.mid',exported())).imported);
   assert.deepEqual(read(),[[60,null,null],[64,'octave',1],[67,null,2]]);
-  say('Each note of a flagged lead chord keeps its own flag through export and import.')
+  // Flags are part of the revision. Approve then Unlock answers a flag, so the take and its export differ.
+  assert((await load('chord.mid',chord)).imported);
+  const rev=studio.revision(),bytes=exported();
+  run('chosen=lead.find(i=>flags[i].reason==="octave")');ids.approve.onclick();ids.approve.onclick();
+  assert.equal(run('locks.size'),0);assert.notDeepEqual(exported(),bytes);assert.notEqual(studio.revision(),rev);
+  ids.undo.onclick();ids.undo.onclick();
+  assert.deepEqual(exported(),bytes);assert.equal(studio.revision(),rev);
+  studio.restoreSession(plain(studio.session()));assert.equal(studio.revision(),rev);
+  say('Each note of a flagged lead chord keeps its own flag through export and import, and flags move the revision.')
  }
 }catch(e){failure=e}
 if(json)console.log(JSON.stringify({fixtures:report,edges,passed:!failure,...failure&&{error:String(failure.message)}}));
