@@ -10,6 +10,7 @@ import {spawnSync} from 'node:child_process';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import {readSmf,diffSmf} from './smf.mjs';
 import {fixtures} from '../fixtures/midi/make.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright');
@@ -197,11 +198,16 @@ function spectrogram(file,png,title){sh('ffmpeg',['-hide_banner','-loglevel','er
   T.audio.profile={};
   for(const b of ['Moon Pool','Below the Archive']){
    await q('loadBank',bankFile(b));
-   const plain=await q('profile',{seconds:loop});
+   // Timing is sensitive to other load on the machine. Run three times and
+   // report the median run by p99, with every run's p99 and the load average.
+   const median=runs=>runs.slice().sort((x,y)=>x.p99-y.p99)[1];
+   const plainRuns=[],slowRuns=[];
+   for(let i=0;i<3;i++)plainRuns.push(await q('profile',{seconds:loop}));
    await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
-   const slow=await q('profile',{seconds:loop});
+   for(let i=0;i<3;i++)slowRuns.push(await q('profile',{seconds:loop}));
    await cdp.send('Emulation.setCPUThrottlingRate',{rate:1});
-   T.audio.profile[b]={unthrottled:plain,throttled4x:slow};
+   const plain=median(plainRuns),slow=median(slowRuns);
+   T.audio.profile[b]={unthrottled:{...plain,runsP99:plainRuns.map(r=>r.p99),runsOver:plainRuns.map(r=>r.overBudget)},throttled4x:{...slow,runsP99:slowRuns.map(r=>r.p99),runsOver:slowRuns.map(r=>r.overBudget)},loadAverage:os.loadavg().map(x=>+x.toFixed(2)),cpus:os.cpus().length};
    log('profile',b,'p99',plain.p99,'4x p99',slow.p99,'over',slow.overBudget)
   }
   T.audio.errors=[...s.consoleErrors,...s.pageErrors]

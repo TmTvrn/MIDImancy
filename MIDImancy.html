@@ -6988,15 +6988,24 @@ if(typeof location!=='undefined'&&/[?&]qa=1\b/.test(location.search))(()=>{
   // Layout checks for the top-most open dialog, or the page when none is open.
   layout(){
    const dialogs=[...document.querySelectorAll('dialog[open]')],scope=dialogs.at(-1)||document.body;
-   const visible=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'};
+   const visible=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&el.checkVisibility?.({contentVisibilityAuto:true,opacityProperty:false,visibilityProperty:true})!==false};
+   // The part of an element's box left visible by scrolling and clipping ancestors.
+   const shown=el=>{
+    let r=el.getBoundingClientRect(),box={left:r.left,top:r.top,right:r.right,bottom:r.bottom};
+    for(let a=el.parentElement;a&&a!==document.documentElement;a=a.parentElement){
+     const s=getComputedStyle(a);if(!/(auto|scroll|hidden|clip)/.test(s.overflow+s.overflowX+s.overflowY))continue;
+     const c=a.getBoundingClientRect();box={left:Math.max(box.left,c.left),top:Math.max(box.top,c.top),right:Math.min(box.right,c.right),bottom:Math.min(box.bottom,c.bottom)}
+    }
+    return {...box,width:Math.max(0,box.right-box.left),height:Math.max(0,box.bottom-box.top)}
+   };
    const name=el=>(el.id?'#'+el.id:el.tagName.toLowerCase()+(el.className&&typeof el.className==='string'?'.'+el.className.trim().split(/\s+/)[0]:''))+(el.textContent?.trim()?' "'+el.textContent.trim().slice(0,24)+'"':el.getAttribute('aria-label')?' ['+el.getAttribute('aria-label')+']':'');
    // WCAG 2.5.8: a target under 24×24 CSS px passes when a 24 px circle
    // centred on it touches no other target. Visually hidden inputs behind
    // a larger control are not pointer targets and are skipped.
    const small=[],clipped=[],unnamed=[],targets=[];
    for(const el of scope.querySelectorAll('button,input:not([type=hidden]),select,textarea,a[href],summary,[role=button],[role=slider],#grid button.event')){
-    if(!visible(el))continue;
-    const r=el.getBoundingClientRect(),s=getComputedStyle(el);
+    if(!visible(el)||el.disabled)continue;
+    const r=shown(el),s=getComputedStyle(el);if(!r.width||!r.height)continue;
     const label=el.getAttribute('aria-label')||el.labels?.[0]?.textContent?.trim()||el.textContent?.trim()||el.title||el.getAttribute('aria-labelledby');
     if(!label)unnamed.push(name(el));
     if(r.width<=2||r.height<=2||+s.opacity===0)continue;
@@ -7029,6 +7038,9 @@ if(typeof location!=='undefined'&&/[?&]qa=1\b/.test(location.search))(()=>{
    for(let i=0;i<targets.length;i++)for(let j=i+1;j<targets.length;j++){
     const [a,r]=targets[i],[o,q]=targets[j];
     if(a.contains(o)||o.contains(a))continue;
+    // Layering by design, such as black keys over white keys, sits in one container.
+    const layered=e=>/absolute|fixed/.test(getComputedStyle(e).position);
+    if(a.parentElement===o.parentElement&&(layered(a)||layered(o)))continue;
     const w=Math.min(r.right,q.right)-Math.max(r.left,q.left),h=Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top);
     if(w>2&&h>2&&w*h>4)overlaps.push(name(a)+' × '+name(o)+' '+Math.round(w)+'×'+Math.round(h))
    }
