@@ -1035,14 +1035,14 @@ function parseMidi(bytes){
     if(kind)(lane(ch).controls[kind]??=[]).push([time,v]);else drop('CC'+key+(ccNames[key]?' '+ccNames[key]:''))
    }else if(type===14)(lane(ch).controls.bend??=[]).push([time,v*128+key-8192]);
    else if(type===12){
-    const l=lane(ch);if(l.program===null)l.program=key;else if(l.program!==key)drop('program change');
+    const l=lane(ch);if(l.program===null)l.program=key;else if(l.program!==key)drop('later program changes');
     if(!programs.has(ch))programs.set(ch,key)
    }else drop(type===10?'aftertouch':'channel pressure')
   }
   if(!finished||active.size)throw Error('Incomplete track or missing note-off.');
   pos=end;names.push(title);
   for(const [channel,{events,program,controls}] of [...channels].sort((a,b)=>a[0]-b[0])){
-   if(!events.length){for(const list of Object.values(controls))drop('controller on a channel without notes',list.length);continue}
+   if(!events.length){for(const list of Object.values(controls))drop('controllers without notes',list.length);continue}
    lanes.push({track,channel,title,program,controls,events,label:(title||'Track '+track)+' · Ch '+(channel+1)+' · '+events.length+' notes'})
   }
   track++
