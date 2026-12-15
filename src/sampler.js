@@ -202,13 +202,15 @@ class SampleVoice{
 }
 // A fixed pool. When it is full the oldest voice, released ones first, moves
 // to a retiring slot and fades out, so a steal never cuts a sounding note.
+// There is a retiring slot per voice, so even a chord as wide as the pool
+// steals every voice with a fade.
 class Sampler{
  constructor(maxVoices=32,rate=sampleRate){
   this.rate=rate;this.sustain=false;
   // At least one voice, so a note always has somewhere to go.
   const size=Math.max(1,maxVoices|0);
   this.voices=Array.from({length:size},()=>new SampleVoice(rate,this));
-  this.retiring=Array.from({length:8},()=>new SampleVoice(rate,this));
+  this.retiring=Array.from({length:size},()=>new SampleVoice(rate,this));
   this.instruments=new Map();
   this.steals=this.count=this.serial=this.left=this.right=0;
   this.one=[new Float32Array(1),new Float32Array(1)]

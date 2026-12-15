@@ -339,6 +339,20 @@ const render=(zones,notes,seconds)=>{const s=new S.Sampler(32);s.load('i',zones)
  const order=new S.Sampler(2);order.load('i',[pad()]);
  order.note('i',60,100);order.note('i',62,100);order.noteOff('i',62);order.note('i',64,100);
  assert.deepEqual(order.voices.map(v=>v.key).sort(),[60,64],'a released voice is stolen before an older held one');
+ // A 12-note chord over 32 sounding voices steals 12 and every one of them fades: no hard cut on the bus.
+ {
+  const dc=new Float32Array(RATE).fill(.5),wide=new S.Sampler(32);
+  wide.load('i',[{data:[dc],sampleRate:RATE,ampVeltrack:0,ampAttack:.01,loopMode:'loop_continuous',loopStart:0,loopEnd:RATE-1}]);
+  const n=4096,L=new Float32Array(n),R=new Float32Array(n);
+  for(let i=0;i<32;i++)wide.note('i',30+i,127);
+  wide.render(L,R,0,1024);
+  for(let i=0;i<12;i++)wide.note('i',80+i,127);
+  assert.equal(wide.steals,12);assert.equal(wide.active(),44,'all 12 stolen voices are still fading');
+  wide.render(L,R,1024,n-1024);
+  let step=0;for(let i=1;i<n;i++)step=Math.max(step,Math.abs(L[i]-L[i-1]),Math.abs(R[i]-R[i-1]));
+  assert.ok(step<=.05,'chord steal jump '+step);assert.equal(wide.active(),32);
+  checks.chordStealJump=round(step,4)
+ }
  // A pool of zero (or a bad count) still has one voice, and the next note steals it.
  for(const size of [0,-4,NaN,.5]){
   const one=new S.Sampler(size);one.load('i',[pad()]);
