@@ -421,7 +421,7 @@ function paint(t,values,l,r){
  else if(waveform==='prism'){let u=(a/6.283185)*(1+z*m*.014);g.lineTo(i,42+z*5-31*(2*(u%1)-1))}else g.lineTo(i,48+z*4-38*(x+(y-x)*m))}g.strokeStyle=z?'#9d7cdb55':'#86f1cd';g.lineWidth=z?1:2;g.stroke()}
 }
 // The options Play sends to the processor. The QA renderer uses the same function.
-function mainOptions(){return {bpm:bpm(),frozen,mix:parts.map((_,i)=>+audible(i)),notes,curves,held,auto,tone:currentCart().id,...clip.tempos&&{tempos:clip.tempos}}}
+function mainOptions(){return {bpm:bpm(),frozen,mix:parts.map((_,i)=>+audible(i)),notes:performed(notes),curves,held,auto,tone:currentCart().id,...clip.tempos&&{tempos:clip.tempos}}}
 async function toggle(){
  stopPreview();
  $('play').disabled=true;
@@ -488,9 +488,38 @@ function controlCheckpoint(gesture){
  if(gesture&&history.at(-1)?.gesture===gesture)return;
  checkpoint({gesture,curves,held:held.slice(),auto,frozen});$('undo').disabled=false
 }
+// What the engine hears from an imported clip. A held pedal lengthens notes
+// to its release, bends and modulation become the voice's per-note expression
+// (slot 5), CC11 scales velocity, and a note that crosses a tempo change is
+// measured at the tempo where it starts. Stored notes never change.
+function performed(seq){
+ const map=clip.tempos,controls=clip.controls;
+ if(!map&&!controls)return seq;
+ const last=(list,t)=>{let lo=0,hi=list.length;while(lo<hi){const m=lo+hi>>1;if(list[m][0]<=t)lo=m+1;else hi=m}return lo-1};
+ const at=(list,t,rest)=>{const i=list?last(list,t):-1;return i<0?rest:list[i][1]};
+ const starts=new Map();
+ for(const [t,,n,,k] of seq){const key=k*128+n;if(!starts.has(key))starts.set(key,[]);starts.get(key).push(t)}
+ return seq.map(n=>{
+  const [t,d,pitch,v,k]=n,c=controls?.[k];let end=t+d,vel=v,expr=null;
+  if(c){
+   const pedal=c.sustain;let i=pedal?last(pedal,end-1):-1;
+   if(i>=0&&pedal[i][1]>=64){
+    while(++i<pedal.length&&pedal[i][1]>=64);
+    end=Math.max(end,Math.min(pedal[i]?.[0]??15360,starts.get(k*128+pitch).find(s=>s>t)??15360,15360))
+   }
+   vel=Math.max(1,Math.round(v*at(c.expression,t,127)/127));
+   const bend=at(c.bend,t,0),mod=at(c.modulation,t,0);
+   if(bend||mod)expr={bend:bend/8192*200,vib:1+2*mod/127}
+  }
+  let len=end-t;
+  if(map?.some(([m])=>m>t&&m<end))len=clipSeconds(end,t)*1e6/at(map,t,clip.us)*480;
+  if(len===d&&vel===v&&!expr)return n;
+  const out=[t,len,pitch,vel,k];if(expr)out[5]=expr;return out
+ })
+}
 function update(){
  const seq=(original?source:draft).slice().sort(order);
- notes.splice(0,notes.length,...seq);send({notes:seq});renderReview();if(typeof handoff==='function'&&$('task').selectedIndex===1)handoff();
+ notes.splice(0,notes.length,...seq);send({notes:performed(seq)});renderReview();if(typeof handoff==='function'&&$('task').selectedIndex===1)handoff();
  if(!playing)paint(beat,p,0,0)
 }
 function propose(edits){
@@ -578,7 +607,7 @@ $('task').onchange=handoff;
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('instructions').value);$('io').textContent='Copied. Paste into your AI session.'}catch(e){$('instructions').select();$('io').textContent='Text selected. Press Command+C or Ctrl+C.'}};
 // Content-based revision IDs survive reopening a session and returning to a take.
 // Optional clip fields join the hash only when present, so older IDs never change.
-const clipExtras=['tempos','parts','file'];
+const clipExtras=['tempos','parts','file','controls'];
 function revision(){
  const data=JSON.stringify([clip.title,clip.bar,clip.us,clip.imported,source,draft,[...locks].sort((a,b)=>a-b),library[installed].id,curves,held,auto,frozen,silkState(),
   ...clipExtras.filter(k=>clip[k]!==undefined).map(k=>[k,clip[k]])]);
@@ -1018,6 +1047,19 @@ function meterIn(song,bar){
 function openingBar(song){
  return [1,...meterSegments(song).map(x=>x[1])].find(b=>!meterIn(song,b))??1
 }
+// Controller lanes inside a window, led by any state already in force at its
+// first tick. A release on the closing bar line still belongs to the excerpt.
+const controlRest={sustain:0,modulation:0,expression:127,bend:0};
+function windowControls(controls,a,b,toTick){
+ let out=null;
+ for(const kind of Object.keys(controlRest)){
+  const rows=[];let before=null;
+  for(const [t,v] of controls?.[kind]??[])if(t<a)before=v;else if(t<=b)rows.push([toTick(t),v]);
+  if(before!==null&&before!==controlRest[kind]&&rows[0]?.[0]!==0)rows.unshift([0,before]);
+  if(rows.length)(out??={})[kind]=rows
+ }
+ return out
+}
 function excerpt(song,index,bar,title,backing=defaultParts(song,index)){
  const {lanes,division}=song,melody=lanes[index];
  if(!melody||melody.channel===9||!Number.isInteger(bar)||bar<1||bar>99992)throw Error('Choose a melody and a valid starting bar.');
@@ -1034,7 +1076,7 @@ function excerpt(song,index,bar,title,backing=defaultParts(song,index)){
  if(map.some(([,u])=>u<150000||u>3000000))throw Error('Use tempos between 20 and 400 BPM.');
  if(map.length>1024)throw Error('Choose a passage with fewer tempo changes (1,024 maximum).');
  const events=[];
- const selected=[index,...backing],used=new Set(),sources=Array(7).fill(null);
+ const selected=[index,...backing],used=new Set(),sources=Array(7).fill(null),controls=Array(7).fill(null);let controlled=0;
  for(const [part,i] of selected.entries()){
   if(i===-1)continue;
   const lane=lanes[i];
@@ -1050,11 +1092,14 @@ function excerpt(song,index,bar,title,backing=defaultParts(song,index)){
   if(!rows.length){if(lane===melody)throw Error('The selected lead is silent here. Try another bar.');continue}
   if(events.length+rows.length>4096)throw Error('Choose a less dense excerpt (4,096 notes maximum).');
   if(Number.isInteger(lane.track))sources[part]={track:lane.track,channel:lane.channel,title:lane.title||'',program:lane.program??null};
+  const kept=windowControls(lane.controls,origin,origin+division*32,toTick);
+  if(kept){controls[part]=kept;for(const list of Object.values(kept))controlled+=list.length}
+  if(controlled>16384)throw Error('Choose a passage with fewer controller events (16,384 maximum).');
   for(const row of rows)events.push([...row,part])
  }
  events.sort(order);
  const first=events.findIndex(n=>n[4]===0);
- return {format:'MIDImancy',version:1,clip:{title,bar,us,imported:true,...map.length>1&&{tempos:map},...sources.some(Boolean)&&{parts:sources},
+ return {format:'MIDImancy',version:1,clip:{title,bar,us,imported:true,...map.length>1&&{tempos:map},...sources.some(Boolean)&&{parts:sources},...controls.some(Boolean)&&{controls},
   ...Number.isInteger(song.format)&&{file:{format:song.format,name:song.name||''}}},source:events,draft:events,locks:[],chosen:first,
   page:Math.floor(events[first][0]/3840),original:false,variant:0,tone:'prism',muted:[],solo:[],auto:true,frozen:null,
   held:names.map(()=>null),score:demo}
@@ -1080,6 +1125,11 @@ function validateSession(s){
     integer(x.channel,0,15)&&(x.channel===9)===(k===6)&&text(x.title)&&(x.program===null||integer(x.program,0,127)))&&
     new Set(c.parts.filter(Boolean).map(x=>x.track*16+x.channel)).size===c.parts.filter(Boolean).length))throw Error('Invalid source parts.');
  if(c.file!==undefined&&!(c.imported&&c.file&&(c.file.format===0||c.file.format===1)&&text(c.file.name)))throw Error('Invalid source file.');
+ let controlled=0;
+ if(c.controls!==undefined&&!(c.imported&&Array.isArray(c.controls)&&c.controls.length===7&&c.controls.every(x=>x===null||typeof x==='object'&&!Array.isArray(x)&&
+    Object.keys(x).length&&Object.entries(x).every(([kind,list])=>kind in controlRest&&Array.isArray(list)&&list.length&&(controlled+=list.length)<=16384&&
+    list.every((e,i)=>Array.isArray(e)&&e.length===2&&integer(e[0],0,15360)&&(kind==='bend'?integer(e[1],-8192,8191):integer(e[1],0,127))&&(!i||e[0]>=list[i-1][0]))))))
+  throw Error('Invalid controller data.');
  if(!Array.isArray(s.source)||!integer(s.source.length,1,4096)||!Array.isArray(s.draft)||s.draft.length!==s.source.length)
   throw Error('Invalid note count.');
  const valid=n=>Array.isArray(n)&&n.length===5&&integer(n[0],0,15359)&&integer(n[1],1,15360-n[0])&&

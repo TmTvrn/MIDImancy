@@ -77,6 +77,8 @@ try{
   run('paint(17,p,0,0)');assert.equal(ids.tempo.textContent,120);
   run('paint(15.9,p,0,0)');assert.equal(ids.tempo.textContent,96);
   assert.equal(run('clipSeconds()'),18);
+  // A note that crosses the change is measured at its starting tempo: 680 ticks at 96 BPM, then 680 at 120.
+  assert(Math.abs(run('performed([[7000,1360,60,100,3]])[0][1]')-1224)<1e-9);
   // 96 BPM for 16 beats is 10 s. Two more seconds at 120 BPM reach beat 20.
   assert(Math.abs(beatsAfter(12)-20)<1e-3);
   const rev=studio.revision();
@@ -127,6 +129,48 @@ try{
   assert.deepEqual(plain(run('parts')),plain(run('partNames')));
   assert.equal(run('partLabels[1].title'),'');
   say('Imported parts keep their source track, channel, name and program, and label the arrangement.')
+ }
+
+ // 4. Pedal, modulation, expression and bends stay with their parts and reach the engine.
+ {
+  assert((await load('expressive.mid',all['expressive.mid'])).imported);
+  const controls=plain(run('clip.controls')),size=(k,kind)=>controls[k]?.[kind]?.length??0;
+  assert.deepEqual([size(0,'modulation'),size(0,'bend'),size(1,'sustain'),size(2,'expression')],[33,8,17,16]);
+  assert.deepEqual([controls[3],controls[6]],[null,null]);
+  assert.deepEqual(controls[1].sustain.slice(-2),[[13460,127],[15360,0]]);
+  // The state in force before the window opens it.
+  assert.deepEqual(plain(run('windowControls({sustain:[[0,127],[500,0]],bend:[[10,300]],expression:[[0,127]]},100,1000,t=>t-100)')),
+   {sustain:[[0,127],[400,0]],bend:[[0,300]]});
+  const heard=plain(run('performed(notes)')),stored=plain(run('notes'));
+  assert.equal(heard.length,stored.length);
+  assert(stored.every(n=>n.length===5),'Stored notes keep five fields');
+  const find=(list,t,pitch,k)=>list.find(n=>n[0]===t&&n[2]===pitch&&n[4]===k);
+  // A held pedal carries the chord to the release on the next bar line.
+  assert.deepEqual([find(stored,0,52,1)[1],find(heard,0,52,1)[1]],[1840,1920]);
+  // CC11 70 then 110 shapes the bass velocities.
+  assert.deepEqual([0,480,960].map(t=>find(heard,t,40,2)[3]),[53,43,68]);
+  // Modulation deepens vibrato. A bend at the attack scoops into the note.
+  assert.deepEqual(find(heard,0,64,0)[5],{bend:0,vib:1+80/127});
+  assert.equal(find(heard,1920,72,0)[5].bend,-1200/8192*200);
+  // Imported expression is audible through a Silk lead.
+  studio.insert('ember');
+  let Engine;
+  vm.runInNewContext(engine,{sampleRate:48000,registerProcessor:(_,ctor)=>Engine=ctor,AudioWorkletProcessor:class{port={postMessage(){}}}});
+  const render=options=>{
+   const proc=new Engine({processorOptions:options}),out=[[new Float32Array(128),new Float32Array(128)]],pcm=[];
+   for(let i=0;i<1.5*48000/128;i++){proc.process([],out);pcm.push(...out[0][0])}
+   return pcm
+  };
+  const options=run('mainOptions()'),plainTake=render({...options,notes:run('notes.map(n=>n.slice())')}),expressive=render(options);
+  assert.equal(options.tone,'ember');
+  assert(expressive.some((x,i)=>Math.abs(x-plainTake[i])>1e-3),'Controllers change the Silk lead');
+  const rev=studio.revision(),saved=plain(studio.session());
+  for(const change of [s=>s.clip.controls[0].bend[0][1]=9000,s=>s.clip.controls[1].sostenuto=[[0,127]],s=>s.clip.controls[1].sustain.reverse(),
+   s=>s.clip.controls[2]={},s=>s.clip.controls[0].modulation[0][0]=15361]){
+   const bad=plain(saved);change(bad);assert.throws(()=>studio.restoreSession(bad),/controller/);assert.equal(studio.revision(),rev)
+  }
+  studio.restoreSession(saved);assert.equal(studio.revision(),rev);
+  say('Pedal, modulation, expression and bends are kept per part and shape playback.')
  }
 }catch(e){failure=e}
 if(json)console.log(JSON.stringify({fixtures:report,passed:!failure,...failure&&{error:String(failure.message)}}));
