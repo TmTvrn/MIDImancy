@@ -111,6 +111,8 @@ node cartridge-test.mjs
 node handoff-test.mjs
 node session-test.mjs
 node museum-test.mjs
+node tests/interchange.mjs
+node tests/sampler.mjs
 node tests/panel.mjs
 node tests/flight.mjs
 node tests/controls.mjs

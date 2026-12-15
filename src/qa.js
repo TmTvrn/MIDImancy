@@ -179,7 +179,9 @@ if(typeof location!=='undefined'&&/[?&]qa=1\b/.test(location.search))(()=>{
    await settle();$('differences').scrollIntoView({block:'center'})
   },
   async theme(){$('museum').click()},
-  async produce(){$('pdOpen').click()}
+  async produce(){$('pdOpen').click()},
+  // Opens the library with a generated test tone (no sample pack) and plays one note.
+  async sampler({pitch=60,velocity=100}={}){const s=window.midimancy.sampler;await s.open();await s.demo();await s.audition(undefined,pitch,velocity)}
  };
  qa.scenes=Object.keys(scenes);
  window.midimancy.qa=qa

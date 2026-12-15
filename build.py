@@ -5,7 +5,7 @@ def sub(a,b):
  global s
  assert a in s,a
  s=s.replace(a,b,1)
-sub('class Loom extends', '\n'.join(src(n+'.js') for n in ['bank','osc','spectra','acoustics','voice','chorus','space','splice','mirage','rack','pocket','timeline','orbit-space','rework','phonemes','production'])+'\nclass Loom extends')
+sub('class Loom extends', '\n'.join(src(n+'.js') for n in ['bank','osc','spectra','acoustics','voice','chorus','space','splice','mirage','sampler','rack','pocket','timeline','orbit-space','rework','phonemes','production'])+'\nclass Loom extends')
 sub('  this.concert=','''  const options=o.processorOptions;
   if(options.production){this.production=new Production(options,this.port);return}
   this.silk=options.concert?null:new SilkRack(options,options.bpm||105);
@@ -31,19 +31,22 @@ sub('if(!this.concert&&this.beat>=32){this.beat-=32;this.idx=0}', '''if(!this.co
     this.beat-=this.duration;this.idx=0
    }''')
 sub('if(this.silk&&n[4]!==6','if(this.silk?.stage&&n[6]==="drum"){this.silk.stage.hit(n);return}if(this.silk&&n[4]!==6')
-sub('if(this.silk&&this.silk.serial)', 'if(this.silk&&(this.silk.serial||this.silk.stage))')
+sub('if(this.silk&&this.silk.serial)', 'if(this.silk&&(this.silk.serial||this.silk.stage||this.silk.sampler?.count))')
 sub('function send(m){',src('bank.js')+src('phrases.js')+'\nfunction send(m){')
-sub('</main>',src('desk.html')+src('panel.html')+'</main>')
+sub('</main>',src('desk.html')+src('panel.html')+src('library.html')+'</main>')
 sub('<style>/* src/studio.css */','<style>'+src('studio.css'))
-sub('</style><main>',src('desk.css')+src('panel.css')+'</style><main>')
+sub('</style><main>',src('desk.css')+src('panel.css')+src('library.css')+'</style><main>')
 sub('</script></html>',src('sequence.js')+src('panel.js').replace('// Production desk',src('desk.js')).replace('// Preset handlers',src('presets.js'))+'\n</script></html>')
+# The local sample library. Instruments are imported by the user and stored in IndexedDB.
+sub('</script></html>',src('sfz.js')+src('library.js')+'\n</script></html>')
+sub('<small>Sample shelf · Empty · 0 MB</small>','<small id="shelfSize">Sample shelf · Empty · 0 MB</small>')
 # The Gauntlet QA bridge stays inert unless the page URL contains ?qa=1.
 sub('</script></html>',src('qa.js')+'\n</script></html>')
 # One implementation for the real-time AudioWorklet and the WAV renderer.
 sub('<script id="engine" type="text/plain">','''<script id="engine">
 function createLoom(sampleRate,AudioWorkletProcessor,registerProcessor){
 ''')
-sub("registerProcessor('loom',Loom)","""Object.assign(Loom,{Rework,Pocket,syllables,StepTimeline});
+sub("registerProcessor('loom',Loom)","""Object.assign(Loom,{Rework,Pocket,syllables,StepTimeline,Sampler,SampleInstrument,SampleZone});
 registerProcessor('loom',Loom);
 return Loom
 }
@@ -64,7 +67,7 @@ sub('cards[installed].focus({preventScroll:true})','cards[installed].focus({prev
 sub('const parts=[','const silkTitles=[];\nconst parts=[')
 sub('title.textContent=part;row.append(title);','title.textContent=part;silkTitles.push(title);row.append(title);')
 sub('structuredClone({lead:lead.map','structuredClone({silk:silkState(),lead:lead.map')
-sub('<button id="museum">','<button id="pdOpen" aria-haspopup="dialog">Produce</button><button id="silkOpen" title="Open the Silk sound bank">✦ Synths</button><button id="museum">')
+sub('<button id="museum">','<button id="pdOpen" aria-haspopup="dialog">Produce</button><button id="silkOpen" title="Open the Silk sound bank">✦ Synths</button><button id="libOpen" aria-haspopup="dialog">Samples</button><button id="museum">')
 sub('function send(m){',"""const silkControls=Object.fromEntries(silkBank.map(p=>[p.id,p.settings.slice()]));
 const silkRoutes=Array(6).fill(null);
 const silkLayers=Object.fromEntries(silkBank.map(v=>[v.id,false]));

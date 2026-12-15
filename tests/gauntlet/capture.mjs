@@ -96,6 +96,7 @@ for(const kind of ['desktop','phone']){
  await shoot(`01_import.${kind}.png`,kind,'import',{name:'expressive.mid',base64:b64(fx['expressive.mid'])});
  await shoot(`02_review.${kind}.png`,kind,'review',{});
  await shoot(`04_synths.${kind}.png`,kind,'synths',{bank:bankFile('Moon Pool')});
+ await shoot(`05_sampler.${kind}.png`,kind,'sampler',{pitch:62,velocity:110});
  await shoot(`06_cartridges.${kind}.png`,kind,'cartridges');
 }
 
@@ -253,7 +254,7 @@ function readWav24(buf){
  }finally{await s.context.close()}
 }
 // 7c. Builder checks that report JSON, when they exist.
-for(const [key,args] of [['load',['tests/load.mjs','--json']],['interchange',['tests/interchange.mjs','--json']],['sampler',['tests/sampler.mjs','--json']],['rights',['tests/rights.mjs','--json']]]){
+for(const [key,args] of [['load',['tests/load.mjs','--json']],['interchange',['tests/interchange.mjs','--json']],['sampler',['tests/sampler.mjs','--json','--write']],['rights',['tests/rights.mjs','--json']]]){
  if(!fs.existsSync(path.join(root,args[0]))){T[key+'Check']={exists:false};continue}
  const r=sh('node',args,{cwd:root,allowFail:true});
  let json=null;try{json=JSON.parse(r.stdout.trim().split('\n').filter(l=>l.startsWith('{')).at(-1))}catch{}
@@ -292,7 +293,7 @@ for(const [key,args] of [['load',['tests/load.mjs','--json']],['interchange',['t
   })))
  }finally{await s.context.close()}
 }
-if(!T.implemented.sampler)T.scenarios['05_sampler']={implemented:false,note:'No sampler or library view in this build; nothing to capture.'};
+if(!T.implemented.sampler)T.scenarios['05_sampler.missing']={implemented:false,note:'No sampler or library view in this build; nothing to capture.'};
 T.errors={console:Object.values(T.scenarios).reduce((n,s)=>n+(s.consoleErrors?.length||0),0)+(T.audio.errors?.length||0),
  page:Object.values(T.scenarios).reduce((n,s)=>n+(s.pageErrors?.length||0),0)};
 T.finished=new Date().toISOString();
