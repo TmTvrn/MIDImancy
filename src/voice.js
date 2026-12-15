@@ -27,7 +27,7 @@ class SilkVoice{
   this.blend=this.hi=this.vectorX=this.vectorY=this.tonePole=this.friction=0;
   this.dc=this.dw=this.fx=this.echo=this.pan=this.pressure=this.x=this.y=0;
   this.tone=silkTones.halo;this.shape=silkShapes.halo;this.opal=this.organ=false;
-  this.time=this.lfo=this.slow=this.airLift=this.pitchF=this.beat=0;
+  this.time=this.lfo=this.slow=this.airLift=this.pitchF=this.beat=this.ring=0;
   this.tabA=this.tabB=this.tabC=this.tabD=silkTables[0][0];
   // Phases and shapes for the patches that read many per sample.
   this.ph=new Float64Array(9);this.osc=new Float64Array(9)
@@ -97,14 +97,18 @@ class SilkVoice{
     case 'lumen':
      this.b1.tune(1150+2850*this.brightness,2.4);
      this.a=this.b=this.c=0;
+     // Each bar mode is a decaying phasor: the cosine part starts at the
+     // mode's level in modes, the sine part, which sounds, in chimePhase.
      for(let j=0;j<6;j++){
       const inc=this.fund*chimeRatio[j];
       this.partials[j]=inc;
       // Softer mallets contact the bar longer and suppress short wavelengths.
       const hardness=.32+.48*this.velocity+.36*this.brightness;
       this.modes[j]=clip((.456-inc)*20)*chimeGain[j]*(j?Math.min(1.24,hardness**(j*.53)):1);
-      this.decays[j]=Math.exp(-1/(sampleRate*chimeLife[j]))
+      const decay=this.decays[j]=Math.exp(-1/(sampleRate*chimeLife[j]));
+      this.rotCos[j]=decay*Math.cos(TAU*inc);this.rotSin[j]=decay*Math.sin(TAU*inc)
      }
+     this.ring=this.modes[0];
      break;
     case 'mistral':
      this.a=0;this.b2.tune(2830,2.3);break;
@@ -513,15 +517,15 @@ const silkTones={
   v.y=v.lift*(.28*v.motion*(j-k)+.12*mod*(sine(2*h)-sine(2*c)))
  },
  lumen(v){
-  const phases=v.chimePhase,modes=v.modes,partials=v.partials,decays=v.decays,mod=v.control;
+  const s=v.chimePhase,c=v.modes,rc=v.rotCos,rs=v.rotSin,mod=v.control;
   let body=0,metal=0;
   for(let j=0;j<6;j++){
-   const z=modes[j]*sine(phases[j]);
-   phases[j]=wrap(phases[j]+partials[j]);
-   modes[j]*=decays[j];
+   const x=c[j],z=s[j];
+   c[j]=x*rc[j]-z*rs[j];s[j]=x*rs[j]+z*rc[j];
    if(j===0)body=z;else metal+=z
   }
-  const beat=modes[0]*sine(v.b);
+  // The paired bar beats against the fundamental's decaying level.
+  const beat=(v.ring*=v.decays[0])*sine(v.b);
   v.x=.78*body+.3*beat+mod*metal+v.friction*v.b1.sample(airNoise(v));
   v.y=.28*v.motion*(body-beat)+.12*mod*metal
  },
