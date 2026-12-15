@@ -300,7 +300,7 @@ const sampleLibrary=(()=>{
 <global> ampeg_attack=0.004 ampeg_release=0.5 loop_mode=loop_continuous
 <group> volume=-3
 ${regions.filter((r,i)=>i%2===0).join('\n')}
-// Filters are outside the documented subset, so the import report lists them.
+// The hard layer plays through the per-zone low-pass.
 <group> cutoff=3000 fil_type=lpf_2p
 ${regions.filter((r,i)=>i%2).join('\n')}
 `;

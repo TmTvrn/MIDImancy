@@ -32,7 +32,7 @@
 #libList span{font-size:11px;font-weight:500;color:#aab7c4}
 #libEmpty,#libTotals,#libSpace{margin:8px 2px;font-size:12px;color:#aab7c4}
 #libSpace:empty{display:none}
-#library .lib-detail{display:grid;gap:12px;padding:16px 20px;min-width:0;align-content:start}
+#library .lib-detail{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:16px 20px;min-width:0;align-content:start}
 #library .lib-head h2{margin:3px 0 0;font:normal 32px/1.05 Georgia,serif;letter-spacing:-1px;color:#f4fbff;overflow-wrap:anywhere}
 #library #libFormat{color:var(--cool)}
 #library .lib-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
@@ -78,7 +78,8 @@
 #libStatus{margin:0;padding:10px 18px;min-height:2.6em;border-top:1px solid var(--edge-line);color:#c9faff;font-size:12px}
 @media(max-width:760px){
  #library{width:calc(100vw - 12px);max-height:96dvh}
- #library .lib-body{grid-template-columns:1fr}
+ #library .lib-body{grid-template-columns:minmax(0,1fr)}
+ #library .lib-body>*{min-width:0}
  #library .lib-shelf{border-right:0;border-bottom:1px solid var(--edge-line)}
  #libList{max-height:180px;overflow:auto}
  #library .lib-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -98,3 +99,8 @@
  #library #libKeys button{font-size:9px}
  #libStatus,#libAlert{padding:8px 10px}
 }
+
+/* Narrow screens: source and license each take a full row so long values are not cut mid-word. */
+@media(max-width:900px){#library .lib-rights{grid-template-columns:minmax(0,1fr)}}
+/* The smallest phones: thirteen 24 px keys do not fit, so the key row scrolls instead of shrinking the targets. */
+@media(max-width:360px){#libKeys{overflow-x:auto;overscroll-behavior-x:contain}}

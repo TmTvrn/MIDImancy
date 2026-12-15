@@ -116,6 +116,7 @@ node tests/editor-keys.mjs
 node tests/sampler.mjs
 node tests/sf2.mjs
 node tests/library.mjs
+node tests/fuzz.mjs
 node tests/panel.mjs
 node tests/flight.mjs
 node tests/controls.mjs
