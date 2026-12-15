@@ -360,6 +360,24 @@ try{
   assert.equal(studio.revision(),start);assert(!('lineage' in studio.session()));
   say('Revision lineage records accepted replies and suggestions, survives sessions and follows undo.')
  }
+
+ // 10. Text events that only start like a review marker. A marker is at most 64 bytes, so longer text is counted, never decoded whole.
+ {
+  const vlq=x=>{const a=[x&127];while(x>>=7)a.unshift(x&127|128);return a};
+  // One note after the text. Buffers, because a 200 kB text is too long to spread into an array.
+  const marked=words=>{
+   const body=Buffer.concat([Buffer.from([0,0xff,1,...vlq(words.length)]),Buffer.from(words),Buffer.from([0,0x90,64,80,0x83,0x24,0x80,64,0,0,0xff,0x2f,0])]),size=Buffer.alloc(4);
+   size.writeUInt32BE(body.length);return new Uint8Array(Buffer.concat([Buffer.from('MThd'),Buffer.from([0,0,0,6,0,0,0,1,1,224]),Buffer.from('MTrk'),size,body]))
+  };
+  for(const words of ['source @1.'+'5'.repeat(55),'flag: check @2.'+'0'.repeat(48)+'zz','source @1.5'+'0'.repeat(200000)]){
+   const song=ctx.parseMidi(marked(words));
+   assert.deepEqual(plain(song.lanes[0].events),[[0,420,64,80]],words.length+' bytes');
+   assert.deepEqual(plain(song.dropped),{text:1})
+  }
+  // Exactly 64 bytes is still a marker.
+  assert.deepEqual(plain(ctx.parseMidi(marked('flag: check @'+'1'.repeat(6)+'.'+'5'.repeat(44))).lanes[0].events[0][4]),{reason:'check',sourceSeconds:+('1'.repeat(6)+'.'+'5'.repeat(44))});
+  say('Long text events that start like a review flag are counted as text.')
+ }
 }catch(e){failure=e}
 if(json)console.log(JSON.stringify({fixtures:report,edges,passed:!failure,...failure&&{error:String(failure.message)}}));
 if(failure){if(!json)throw failure;process.exitCode=1}
