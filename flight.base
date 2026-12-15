@@ -651,9 +651,13 @@ function draftMidi(builtin){
   if(program!==undefined)events.push([0,1,192+ch,program]);
   for(const [kind,cc] of [['sustain',64],['modulation',1],['expression',11]])for(const [t,v] of c[kind]||[])events.push([t,3,176+ch,cc,v]);
   for(const [t,v] of c.bend||[])events.push([t,3,224+ch,v+8192&127,v+8192>>7]);
-  for(const [t,d,n,v] of own)events.push([t,4,144+ch,n,v],[t+d,2,128+ch,n,0]);
-  // Review flags go back out as the text markers trace.py writes, just before their notes.
-  if(!k)for(const i of lead){const f=flags?.[i];if(f&&f.sourceSeconds!==null)events.push([draft[i][0],3,...meta(1,(f.reason?'flag: '+f.reason:'source')+' @'+f.sourceSeconds.toFixed(4))])}
+  // Review flags go back out as the text markers trace.py writes, each just before its own
+  // note-on, so the flags of a chord stay on their own notes. The sort keeps this order.
+  draft.forEach(([t,d,n,v,part],i)=>{
+   if(part!==k)return;const f=!k&&flags?.[i];
+   if(f&&f.sourceSeconds!==null)events.push([t,4,...meta(1,(f.reason?'flag: '+f.reason:'source')+' @'+f.sourceSeconds.toFixed(4))]);
+   events.push([t,4,144+ch,n,v],[t+d,2,128+ch,n,0])
+  });
   tracks.push(events)
  }
  const one=clip.file?.format===0,all=one?[[...conductor,...tracks.flatMap(e=>e.slice(1))]]:[conductor,...tracks];
@@ -1007,7 +1011,8 @@ function parseMidi(bytes){
   // Skip chunks of unknown type, as the standard requires.
   if(kind!==0x4d54726b){pos+=size;continue}
   end=pos+size;
-  let time=0,running=0,title='',finished=false,mark=null,cue;
+  // Review markers wait in order. Each note-on takes the oldest one left at its own tick.
+  let time=0,running=0,title='',finished=false,marks=[],next=0,cue;
   const channels=new Map(),active=new Map();
   const lane=ch=>{if(!channels.has(ch))channels.set(ch,{events:[],program:null,controls:{}});return channels.get(ch)};
   while(pos<end){
@@ -1020,7 +1025,7 @@ function parseMidi(bytes){
     if(type===3){if(!title)title=new TextDecoder().decode(data.subarray(0,80)).trim()}
     // A review marker is short. Longer text is only counted, so it is never decoded whole.
     else if(type===1&&(cue=len<=64&&String.fromCharCode(...data).match(/^(?:flag: ([\w .,:;()+#'-]{1,40})|source) @(\d{1,6}(?:\.\d+)?)$/)))
-     mark={time,reason:cue[1]??null,sourceSeconds:+cue[2]};
+     marks.push({time,reason:cue[1]??null,sourceSeconds:+cue[2]});
     else if(type===81){
      if(len!==3)throw Error('Invalid tempo event.');
      tempos.push([time,data[0]*65536+data[1]*256+data[2]])
@@ -1038,7 +1043,9 @@ function parseMidi(bytes){
    if(type===9&&v){
     if(++total>100000)throw Error('Choose a shorter file (100,000 notes maximum).');
     if(active.has(id))throw Error('Overlapping copies of the same pitch on one channel. Separate the voices first.');
-    active.set(id,[time,key,v,mark?.time===time?{reason:mark.reason,sourceSeconds:mark.sourceSeconds}:undefined]);mark=null
+    while(marks[next]?.time<time)next++;
+    const mark=marks[next]?.time===time?marks[next++]:null;
+    active.set(id,[time,key,v,mark?{reason:mark.reason,sourceSeconds:mark.sourceSeconds}:undefined])
    }else if(type===8||type===9){
     if(!active.has(id))continue;
     const [start,pitch,velocity,review]=active.get(id);active.delete(id);

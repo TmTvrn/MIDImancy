@@ -378,6 +378,28 @@ try{
   assert.deepEqual(plain(ctx.parseMidi(marked('flag: check @'+'1'.repeat(6)+'.'+'5'.repeat(44))).lanes[0].events[0][4]),{reason:'check',sourceSeconds:+('1'.repeat(6)+'.'+'5'.repeat(44))});
   say('Long text events that start like a review flag are counted as text.')
  }
+
+ // 11. Flags on a lead chord. trace.py writes every marker at a tick before its note-ons; each note takes its own.
+ {
+  const {writeSmf}=await import('./gauntlet/smf.mjs');
+  const text=(tick,words)=>({tick,order:-1,data:[0xff,1,words.length,...Buffer.from(words)]});
+  const tone=(tick,len,pitch)=>[{tick,order:1,data:[0x90,pitch,80]},{tick:tick+len,order:0,data:[0x80,pitch,0]}];
+  const chord=writeSmf({format:1,tracks:[[{tick:0,order:-2,data:[0xff,0x51,3,0x07,0xa1,0x20]}],
+   [text(0,'flag: low @1.0000'),text(0,'flag: octave @1.0000'),...tone(0,480,60),...tone(0,480,64),text(960,'source @2.0000'),...tone(960,480,67)]]});
+  const read=()=>plain(studio.read().lead.map(n=>[n.pitch,n.flag,n.sourceSeconds])).sort((a,b)=>a[0]-b[0]);
+  const want=[[60,'low',1],[64,'octave',1],[67,null,2]];
+  assert((await load('chord.mid',chord)).imported);
+  assert.deepEqual(read(),want);
+  // Export writes each marker just before its own note-on, so the flags come back on the same notes.
+  assert((await load('chord-again.mid',exported())).imported);
+  assert.deepEqual(read(),want);
+  // A chord note without a marker does not take its neighbour's.
+  const saved=plain(studio.session()),low=Object.keys(saved.flags).find(id=>saved.flags[id].reason==='low');
+  delete saved.flags[low];studio.restoreSession(saved);
+  assert((await load('chord-partial.mid',exported())).imported);
+  assert.deepEqual(read(),[[60,null,null],[64,'octave',1],[67,null,2]]);
+  say('Each note of a flagged lead chord keeps its own flag through export and import.')
+ }
 }catch(e){failure=e}
 if(json)console.log(JSON.stringify({fixtures:report,edges,passed:!failure,...failure&&{error:String(failure.message)}}));
 if(failure){if(!json)throw failure;process.exitCode=1}
