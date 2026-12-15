@@ -219,7 +219,7 @@ class Loom extends AudioWorkletProcessor {
    let [a,x]=c[i-1],[b,y]=c[i];if(this.auto)this.val[k]=x+(y-x)*(this.beat-a)/(b-a);
   }
   for(let j=0;j<L.length;j++){
-   for(let k=0;k<6;k++)p[k]+=((this.held[k]??this.val[k])-p[k])*.0016;
+   for(let k=0;k<6;k++){const h=this.held[k];p[k]+=((h==null?this.val[k]:+h)-p[k])*.0016}
    while(this.idx<this.notes.length&&this.notes[this.idx][0]<=this.beat*480)this.start(this.notes[this.idx++]);
    for(let i=0;i<this.mix.length;i++)this.mix[i]+=(this.target[i]-this.mix[i])*.005;let l=0,r=0,kit=0;
    for(let v of this.voices){

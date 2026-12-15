@@ -26,7 +26,7 @@ check 'Rights manifest covers every tracked file' node tests/rights.mjs
 check 'Build reproduces MIDImancy.html' bash -c 'python3 build.py && git diff --exit-code --stat -- MIDImancy.html'
 for t in test.mjs cartridge-test.mjs handoff-test.mjs session-test.mjs museum-test.mjs tests/interchange.mjs tests/editor-keys.mjs tests/sampler.mjs tests/sf2.mjs tests/library.mjs \
  tests/panel.mjs tests/flight.mjs tests/pocket.mjs tests/rework.mjs tests/production-space.mjs \
- tests/produce.mjs tests/contrast.mjs tests/controls.mjs tests/tree.mjs 'tests/tuning.mjs --full' 'tests/dsp.mjs --quick'; do
+ tests/produce.mjs tests/contrast.mjs tests/controls.mjs tests/tree.mjs 'tests/tuning.mjs --full' 'tests/dsp.mjs --quick' tests/load.mjs; do
  check "node $t" node $t
 done
 if [ ${#failed[@]} -gt 0 ]; then echo "Gate failed: ${failed[*]}"; exit 1; fi
