@@ -19,6 +19,10 @@ The editor imports a fixed-tempo 4/4 excerpt and preserves its original and draf
 
 Share one modulation and effects path. Prioritize rhythmic repeats, a formant filter and a chorus. A talking bass can combine a swept wavetable, formant movement and saturation. Defer vocal pitch tracking, hardware emulation, a marketplace and an account system.
 
+## Real-time safety
+
+Nothing on the audio thread waits for the interface or an agent. The Silk voices, the sampler, Rework, Splice and Mirage allocate no memory while rendering. Once per block they flush feedback state below 1e-15 to zero and reset after a non-finite value, counting each reset. Interface controls send at most one update per animation frame and always deliver the final value.
+
 ## Style cards
 Store musical choices as editable data. A style card can change chord voicings, bass motion, articulation, rhythm, accent masks and density independently. An approval lock takes precedence. Preview a diff and allow individual edits to be accepted.
 

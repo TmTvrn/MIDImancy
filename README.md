@@ -37,6 +37,12 @@ Choose **Produce** for the [production workspace and first reference study](PROD
 
 **Title theme** opens Flight with chapter controls, wildlife and an optional Silk backing. The player has its own transport and leaves the MIDI draft intact. The [original score](Scores/Thirteenth-Room.mjs) preserves the longer composition.
 
+## Samples
+
+**Samples** opens a local library for instruments you import yourself. Choose an .sfz file with its WAV files, an .sf2 SoundFont, or loose WAV files named by their root note. Files stay in this browser and nothing is uploaded. Each instrument shows its zones, installed size, download size, measured memory, source and license, and plays only after a source and license are filled in. Audition it from the on-screen keys and see which zone each note used. **Uninstall** deletes its files and frees its memory. The import report lists every SFZ opcode or SF2 generator the sampler does not apply. Files are limited to 64 MB each and 256 MB per instrument, and free browser storage is checked before each import. MIDImancy itself ships no samples. The sampler is not yet routed to the arrangement's parts.
+
+The sampler plays key and velocity ranges, root and tuning, gain, pan, offsets, loops, an amplitude envelope, round robins and a two-pole low-pass filter.
+
 ## Bring in a song
 
 1. Choose **Files** and select a .mid or .midi file. Pick a lead track and the first bar of an eight-bar excerpt. The editor expands its pitch range to fit the melody.

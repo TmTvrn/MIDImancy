@@ -64,6 +64,10 @@ Run `node tests/tree.mjs Listening-Tree-V2.wav` from the repository root to rend
 - Use the on-screen keys or letter keys. Touch sets the keyboard velocity. Hold sustains notes. Escape releases held keys. The keyboard is one Tab stop: arrow keys, Home and End move between keys, and Enter or Space plays the focused key. On phones the two octaves stack into an upper and a lower row.
 - **Use on** assigns one part. **Load ensemble** assigns six parts from the page’s ensemble and leaves drums alone. **Restore** returns to the prior routing. Save bank keeps the sound settings and assignments. It does not save edits to the score.
 
+## Real-time behavior
+
+The Silk engine warms itself up when it starts, so the first notes play without dropouts. Voices render without allocating memory, and filters and reverbs stay out of subnormal numbers during silence. When all 32 voices are busy, a stolen voice fades out over 6 ms instead of cutting off. `node tests/load.mjs` measures each bank's block times, forces voice steals and checks the guards.
+
 ## Settings files
 
 Load a JSON file from Banks. Resonance is the standard second ensemble. Moon Pool pairs Nacre with Lumen over felt piano and an unlayered reed lead. Canopy puts Cedar and Orbit in the foreground. Below the Archive pairs soft strings with a low Caldera and Atlas layer. Silk Standard, First Snow, Golden Hour and Night Ferry use the original format. Old files supply the first four controls, with neutral defaults for the new controls and factory settings for the new page. Undo restores the preceding bank in one step.
