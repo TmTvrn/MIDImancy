@@ -333,3 +333,64 @@ h1#projectTitle{margin:0;font:inherit}
 #studio{reading-flow:grid-rows}
 /* Panel finish previews live, so its modal backdrop stays clear. */
 #finish{inset:91px auto auto 12px}#finish::backdrop{background:transparent}
+/* Files and AI handoff wear the workstation's dark glass: an ice/lilac/mint hairline on top,
+   inset readouts for text, and a cartridge slot for the file picker. */
+#filePanel,#panel{
+ --lcd:linear-gradient(#0d141c,#111a24);
+ border:1px solid #5d7183;border-radius:16px;padding:22px 20px 18px;color:#e6eef6;
+ background:linear-gradient(90deg,var(--ice),var(--lilac) 55%,var(--mint)) top/100% 2px no-repeat,
+  linear-gradient(#ffffff12,transparent 64px),linear-gradient(#2b343fee,#171d26f2);
+ backdrop-filter:blur(14px) saturate(1.3);
+ box-shadow:inset 0 1px #ffffff3d,inset 0 0 0 1px #ffffff0a,0 24px 60px #000b,0 0 0 1px #05080c;
+ scrollbar-width:thin;scrollbar-color:#8399a8 #131822}
+#filePanel::backdrop,#panel::backdrop{background:radial-gradient(#0a1220b0,#04070ce0)}
+#filePanel h2,#panel h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#f1f7fd;text-shadow:0 0 12px #88e3ff55}
+#filePanel h2{margin:6px 0 16px}
+#panel h2{margin:6px 0}
+#panel #assist>.row{justify-content:flex-start;gap:12px;flex-wrap:wrap}
+#panel #assist>.row small{color:#a9bccb}
+#filePanel p,#panel p{color:#c6d2dd}
+#filePanel>small{display:block;color:#b9a8dc;letter-spacing:.06em}
+#filePanel section{border-color:#3f4d5b;border-radius:12px;background:linear-gradient(#ffffff0a,#0000001f);box-shadow:inset 0 1px #ffffff1c,inset 0 -1px #0006}
+#filePanel label{color:#a9bccb;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+#filePanel #backing label{text-transform:none;letter-spacing:0;font-size:13px;color:#d5dfe8}
+#filePanel input,#filePanel select,#panel #task{min-height:36px;border:1px solid #47596a;border-radius:8px;background:var(--lcd);color:#e5f3ff;box-shadow:inset 0 2px 5px #000a,0 1px #ffffff1c;font-size:13px;text-transform:none;letter-spacing:0}
+#panel #task{max-width:100%;padding:8px 10px;margin-top:4px}
+/* The file picker reads as a slot: dashed seat, with the browser's button as the key cap. */
+#filePanel input[type=file]{width:100%;padding:7px;border:1px dashed #6f8698;color:#a9dff5;font:12px ui-monospace,SFMono-Regular,Menlo,monospace;cursor:pointer;text-overflow:ellipsis}
+#filePanel input[type=file]:hover{border-color:var(--ice);background:linear-gradient(#101a24,#14222e)}
+#filePanel input[type=file]::file-selector-button{
+ min-height:30px;margin:0 12px 0 0;padding:6px 14px;border:1px solid #0b0e14;border-radius:6px;cursor:pointer;
+ font:600 12px -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#eaf9ff;
+ background:linear-gradient(#34809a,#1f5870 48%,#174a60 51%,#1f566b);box-shadow:inset 0 1px #ffffff4a,inset 0 -1px #0007,0 1px 3px #0009}
+#filePanel input[type=file]::file-selector-button:hover{filter:brightness(1.2)}
+#filePanel :is(input,select):focus-visible,#panel :is(textarea,select,summary,button,a):focus-visible,#filePanel button:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px #88e3ff59}
+/* Status lines sit on a small lit rail so an import result or an error is not lost in the copy. */
+#filePanel #fileStatus:not(:empty),#panel :is(#io,#receipt,#msg):not(:empty){margin:10px 0;padding:6px 10px;border-left:2px solid var(--ice);border-radius:0 6px 6px 0;background:#88e3ff12;color:#b4ecff;overflow-wrap:anywhere}
+#filePanel #fileStatus:empty{min-height:0;margin:0}
+/* What an import keeps and drops: a mint-railed note beside the track choices. */
+#unsupported{grid-column:1/-1;margin:0}
+#unsupported:not(:empty){padding:9px 12px;border:1px solid #2f5d50;border-left:3px solid var(--mint);border-radius:4px 8px 8px 4px;background:linear-gradient(90deg,#82efbe1c,#82efbe08);color:#d3f7e6;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+#panel textarea{display:block;min-height:96px;border:1px solid #47596a;border-radius:8px;background:var(--lcd);color:#dff3ff;caret-color:var(--ice);font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical;scrollbar-width:thin;scrollbar-color:#6f8698 #0d141c}
+#panel textarea::selection{background:#88e3ff55}
+#panel #reply{border-color:#6a5a8f}
+#panel #score{border-color:#3e6f5f}
+#panel details{border-top:1px solid #ffffff1f;padding:4px 0}
+#panel details[open]{padding-bottom:12px}
+#panel summary{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 8px;margin-inline:-8px;border-radius:8px;list-style:none;font-weight:600;color:#dbe6f0;overflow-wrap:anywhere}
+#panel summary::-webkit-details-marker{display:none}
+#panel summary::before{content:"";flex:none;width:7px;height:7px;border:solid var(--lilac);border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 3px 0 2px}
+#panel details[open]>summary{color:#f3faff}
+#panel details[open]>summary::before{transform:rotate(45deg);border-color:var(--ice)}
+#panel summary:hover{background:#ffffff0f}
+#panel #assist>details{margin-top:12px}
+/* The preview is a readout: one note per line, before → after, under a small legend. */
+#panel #differences{margin:10px 0;padding:10px 12px;border:1px solid #2f5d50;border-left:3px solid var(--mint);border-radius:4px 8px 8px 4px;background:var(--lcd);box-shadow:inset 0 2px 6px #000a;color:#d9fbea!important;font:13px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;scrollbar-width:thin;scrollbar-color:#6f8698 #0d141c}
+#panel #differences:empty{display:none}
+#panel #differences::before{content:"Proposed · note   before → after";display:block;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #ffffff1f;color:#b9a8dc;font:600 11px/1.3 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;white-space:normal}
+#panel #accept:not(:disabled){background:linear-gradient(#2f9478,#1c6652 48%,#175746 51%,#1e6452);color:#eafff5}
+#panel #copy,#panel #inspect{background:linear-gradient(#34809a,#1f5870 48%,#174a60 51%,#1f566b)}
+#panel article{border-color:#3f4d5b}
+@media(prefers-reduced-motion:no-preference){#panel summary::before{transition:transform .12s ease-out}#filePanel input[type=file],#panel textarea{transition:border-color .12s}}
+@media(forced-colors:active){#filePanel :is(input,select,button):focus-visible,#panel :is(textarea,select,summary,button,a):focus-visible{outline:2px solid Highlight}#panel summary::before{border-color:CanvasText}}
+@media(max-width:480px){#filePanel,#panel{padding:18px 14px 14px}#filePanel input[type=file]::file-selector-button{margin-right:8px;padding-inline:10px}}
