@@ -1,8 +1,8 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MIDImancy • Technomancy Tavern</title>
 <style>/* src/studio.css */</style><main>
 <header>
-<div class="brand" role="button" tabindex="0" id="brand" aria-label="Panel finish" title="Customize panel finish"><svg viewBox="0 0 72 72" width="58" height="58" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M25 9v24a11 11 0 0022 0V9M36 44v17"/><circle cx="36" cy="64" r="2"/><path stroke-width="2" d="M2 36h7q3-1 5-11t5 7l2 12q2 9 5 5l7-21 4-23 3 25q3 12 5 14t5-9q4-24 7-7t7 8h6"/></svg><div><strong>MIDImancy</strong><small>Technomancy Tavern</small></div></div>
-<div class="project"><div id="projectTitle">Duath Maethor <span>V4</span></div><small id="clipInfo">Chorus &nbsp; / &nbsp; E minor &nbsp; / &nbsp; 4⁄4</small></div>
+<div class="brand" role="button" tabindex="0" id="brand" aria-label="MIDImancy Technomancy Tavern panel finish" aria-haspopup="dialog" aria-expanded="false" aria-controls="finish" title="Customize panel finish"><svg viewBox="0 0 72 72" width="58" height="58" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M25 9v24a11 11 0 0022 0V9M36 44v17"/><circle cx="36" cy="64" r="2"/><path stroke-width="2" d="M2 36h7q3-1 5-11t5 7l2 12q2 9 5 5l7-21 4-23 3 25q3 12 5 14t5-9q4-24 7-7t7 8h6"/></svg><div><strong>MIDImancy</strong> <small>Technomancy Tavern</small></div></div>
+<div class="project"><h1 id="projectTitle">Duath Maethor <span>V4</span></h1><small id="clipInfo">Chorus &nbsp; / &nbsp; E minor &nbsp; / &nbsp; 4⁄4</small></div>
 <div class="row transport"><button id="reset" aria-label="Rewind" title="Return to bar 17">⏮</button><button id="play">▶ Play</button></div>
 <div class="lcd"><div id="bar"></div><div><b id="tempo">105</b> <small>BPM</small></div></div>
 <div class="levels">L<span class="meter"><i></i></span><br>R<span class="meter"><i></i></span></div>
@@ -85,7 +85,7 @@
 <div class="row note"><div id="noteInfo" aria-live="polite"></div><div class="row"><button id="left" aria-label="Earlier">←</button><button id="right" aria-label="Later">→</button><button id="up" aria-label="Higher">↑</button><button id="down" aria-label="Lower">↓</button><select id="step" aria-label="Time grid"><option value="30">1/64</option><option value="60">1/32</option><option value="120">1/16</option></select></div><button id="approve">Approve</button><button id="revert">Revert</button><button id="undo">Undo</button></div>
 <div class="row foot"><span id="hint"></span><span id="count"></span></div>
 </section></div>
-<dialog id="finish" aria-label="Panel finish">
+<dialog id="finish" aria-label="Panel finish" closedby="any">
 <form method="dialog"><button>Done</button></form><h2>Panel finish</h2>
 <select id="material" aria-label="Finish preset"><option>Smoked graphite</option><option>Clear ice</option><option>Frosted slate</option><option>Amethyst gel</option></select>
 <label>Board visibility<input id="opacity" type="range" value="25"></label>
@@ -111,7 +111,7 @@
 </section>
 <small>Save first to keep your edits. Loading clears undo history.</small>
 </dialog>
-<dialog id="panel"><form method="dialog"><button>Done</button></form><section id="assist"><div class="row"><h2>AI handoff</h2><small>Sample shelf · Empty · 0 MB</small></div>
+<dialog id="panel" aria-labelledby="aiTitle"><form method="dialog"><button>Done</button></form><section id="assist"><div class="row"><h2 id="aiTitle">AI handoff</h2><small>Sample shelf · Empty · 0 MB</small></div>
 <p>Choose a task, then paste the instructions into your AI chat. For transcription, attach your own audio in that chat. No audio or project data is sent automatically.</p>
 <select aria-label="AI task" id="task"><option>Transcribe audio</option><option>Suggest a lead variation</option><option>Perform the synth controls</option></select>
 <textarea id="instructions" aria-label="AI instructions"></textarea><button id="copy">Copy prompt</button><p role="status" id="io"></p>
@@ -400,7 +400,7 @@ function targets(b){return (frozen??curveValues(b)).map((v,k)=>held[k]??v)}
 function hold(k,v,gesture){if(!Number.isInteger(k)||k<0||k>5||!(v===null||Number.isFinite(v)&&v>=0&&v<=100))throw Error('Invalid control');if(held[k]===v)return;controlCheckpoint(gesture);held[k]=v;send({held});if(!playing)paint(beat,targets(beat),0,0)}
 const scale='<svg class="scale" viewBox="0 0 100 100" aria-hidden="true">'+Array.from({length:41},(_,i)=>'<path transform="rotate('+(i*6.75-135)+' 50 50)" d="M50 7V'+(i%5?4:1)+'" stroke="'+(i%5?'#85919e':'#e1ebf3')+'" stroke-width="'+(i%5?1:1.6)+'"/>').join('')+'</svg>';
 const knobs=names.map((n,k)=>{
- let box=document.createElement('label');box.innerHTML='<small>'+n+'</small><div class="dial">'+scale+'</div><output></output><input type="range" aria-label="'+n+'" min="0" max="100"><button type="button">Score</button>';
+ let box=document.createElement('label');box.innerHTML='<small id="knob'+k+'">'+n+'</small><div class="dial">'+scale+'</div><input type="range" aria-label="'+n+'" min="0" max="100"><output aria-hidden="true"></output><button type="button" id="knobMode'+k+'" aria-labelledby="knobMode'+k+' knob'+k+'">Score</button>';
  $('rack').append(box);let s=box.querySelector('input'),b=box.querySelector('button');let gesture;s.oninput=()=>hold(k,+s.value,gesture??={});s.onchange=s.onblur=()=>gesture=null;b.onclick=()=>hold(k,held[k]===null?Math.round(p[k]):null);
  return [box,s,b,box.querySelector('output')]
 })
@@ -414,7 +414,7 @@ function paint(t,values,l,r){
  if(clip.tempos)$('tempo').textContent=+tempoAt(t).toFixed(2);
  $('bar').textContent=String(clip.bar+Math.floor(t/4)).padStart(3,'0')+'.'+(1+Math.floor(t%4))+'.'+String(Math.floor(t%1*480)).padStart(3,'0');
  document.querySelectorAll('.meter i').forEach((e,i)=>e.style.width=Math.max(0,100+40*Math.log10(.00001+(i?r:l)))+'%');
- knobs.forEach(([box,s,b,o],k)=>{let v=Math.round(p[k]);box.style.setProperty('--v',p[k]*2.7+'deg');o.value=v+'%';if(held[k]===null||!playing)s.value=v;box.classList.toggle('held',held[k]!==null);b.textContent=held[k]!==null?'Release':auto?'Score':'Hold'});
+ knobs.forEach(([box,s,b,o],k)=>{let v=Math.round(p[k]);box.style.setProperty('--v',p[k]*2.7+'deg');o.value=v+'%';if(held[k]===null||!playing)s.value=v;s.ariaValueText=s.value+'%';box.classList.toggle('held',held[k]!==null);b.textContent=held[k]!==null?'Release':auto?'Score':'Hold'});
  arrangement();
  let [g,w,h]=draw('scope');if(!w||!h)return;const waveform=currentCart().id;g.scale(1,h/100);g.strokeStyle='#393349';g.beginPath();g.moveTo(0,50);g.lineTo(w,50);g.stroke();
  for(let z=4;z>=0;z--){let m=p[0]/100;g.beginPath();for(let i=0;i<=w;i+=2){let a=i*4*Math.PI/w+.08*z,x=.76*Math.sin(a)+.15*Math.sin(2*a)+.09*Math.sin(5*a),y=0;for(let j=1;j<=16;j+=2)y+=1.02*Math.sin(j*a)/j*(1-j/17);if(waveform==='bell')g.lineTo(i,50+z*2-29*Math.sin(a+(.75+2.1*m)*Math.sin(a*2.01)));
@@ -778,9 +778,9 @@ function arrangement(){
  g.globalAlpha=1;g.fillStyle='white';g.fillRect(w*beat/32,0,1.6,h)
 }
 parts.forEach((part,k)=>{
- const row=document.createElement('div');row.style.setProperty('--c',colors[k]);let title=document.createElement('b');title.textContent=part;row.append(title);
+ const row=document.createElement('div');row.style.setProperty('--c',colors[k]);let title=document.createElement('b');title.id='part'+k;title.textContent=part;row.append(title);
  for(let [label,set] of [['Mute',muted],['Solo',solo]]){
-  let btn=document.createElement('button');btn.textContent=label[0];btn.title=label+' '+part;btn.setAttribute('aria-pressed',false);
+  let btn=document.createElement('button');btn.textContent=label[0];btn.title=label+' '+part;btn.id=label.toLowerCase()+k;btn.setAttribute('aria-label',label);btn.setAttribute('aria-labelledby',btn.id+' part'+k);btn.setAttribute('aria-pressed',false);
   monitorButtons.push([btn,set,k]);btn.onclick=()=>{if(set.has(k))set.delete(k);else set.add(k);btn.setAttribute('aria-pressed',set.has(k));send({mix:parts.map((_,i)=>+audible(i))});arrangement();if(trial!==null)previewControls()};row.append(btn)
  }
  partLabels.push(title);$('tracks').append(row)
@@ -910,7 +910,7 @@ function displayCart(){
 }
 function chooseCart(index){
  const restart=!!preview;stopPreview();trial=index;
- cards.forEach((btn,i)=>{btn.setAttribute('aria-pressed',i===index);btn.setAttribute('data-current',i===installed)});
+ cards.forEach((btn,i)=>{btn.setAttribute('aria-pressed',i===index);btn.setAttribute('data-current',i===installed);btn.tabIndex=i===index?0:-1});
  displayCart();previewControls();
  if(restart)audition()
 }
@@ -1383,7 +1383,8 @@ function finishes(){
  $('newBoard').onclick=()=>circuit(++seed);
  $('factory').onclick=()=>{$('material').selectedIndex=0;preset();circuit(seed=17)};
  const brand=$('brand'),panel=$('finish');
- brand.onclick=()=>panel.open?panel.close():panel.show();
+ brand.onclick=()=>{if(panel.open)return panel.close();panel.showModal();brand.setAttribute('aria-expanded','true')};
+ panel.addEventListener('close',()=>brand.setAttribute('aria-expanded','false'));
  brand.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();brand.click()}};
  panel.onkeydown=e=>{if(e.key==='Escape')panel.close()};
  circuit(seed);

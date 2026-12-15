@@ -103,7 +103,7 @@ if(typeof location!=='undefined'&&/[?&]qa=1\b/.test(location.search))(()=>{
    // centred on it touches no other target. Visually hidden inputs behind
    // a larger control are not pointer targets and are skipped.
    const small=[],clipped=[],unnamed=[],targets=[];
-   for(const el of scope.querySelectorAll('button,input:not([type=hidden]),select,textarea,a[href],summary,[role=button],[role=slider],#grid .event')){
+   for(const el of scope.querySelectorAll('button,input:not([type=hidden]),select,textarea,a[href],summary,[role=button],[role=slider],#grid button.event')){
     if(!visible(el))continue;
     const r=el.getBoundingClientRect(),s=getComputedStyle(el);
     const label=el.getAttribute('aria-label')||el.labels?.[0]?.textContent?.trim()||el.textContent?.trim()||el.title||el.getAttribute('aria-labelledby');

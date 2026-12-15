@@ -10,7 +10,7 @@ header{padding-right:15px;overflow:hidden;flex:none;background:linear-gradient(1
 .brand{width:var(--bay);padding-left:12px;height:100%;border-right:1px solid #66717b;color:#e6eff6;background:linear-gradient(117deg,#ffffff30 12%,#ffffff06 12% 61%,transparent 61%),linear-gradient(90deg,#24313bb0,#171f28a8),url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22262%22%20height%3D%22100%22%20fill%3D%22none%22%20stroke%3D%22%23849f94%22%20opacity%3D%22.46%22%3E%3Cpath%20d%3D%22M0%209h32l24%2024h80l27%20-27h76%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%229%22%20r%3D%222%22/%3E%3Cpath%20d%3D%22M0%2015h36l24%2024h86l27%20-27h76%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2215%22%20r%3D%222%22/%3E%3Cpath%20d%3D%22M0%2021h40l24%2024h92l27%20-27h76%22/%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2221%22%20r%3D%222%22/%3E%3Cpath%20d%3D%22M0%2027h44l24%2024h98l27%20-27h76%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2227%22%20r%3D%222%22/%3E%3Cpath%20d%3D%22M0%2033h48l24%2024h104l27%20-27h76%22/%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2233%22%20r%3D%222%22/%3E%3Cpath%20d%3D%22M0%2039h52l24%2024h110l27%20-27h76%22/%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2239%22%20r%3D%222%22/%3E%3Cpath%20d%3D%22M0%2045h56l24%2024h116l27%20-27h76%22/%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2245%22%20r%3D%222%22/%3E%3Crect%20x%3D%22130%22%20y%3D%2225%22%20width%3D%2236%22%20height%3D%2236%22%20rx%3D%223%22%20fill%3D%22%230e151d%22/%3E%3Cpath%20d%3D%22M0%2076h88l16-16h28M100%2099l25-25h90l19-19h28%22/%3E%3Ccircle%20cx%3D%22216%22%20cy%3D%2274%22%20r%3D%223%22/%3E%3C/svg%3E'),#213c3e;text-shadow:0 2px 3px #000}
 .brand svg{filter:drop-shadow(0 2px 2px #070e14)}
 .brand strong,.label strong{display:block;font:italic 900 clamp(28px,2.25vw,40px) Arial;letter-spacing:-1.3px;line-height:1.04}
-small,#bars,#beats,.foot,#status,.project span{font:600 10px -apple-system,BlinkMacSystemFont,Arial,sans-serif;text-transform:uppercase;letter-spacing:1.2px;color:#b6c5d5}
+small,#bars,#beats,.foot,#status,.project span{font:600 11px -apple-system,BlinkMacSystemFont,Arial,sans-serif;text-transform:uppercase;letter-spacing:1px;color:#b6c5d5}
 .brand small,.project small{display:block;margin-top:4px}
 .project{font-weight:650;font-size:16px}.project span{color:var(--ice)}
 button,select{font:600 12px -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#ecf2f9;border:1px solid #0b0e14;background:linear-gradient(#485360,#323b46 48%,#27303b 51%,#323a44);padding:7px 12px;border-radius:7px;box-shadow:var(--edge);cursor:pointer;white-space:nowrap}
@@ -42,12 +42,12 @@ button:hover,select:hover{filter:brightness(1.24)}button:active{transform:transl
 .dial:before,.dial:after{content:"";position:absolute;border-radius:50%;inset:3px;background:conic-gradient(#5b6470,#c1cad2,#596170,#27303b,#848f9b,#343b47,#5b6470);border:3px solid #191d24;box-shadow:inset 0 0 0 1px #fff5,0 3px 4px #000}
 .dial:after{inset:6px;transform:rotate(calc(var(--v) - 135deg));background:linear-gradient(white,white) center top/3px 28% no-repeat;border:none;box-shadow:none}
 #rack input{position:absolute;opacity:0;width:1px}#rack label:focus-within .dial{outline:1px solid white;outline-offset:2px}
-#rack button{font-size:10px;padding:2px 7px;color:#becbd9}#rack .held button{color:#ffce7e}
+#rack button{font-size:11px;padding:2px 8px;color:#becbd9}#rack .held button{color:#ffce7e}
 #status,.foot{font:12px/1.35 -apple-system,Arial;letter-spacing:0;text-transform:none}
 #screen{display:grid;grid-template-columns:155px 1fr;padding:7px}
 #tracks{display:grid;grid-template-rows:22px repeat(7,1fr);padding-right:8px}
-#tracks small{padding:4px}#tracks div{border-bottom:1px solid #ffffff10;gap:3px;font-size:12px}#tracks b{flex:1;font-weight:500;border-left:3px solid var(--c);padding-left:7px}
-#tracks button{padding:1px;width:20px;height:18px;border-radius:4px;font-size:10px}
+#tracks small{padding:4px}#tracks div{border-bottom:1px solid #ffffff10;gap:4px;font-size:12px}#tracks b{flex:1;font-weight:500;border-left:3px solid var(--c);padding-left:7px}
+#tracks button{flex:none;padding:0;width:24px;height:24px;border-radius:5px;font-size:11px}
 .map{position:relative;border-radius:6px;overflow:hidden}
 #roll{position:absolute;width:100%;height:calc(100% - 22px);bottom:0;left:0;cursor:pointer}
 #bars,#beats{display:grid;grid-template-columns:repeat(8,1fr);font:11px Menlo,monospace;letter-spacing:0;height:22px}
@@ -59,24 +59,24 @@ button:hover,select:hover{filter:brightness(1.24)}button:active{transform:transl
 .ruler,.keys,.velocity{gap:0;align-items:stretch}.ruler small,.velocity small,#keyboard{width:55px;text-align:center;align-content:center}
 #beats,#grid,#vel{flex:1}#beats span:nth-child(4n+1){color:var(--ice)}
 .keys{flex:1;min-height:210px}#keyboard{display:grid;grid-template-rows:repeat(25,1fr);background:#d5dae0;border-radius:6px 0 0 6px;overflow:hidden}
-#keyboard i{font:600 10px Arial;color:#273341;border-bottom:1px solid #697281;text-align:right;padding-right:5px;align-content:center;background:linear-gradient(90deg,#949fa9,#ecf0f6);min-height:0}
+#keyboard i{font:600 11px Arial;color:#273341;border-bottom:1px solid #697281;text-align:right;padding-right:5px;align-content:center;background:linear-gradient(90deg,#949fa9,#ecf0f6);min-height:0}
 #keyboard .black{background:linear-gradient(#47515d,#12161d);width:64%;box-shadow:1px 2px 3px #0007;z-index:1}
 #grid,#vel{position:relative;overflow:hidden;background:linear-gradient(90deg,#70849977 1px,transparent 1px) 0 0/50% 100%,linear-gradient(90deg,#50687b66 1px,transparent 1px) 0 0/12.5% 100%,linear-gradient(90deg,#4d62732b 1px,transparent 1px) 0 0/3.125% 100%,#151e29}
 #grid>i.lane{display:block;height:var(--rowHeight,4%);border-bottom:1px solid #839abb1a}#grid i.black{background:#02061248}
-#grid .event{position:absolute;height:var(--rowHeight,4%);min-width:4px;border-radius:5px;padding:0;color:#8ce3ff;background:linear-gradient(#dcfaffaa,transparent 45%,#0003 55%,transparent),#277ba6;border:1px solid currentColor;box-shadow:0 0 6px #62d9ff44,inset 0 0 4px #fff6;touch-action:none;cursor:grab}
+#grid .event{position:absolute;height:var(--rowHeight,4%);min-width:4px;border-radius:5px;padding:0;color:#8ce3ff;--fill:#277ba6;background:linear-gradient(#dcfaffaa,transparent 45%,#0003 55%,transparent),var(--fill);border:1px solid currentColor;box-shadow:0 0 6px #62d9ff44,inset 0 0 4px #fff6;touch-action:none;cursor:grab}
 #grid .ghost{border:1px dashed #c7c0da;background:#9991aa36;pointer-events:none;box-shadow:none}
-#grid .moved{background-color:#895ecd;color:#dfbdff}
-#grid .locked{background-color:#238c73;color:#a0ffcb}
-#grid .chosen{outline:2px solid white;outline-offset:2px;z-index:1}
+#grid .moved{--fill:#895ecd;color:#dfbdff}
+#grid .locked{--fill:#238c73;color:#a0ffcb}
+#grid .chosen{z-index:1}
 #cursor{position:absolute;background:white;width:1px;top:0;bottom:0;z-index:2;pointer-events:none}
 #vel{height:clamp(36px,6vh,73px)}#vel i{position:absolute;bottom:0;width:4px;border-radius:3px;background:linear-gradient(white,currentColor 10%,transparent 145%)}
 .note{margin-top:6px}.foot{min-height:18px}#count{white-space:nowrap}
 dialog{max-width:min(640px,95vw);color:inherit;padding:20px;line-height:1.5}dialog::backdrop{background:#060a12aa}form{float:right}#assist{background:none;box-shadow:none;border:none}#assist .row{justify-content:flex-start}textarea{width:100%;height:150px;margin:8px 0;color:white;padding:10px;border-radius:6px}details{border-top:1px solid #495461;padding:12px 0}summary{cursor:pointer}a,#io{color:var(--ice)}
 .noBay #module,.focus #screen,.focus #module{display:none}.noBay #studio,.focus #studio{grid-template-columns:1fr}.focus #studio{grid-template-rows:1fr}
-@media(max-width:1180px){.levels,.strip h2{display:none}#review button,#review select{padding:6px 8px}#noteInfo{font-size:11px}.note,.strip,.foot{flex-wrap:wrap}}
-@media(max-width:990px){main{height:auto}header{height:auto;padding:7px;flex-wrap:wrap}.brand{height:59px}#studio{grid-template-columns:1fr;grid-template-rows:195px minmax(505px,auto) auto}#module{grid-row:3}#review{min-height:505px}.focus #review{min-height:80vh}.cart{max-width:400px;width:96%;margin:8px auto}#screen{grid-template-columns:121px 1fr}#tracks div{font-size:10px}#beats span,#bars span{padding:5px 1px;font-size:9px}.label svg{width:32%}.row{flex-wrap:wrap}}
+@media(max-width:1180px){.levels{display:none}.strip h2{position:absolute;clip-path:inset(50%);pointer-events:none;white-space:nowrap}#review button,#review select{padding:6px 8px}#noteInfo{font-size:11px}.note,.strip,.foot{flex-wrap:wrap}}
+@media(max-width:990px){main{height:auto}header{height:auto;padding:7px;flex-wrap:wrap}.brand{height:59px}#studio{grid-template-columns:1fr;grid-template-rows:226px minmax(505px,auto) auto}#module{grid-row:3}#review{min-height:505px}.focus #review{min-height:80vh}.cart{max-width:400px;width:96%;margin:8px auto}#screen{grid-template-columns:121px 1fr}#tracks div{font-size:11px}#beats span,#bars span{padding:5px 1px;font-size:11px}.label svg{width:32%}.row{flex-wrap:wrap}}
 @media(min-width:991px){
-#studio{grid-template-rows:clamp(185px,24vh,290px) minmax(0,1fr)}
+#studio{grid-template-rows:clamp(226px,25vh,290px) minmax(0,1fr)}
 #review,#module{min-height:0}
 #status{height:34px;overflow:auto}
 }
@@ -99,7 +99,7 @@ dialog{max-width:min(640px,95vw);color:inherit;padding:20px;line-height:1.5}dial
 @media(min-width:991px) and (max-width:1090px){.project{font-size:13px}.project small{font-size:9px}.lcd{font-size:13px;gap:6px;padding:0 7px}.transport button{padding:4px 7px}header button{padding:6px 8px}#play{width:75px}}
 #tracks b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tracks div{min-width:0}#tracks{grid-template-columns:minmax(0,1fr)}
-@media(max-width:990px){#screen{grid-template-columns:130px minmax(0,1fr)}#tracks b{padding-left:3px}.brand{width:100%}.label svg:not(.orbit){right:6%}}
+@media(max-width:990px){#screen{grid-template-columns:148px minmax(0,1fr)}#tracks b{padding-left:3px}.brand{width:100%}.label svg:not(.orbit){right:6%}}
 #bay{z-index:5}#bay:not([hidden]){animation:slide .18s ease-out}
 @keyframes slide{from{transform:translateY(9px);opacity:.2}}
 @media(prefers-reduced-motion:reduce){#bay:not([hidden]){animation:none}}
@@ -123,14 +123,14 @@ header{height:78px;padding:0 22px 0 0}
 .brand small{color:#d1dfe9;letter-spacing:1.65px}
 .brand:before,.brand:after{content:"";position:absolute;left:8px;top:8px;width:8px;height:8px;border:1px solid #111922;border-radius:50%;background:linear-gradient(135deg,#bac8d2,#505b65 42%,#15171e 44% 55%,#788592 59%,#2d3843);box-shadow:0 1px 1px #dfedff77,0 -1px 2px #091017}
 .brand:after{top:auto;bottom:8px}
-.brand:hover,.brand:focus-visible{background:#bceaff0c;outline:1px solid #9cd4fa88;outline-offset:-6px;border-radius:14px}
+.brand:hover,.brand:focus-visible,.brand[aria-expanded=true]{background:#bceaff0c;outline:1px solid #9cd4fa88;outline-offset:-6px;border-radius:14px}
 .project,.lcd,.levels,.map{border-radius:9px;background:linear-gradient(122deg,#ffffff08 35%,transparent 35.2%),linear-gradient(#111b25ef,#0d141ce8);box-shadow:inset 0 2px 4px #000b,0 0 0 1px #748492aa,0 0 0 3px #161c23cc,0 2px 2px 3px #b2c7d362}
 .project,.lcd,.levels{height:49px;align-content:center;padding:0 17px}
 .project{border:1px solid #0a0f16;min-width:188px}
 .levels{padding-top:0}
 .transport,header>.row:last-child{border-radius:10px;padding:4px;background:#09121cc4;box-shadow:inset 0 2px 4px #0009,0 1px 1px #e2f3ff50}
 header>.row:last-child button{height:37px}
-#play{border-color:#78cde7;background:linear-gradient(#abf2ff80,transparent 45%,#00263a59 48%,transparent 90%),radial-gradient(ellipse at 50% 110%,#50bede,#18536e 78%);box-shadow:inset 0 1px 3px #c5ffffaa,inset 0 -2px 4px #8cefff88,0 0 8px #70cbff45}
+#play{color:#fff;text-shadow:0 1px 2px #032336;border-color:#78cde7;background:linear-gradient(#abf2ff70,transparent 45%,#00263a66 48%,transparent 90%),radial-gradient(ellipse at 50% 110%,#43abcb,#15495f 78%);box-shadow:inset 0 1px 3px #c5ffffaa,inset 0 -2px 4px #8cefff88,0 0 8px #70cbff45}
 #screen{padding:10px}
 #tracks{text-shadow:0 1px 2px #000}
 #tracks small{color:#d2dfed}
@@ -138,11 +138,11 @@ header>.row:last-child button{height:37px}
 #finish label{display:flex;align-items:center;justify-content:space-between;margin:12px 0}#finish input{accent-color:#80dbf3;width:53%}
 #finish h2{margin-bottom:15px}#finish select{width:100%}
 @media(min-width:991px) and (max-width:1280px){.lcd,.levels,.project{padding:0 9px}.project{min-width:0}.brand{gap:3px;padding-left:16px}header{padding-right:10px}.brand small{letter-spacing:1px}.brand strong{font-size:28px}}
-@media(max-width:990px){header{height:auto;padding:6px 10px;gap:9px}.project{min-width:0;font-size:13px;padding:0 8px}.project small{font-size:9px}.brand{height:62px}.lcd{height:40px;flex:1;justify-content:center}.transport button{padding:4px 7px}#play{width:76px}}
+@media(max-width:990px){header{height:auto;padding:6px 10px;gap:9px}.project{min-width:0;font-size:13px;padding:0 8px}.project small{font-size:11px;letter-spacing:.4px}.brand{height:62px}.lcd{height:40px;flex:1;justify-content:center}.transport button{padding:4px 7px}#play{width:76px}}
 #tracks{background:linear-gradient(90deg,#141e28ab,#17202b85);border-radius:6px;padding-left:4px}
 #screen:before{opacity:calc(var(--board-alpha)*.42)}
 .map{background-color:#101720}
-@media(max-width:990px){#tracks b{font-size:9px}}
+@media(max-width:990px){#tracks b{font-size:11px}}
 #finish{z-index:20}
 /* Machined panels and smoked polycarbonate */
 :root{--brushed:repeating-linear-gradient(0deg,#ffffff02 0 1px,#00000004 1px 2px,transparent 2px 5px),var(--grain,none);--steel:linear-gradient(115deg,#ffffff08,transparent 33%,#00000018 78%,#ffffff07),linear-gradient(#394049,#2a3037 100px,#20252c);--rim:inset 0 1px 1px #f4faff59,inset 1px 0 #bac9d421,inset -1px -2px 2px #0d1116,0 1px 1px #89909b52,0 2px 4px #0008}
@@ -161,8 +161,17 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
 #keyboard .black:after{content:"";position:absolute;inset:0 4px 2px 0;border-radius:0 2px 2px 0;background:linear-gradient(166deg,#ffffff18,transparent 70%),linear-gradient(#555d65,#343942 29%,#161a20);box-shadow:inset 0 1px #ffffff35,1px 1px #0008,2px 0 #535860}
 #keyboard i:has(+.black){border-bottom-color:transparent}
 #beats span{background:repeating-linear-gradient(90deg,#98acbd66 0 1px,transparent 1px 25%) left bottom/100% 4px no-repeat}
-#grid .event:not(.context,.ghost){background-image:linear-gradient(#f8ffff66,transparent 44%,#0416212b 66%,#fff3);box-shadow:0 0 6px color-mix(in srgb,currentColor 32%,transparent),inset 0 0 4px #fff8,inset 0 0 0 1px #ffffff30}
-#grid .event:not(.context,.ghost):after{content:"";position:absolute;inset:2px 3px;border-radius:3px;border-top:1px solid #ffffff45}
+/* A lead note keeps its drawn size and timing geometry. Its button adds transparent
+   reach around the drawn capsule, so each note is a 24 px tall target. */
+#grid button.event{--reach:6px;--reach-x:3px;box-sizing:content-box;padding:var(--reach) var(--reach-x);margin:calc(-1*var(--reach)) 0 0 calc(-1*var(--reach-x));border:0;border-radius:0;background:none;box-shadow:none;outline:none}
+#grid button.event:before,#grid button.event:after{content:"";position:absolute;inset:var(--reach) var(--reach-x);border-radius:5px;pointer-events:none}
+#grid button.event:before{border:1px solid currentColor;background:linear-gradient(#f8ffff66,transparent 44%,#0416212b 66%,#fff3),var(--fill);box-shadow:0 0 6px color-mix(in srgb,currentColor 32%,transparent),inset 0 0 4px #fff8,inset 0 0 0 1px #ffffff30}
+#grid button.event:after{inset:calc(var(--reach) + 2px) calc(var(--reach-x) + 3px);border-radius:3px;border-top:1px solid #ffffff45}
+/* Selected is a solid white frame. Keyboard focus adds a separate ice halo outside it. */
+#grid button.chosen:before{outline:2px solid white;outline-offset:2px}
+#grid button.event:focus-visible:before{box-shadow:inset 0 0 4px #fff8,inset 0 0 0 1px #ffffff30,0 0 0 4px #0b1118,0 0 0 7px var(--ice),0 0 14px 6px #88e3ff70}
+@media(max-width:990px){#grid button.event{--reach-x:9px}}
+@media(forced-colors:active){#grid button.event:focus-visible:before{outline:3px solid Highlight;outline-offset:4px}}
 #grid .context{background:#75c6cf14;border-color:#9ad9e255}
 #vel i{box-shadow:0 0 6px color-mix(in srgb,currentColor 38%,transparent)}
 /* A single sliding audition switch, still operable as two buttons */
@@ -191,6 +200,7 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
 #serial{background:#131129a1;padding:3px 6px;border-radius:0 4px 4px 0;margin-left:-8px}
 #name{text-transform:uppercase;font-size:clamp(18px,1.5vw,25px);letter-spacing:-.9px;color:#f5f2ff}
 #kana{display:block;margin-top:3px;font-size:9px}
+#kind{font-size:11px;letter-spacing:.5px}
 .label .wyrm{height:100%;width:48%;right:-1%;filter:none}
 .label .jewel{width:28%;height:68%;right:10%;top:17%;filter:drop-shadow(0 0 5px #bba1ff)}
 @media(max-width:990px){#module .label .wyrm{width:48%;right:-1%}#module .label .jewel{width:28%;right:10%}}
@@ -261,8 +271,8 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
 #bay button:after{position:absolute;content:"";bottom:0;left:20%;right:20%;height:4px;background:repeating-linear-gradient(90deg,#b48d50,#f7d48f 2px,#24212b 2px 4px)}
 #bay button b,#bay button small,#bay button span{z-index:1}
 #bay button b{font:italic 800 clamp(12px,1vw,16px) Arial;letter-spacing:-.35px}
-#bay button small,#bay button span{font:600 9px Menlo,monospace;letter-spacing:.35px;color:var(--tint)}
-#bay button span{position:absolute;top:8px;left:7px;font-size:8px}
+#bay button small,#bay button span{font:600 11px Menlo,monospace;letter-spacing:0;color:color-mix(in srgb,var(--tint) 72%,#fff)}
+#bay button span{position:absolute;top:8px;left:7px;font-size:9px;letter-spacing:.35px}
 #bay button svg{position:absolute;right:1px;top:10%;width:41%;height:80%;color:var(--tint);filter:drop-shadow(0 0 4px currentColor);opacity:.9}
 #module #shelfActions:not([hidden]){display:flex;gap:4px}
 #module #shelfActions button{padding:7px 4px;flex:1}
@@ -289,8 +299,8 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
 @media(max-height:885px),(max-width:1150px){
  #bay button span{display:none}
  #module #bay button{gap:2px;padding-left:5px}
- #bay button b{font-size:11px}
- #bay button small{font-size:8px}
+ #bay button b{font-size:12px}
+ #bay button small{font-size:11px}
  #socket #bay:not([hidden]){gap:4px}
 }
 #module .label #emblem{position:absolute}
@@ -303,17 +313,27 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
 #filePanel h2{margin:4px 0 15px}
 #filePanel section{padding:15px;margin:14px 0}
 #filePanel input,#filePanel select{max-width:100%;padding:8px;background:#141d27;border:1px solid #536779;color:#e5f3ff;border-radius:6px}
-#filePanel label{display:grid;gap:4px;min-width:0}
+#filePanel label{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;min-width:0}
 #filePanel p{color:#c3cfda}
 #filePanel #fileStatus{color:#8ae4ff;overflow-wrap:anywhere;min-height:1.5em}
 #importOptions:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:12px;margin:12px 0}
 #backing{grid-column:1/-1;display:grid;gap:5px}
 #backing label{display:grid;grid-template-columns:105px minmax(0,1fr);align-items:center}
 #backing select{width:100%;padding:5px}
+@media(max-width:480px){#importOptions:not([hidden]){grid-template-columns:minmax(0,1fr)}#backing{gap:9px}#backing label{grid-template-columns:minmax(0,1fr)}#filePanel section{padding:12px}}
 #loadClip{background:linear-gradient(#276981,#164256)}
 #projectTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:173px}
+h1#projectTitle{margin:0;font:inherit}
 #files{padding-inline:10px}
 @media(min-width:991px) and (max-width:1210px){header>.row:last-child button{padding-inline:6px;font-size:11px}.project{min-width:0;max-width:158px}.project small{letter-spacing:0}}
+/* Accessibility pass. Phone touch targets, heading outline, focus order and dialogs. */
+@media(max-width:990px){#rack button{min-height:24px;padding:3px 12px}}
+#panel article a{display:inline-flex;align-items:center;min-height:24px}
+/* The phone layout draws the bay last. Focus follows the drawn order where reading-flow is
+   supported. Desktop rows give the same order as the markup. */
+#studio{reading-flow:grid-rows}
+/* Panel finish previews live, so its modal backdrop stays clear. */
+#finish{inset:91px auto auto 12px}#finish::backdrop{background:transparent}
 #pdOpen{color:#98f4df;border-color:#5c9a96}
 @media(min-width:991px) and (max-width:1660px){header .levels{display:none}header>.row:last-child button{padding:5px;font-size:11px}}
 @media(min-width:991px) and (max-width:1270px){header .project{display:none}}
@@ -358,7 +378,7 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
 #silkOpen{color:#ffe1a5;border-color:#a48a5c}
 #socket #bay:not([hidden]){overflow-y:auto;grid-template-rows:repeat(4,minmax(85px,48%));scrollbar-width:thin;scrollbar-color:#8399a8 #131822}
 @media(min-width:991px) and (max-width:1380px){header .levels{display:none}header>.row:last-child button{padding:5px;font-size:11px}header{padding-right:8px}.brand{min-width:160px}}
-@media(min-width:991px) and (max-width:1160px){header .project{display:none}}
+@media(min-width:991px) and (max-width:1160px){header .project{position:absolute;clip-path:inset(50%);pointer-events:none}}
 #silkPanel{
  --honey:#ffa86b;--panel-edge:#40464e;--faint:#acb4b9;
  width:min(1000px,96vw);max-width:none;max-height:95dvh;padding:0;margin:auto;
@@ -407,13 +427,13 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
 }
 #silkScope{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
 #silkPanel .silk-heading{width:49%}
-#silkPanel #silkFamily{color:var(--honey);letter-spacing:1.7px;text-transform:uppercase;font-size:10px}
+#silkPanel #silkFamily{color:var(--honey);letter-spacing:1.5px;text-transform:uppercase;font-size:11px}
 #silkPanel h2#silkName{margin:5px 0 6px;color:#fff6e6;letter-spacing:-1.8px;font:normal 45px/1 Georgia,serif;text-transform:none}
 #silkPanel #silkInfo{color:#c2c9ce;font:13px/1.45 system-ui,sans-serif;margin:0}
 #silkMeter{position:absolute;right:14px;bottom:11px;color:var(--honey)}
 #silkPanel .silk-faders{display:grid;grid-template-columns:repeat(4,1fr);gap:21px;padding:1px 3px}
-#silkPanel label,#silkPanel output{font:600 12px system-ui,sans-serif;color:#e2e5e8}
-#silkPanel output{font-family:ui-monospace,monospace;color:var(--honey);float:right}
+#silkPanel label,#silkPanel .silk-value{font:600 12px system-ui,sans-serif;color:#e2e5e8}
+#silkPanel .silk-value{font-family:ui-monospace,monospace;color:var(--honey);float:right}
 #silkPanel input[type=range]{width:100%;accent-color:var(--honey);height:17px;display:block;margin:6px 0 0;cursor:pointer}
 #silkPanel #silkPlay,#silkPanel #silkUse{background:var(--honey);border-color:var(--honey);color:#18191d;min-width:83px}
 #silkPanel :is(#silkDry,#silkHold,#silkLayer)[aria-pressed=true]{color:var(--honey);border-color:var(--honey);background:#18191d}
@@ -429,7 +449,7 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
 #silkPanel #silkOctave{min-width:50px;text-align:center}
 #silkPanel #silkKeys{position:relative;display:flex;height:101px;padding:0;touch-action:none;user-select:none;border-radius:6px;background:#080c10;box-shadow:0 0 0 4px #080b0f;overflow:hidden}
 #silkPanel #silkKeys button{padding:0 0 8px;width:6.6667%;height:100%;border:1px solid #181818;border-radius:0 0 5px 5px;background:linear-gradient(#b2b2ae,#fbf8ef 25%,#e7e5de);color:#696964;box-shadow:inset 0 -5px #b1afa9;align-items:end;touch-action:none;font:600 11px monospace}
-#silkPanel #silkKeys button.black{position:absolute;top:0;z-index:1;height:62%;width:4.2%;background:linear-gradient(#14171c,#292d32);box-shadow:inset 0 -6px #090b0d,0 3px 5px #0008;color:#adb2b6}
+#silkPanel #silkKeys button.black{position:absolute;top:0;left:calc(var(--x)*100%/15 - 2.1%);z-index:1;height:62%;width:4.2%;background:linear-gradient(#14171c,#292d32);box-shadow:inset 0 -6px #090b0d,0 3px 5px #0008;color:#adb2b6}
 #silkPanel #silkKeys button.held{background:var(--honey);color:#16171c;box-shadow:inset 0 -2px #0006}
 #silkPanel .silk-route{padding-top:11px;border-top:1px solid var(--panel-edge)}
 #silkPanel #silkRouteInfo{font-size:12px;color:#d7dbdf;margin-top:3px;max-width:325px}
@@ -446,7 +466,7 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
  #silkPanel .silk-room{padding:12px;gap:12px}
  #silkPanel #silkBank button{grid-template-columns:1fr;gap:3px 0;min-height:40px;padding:4px}
  #silkBank button b{font-size:13px}
- #silkBank button span{font-size:10px;overflow:hidden;text-overflow:ellipsis}
+ #silkBank button span{font-size:11px;overflow:hidden;text-overflow:ellipsis}
  #silkPanel .silk-screen{min-height:140px;padding:13px}
  #silkPanel .silk-heading{width:75%}
  #silkPanel #silkInfo{font-size:12px}
@@ -457,9 +477,9 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
  #silkPanel .silk-actions{gap:4px;flex-wrap:wrap}
  #silkPanel .silk-tools input{width:66px}
  #silkPanel #silkKeys{height:91px}
- #silkPanel #silkKeys button{font-size:9px}
+ #silkPanel #silkKeys button{font-size:10px}
  #silkPanel .silk-position{gap:6px}
- #silkPanel #silkTime{font-size:10px}
+ #silkPanel #silkTime{font-size:11px}
 }
 @media(max-width:1000px){
  #silkPanel .silk-sign small{display:none}
@@ -481,6 +501,15 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
  #silkPanel .silk-pages{border:0;border-bottom:1px solid var(--panel-edge)}
  #silkPanel #silkPage{margin:10px 10px 0}
  #silkPanel #silkBank{padding:8px}
+}
+/* Phones: the two octaves stack as upper and lower manuals so every key is a 40 px wide
+   target. Columns line up, and a cheek block closes the lower manual's eighth column. */
+@media(max-width:610px){
+ #silkPanel #silkKeys{--key:78px;--gap:6px;flex-wrap:wrap-reverse;row-gap:var(--gap);height:auto;min-height:0}
+ #silkPanel #silkKeys button{width:12.5%;height:var(--key);font-size:11px}
+ #silkPanel #silkKeys button:nth-child(12){margin-right:12.5%}
+ #silkPanel #silkKeys button.black{width:7.6%;height:calc(var(--key)*.62);left:calc(var(--xr)*12.5% - 3.8%);top:calc((1 - var(--row))*(var(--key) + var(--gap)))}
+ #silkPanel #silkKeys:after{content:"";position:absolute;right:0;bottom:0;width:12.5%;height:var(--key);border-radius:0 0 5px 0;background:repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 3px),linear-gradient(90deg,#0b0e12,#2b3036 30%,#1c2025 70%,#101317);box-shadow:inset 1px 0 #ffffff1c,inset 0 -5px #07090c}
 }
 /* Sample library • local instruments with sizes, rights and audition */
 #library{
@@ -581,8 +610,8 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
 }
 </style><main>
 <header>
-<div class="brand" role="button" tabindex="0" id="brand" aria-label="Panel finish" title="Customize panel finish"><svg viewBox="0 0 72 72" width="58" height="58" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M25 9v24a11 11 0 0022 0V9M36 44v17"/><circle cx="36" cy="64" r="2"/><path stroke-width="2" d="M2 36h7q3-1 5-11t5 7l2 12q2 9 5 5l7-21 4-23 3 25q3 12 5 14t5-9q4-24 7-7t7 8h6"/></svg><div><strong>MIDImancy</strong><small>Technomancy Tavern</small></div></div>
-<div class="project"><div id="projectTitle">Duath Maethor <span>V4</span></div><small id="clipInfo">Chorus &nbsp; / &nbsp; E minor &nbsp; / &nbsp; 4⁄4</small></div>
+<div class="brand" role="button" tabindex="0" id="brand" aria-label="MIDImancy Technomancy Tavern panel finish" aria-haspopup="dialog" aria-expanded="false" aria-controls="finish" title="Customize panel finish"><svg viewBox="0 0 72 72" width="58" height="58" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M25 9v24a11 11 0 0022 0V9M36 44v17"/><circle cx="36" cy="64" r="2"/><path stroke-width="2" d="M2 36h7q3-1 5-11t5 7l2 12q2 9 5 5l7-21 4-23 3 25q3 12 5 14t5-9q4-24 7-7t7 8h6"/></svg><div><strong>MIDImancy</strong> <small>Technomancy Tavern</small></div></div>
+<div class="project"><h1 id="projectTitle">Duath Maethor <span>V4</span></h1><small id="clipInfo">Chorus &nbsp; / &nbsp; E minor &nbsp; / &nbsp; 4⁄4</small></div>
 <div class="row transport"><button id="reset" aria-label="Rewind" title="Return to bar 17">⏮</button><button id="play">▶ Play</button></div>
 <div class="lcd"><div id="bar"></div><div><b id="tempo">105</b> <small>BPM</small></div></div>
 <div class="levels">L<span class="meter"><i></i></span><br>R<span class="meter"><i></i></span></div>
@@ -665,7 +694,7 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
 <div class="row note"><div id="noteInfo" aria-live="polite"></div><div class="row"><button id="left" aria-label="Earlier">←</button><button id="right" aria-label="Later">→</button><button id="up" aria-label="Higher">↑</button><button id="down" aria-label="Lower">↓</button><select id="step" aria-label="Time grid"><option value="30">1/64</option><option value="60">1/32</option><option value="120">1/16</option></select></div><button id="approve">Approve</button><button id="revert">Revert</button><button id="undo">Undo</button></div>
 <div class="row foot"><span id="hint"></span><span id="count"></span></div>
 </section></div>
-<dialog id="finish" aria-label="Panel finish">
+<dialog id="finish" aria-label="Panel finish" closedby="any">
 <form method="dialog"><button>Done</button></form><h2>Panel finish</h2>
 <select id="material" aria-label="Finish preset"><option>Smoked graphite</option><option>Clear ice</option><option>Frosted slate</option><option>Amethyst gel</option></select>
 <label>Board visibility<input id="opacity" type="range" value="25"></label>
@@ -691,7 +720,7 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
 </section>
 <small>Save first to keep your edits. Loading clears undo history.</small>
 </dialog>
-<dialog id="panel"><form method="dialog"><button>Done</button></form><section id="assist"><div class="row"><h2>AI handoff</h2><small id="shelfSize">Sample shelf · Empty · 0 MB</small></div>
+<dialog id="panel" aria-labelledby="aiTitle"><form method="dialog"><button>Done</button></form><section id="assist"><div class="row"><h2 id="aiTitle">AI handoff</h2><small id="shelfSize">Sample shelf · Empty · 0 MB</small></div>
 <p>Choose a task, then paste the instructions into your AI chat. For transcription, attach your own audio in that chat. No audio or project data is sent automatically.</p>
 <select aria-label="AI task" id="task"><option>Transcribe audio</option><option>Suggest a lead variation</option><option>Perform the synth controls</option></select>
 <textarea id="instructions" aria-label="AI instructions"></textarea><button id="copy">Copy prompt</button><p role="status" id="io"></p>
@@ -767,14 +796,14 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
     <span id="silkMeter">READY</span>
    </div>
    <div class="silk-faders" id="silkFaders">
-    <label>Brightness <output id="sv0"></output><input id="sf0" type="range" min="0" max="100" aria-label="Brightness"></label>
-    <label>Motion <output id="sv1"></output><input id="sf1" type="range" min="0" max="100" aria-label="Motion"></label>
-    <label>Release <output id="sv2"></output><input id="sf2" type="range" min="0" max="100" aria-label="Release"></label>
-    <label>Space <output id="sv3"></output><input id="sf3" type="range" min="0" max="100" aria-label="Space"></label>
-    <label title="Shorter or longer onset for new notes">Attack <output id="sv4"></output><input id="sf4" type="range" min="0" max="100" aria-label="Attack"></label>
-    <label title="How strongly velocity shapes the level of new notes">Dynamics <output id="sv5"></output><input id="sf5" type="range" min="0" max="100" aria-label="Dynamics"></label>
-    <label title="Blend in soft saturation">Drive <output id="sv6"></output><input id="sf6" type="range" min="0" max="100" aria-label="Drive"></label>
-    <label title="Turn on the partner sound to adjust its level">Layer level <output id="sv7"></output><input id="sf7" type="range" min="0" max="100" aria-label="Layer level"></label>
+    <label>Brightness <span class="silk-value" id="sv0" aria-hidden="true"></span><input id="sf0" type="range" min="0" max="100" aria-label="Brightness"></label>
+    <label>Motion <span class="silk-value" id="sv1" aria-hidden="true"></span><input id="sf1" type="range" min="0" max="100" aria-label="Motion"></label>
+    <label>Release <span class="silk-value" id="sv2" aria-hidden="true"></span><input id="sf2" type="range" min="0" max="100" aria-label="Release"></label>
+    <label>Space <span class="silk-value" id="sv3" aria-hidden="true"></span><input id="sf3" type="range" min="0" max="100" aria-label="Space"></label>
+    <label title="Shorter or longer onset for new notes">Attack <span class="silk-value" id="sv4" aria-hidden="true"></span><input id="sf4" type="range" min="0" max="100" aria-label="Attack"></label>
+    <label title="How strongly velocity shapes the level of new notes">Dynamics <span class="silk-value" id="sv5" aria-hidden="true"></span><input id="sf5" type="range" min="0" max="100" aria-label="Dynamics"></label>
+    <label title="Blend in soft saturation">Drive <span class="silk-value" id="sv6" aria-hidden="true"></span><input id="sf6" type="range" min="0" max="100" aria-label="Drive"></label>
+    <label title="Turn on the partner sound to adjust its level">Layer level <span class="silk-value" id="sv7" aria-hidden="true"></span><input id="sf7" type="range" min="0" max="100" aria-label="Layer level"></label>
    </div>
    <div class="silk-line">
     <div class="silk-actions">
@@ -788,7 +817,7 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
    <div class="silk-line silk-position"><span id="silkNow">Ready to play</span><div class="silk-rail"><i id="silkProgress"></i></div><span id="silkTime"></span></div>
    <div class="silk-line silk-tools">
     <div class="silk-actions"><button id="silkDown" aria-label="Octave down">−</button><small id="silkOctave">C4</small><button id="silkUp" aria-label="Octave up">+</button></div>
-    <label>Touch <input id="silkVelocity" aria-label="Keyboard velocity" type="range" min="20" max="120" value="83"><output id="silkVelValue">83</output></label>
+    <label>Touch <input id="silkVelocity" aria-label="Keyboard velocity" type="range" min="20" max="120" value="83"><span class="silk-value" id="silkVelValue" aria-hidden="true">83</span></label>
     <button id="silkHold" title="Keep notes ringing after releasing the keys" aria-pressed="false">Sustain</button>
    </div>
    <div id="silkKeys" role="group" aria-label="Two octave keyboard"></div>
@@ -3999,7 +4028,7 @@ function targets(b){return (frozen??curveValues(b)).map((v,k)=>held[k]??v)}
 function hold(k,v,gesture){if(!Number.isInteger(k)||k<0||k>5||!(v===null||Number.isFinite(v)&&v>=0&&v<=100))throw Error('Invalid control');if(held[k]===v)return;controlCheckpoint(gesture);held[k]=v;send({held});if(!playing)paint(beat,targets(beat),0,0)}
 const scale='<svg class="scale" viewBox="0 0 100 100" aria-hidden="true">'+Array.from({length:41},(_,i)=>'<path transform="rotate('+(i*6.75-135)+' 50 50)" d="M50 7V'+(i%5?4:1)+'" stroke="'+(i%5?'#85919e':'#e1ebf3')+'" stroke-width="'+(i%5?1:1.6)+'"/>').join('')+'</svg>';
 const knobs=names.map((n,k)=>{
- let box=document.createElement('label');box.innerHTML='<small>'+n+'</small><div class="dial">'+scale+'</div><output></output><input type="range" aria-label="'+n+'" min="0" max="100"><button type="button">Score</button>';
+ let box=document.createElement('label');box.innerHTML='<small id="knob'+k+'">'+n+'</small><div class="dial">'+scale+'</div><input type="range" aria-label="'+n+'" min="0" max="100"><output aria-hidden="true"></output><button type="button" id="knobMode'+k+'" aria-labelledby="knobMode'+k+' knob'+k+'">Score</button>';
  $('rack').append(box);let s=box.querySelector('input'),b=box.querySelector('button');let gesture;s.oninput=()=>hold(k,+s.value,gesture??={});s.onchange=s.onblur=()=>gesture=null;b.onclick=()=>hold(k,held[k]===null?Math.round(p[k]):null);
  return [box,s,b,box.querySelector('output')]
 })
@@ -4013,7 +4042,7 @@ function paint(t,values,l,r){
  if(clip.tempos)$('tempo').textContent=+tempoAt(t).toFixed(2);
  $('bar').textContent=String(clip.bar+Math.floor(t/4)).padStart(3,'0')+'.'+(1+Math.floor(t%4))+'.'+String(Math.floor(t%1*480)).padStart(3,'0');
  document.querySelectorAll('.meter i').forEach((e,i)=>e.style.width=Math.max(0,100+40*Math.log10(.00001+(i?r:l)))+'%');
- knobs.forEach(([box,s,b,o],k)=>{let v=Math.round(p[k]);box.style.setProperty('--v',p[k]*2.7+'deg');o.value=v+'%';if(held[k]===null||!playing)s.value=v;box.classList.toggle('held',held[k]!==null);b.textContent=held[k]!==null?'Release':auto?'Score':'Hold'});
+ knobs.forEach(([box,s,b,o],k)=>{let v=Math.round(p[k]);box.style.setProperty('--v',p[k]*2.7+'deg');o.value=v+'%';if(held[k]===null||!playing)s.value=v;s.ariaValueText=s.value+'%';box.classList.toggle('held',held[k]!==null);b.textContent=held[k]!==null?'Release':auto?'Score':'Hold'});
  arrangement();
  let [g,w,h]=draw('scope');if(!w||!h)return;const waveform=currentCart().id;g.scale(1,h/100);g.strokeStyle='#393349';g.beginPath();g.moveTo(0,50);g.lineTo(w,50);g.stroke();
  for(let z=4;z>=0;z--){let m=p[0]/100;g.beginPath();for(let i=0;i<=w;i+=2){let a=i*4*Math.PI/w+.08*z,x=.76*Math.sin(a)+.15*Math.sin(2*a)+.09*Math.sin(5*a),y=0;for(let j=1;j<=16;j+=2)y+=1.02*Math.sin(j*a)/j*(1-j/17);if(waveform==='bell')g.lineTo(i,50+z*2-29*Math.sin(a+(.75+2.1*m)*Math.sin(a*2.01)));
@@ -4385,9 +4414,9 @@ function arrangement(){
  g.globalAlpha=1;g.fillStyle='white';g.fillRect(w*beat/32,0,1.6,h)
 }
 parts.forEach((part,k)=>{
- const row=document.createElement('div');row.style.setProperty('--c',colors[k]);let title=document.createElement('b');title.textContent=part;silkTitles.push(title);row.append(title);
+ const row=document.createElement('div');row.style.setProperty('--c',colors[k]);let title=document.createElement('b');title.id='part'+k;title.textContent=part;silkTitles.push(title);row.append(title);
  for(let [label,set] of [['Mute',muted],['Solo',solo]]){
-  let btn=document.createElement('button');btn.textContent=label[0];btn.title=label+' '+part;btn.setAttribute('aria-pressed',false);
+  let btn=document.createElement('button');btn.textContent=label[0];btn.title=label+' '+part;btn.id=label.toLowerCase()+k;btn.setAttribute('aria-label',label);btn.setAttribute('aria-labelledby',btn.id+' part'+k);btn.setAttribute('aria-pressed',false);
   monitorButtons.push([btn,set,k]);btn.onclick=()=>{if(set.has(k))set.delete(k);else set.add(k);btn.setAttribute('aria-pressed',set.has(k));send({mix:parts.map((_,i)=>+audible(i))});arrangement();if(trial!==null)previewControls()};row.append(btn)
  }
  partLabels.push(title);$('tracks').append(row)
@@ -4523,7 +4552,7 @@ function displayCart(){
 }
 function chooseCart(index){
  const restart=!!preview;stopPreview();trial=index;
- cards.forEach((btn,i)=>{btn.setAttribute('aria-pressed',i===index);btn.setAttribute('data-current',i===installed)});
+ cards.forEach((btn,i)=>{btn.setAttribute('aria-pressed',i===index);btn.setAttribute('data-current',i===installed);btn.tabIndex=i===index?0:-1});
  displayCart();previewControls();
  if(restart)audition()
 }
@@ -4996,7 +5025,8 @@ function finishes(){
  $('newBoard').onclick=()=>circuit(++seed);
  $('factory').onclick=()=>{$('material').selectedIndex=0;preset();circuit(seed=17)};
  const brand=$('brand'),panel=$('finish');
- brand.onclick=()=>panel.open?panel.close():panel.show();
+ brand.onclick=()=>{if(panel.open)return panel.close();panel.showModal();brand.setAttribute('aria-expanded','true')};
+ panel.addEventListener('close',()=>brand.setAttribute('aria-expanded','false'));
  brand.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();brand.click()}};
  panel.onkeydown=e=>{if(e.key==='Escape')panel.close()};
  circuit(seed);
@@ -5381,7 +5411,7 @@ async function silkWave(options,progress,rate=48000){
   if(scene!=='mix')return silkPhrase(id,scene,silkState());
   // Six additional beats leave the last chord room to decay.
   const duration=38;
-  return {bpm:bpm(),frozen:frozen?.slice(),once:true,duration,notes:notes.map(n=>n.slice()),
+  return {bpm:bpm(),frozen:frozen?.slice(),once:true,duration,notes:performed(notes).map(n=>n.slice()),...clip.tempos&&{tempos:clip.tempos},
    silk:silkState(),tone:currentCart().id,mix:parts.map((_,i)=>+audible(i)),
    auto,held:auto?held.slice():p.slice(),
    curves:curves.map(c=>[...c.map(pt=>pt.slice()),[duration,c.at(-1)[1]]])}
@@ -5439,7 +5469,7 @@ async function silkWave(options,progress,rate=48000){
  function octave(n){
   oct=Math.min(6,Math.max(1,n));$('silkOctave').textContent='C'+oct+'–C'+(oct+2);
   $('silkDown').disabled=oct===1;$('silkUp').disabled=oct===6;
-  keys.forEach((el,i)=>{el.setAttribute('aria-label',nameOf((oct+1)*12+i));el.title=nameOf((oct+1)*12+i)});
+  keys.forEach((el,i)=>{const name=nameOf((oct+1)*12+i)+(letters[i]?' ('+letters[i].toUpperCase()+')':'');el.setAttribute('aria-label',name);el.title=name});
   mark()
  }
  function refresh(){
@@ -5466,7 +5496,19 @@ async function silkWave(options,progress,rate=48000){
   if(panel.open)scopePaint()
  }
  function broadcast(){
+  moved.clear();if(frame)cancelAnimationFrame(frame);frame=0;
   const m={silk:silkState()};send(m);sendTo(live,m);sendTo(player,m);
+  if(preview)sendTo(preview,m);
+  handoff()
+ }
+ // A fader drag fires input events faster than the display refreshes. Coalesce them into
+ // one message per animation frame that carries only the moved sounds' rows. The change
+ // event flushes at once, so every audio node receives the final value.
+ const moved=new Set();let frame=0;
+ function flush(){
+  if(frame)cancelAnimationFrame(frame);frame=0;if(!moved.size)return;
+  const settings={};for(const id of moved)settings[id]=silkControls[id].slice();moved.clear();
+  const m={silk:{settings}};send(m);sendTo(live,m);sendTo(player,m);
   if(preview)sendTo(preview,m);
   handoff()
  }
@@ -5614,6 +5656,10 @@ async function silkWave(options,progress,rate=48000){
  function allOff(){
   pressed.clear();sustained.clear();sendTo(live,{panic:true});mark()
  }
+ let roving=0;
+ function rove(j,move=true){
+  if(keys[roving])keys[roving].tabIndex=-1;roving=j;keys[j].tabIndex=0;if(move)keys[j].focus()
+ }
  function toggleHold(){
   hold=!hold;
   if(!hold){for(const n of sustained)sendTo(live,{off:n.key});sustained.clear();mark()}
@@ -5630,20 +5676,31 @@ async function silkWave(options,progress,rate=48000){
    el.innerHTML='<svg aria-hidden="true" viewBox="0 0 39 39" fill="none" stroke="currentColor">'+lines+'</svg><b>'+p.name+'</b><span>'+p.family+'</span>';
    el.style.setProperty('--tint',p.ink);el.onclick=()=>patch(id);$('silkBank').append(el);tabs.push(el)
   });
+  // --x places a black key on the 15-key keyboard, --xr within its octave row on phones.
   let w=0;
   for(let i=0;i<25;i++){
-   const el=document.createElement('button');
-   if(!white.includes(i%12)){el.className='black';el.style.left=(100*w/15-2.1)+'%'}else w++;
+   const el=document.createElement('button'),upper=i>11;
+   if(!white.includes(i%12)){el.className='black';el.style.setProperty('--x',w);el.style.setProperty('--xr',w-(upper?7:0))}else w++;
+   el.style.setProperty('--row',+upper);
    el.textContent=(letters[i]||'').toUpperCase();
+   if(letters[i])el.setAttribute('aria-keyshortcuts',letters[i].toUpperCase());
+   el.tabIndex=i===roving?0:-1;el.onfocus=()=>rove(i,false);
    el.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();el.setPointerCapture(e.pointerId);keyDown(i,'p'+e.pointerId)};
    el.onlostpointercapture=el.onpointercancel=el.onpointerup=e=>keyUp('p'+e.pointerId);
    el.onclick=e=>{if(e.detail===0){const q='a'+keySerial;keyDown(i,q);setTimeout(()=>keyUp(q),470)}};
    $('silkKeys').append(el);keys.push(el)
   }
+  // One Tab stop for the keyboard. Arrows move between keys, Enter or Space plays.
+  $('silkKeys').onkeydown=e=>{
+   const j={ArrowLeft:roving-1,ArrowRight:roving+1,Home:0,End:24}[e.key];
+   if(j===undefined||e.altKey||e.ctrlKey||e.metaKey)return;
+   e.preventDefault();rove(Math.max(0,Math.min(24,j)))
+  };
   for(let i=0;i<8;i++){
    const x=$('sf'+i);
    x.onpointerdown=remember;x.onkeydown=e=>{if(!e.repeat)remember()};
-   x.oninput=()=>{silkControls[active.id][i]=+x.value;$('sv'+i).textContent=x.value;broadcast()}
+   x.oninput=()=>{silkControls[active.id][i]=+x.value;$('sv'+i).textContent=x.value;moved.add(active.id);frame||=requestAnimationFrame(flush)};
+   x.onchange=flush
   }
  }
  const keyIndex=e=>letters.indexOf(e.key.toLowerCase());
@@ -5664,7 +5721,7 @@ async function silkWave(options,progress,rate=48000){
  };
  $('silkDone').onclick=()=>panel.close();
  panel.onclose=()=>{
-  generation++;renderId++;exporting=false;$('silkExport').textContent='WAV ↓';
+  flush();generation++;renderId++;exporting=false;$('silkExport').textContent='WAV ↓';
   stop();allOff();hold=false;dispose(live);live=null;
   cancelAnimationFrame(screen);window.removeEventListener('blur',onBlur);
   const c=context;context=ready=scope=null;
@@ -6937,7 +6994,7 @@ if(typeof location!=='undefined'&&/[?&]qa=1\b/.test(location.search))(()=>{
    // centred on it touches no other target. Visually hidden inputs behind
    // a larger control are not pointer targets and are skipped.
    const small=[],clipped=[],unnamed=[],targets=[];
-   for(const el of scope.querySelectorAll('button,input:not([type=hidden]),select,textarea,a[href],summary,[role=button],[role=slider],#grid .event')){
+   for(const el of scope.querySelectorAll('button,input:not([type=hidden]),select,textarea,a[href],summary,[role=button],[role=slider],#grid button.event')){
     if(!visible(el))continue;
     const r=el.getBoundingClientRect(),s=getComputedStyle(el);
     const label=el.getAttribute('aria-label')||el.labels?.[0]?.textContent?.trim()||el.textContent?.trim()||el.title||el.getAttribute('aria-labelledby');

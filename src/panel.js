@@ -48,7 +48,7 @@ async function silkWave(options,progress,rate=48000){
   if(scene!=='mix')return silkPhrase(id,scene,silkState());
   // Six additional beats leave the last chord room to decay.
   const duration=38;
-  return {bpm:bpm(),frozen:frozen?.slice(),once:true,duration,notes:notes.map(n=>n.slice()),
+  return {bpm:bpm(),frozen:frozen?.slice(),once:true,duration,notes:performed(notes).map(n=>n.slice()),...clip.tempos&&{tempos:clip.tempos},
    silk:silkState(),tone:currentCart().id,mix:parts.map((_,i)=>+audible(i)),
    auto,held:auto?held.slice():p.slice(),
    curves:curves.map(c=>[...c.map(pt=>pt.slice()),[duration,c.at(-1)[1]]])}

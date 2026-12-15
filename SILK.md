@@ -61,7 +61,7 @@ Run `node tests/tree.mjs Listening-Tree-V2.wav` from the repository root to rend
 - Attack at 50 keeps the original onset. Each 12.5 points doubles the time. Dynamics adjusts the level difference between soft and firm playing. Both affect the next note.
 - Drive blends a rounded, saturated signal into the dry voice. Turn on the named partner to enable Layer level. At 50 the partner plays at the factory balance. At 0 it is silent. Both sliders respond to held notes.
 - The partner uses its own settings. For example, edit Lumen while shaping Nacre's attack. Layers never trigger extra nested layers.
-- Use the on-screen keys or letter keys. Touch sets the keyboard velocity. Hold sustains notes. Escape releases held keys.
+- Use the on-screen keys or letter keys. Touch sets the keyboard velocity. Hold sustains notes. Escape releases held keys. The keyboard is one Tab stop: arrow keys, Home and End move between keys, and Enter or Space plays the focused key. On phones the two octaves stack into an upper and a lower row.
 - **Use on** assigns one part. **Load ensemble** assigns six parts from the page’s ensemble and leaves drums alone. **Restore** returns to the prior routing. Save bank keeps the sound settings and assignments. It does not save edits to the score.
 
 ## Settings files
