@@ -15,7 +15,7 @@ const root=fileURLToPath(new URL('..',import.meta.url));
 const read=p=>fs.readFileSync(root+p,'utf8');
 const RATE=48000,json=process.argv.includes('--json'),write=process.argv.includes('--write');
 const S=new Function('sampleRate',read('src/sampler.js')+'\nreturn {SampleZone,SampleInstrument,SampleVoice,Sampler}')(RATE);
-const F=new Function(read('src/sfz.js')+'\nreturn {parseSfz,decodeWav,wavInfo,parseSf2,sfzNote,sampleNoteFromName,planSampleImport,sampleZones}')();
+const F=new Function(read('src/sfz.js')+read('src/sf2.js')+'\nreturn {parseSfz,decodeWav,wavInfo,parseSf2,sfzNote,sampleNoteFromName,planSampleImport,sampleZones}')();
 const checks={},acceptance={},renders={};
 // With --json a failing run still prints one summary line, marked failed.
 let failure=null;
@@ -113,7 +113,7 @@ function decoded(prefix){
   assert.ok(finite(L,R)&&peak(L)<1,`float${bits} output stays finite`)
  }
  assert.deepEqual(F.decodeWav(floatWav(32,[.25,-.5])).warnings,[]);
- assert.throws(()=>F.parseSf2(Uint8Array.from([82,73,70,70,0,0,0,0,115,102,98,107])),/SF2 is not supported yet/);
+ assert.throws(()=>F.parseSf2(Uint8Array.from([82,73,70,70,0,0,0,0,115,102,98,107])),/The SF2 file has no smpl chunk/);
  checks.wavFormats=formats
 }
 
@@ -202,7 +202,8 @@ function decoded(prefix){
  checks.sfzUnsupported=r.unsupported;checks.sfzRegions=r.regions.length;checks.roundRobins='seq_length, seq_position, lorand, hirand';checks.filterOpcodes='cutoff, resonance, fil_veltrack, fil_type=lpf_2p'
 }
 
-// 4. Import plans from generated files: SFZ with layers, loose WAVs by name or smpl, SF2 refusal.
+// 4. Import plans from generated files: SFZ with layers, loose WAVs by name or smpl, a damaged SF2.
+// tests/sf2.mjs imports a generated SoundFont through the plan and the library.
 {
  const bellPlan=F.planSampleImport(selection('Velocity Bell')),p=bellPlan.instruments[0];
  assert.equal(bellPlan.instruments.length,1);assert.equal(p.name,'Velocity Bell');assert.equal(p.format,'sfz');
@@ -214,12 +215,12 @@ function decoded(prefix){
  assert.equal(harp.name,'Loose Harp');
  assert.deepEqual(harp.regions.map(r=>[r.root,r.lokey,r.hikey]),[[48,0,51],[55,52,57],[60,58,66],[72,67,127]]);
  const sf2=F.planSampleImport([{name:'Grand.sf2',path:'Grand.sf2',size:12,bytes:Uint8Array.from([82,73,70,70,0,0,0,0,115,102,98,107])}]);
- assert.equal(sf2.instruments.length,0);assert.match(sf2.errors[0],/SF2 is not supported yet/);
+ assert.equal(sf2.instruments.length,0);assert.equal(sf2.errors[0],'Grand.sf2: The SF2 file has no smpl chunk.');
  const missing=F.planSampleImport(selection('Velocity Bell').filter(f=>!/bell f\.wav/.test(f.name)));
  assert.ok(missing.instruments[0].warnings.some(w=>/bell f\.wav was not in the selection/.test(w)));
  const sineZone=decoded('Test Sine').zones[0];
  assert.deepEqual([sineZone.root,sineZone.loopStart,sineZone.loopEnd],[60,...periodLoop(44100,midiHz(60),.25*44100)]);
- checks.importPlan={velocityBell:p.regions.length,looseHarp:harp.regions.length,sf2:'refused with message'}
+ checks.importPlan={velocityBell:p.regions.length,looseHarp:harp.regions.length,sf2:'damaged file refused with message'}
 }
 
 // 5. Zone selection by key and velocity, with an overlapping layer.
@@ -568,7 +569,7 @@ const render=(zones,notes,seconds)=>{const s=new S.Sampler(32);s.load('i',zones)
  const doc={activeElement:null,getElementById:id=>ids[id]||null,createElement:t=>new El(t),createElementNS:(_,t)=>new El(t)};
  const ctx=vm.createContext({document:doc,TextEncoder,TextDecoder,crypto,console,Float32Array,Uint8Array,ArrayBuffer,DataView,Map,Set,Promise,setTimeout,performance});
  ctx.window=ctx;ctx.globalThis=ctx;
- vm.runInContext('var sampleRate=48000;\n'+read('src/sampler.js')+'\n'+read('src/sfz.js')+'\n'+read('src/library.js'),ctx);
+ vm.runInContext('var sampleRate=48000;\n'+read('src/sampler.js')+'\n'+read('src/sfz.js')+'\n'+read('src/sf2.js')+'\n'+read('src/library.js'),ctx);
  const api=ctx.midimancy.sampler,text=id=>ids[id].textContent,plain=x=>JSON.parse(JSON.stringify(x));
  assert.equal(typeof ctx.openLibrary,'function');
  await api.open();
@@ -620,9 +621,9 @@ const render=(zones,notes,seconds)=>{const s=new S.Sampler(32);s.load('i',zones)
  await api.uninstall(bellItem.id);
  assert.deepEqual(plain(api.list().map(m=>m.name)),['Test tone (generated)']);assert.match(text('libStatus'),/uninstalled/);
  const sf2=await api.import([{name:'Grand.sf2',bytes:Uint8Array.from([82,73,70,70,0,0,0,0,115,102,98,107])}]);
- assert.match(sf2.errors[0],/SF2 is not supported yet/);assert.match(text('libReportBody'),/Not imported/);
+ assert.match(sf2.errors[0],/Grand\.sf2: The SF2 file has no smpl chunk/);assert.match(text('libReportBody'),/Not imported/);
  checks.library={importInstalledBytes:bellItem.installedBytes,downloadBytes:bellItem.downloadBytes,ramBytes:bellItem.ramBytes,
-  rightsRequired:true,filter:true,uninstall:true,demoZones:demo.zones,protocol:true,sf2:'refused with message'}
+  rightsRequired:true,filter:true,uninstall:true,demoZones:demo.zones,protocol:true,sf2:'damaged file refused with message'}
 }
 
 const summary={checks,acceptance,passed:true};

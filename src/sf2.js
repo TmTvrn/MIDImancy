@@ -165,9 +165,12 @@ function parseSf2(bytes){
 // Regions are the zones without audio; sf2Decode() finds the audio again by preset and index.
 function sf2Plan(file,key=String(file.path||file.name).toLowerCase()){
  const parsed=parseSf2(file.bytes),size=file.size??file.bytes.length;
+ // Every preset shares one file entry, which carries this parse (not enumerable,
+ // so it is never stored): importing all presets of a font parses it once.
+ const entry=Object.defineProperty({path:key,name:file.name,size,bytes:file.bytes},'parsed',{value:parsed});
  const instruments=parsed.presets.filter(p=>p.zones.length).map(p=>({name:p.name,format:'sf2',
   regions:p.zones.map(({data,...z},zone)=>({...z,line:0,sample:z.name,file:key,sf2:{bank:p.bank,program:p.program,name:p.name,zone}})),
-  files:[{path:key,name:file.name,size,bytes:file.bytes}],unsupported:p.unsupported,warnings:p.warnings.slice(),downloadBytes:size}));
+  files:[entry],unsupported:p.unsupported,warnings:p.warnings.slice(),downloadBytes:size}));
  return {name:parsed.name,instruments,warnings:parsed.warnings}
 }
 // Same result shape as the library's decodeAll(): zones, warnings and a map of decoded files.
@@ -177,7 +180,7 @@ function sf2Decode(regions,files){
   const f=files.find(x=>x.path===r.file);
   if(!f){warnings.push(`${r.sample}: ${r.file} is missing.`);continue}
   if(!parsed.has(r.file)){
-   try{parsed.set(r.file,parseSf2(f.bytes))}catch(e){parsed.set(r.file,null);warnings.push((f.name||f.path)+': '+e.message)}
+   try{parsed.set(r.file,f.parsed||parseSf2(f.bytes))}catch(e){parsed.set(r.file,null);warnings.push((f.name||f.path)+': '+e.message)}
   }
   const sf=parsed.get(r.file),s=r.sf2;
   const z=sf?.presets.find(p=>p.bank===s.bank&&p.program===s.program&&p.name===s.name)?.zones[s.zone];

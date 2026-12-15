@@ -1,5 +1,6 @@
 // Local sample import: a documented SFZ subset, a WAV decoder and the plan
-// that turns a file selection into instruments. Runs on the main thread.
+// that turns a file selection into instruments. SF2 is read by src/sf2.js,
+// which the build places next to this file. Runs on the main thread.
 // Anything the subset cannot play is counted and reported, never dropped quietly.
 const sfzNames={c:0,d:2,e:4,f:5,g:7,a:9,b:11};
 // MIDI note from a number or a name. c4 is 60, c-1 is 0.
@@ -221,12 +222,6 @@ function decodeWav(bytes){
  if(wild)info.warnings.push(`${wild} sample${wild>1?'s were':' was'} not a number or over +18 dB and ${wild>1?'play':'plays'} as silence.`);
  return Object.assign(info,{data})
 }
-// SF2 is the next step. Recognise the file so the message is specific.
-function parseSf2(bytes){
- const u8=ArrayBuffer.isView(bytes)?new Uint8Array(bytes.buffer,bytes.byteOffset,bytes.byteLength):new Uint8Array(bytes||[]);
- const sf=u8.length>=12&&String.fromCharCode(...u8.subarray(8,12))==='sfbk';
- throw Error(sf?'SF2 is not supported yet. Convert the SoundFont to SFZ and WAV, then import those files.':'Not an SF2 file.')
-}
 // Root note from a file name such as "Harp C4.wav" or "harp_db3.wav".
 function sampleNoteFromName(name){
  const base=String(name).replace(/^.*\//,'').replace(/\.\w+$/,'');
@@ -245,7 +240,8 @@ function planSampleImport(files){
  const sfz=files.filter(f=>/\.sfz$/i.test(f.name)),wavs=files.filter(f=>/\.wave?$/i.test(f.name));
  const used=new Set();let other=0;
  for(const f of files){
-  if(/\.sf2$/i.test(f.name)){try{parseSf2(f.bytes)}catch(e){out.errors.push(f.name+': '+e.message)}}
+  // SoundFonts come from src/sf2.js: one instrument per playable preset.
+  if(/\.sf2$/i.test(f.name)){try{const p=sf2Plan(f,key(f));out.instruments.push(...p.instruments);if(!p.instruments.length)out.errors.push(f.name+': no playable presets.')}catch(e){out.errors.push(f.name+': '+e.message)}}
   else if(/licen[cs]e|readme|copying|credits|notice|terms/i.test(f.name))out.notes.push(`Found ${f.name}. Read its terms before filling in the license.`);
   else if(!/\.(sfz|wave?)$/i.test(f.name))other++
  }
@@ -293,7 +289,7 @@ function planSampleImport(files){
    out.instruments.push(sampleInstrumentPlan(sampleCommonName(zones.map(z=>z.f)),'wav',regions,members,{},warnings))
   }else out.errors.push(...warnings)
  }
- if(!out.instruments.length&&!out.errors.length)out.errors.push('Choose an .sfz file with its WAV files, or WAV files on their own.');
+ if(!out.instruments.length&&!out.errors.length)out.errors.push('Choose an .sfz file with its WAV files, WAV files on their own, or an .sf2 file.');
  return out
 }
 function sampleInstrumentPlan(name,format,regions,members,unsupported,warnings){

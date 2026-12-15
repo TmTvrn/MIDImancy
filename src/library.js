@@ -100,6 +100,8 @@ const sampleLibrary=(()=>{
   return n
  }
  function decodeAll(regions,files){
+  // SoundFont regions carry their preset and zone; sf2Decode finds the audio again.
+  if(regions[0]?.sf2)return sf2Decode(regions,files);
   const decoded=new Map(),warnings=[];
   for(const f of files)if(regions.some(r=>r.file===f.path)){
    try{const w=decodeWav(f.bytes);decoded.set(f.path,w);for(const x of w.warnings)warnings.push((f.name||f.path)+': '+x)}
@@ -114,6 +116,8 @@ const sampleLibrary=(()=>{
   if(busy){warn('An import is already running. Wait for it to finish, then import again.');return {instruments:[],errors:['An import is already running.'],notes:[]}}
   if(!list.length)return {instruments:[],errors:['No files were chosen.'],notes:[]};
   busy=true;draw();say(`Reading ${list.length} file${list.length>1?'s':''}…`);
+  // The presets of one SoundFont share its bytes: hash them once.
+  const sums=new Map(),sum=bytes=>sums.get(bytes)||sums.set(bytes,digest(bytes)).get(bytes);
   try{
    await connect();
    const files=[],refused=[];
@@ -147,7 +151,7 @@ const sampleLibrary=(()=>{
     const meta={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,format:p.format,created:new Date().toISOString(),
      source:extra.source||'',license:extra.license||'',demo:!!extra.demo,
      regions:p.regions.filter(r=>decoded.has(r.file)),
-     files:await Promise.all(p.files.map(async f=>({path:f.path,name:f.name,size:f.size,sha256:await digest(f.bytes)}))),
+     files:await Promise.all(p.files.map(async f=>({path:f.path,name:f.name,size:f.size,sha256:await sum(f.bytes)}))),
      downloadBytes:p.downloadBytes,decodedBytes:[...decoded.values()].reduce((n,w)=>n+w.data.reduce((a,d)=>a+d.byteLength,0),0),
      unsupported:p.unsupported,warnings:[...p.warnings,...warnings.filter(w=>!p.warnings.includes(w))],notes:plan.notes,installedBytes:0};
     const stored=p.files.map(f=>({path:f.path,bytes:f.bytes.byteOffset||f.bytes.byteLength!==f.bytes.buffer.byteLength?f.bytes.slice():f.bytes}));
@@ -334,9 +338,10 @@ ${regions.filter((r,i)=>i%2).join('\n')}
   if(lastErrors.length){parts.push(add('h3','Not imported'));const ul=document.createElement('ul');ul.append(...lastErrors.map(e=>add('li',e)));parts.push(ul)}
   if(meta){
    const un=Object.entries(meta.unsupported||{});
-   parts.push(add('h3',un.length?'Unsupported opcodes':'Opcodes'));
-   if(un.length){const ul=document.createElement('ul');ul.className='lib-opcodes';ul.append(...un.map(([k,n])=>add('li',`${k} × ${n}`)));parts.push(ul,add('p','These were not applied. Every other opcode was played as written.'))}
-   else parts.push(add('p',meta.format==='sfz'?'Every opcode in this file is supported.':'Loose WAV files. Roots come from the file names or smpl chunks.'));
+   const sf2=meta.format==='sf2',word=sf2?'generator':'opcode';
+   parts.push(add('h3',un.length?`Unsupported ${word}s`:sf2?'Generators':'Opcodes'));
+   if(un.length){const ul=document.createElement('ul');ul.className='lib-opcodes';ul.append(...un.map(([k,n])=>add('li',`${k} × ${n}`)));parts.push(ul,add('p',`These were not applied. Every other ${word} was played as written.`))}
+   else parts.push(add('p',sf2?'Every generator in this preset is applied.':meta.format==='sfz'?'Every opcode in this file is supported.':'Loose WAV files. Roots come from the file names or smpl chunks.'));
    const notes=[...(meta.warnings||[]),...(meta.notes||[])];
    if(notes.length){parts.push(add('h3','Warnings and notes'));const ul=document.createElement('ul');ul.append(...notes.map(w=>add('li',w)));parts.push(ul)}
    parts.push(add('h3','Files'));
@@ -383,7 +388,7 @@ ${regions.filter((r,i)=>i%2).join('\n')}
   if(shelf)shelf.textContent=items.length?`Sample shelf · ${items.length} instrument${items.length>1?'s':''} · ${bytesText(total)}`:'Sample shelf · Empty · 0 MB';
   const m=current();
   byId('libName').textContent=m?m.name:'No instrument selected';
-  byId('libFormat').textContent=m?(m.format==='sfz'?'SFZ':'WAV')+(m.demo?' · GENERATED TEST TONE':''):'LIBRARY';
+  byId('libFormat').textContent=m?(m.format==='sfz'?'SFZ':m.format==='sf2'?'SF2':'WAV')+(m.demo?' · GENERATED TEST TONE':''):'LIBRARY';
   byId('libZones').textContent=m?String(m.regions.length):'—';
   byId('libInstalled').textContent=m?bytesText(m.installedBytes):'—';
   byId('libDownload').textContent=m?bytesText(m.downloadBytes):'—';
@@ -426,7 +431,7 @@ ${regions.filter((r,i)=>i%2).join('\n')}
   byId('libKeep').onclick=()=>{byId('libConfirm').hidden=true;byId('libUninstall').focus()};
   byId('libDelete').onclick=()=>{byId('libConfirm').hidden=true;if(selected)uninstall(selected).catch(e=>say(why(e),true))};
   dialog.addEventListener('dragover',e=>e.preventDefault());
-  dialog.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer?.files?.length)importFiles(e.dataTransfer.files);else warn('Drop .sfz or .wav files here.')});
+  dialog.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer?.files?.length)importFiles(e.dataTransfer.files);else warn('Drop .sfz, .wav or .sf2 files here.')});
   const opener=byId('libOpen');if(opener)opener.onclick=openLibrary
  }
  async function open(){

@@ -47,7 +47,7 @@ function world({idb=fakeIdb(),estimate=()=>({quota:1e9,usage:0}),audio=true}={})
   createBufferSource(){const n={stopped:false,connect(){},start(){},stop(){n.stopped=true}};nodes.push(n);return n}}
  const g={AudioContext:audio?AC:undefined},navigator={storage:{estimate:async()=>estimate()}};
  const lib=new Function('document','indexedDB','IDBKeyRange','navigator','globalThis','window','sampleRate',
-  read('src/sampler.js')+read('src/sfz.js')+read('src/library.js')+'\nreturn sampleLibrary')(document,idb.indexedDB,idb.IDBKeyRange,navigator,g,undefined,48000);
+  read('src/sampler.js')+read('src/sfz.js')+read('src/sf2.js')+read('src/library.js')+'\nreturn sampleLibrary')(document,idb.indexedDB,idb.IDBKeyRange,navigator,g,undefined,48000);
  const text=id=>document.getElementById(id).textContent;
  return {lib,idb,document,nodes,alert:()=>text('libAlert'),status:()=>text('libStatus'),stored:()=>[idb.data.instruments.size,idb.data.files.size]}
 }
@@ -83,7 +83,7 @@ await check('malformed, truncated and unsupported WAV files',async()=>{
   [[file('empty C3.wav',new Uint8Array(0))],/Not a WAV file/],
   [[file('adpcm C3.wav',wav(480,{code:2,bits:4}))],/not supported/],
   [[file('rf64 C3.wav',Uint8Array.from(wav(),(x,i)=>i<4?'RF64'.charCodeAt(i):x))],/RF64/],
-  [[file('font.sf2','RIFF0000sfbk')],/SF2 is not supported/]]){
+  [[file('font.sf2','RIFF0000sfbk')],/font\.sf2: The SF2 file has no smpl chunk/]]){
   const r=await w.lib.import(bad);
   assert.equal(r.instruments.length,0);assert.match(w.alert(),want);assert.match(w.alert(),/Nothing was imported/);plain(w.alert());
   assert.equal(w.status(),'');assert.deepEqual(w.stored(),[1,2])
