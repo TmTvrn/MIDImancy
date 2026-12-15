@@ -28,7 +28,7 @@ class SilkVoice{
   this.dc=this.dw=this.fx=this.echo=this.pan=this.pressure=this.x=this.y=0;
   this.tone=silkTones.halo;this.shape=silkShapes.halo;this.opal=this.organ=false;
   this.time=this.lfo=this.slow=this.airLift=this.pitchF=this.beat=this.ring=0;
-  this.tabA=this.tabB=this.tabC=this.tabD=silkTables[0][0];
+  this.colors=silkColors[0];
   // Phases and shapes for the patches that read many per sample.
   this.ph=new Float64Array(9);this.osc=new Float64Array(9)
  }
@@ -69,9 +69,7 @@ class SilkVoice{
   if(patch.phrase){
    this.cutA=0;this.cutB=0;
    this.smooth=0;this.edge=0;
-   const harmonic=this.harmonic=clip(Math.floor(Math.log2(.43/this.fund)),0,4);
-   this.tabA=silkTables[0][harmonic];this.tabB=silkTables[1][harmonic];
-   this.tabC=silkTables[2][harmonic];this.tabD=silkTables[3][harmonic];
+   this.colors=silkColors[this.harmonic=clip(Math.floor(Math.log2(.43/this.fund)),0,4)];
    this.chimePhase.fill(0);this.partials.fill(0);this.modes.fill(0);
    switch(patch.id){
     case 'spring':

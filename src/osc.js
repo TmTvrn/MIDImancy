@@ -1,11 +1,15 @@
 // Phase is measured in turns. Smooth fractional reads keep the tables compact.
-// The single-precision table values are kept as doubles with their slopes.
+// Each single-precision table value sits beside its slope, so a read touches
+// one cache line: point i at 2i, slope to the next point at 2i+1.
 const TAU=2*Math.PI;
-const sineTable=Float64Array.from(Float32Array.from({length:4097},(_,i)=>Math.sin(TAU*i/4096)));
-const sineSlope=Float64Array.from(sineTable,(x,i)=>i<4096?sineTable[i+1]-x:0);
+const sineTable=(()=>{
+ const x=Float32Array.from({length:4097},(_,i)=>Math.sin(TAU*i/4096)),t=new Float64Array(8194);
+ for(let i=0;i<4096;i++){t[2*i]=x[i];t[2*i+1]=x[i+1]-x[i]}
+ t[8192]=x[4096];return t
+})();
 function sine(x){
  const t=(x-Math.floor(x))*4096,i=t|0;
- return sineTable[i]+(t-i)*sineSlope[i]
+ return sineTable[2*i]+(t-i)*sineTable[2*i+1]
 }
 function wrap(x){return x-Math.floor(x)}
 // Filter state below -300 dB is cleared once per block (see SilkRack.guard).

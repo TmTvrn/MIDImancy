@@ -19,12 +19,18 @@ const silkTables=(()=>{
   data[1024]=data[0];return data
  }))
 })();
-// The voice holds its four tables for the note. One read position serves all four.
+// The four colors for each harmonic limit, interleaved with their slopes:
+// point k of color j at 8k+2j, its slope to point k+1 at 8k+2j+1.
+const silkColors=[0,1,2,3,4].map(i=>{
+ const t=new Float64Array(8*1024);
+ for(let j=0;j<4;j++){const x=silkTables[j][i];for(let k=0;k<1024;k++){t[8*k+2*j]=x[k];t[8*k+2*j+1]=x[k+1]-x[k]}}
+ return t
+});
+// The voice holds its colors for the note. One read position serves all four.
 function silkVector(v,p){
- const u=v.vectorX,y=v.vectorY,i=p*1024,k=i|0,f=i-k;
- const A=v.tabA,B=v.tabB,C=v.tabC,D=v.tabD;
- const a=A[k]+f*(A[k+1]-A[k]),b=B[k]+f*(B[k+1]-B[k]);
- const c=C[k]+f*(C[k+1]-C[k]),d=D[k]+f*(D[k+1]-D[k]);
+ const u=v.vectorX,y=v.vectorY,i=p*1024,k=i|0,f=i-k,T=v.colors,j=8*k;
+ const a=T[j]+f*T[j+1],b=T[j+2]+f*T[j+3];
+ const c=T[j+4]+f*T[j+5],d=T[j+6]+f*T[j+7];
  return (1-y)*(a+u*(b-a))+y*(c+u*(d-c))
 }
 // A fractional-delay string. During the first circuit, a velocity-dependent
