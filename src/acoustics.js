@@ -24,7 +24,9 @@ function fillDrop(v,j,ratio,strength){
  v.modes[j]=strength*clip((.415-f)*25);
  v.decays[j]=Math.exp(-1/(sampleRate*(.042+.105/ratio)))
 }
-function water(v,w,b,m){
+// Writes the droplet sum to v.x and its stereo spread to v.panPing.
+function water(v){
+ const w=v.f,b=v.brightness,m=v.motion;
  // Retire the previous droplet at a zero crossing to avoid a cut in the tail.
  const next=1+v.dropIndex%4;
  if(!v.end&&v.age>=v.nextImpact&&(v.modes[next]<.0001||v.chimePhase[next]<v.partials[next])){
@@ -45,8 +47,7 @@ function water(v,w,b,m){
   v.modes[j]*=v.decays[j];
   body+=wave;side+=wave*v.dropPan[j]
  }
- v.panPing=side;
- return body
+ v.panPing=side;v.x=body
 }
 
 // A thin shell rings at unequal modal intervals. Add velocity to each mode
@@ -60,7 +61,8 @@ function strikeShell(v,force,b){
   v.modes[i]+=force*shellGain[i]*coupling*clip((.45-v.partials[i])*20)
  }
 }
-function roll(v,b,m){
+function roll(v){
+ const b=v.brightness,m=v.motion;
  if(!v.end&&v.age>=v.nextImpact){
   const speed=v.spinRate;
   strikeShell(v,m*speed*(.44+.25*airNoise(v)),b);
@@ -75,6 +77,5 @@ function roll(v,b,m){
   body+=x;
   if(i)side+=(i%2?1:-1)*x
  }
- v.panPing=.39*side;
- return body
+ v.panPing=.39*side;v.x=body
 }

@@ -17,7 +17,7 @@ class SilkRack{
   this.routes=Array(6).fill(-1);
   this.slots=silkBank.map(v=>v.settings.map(x=>x*.01));
   this.index=Object.fromEntries(silkBank.map((v,i)=>[v.id,i]));
-  this.layers={};this.effect=true;this.tone=-1;
+  this.layers={};this.effect=true;this.tone=-1;this.gains=new Float64Array(16);
   this.configure(options.silk??{});this.reset()
  }
  reset(){
@@ -119,7 +119,9 @@ class SilkRack{
   const now=this.tick++;
   if(!this.stage&&now>this.stopAt&&this.count===0){this.left=this.right=0;return}
   let l=0,r=0,sl=0,sr=0,el=0,er=0,dl=0,dr=0,focusL=0,focusR=0;
-  const solo=this.solo,voices=this.voices;
+  const solo=this.solo,voices=this.voices,gains=this.gains;
+  // Lane gains once per sample rather than once per voice.
+  if(!solo)for(let k=0,n=Math.min(16,mix.length);k<n;k++)gains[k]=mix[k]*(k===0?p[1]/75:k===2?p[2]/70:k===3?p[3]/80:1);
   for(let k=0;k<40;k++){
    const v=k<32?voices[k]:this.retiring[k-32];
    if(v.dead)continue;
@@ -127,7 +129,7 @@ class SilkRack{
    v.next(p,now,solo);
    if(v.dead&&k<32)this.count--;
    const lane=v.part;
-   const f=solo?1:mix[lane]*(lane===0?p[1]/75:lane===2?p[2]/70:lane===3?p[3]/80:1);
+   const f=solo?1:gains[lane];
    const a=v.left*f*(1-v.pan),b=v.right*f*(1+v.pan);
    l+=a;r+=b;sl+=a*v.fx;sr+=b*v.fx;el+=a*v.echo;er+=b*v.echo;
    if(this.stage&&(v.patch.home===0||v.patch.home===5||v.patch.family==='Acid')){
@@ -143,7 +145,9 @@ class SilkRack{
    l*=stage.duck;r*=stage.duck;
    sl+=stage.roomL;sr+=stage.roomR
   }
-  this.fx.next(sl,sr,el*send,er*send,dl*send,dr*send);
+  const fx=this.fx,s=fx.input;
+  s[0]=sl;s[1]=sr;s[2]=el*send;s[3]=er*send;s[4]=dl*send;s[5]=dr*send;
+  fx.next();
   this.wet+=.002*((this.effect?1:0)-this.wet);
   l+=this.fx.left*this.wet;r+=this.fx.right*this.wet;
   if(stage){

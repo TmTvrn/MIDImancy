@@ -19,14 +19,12 @@ const silkTables=(()=>{
   data[1024]=data[0];return data
  }))
 })();
-function silkRead(tab,phase){
- const i=phase*1024,k=i|0;
- return tab[k]+(i-k)*(tab[k+1]-tab[k])
-}
+// The voice holds its four tables for the note. One read position serves all four.
 function silkVector(v,p){
- const u=v.vectorX,y=v.vectorY,i=v.harmonic;
- const a=silkRead(silkTables[0][i],p),b=silkRead(silkTables[1][i],p);
- const c=silkRead(silkTables[2][i],p),d=silkRead(silkTables[3][i],p);
+ const u=v.vectorX,y=v.vectorY,i=p*1024,k=i|0,f=i-k;
+ const A=v.tabA,B=v.tabB,C=v.tabC,D=v.tabD;
+ const a=A[k]+f*(A[k+1]-A[k]),b=B[k]+f*(B[k+1]-B[k]);
+ const c=C[k]+f*(C[k+1]-C[k]),d=D[k]+f*(D[k+1]-D[k]);
  return (1-y)*(a+u*(b-a))+y*(c+u*(d-c))
 }
 // A fractional-delay string. During the first circuit, a velocity-dependent
@@ -34,7 +32,9 @@ function silkVector(v,p){
 // through a lossy bridge filter. One-sample filter delay is subtracted explicitly.
 class SilkString{
  constructor(){
-  this.line=new Float32Array(Math.ceil(sampleRate/16)+8)
+  this.line=new Float32Array(Math.ceil(sampleRate/16)+8);
+  this.length=this.n=this.frac=this.position=this.x1=this.x2=this.last=this.out=0;
+  this.pick=this.pickHeight=this.pickSlope=this.decay=this.smoothing=0
  }
  pluck(v,nearBridge=false){
   this.length=sampleRate/v.hz;
@@ -47,6 +47,7 @@ class SilkString{
   this.smoothing=.235-.178*v.brightness;
   this.line.fill(0,0,this.n+1)
  }
+ // The result is left in this.out: a returned number would be boxed.
  sample(v){
   const j=this.position,buf=this.line;
   let x;
@@ -71,7 +72,7 @@ class SilkString{
   this.last=buf[j];
   if(j===this.n-1)buf[this.n]=this.last;
   buf[j]=x;this.position=j+1===this.n?0:j+1;
-  return x
+  this.out=x
  }
 }
 const chimeRatio=[1,2.006,2.756,4.017,5.419,8.96];

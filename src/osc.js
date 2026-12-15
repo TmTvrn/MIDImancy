@@ -1,9 +1,11 @@
 // Phase is measured in turns. Smooth fractional reads keep the tables compact.
+// The single-precision table values are kept as doubles with their slopes.
 const TAU=2*Math.PI;
-const sineTable=Float32Array.from({length:4097},(_,i)=>Math.sin(TAU*i/4096));
+const sineTable=Float64Array.from(Float32Array.from({length:4097},(_,i)=>Math.sin(TAU*i/4096)));
+const sineSlope=Float64Array.from(sineTable,(x,i)=>i<4096?sineTable[i+1]-x:0);
 function sine(x){
  const t=(x-Math.floor(x))*4096,i=t|0;
- return sineTable[i]+(t-i)*(sineTable[i+1]-sineTable[i])
+ return sineTable[i]+(t-i)*sineSlope[i]
 }
 function wrap(x){return x-Math.floor(x)}
 function clip(x,lo=0,hi=1){return Math.min(hi,Math.max(lo,x))}
@@ -39,9 +41,9 @@ function setLadder(v,hz,res){
  const x=Math.tan(Math.PI*clip(hz/sampleRate,.0008,.24));
  v.g=x/(1+x);v.res=res;v.norm=1/(1+res*v.g**4)
 }
-// State-variable resonators, with constant peak gain and LP/BP/HP/Notch outputs.
+// State-variable resonators with constant peak gain and LP and BP outputs.
 class Band {
- constructor(){this.x=this.y=this.a=this.b=this.c=this.k=this.lp=this.bp=this.hp=this.notch=0}
+ constructor(){this.x=this.y=this.a=this.b=this.c=this.k=this.lp=this.bp=0}
  tune(freq,q){
   const g=Math.tan(Math.PI*Math.min(.38,Math.max(.0005,freq/sampleRate)));
   this.k=1/q;this.a=1/(1+g*(g+this.k));this.b=g*this.a;this.c=g*this.b
@@ -49,7 +51,7 @@ class Band {
  sample(s){
   const h=s-this.y,m=this.x*this.a+h*this.b,l=this.y+this.x*this.b+h*this.c;
   this.x=2*m-this.x;this.y=2*l-this.y;
-  this.lp=l;this.bp=m*this.k;this.hp=s-this.k*m-l;this.notch=s-this.k*m;
+  this.lp=l;this.bp=m*this.k;
   return this.bp
  }
 }
