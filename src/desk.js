@@ -38,7 +38,11 @@
   q('Grid').querySelectorAll('.pdtick').forEach((e,i)=>e.classList.toggle('lit',step===bar*16+i))
  }
  const current=()=>solo?{...p,mute:ids.map((_,i)=>i!==5)}:p;
- const sync=()=>sendTo(handle,{production:current()});
+ let due=0;
+ const sync=()=>{if(due){cancelAnimationFrame(due);due=0}sendTo(handle,{production:current()})};
+ // A slider drag fires many inputs per frame; each send makes the audio thread reparse the whole config.
+ const soon=()=>{due||=requestAnimationFrame(()=>{due=0;sync()})};
+ const flush=()=>{if(due)sync()};
  async function play(voiceOnly=false){
   halt();solo=voiceOnly;const token=serial;
   try{
@@ -67,15 +71,18 @@
    m.className='pdname'+(p.mute[r]?' mute':'');m.style.setProperty('--ink',inks[r]);m.title='Mute '+name;
    for(let i=bar*16;i<bar*16+16;i++){
     const v=p.rows[r][i],n=p.pitch[r][i];
-    const b=btn(g,v?(r===0?'◆':r===2?n:r===6&&p.region[i]?'#'+p.region[i]:note(n)):'',e=>{
+    const text=v?(r===0?'◆':r===2?n:r===6&&p.region[i]?'#'+p.region[i]:note(n)):'';
+    const b=btn(g,text,e=>{
      row=r;pos=i;
      if(!e.shiftKey)p.rows[r][i]=v?0:85;
      sync();grid();edit();
      if(tab===1||r===5&&tab===2)tools();
      g.children[17*(r+1)+1+i%16].focus({preventScroll:true})
     },!!v);
-    b.setAttribute('aria-label',name+' step '+(i+1)+' velocity '+v);
+    // The name carries the visible text so speech input can target what is on screen.
+    b.setAttribute('aria-label',name+' step '+(i+1)+(v&&r?' '+text:'')+' velocity '+v);
     b.className=(v?'on':'')+(pos===i&&row===r?' selected':'');
+    b.tabIndex=pos===i&&row===r?0:-1;// one Tab stop; arrows rove
     b.style.setProperty('--ink',inks[r]);b.style.setProperty('--vel',(44+.44*v)+'%')
    }
   })
@@ -110,7 +117,8 @@
     const [key,title,min=0,max=1,step=.01]=field;
     const label=el(group,'label',title),value=el(label,'output',obj[key]),input=el(label,'input');
     Object.assign(input,{type:'range',min,max,step,value:obj[key]});
-    input.oninput=()=>{obj[key]=+input.value;value.textContent=input.value;after?.(key,input,value);sync()}
+    input.oninput=()=>{obj[key]=+input.value;value.textContent=input.value;after?.(key,input,value);soon()};
+    input.onchange=flush
    }
   }
   const percent=(key,name)=>[key,name,0,100,1];
@@ -273,6 +281,21 @@
    for(let i=1;i<=8;i++)el(q('Bars'),'option',i).value=i
   }
   desk.showModal();refresh()
+ };
+ // Roving focus over the step grid: arrows move, Enter/Space toggle natively, Shift+Enter inspects.
+ q('Grid').onkeydown=e=>{
+  const g=q('Grid'),k=[...g.children].indexOf(e.target),r=Math.floor(k/17)-1,c=k%17-1;
+  if(r<0||c<0)return;
+  let y=r,x=c;
+  if(e.key==='ArrowLeft')x--;else if(e.key==='ArrowRight')x++;
+  else if(e.key==='ArrowUp')y--;else if(e.key==='ArrowDown')y++;
+  else if(e.key==='Home')x=0;else if(e.key==='End')x=15;
+  else if(e.key==='Enter'&&e.shiftKey){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{shiftKey:true}));return}
+  else return;
+  e.preventDefault();
+  const next=g.children[17*(Math.max(0,Math.min(ids.length-1,y))+1)+1+Math.max(0,Math.min(15,x))];
+  if(next===e.target)return;
+  e.target.tabIndex=-1;next.tabIndex=0;next.focus()
  };
  q('Done').onclick=()=>desk.close();
  desk.onclose=()=>{

@@ -24,6 +24,7 @@
 #pdGrid button:nth-child(17n+2),#pdGrid button:nth-child(17n+6),#pdGrid button:nth-child(17n+10),#pdGrid button:nth-child(17n+14){background:#445460}
 #pdGrid button.on{background:color-mix(in srgb,var(--ink) var(--vel),#1c2b39);color:#0a1724}
 #pdGrid button.selected{outline:2px solid #fff;outline-offset:1px}
+#pdGrid button:focus-visible{outline:3px dashed #ffd76a;outline-offset:2px;box-shadow:0 0 0 2px #0a1724;position:relative;z-index:1}
 #pdGrid button.pdname{color:var(--ink);background:#151e27;text-align:left;padding:0 8px}
 #pdGrid button.mute{color:#a3adbb;text-decoration:line-through}
 #pdEdit{background:#111a23;border-radius:7px;padding:8px 12px}
