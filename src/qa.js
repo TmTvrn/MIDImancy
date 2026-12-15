@@ -125,12 +125,29 @@ if(typeof location!=='undefined'&&/[?&]qa=1\b/.test(location.search))(()=>{
     const s=getComputedStyle(el);
     if(/hidden|clip/.test(s.overflowX+s.overflow)&&el.scrollWidth>el.clientWidth+1)clipped.push(name(el))
    }
+   // A select clips its chosen label without reporting overflow. Measure the text.
+   const ruler=document.createElement('canvas').getContext('2d');
+   for(const el of scope.querySelectorAll('select')){
+    if(!visible(el)||el.selectedIndex<0)continue;
+    const s=getComputedStyle(el);ruler.font=s.font;
+    const room=el.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)-14;
+    if(ruler.measureText(el.options[el.selectedIndex].text).width>room+1)clipped.push(name(el)+' "'+el.options[el.selectedIndex].text.slice(0,32)+'"')
+   }
+   // Controls that cover each other by more than 4 px², excluding nesting.
+   const overlaps=[];
+   for(let i=0;i<targets.length;i++)for(let j=i+1;j<targets.length;j++){
+    const [a,r]=targets[i],[o,q]=targets[j];
+    if(a.contains(o)||o.contains(a))continue;
+    const w=Math.min(r.right,q.right)-Math.max(r.left,q.left),h=Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top);
+    if(w>2&&h>2&&w*h>4)overlaps.push(name(a)+' × '+name(o)+' '+Math.round(w)+'×'+Math.round(h))
+   }
    const r=scope.getBoundingClientRect();
    return {scope:dialogs.at(-1)?.id||'page',viewport:[innerWidth,innerHeight],
     overflowX:Math.max(0,document.documentElement.scrollWidth-innerWidth),
     dialogOverflowX:dialogs.length?Math.max(0,Math.round(r.right-innerWidth),Math.round(-r.left)):0,
     targets:targets.length,smallTargets:small.length,smallTargetExamples:small.slice(0,12),undersizedButSpaced:spaced,
     clippedText:clipped.length,clippedExamples:clipped.slice(0,12),
+    overlaps:overlaps.length,overlapExamples:overlaps.slice(0,12),
     unnamedControls:unnamed.length,unnamedExamples:unnamed.slice(0,12)}
   },
   restoreState(){location.reload()}

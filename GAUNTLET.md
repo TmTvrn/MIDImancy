@@ -146,7 +146,7 @@ Tell it to be skeptical and to score only what rendered or was measured. Code th
    - Spectrum flags and source offsets appear as uncertain transcription, visibly different from a proposed variation. When confidence is unknown, the note is shown as unscored.
 2. **Sound integrity and mix translation** (/20). Measured only.
    - Live and exported mixes null. The target is bit-identical, and any residual above −80 dBFS is a defect to explain.
-   - Comparison renders sit within 0.3 LU of −20 LUFS. Peak stays under 0.92, the ceiling `tests/dsp.mjs` already enforces.
+   - Each instrument's comparison phrase sits within 0.3 LU of −20 LUFS. Full mixes are reported at playback level and have no loudness target. Peak stays under 0.92, the ceiling `tests/dsp.mjs` already enforces.
    - No part vanishes in mono, and no ensemble loses more than 3 LU.
    - No clicks at loop boundaries or note edges (jump under 0.05), no DC drift and no NaN samples.
    - Release and pedal tails decay without being cut off. Louder velocities always give louder notes.

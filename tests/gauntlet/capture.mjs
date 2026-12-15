@@ -207,6 +207,60 @@ function spectrogram(file,png,title){sh('ffmpeg',['-hide_banner','-loglevel','er
  }finally{await s.context.close()}
 }
 
+// 7b. Per-instrument audition renders through the Silk panel's WAV export:
+// the 'compare' phrase is the −20 LUFS matched comparison, 'touch' is a rising
+// velocity sweep and 'solo' ends on a release tail.
+function readWav24(buf){
+ const b=Buffer.from(buf),n=(b.length-44)/3,ch=b.readUInt16LE(22),rate=b.readUInt32LE(24),x=new Float32Array(n);
+ for(let i=0;i<n;i++)x[i]=b.readIntLE(44+3*i,3)/8388607;
+ return {x,ch,rate}
+}
+{
+ const s=await open('desktop');
+ try{
+  const ids=await s.page.evaluate(()=>window.midimancy.silk.bank().map(v=>v.id));
+  const dir=path.join(out,'audio','instruments');fs.mkdirSync(dir,{recursive:true});
+  const rows={};
+  for(const id of ids){
+   const r={};
+   for(const scene of ['compare','touch','solo']){
+    const b64w=await s.page.evaluate(async([i,sc])=>{const w=await window.midimancy.silk.render(i,sc);const u=new Uint8Array(w);let t='';for(let k=0;k<u.length;k+=32768)t+=String.fromCharCode.apply(null,u.subarray(k,k+32768));return btoa(t)},[id,scene]);
+    const file=path.join(dir,id+'.'+scene+'.wav'),bytes=Buffer.from(b64w,'base64');fs.writeFileSync(file,bytes);
+    const {x,rate}=readWav24(bytes),frames=x.length/2;
+    if(scene==='compare'){Object.assign(r,{compareLufs:loudness(file).lufs,comparePeak:+x.reduce((m,v)=>Math.max(m,Math.abs(v)),0).toFixed(3)})}
+    if(scene==='touch'){
+     // Six notes of rising velocity, each 1.8 s apart (as in tests/dsp.mjs).
+     const levels=[];
+     for(let i=0;i<6;i++){let e=0,n=0;for(let f=Math.round(i*1.8*rate);f<Math.min(frames,Math.round((i*1.8+1.25)*rate));f++){e+=x[2*f]**2+x[2*f+1]**2;n+=2}levels.push(+(10*Math.log10(e/n+1e-24)).toFixed(1))}
+     r.velocityLevelsDb=levels;r.velocityMonotonic=levels.every((v,i)=>!i||v>levels[i-1]);r.velocitySpanDb=+(levels.at(-1)-levels[0]).toFixed(1)
+    }
+    if(scene==='solo'){
+     // The exporter fades the last 25 ms. Measure the 50 ms just before that fade:
+     // a tail that was still sounding there was cut by the end of the render.
+     const from=frames-Math.round(.075*rate),to=frames-Math.round(.025*rate);let e=0;
+     for(let f=from;f<to;f++)e+=x[2*f]**2+x[2*f+1]**2;
+     r.tailEndDbfs=+(10*Math.log10(e/(2*(to-from))+1e-24)).toFixed(1);r.tailDecays=r.tailEndDbfs<-60;
+     spectrogram(file,path.join(dir,id+'.solo.png'),id+' solo')
+    }
+    if(scene!=='solo')fs.rmSync(file)
+   }
+   rows[id]=r
+  }
+  T.audio.instruments=rows;
+  const vals=Object.values(rows);
+  T.audio.instrumentSummary={count:vals.length,compareWithin0p3LU:vals.filter(r=>Math.abs(r.compareLufs+20)<=.3).length,velocityMonotonic:vals.filter(r=>r.velocityMonotonic).length,tailsDecayBelow60:vals.filter(r=>r.tailDecays).length};
+  log('instruments',JSON.stringify(T.audio.instrumentSummary))
+ }finally{await s.context.close()}
+}
+// 7c. Builder checks that report JSON, when they exist.
+for(const [key,args] of [['load',['tests/load.mjs','--json']],['interchange',['tests/interchange.mjs','--json']],['sampler',['tests/sampler.mjs','--json']]]){
+ if(!fs.existsSync(path.join(root,args[0]))){T[key+'Check']={exists:false};continue}
+ const r=sh('node',args,{cwd:root,allowFail:true});
+ let json=null;try{json=JSON.parse(r.stdout.trim().split('\n').filter(l=>l.startsWith('{')).at(-1))}catch{}
+ T[key+'Check']={exists:true,exit:r.status,json,tail:json?undefined:(r.stdout+r.stderr).slice(-600)};
+ log('check',key,'exit',r.status)
+}
+
 // 8. Listening packet at −20 LUFS. Gain only, no dynamics processing.
 {
  const L=path.join(out,'listening'),A=T.audio.renders,pairs=[];
