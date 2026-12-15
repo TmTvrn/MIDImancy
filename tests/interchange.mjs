@@ -360,6 +360,119 @@ try{
   assert.equal(studio.revision(),start);assert(!('lineage' in studio.session()));
   say('Revision lineage records accepted replies and suggestions, survives sessions and follows undo.')
  }
+
+ // 10. Text events that only start like a review marker. A marker is at most 64 bytes, so longer text is counted, never decoded whole.
+ {
+  const vlq=x=>{const a=[x&127];while(x>>=7)a.unshift(x&127|128);return a};
+  // One note after the text. Buffers, because a 200 kB text is too long to spread into an array.
+  const marked=words=>{
+   const body=Buffer.concat([Buffer.from([0,0xff,1,...vlq(words.length)]),Buffer.from(words),Buffer.from([0,0x90,64,80,0x83,0x24,0x80,64,0,0,0xff,0x2f,0])]),size=Buffer.alloc(4);
+   size.writeUInt32BE(body.length);return new Uint8Array(Buffer.concat([Buffer.from('MThd'),Buffer.from([0,0,0,6,0,0,0,1,1,224]),Buffer.from('MTrk'),size,body]))
+  };
+  for(const words of ['source @1.'+'5'.repeat(55),'flag: check @2.'+'0'.repeat(48)+'zz','source @1.5'+'0'.repeat(200000)]){
+   const song=ctx.parseMidi(marked(words));
+   assert.deepEqual(plain(song.lanes[0].events),[[0,420,64,80]],words.length+' bytes');
+   assert.deepEqual(plain(song.dropped),{text:1})
+  }
+  // Exactly 64 bytes is still a marker.
+  assert.deepEqual(plain(ctx.parseMidi(marked('flag: check @'+'1'.repeat(6)+'.'+'5'.repeat(44))).lanes[0].events[0][4]),{reason:'check',sourceSeconds:+('1'.repeat(6)+'.'+'5'.repeat(44))});
+  // Running status survives a meta or SysEx event between channel messages. A track cannot open with it.
+  const track=body=>{const b=[...body,0,255,47,0];return Uint8Array.from([77,84,104,100,0,0,0,6,0,0,0,1,1,224,77,84,114,107,0,0,0,b.length,...b])};
+  const song=ctx.parseMidi(track([0,0x90,60,90,0,0xff,1,1,65,96,60,0,0,62,90,0,0xf0,1,0xf7,96,62,0]));
+  assert.deepEqual(plain(song.lanes[0].events),[[0,96,60,90],[96,192,62,90]]);
+  assert.deepEqual(plain(song.dropped),{text:1,SysEx:1});
+  assert.throws(()=>ctx.parseMidi(track([0,0xff,1,1,65,0,60,90])),/Invalid running status/);
+  say('Long text events that start like a review flag are counted as text. Running status survives meta and SysEx events.')
+ }
+
+ // 11. Flags on a lead chord. trace.py writes every marker at a tick before its note-ons; each note takes its own.
+ {
+  const {writeSmf}=await import('./gauntlet/smf.mjs');
+  const text=(tick,words)=>({tick,order:-1,data:[0xff,1,words.length,...Buffer.from(words)]});
+  const tone=(tick,len,pitch)=>[{tick,order:1,data:[0x90,pitch,80]},{tick:tick+len,order:0,data:[0x80,pitch,0]}];
+  const chord=writeSmf({format:1,tracks:[[{tick:0,order:-2,data:[0xff,0x51,3,0x07,0xa1,0x20]}],
+   [text(0,'flag: low @1.0000'),text(0,'flag: octave @1.0000'),...tone(0,480,60),...tone(0,480,64),text(960,'source @2.0000'),...tone(960,480,67)]]});
+  const read=()=>plain(studio.read().lead.map(n=>[n.pitch,n.flag,n.sourceSeconds])).sort((a,b)=>a[0]-b[0]);
+  const want=[[60,'low',1],[64,'octave',1],[67,null,2]];
+  assert((await load('chord.mid',chord)).imported);
+  assert.deepEqual(read(),want);
+  // Export writes each marker just before its own note-on, so the flags come back on the same notes.
+  assert((await load('chord-again.mid',exported())).imported);
+  assert.deepEqual(read(),want);
+  // A chord note without a marker does not take its neighbour's.
+  const saved=plain(studio.session()),low=Object.keys(saved.flags).find(id=>saved.flags[id].reason==='low');
+  delete saved.flags[low];studio.restoreSession(saved);
+  assert((await load('chord-partial.mid',exported())).imported);
+  assert.deepEqual(read(),[[60,null,null],[64,'octave',1],[67,null,2]]);
+  // Flags are part of the revision. Approve then Unlock answers a flag, so the take and its export differ.
+  assert((await load('chord.mid',chord)).imported);
+  const rev=studio.revision(),bytes=exported();
+  run('chosen=lead.find(i=>flags[i].reason==="octave")');ids.approve.onclick();ids.approve.onclick();
+  assert.equal(run('locks.size'),0);assert.notDeepEqual(exported(),bytes);assert.notEqual(studio.revision(),rev);
+  ids.undo.onclick();ids.undo.onclick();
+  assert.deepEqual(exported(),bytes);assert.equal(studio.revision(),rev);
+  studio.restoreSession(plain(studio.session()));assert.equal(studio.revision(),rev);
+  say('Each note of a flagged lead chord keeps its own flag through export and import, and flags move the revision.')
+ }
+
+ // 12. A lineage at its 256-entry cap still follows undo. A reply that applies nothing adds no entry.
+ {
+  studio.restoreSession(run('demoSession'));
+  const start=studio.revision(),full=plain(studio.session());
+  full.lineage=Array.from({length:256},(_,i)=>({id:i.toString(16).padStart(16,'0'),parent:start,seed:null,kind:'edits'}));
+  studio.restoreSession(full);
+  ids.suggest.onclick();
+  assert.equal(studio.history().length,256);assert.equal(studio.history().at(-1).kind,'suggest');
+  ids.undo.onclick();
+  assert.equal(studio.revision(),start);
+  assert.deepEqual(plain(studio.history()),full.lineage.slice(1));
+  // Review and accept check the same rules, so only a stub can make the apply step change nothing.
+  ids.reply.value=JSON.stringify({revision:start,edits:[{id:17,ticks:342,pitch:74}]});ids.reply.oninput();ids.inspect.onclick();
+  run('var realPropose=propose;propose=()=>[]');
+  try{ids.accept.onclick()}finally{run('propose=realPropose')}
+  assert.equal(studio.revision(),start);assert.equal(studio.history().length,255);
+  studio.restoreSession(run('demoSession'));
+  say('Undo trims the lineage at its cap, and a reply that changes nothing is not recorded.')
+ }
+
+ // 13. The cartridge Preview plays the lead as Play does: through performed(), with bends and modulation.
+ {
+  assert((await load('expressive.mid',all['expressive.mid'])).imported);
+  let heard=null;
+  const param={setValueAtTime(){},linearRampToValueAtTime(){},cancelScheduledValues(){},setTargetAtTime(){}};
+  Object.assign(ctx,{setTimeout:()=>0,clearTimeout(){},Blob:class{},URL:{createObjectURL:()=>'',revokeObjectURL(){}},
+   AudioContext:class{currentTime=0;destination={};audioWorklet={addModule:async()=>{}};async resume(){};async suspend(){};async close(){};
+    createGain(){return {gain:param,connect(){},disconnect(){}}}},
+   AudioWorkletNode:class{constructor(_,name,o){heard=o.processorOptions;this.port={postMessage(){}}};connect(){};disconnect(){}}});
+  run('page=0;chooseCart(1)');await run('audition()');
+  assert(heard,ids.status.textContent);
+  const want=plain(run('performed(notes).filter(n=>n[4]===0&&n[0]<1920)'));
+  assert.deepEqual(plain(heard.notes),want);
+  assert(want.some(n=>n[5]?.vib>1),'The first bar of the flute lead carries modulation');
+  run('stopPreview();seat(false,false)');
+  say('The cartridge Preview hears pedal, expression, bends and modulation like Play.')
+ }
+
+ // 14. The Silk WAV export and its play clock follow an imported tempo map, as the engine does.
+ {
+  ctx.createLoom=new Function(engine+';return createLoom')();
+  assert((await load('tempo-map.mid',all['tempo-map.mid'])).imported);
+  // The Current V4 mix scene: 32 beats and six more for the last chord to decay.
+  const options=run('({...mainOptions(),once:true,duration:38,curves:curves.map(c=>[...c,[38,c.at(-1)[1]]])})');
+  // Slow to fast: 16 beats at 96 BPM are 10 s, then 22 beats at 120 BPM are 11 s (not 23.75 s at 96).
+  assert.equal(ctx.silkSeconds(options,38),21);
+  // Fast to slow: 16 beats at 120 BPM are 8 s, then 22 beats at 60 BPM are 22 s (not 19 s at 120).
+  assert.equal(ctx.silkSeconds({bpm:120,tempos:[[0,500000],[7680,1000000]]},38),30);
+  assert.equal(ctx.silkSeconds({bpm:105},38),38*60/105);
+  const rate=8000,wav=await ctx.silkWave(options,null,rate),frames=new DataView(wav).getUint32(40,true)/6;
+  assert.equal(frames,21*rate);
+  // The engine reaches its last beat in the same time.
+  const Offline=ctx.createLoom(rate,class{port={postMessage(){}}},()=>{}),proc=new Offline({processorOptions:options});
+  const out=[[new Float32Array(128),new Float32Array(128)]];let played=0;
+  while(proc.process([],out)!==false&&played<rate*60)played+=128;
+  assert(Math.abs(played-frames)<=128,played+' frames played, '+frames+' written');
+  say('The Silk WAV export and its clock follow the tempo map.')
+ }
 }catch(e){failure=e}
 if(json)console.log(JSON.stringify({fixtures:report,edges,passed:!failure,...failure&&{error:String(failure.message)}}));
 if(failure){if(!json)throw failure;process.exitCode=1}

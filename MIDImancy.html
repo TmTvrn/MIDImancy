@@ -4487,9 +4487,10 @@ let draft=source.map(n=>n.slice()),locks=new Set(),chosen=lead[0],page=0,origina
 // Review notes from a Spectrum trace: lead ID → {reason, sourceSeconds}. A null reason is not flagged.
 let flags=null;
 // Where each take came from: {id, parent, seed, kind} per accepted reply or suggestion.
-// It is not hashed. Undo checkpoints record its length, so undo trims it.
-let lineage=[];
-function descend(parent,kind,seed=null){lineage.push({id:revision(),parent,seed,kind});if(lineage.length>256)lineage.shift()}
+// It is not hashed. Undo checkpoints record how many entries had ever been added, not the
+// length, which stops changing at the 256-entry cap, so undo trims it there too.
+let lineage=[],descents=0;
+function descend(parent,kind,seed=null){lineage.push({id:revision(),parent,seed,kind});descents++;if(lineage.length>256)lineage.shift()}
 const flagOf=i=>flags?.[i]?.reason??null,flagCount=()=>lead.filter(flagOf).length;
 const order=(a,b)=>a[0]-b[0];
 const changes=i=>draft[i][0]!==source[i][0]||draft[i][2]!==source[i][2];
@@ -4509,13 +4510,13 @@ function proposal(){
  const edits=variant%2===0?[[1,-30,0],[3,60,2],[8,30,0],[14,-60,4],[19,0,-2],[24,60,0],[29,-30,3],[38,30,0],[41,0,3]]:[[1,0,2],[3,-30,0],[8,0,3],[14,30,0],[19,0,-4],[24,-30,4],[29,0,6],[38,-30,2],[41,30,0]];
  return edits.map(([j,t,p])=>({id:lead[j],ticks:source[lead[j]][0]+t,pitch:source[lead[j]][2]+p}))
 }
-function snapshot(){return {notes:lead.map(i=>draft[i].slice()),locks:[...locks],chosen,variant,lineage:lineage.length,...flags&&{flags:structuredClone(flags)}}}
+function snapshot(){return {notes:lead.map(i=>draft[i].slice()),locks:[...locks],chosen,variant,lineage:descents,...flags&&{flags:structuredClone(flags)}}}
 function checkpoint(entry=snapshot()){
  history.push(entry);if(history.length>64)history.shift()
 }
 function controlCheckpoint(gesture){
  if(gesture&&history.at(-1)?.gesture===gesture)return;
- checkpoint({gesture,curves,held:held.slice(),auto,frozen,lineage:lineage.length});$('undo').disabled=false
+ checkpoint({gesture,curves,held:held.slice(),auto,frozen,lineage:descents});$('undo').disabled=false
 }
 // What the engine hears from an imported clip. A held pedal lengthens notes
 // to its release, bends and modulation become the voice's per-note expression
@@ -4625,7 +4626,7 @@ $('approve').onclick=()=>{
 $('revert').onclick=()=>move(source[chosen][0]-draft[chosen][0],source[chosen][2]-draft[chosen][2]);
 $('undo').onclick=()=>{
  const h=history.pop();if(!h)return;
- if(h.lineage<lineage.length)lineage.length=h.lineage;
+ if(h.lineage<descents){lineage.length=Math.max(0,lineage.length-(descents-h.lineage));descents=h.lineage}
  if(h.curves){
   curves=h.curves;held=h.held;auto=h.auto;frozen=h.frozen;send({curves,held,auto,frozen});edit();
   $('auto').textContent=auto?'Pause moves':'Resume moves';$('undo').disabled=!history.length;
@@ -4678,9 +4679,13 @@ function draftMidi(builtin){
   if(program!==undefined)events.push([0,1,192+ch,program]);
   for(const [kind,cc] of [['sustain',64],['modulation',1],['expression',11]])for(const [t,v] of c[kind]||[])events.push([t,3,176+ch,cc,v]);
   for(const [t,v] of c.bend||[])events.push([t,3,224+ch,v+8192&127,v+8192>>7]);
-  for(const [t,d,n,v] of own)events.push([t,4,144+ch,n,v],[t+d,2,128+ch,n,0]);
-  // Review flags go back out as the text markers trace.py writes, just before their notes.
-  if(!k)for(const i of lead){const f=flags?.[i];if(f&&f.sourceSeconds!==null)events.push([draft[i][0],3,...meta(1,(f.reason?'flag: '+f.reason:'source')+' @'+f.sourceSeconds.toFixed(4))])}
+  // Review flags go back out as the text markers trace.py writes, each just before its own
+  // note-on, so the flags of a chord stay on their own notes. The sort keeps this order.
+  draft.forEach(([t,d,n,v,part],i)=>{
+   if(part!==k)return;const f=!k&&flags?.[i];
+   if(f&&f.sourceSeconds!==null)events.push([t,4,...meta(1,(f.reason?'flag: '+f.reason:'source')+' @'+f.sourceSeconds.toFixed(4))]);
+   events.push([t,4,144+ch,n,v],[t+d,2,128+ch,n,0])
+  });
   tracks.push(events)
  }
  const one=clip.file?.format===0,all=one?[[...conductor,...tracks.flatMap(e=>e.slice(1))]]:[conductor,...tracks];
@@ -4699,11 +4704,12 @@ function handoff(){
 $('task').onchange=handoff;
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('instructions').value);$('io').textContent='Copied. Paste into your AI session.'}catch(e){$('instructions').select();$('io').textContent='Text selected. Press Command+C or Ctrl+C.'}};
 // Content-based revision IDs survive reopening a session and returning to a take.
-// Optional clip fields join the hash only when present, so older IDs never change.
+// Optional clip fields and review flags join the hash only when present, so older IDs never change.
+// Flags go in as [id, reason, seconds] so the order of their properties cannot move the ID.
 const clipExtras=['tempos','parts','file','controls'];
 function revision(){
  const data=JSON.stringify([clip.title,clip.bar,clip.us,clip.imported,source,draft,[...locks].sort((a,b)=>a-b),library[installed].id,curves,held,auto,frozen,silkState(),
-  ...clipExtras.filter(k=>clip[k]!==undefined).map(k=>[k,clip[k]])]);
+  ...clipExtras.filter(k=>clip[k]!==undefined).map(k=>[k,clip[k]]),...flags?[['flags',Object.entries(flags).map(([id,f])=>[+id,f.reason,f.sourceSeconds])]]:[]]);
  let a=0x811c9dc5,b=0x9e3779b9;
  for(let i=0;i<data.length;i++){
   const unit=data.charCodeAt(i);
@@ -4757,7 +4763,8 @@ $('accept').onclick=()=>{
   const x=JSON.parse(reviewed);reviewReply(x);
   if(x.edits)$('receipt').textContent=propose(x.edits).length+' notes updated. Undo restores the previous take.';
   else{apply(x.score);$('receipt').textContent='Performance applied. Undo restores the previous controls.'}
-  descend(x.revision,x.edits?'edits':'score');
+  // A reply that changed nothing is not a new take.
+  if(revision()!==x.revision)descend(x.revision,x.edits?'edits':'score');
   handoff()
  }catch(e){$('receipt').textContent=e.message}
  finally{clearReview()}
@@ -4936,7 +4943,8 @@ async function audition(){
   }
   await Promise.all([previewContext.resume(),previewReady]);
   if(preview!==take)return;
-  const start=page*3840,phrase=notes.filter(n=>n[4]===0&&n[0]>=start&&n[0]<start+1920).map(n=>[n[0]-start,...n.slice(1)]);
+  // The phrase as Play hears it: pedal, CC11, bends and tempo-crossing lengths included.
+  const start=page*3840,phrase=performed(notes).filter(n=>n[4]===0&&n[0]>=start&&n[0]<start+1920).map(n=>[n[0]-start,...n.slice(1)]);
   const gain=take.gain=previewContext.createGain();
   const params=(auto?targets(start/480):p).slice();
   take.base=params;take.node=new AudioWorkletNode(previewContext,'loom',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions:{silk:silkState(),bpm:bpm(),notes:phrase,curves,held:params,auto:false,tone:currentCart().id,...clip.tempos&&{bpm:tempoAt(start/480),tempos:tempoSlice(start)}}});
@@ -5041,21 +5049,22 @@ function parseMidi(bytes){
   // Skip chunks of unknown type, as the standard requires.
   if(kind!==0x4d54726b){pos+=size;continue}
   end=pos+size;
-  let time=0,running=0,title='',finished=false,mark=null;
+  // Review markers wait in order. Each note-on takes the oldest one left at its own tick.
+  let time=0,running=0,title='',finished=false,marks=[],next=0,cue;
   const channels=new Map(),active=new Map();
   const lane=ch=>{if(!channels.has(ch))channels.set(ch,{events:[],program:null,controls:{}});return channels.get(ch)};
   while(pos<end){
    time+=delta();
    let status=byte();
    if(status<128){if(!running)throw Error('Invalid running status.');pos--;status=running}
-   running=status<240?status:0;
+   // Meta and SysEx events leave running status in place, as tolerant readers do.
+   if(status<240)running=status;
    if(status===255){
     const type=byte(),len=delta(),start=take(len),data=bytes.subarray(start,start+len);
     if(type===3){if(!title)title=new TextDecoder().decode(data.subarray(0,80)).trim()}
-    else if(type===1&&/^(flag: [\w .,:;()+#'-]{1,40}|source) @\d{1,6}(\.\d+)?$/.test(String.fromCharCode(...data.subarray(0,64)))){
-     const [,reason,seconds]=String.fromCharCode(...data).match(/^(?:flag: (.+)|source) @(.+)$/);
-     mark={time,reason:reason??null,sourceSeconds:+seconds}
-    }
+    // A review marker is short. Longer text is only counted, so it is never decoded whole.
+    else if(type===1&&(cue=len<=64&&String.fromCharCode(...data).match(/^(?:flag: ([\w .,:;()+#'-]{1,40})|source) @(\d{1,6}(?:\.\d+)?)$/)))
+     marks.push({time,reason:cue[1]??null,sourceSeconds:+cue[2]});
     else if(type===81){
      if(len!==3)throw Error('Invalid tempo event.');
      tempos.push([time,data[0]*65536+data[1]*256+data[2]])
@@ -5073,7 +5082,9 @@ function parseMidi(bytes){
    if(type===9&&v){
     if(++total>100000)throw Error('Choose a shorter file (100,000 notes maximum).');
     if(active.has(id))throw Error('Overlapping copies of the same pitch on one channel. Separate the voices first.');
-    active.set(id,[time,key,v,mark?.time===time?{reason:mark.reason,sourceSeconds:mark.sourceSeconds}:undefined]);mark=null
+    while(marks[next]?.time<time)next++;
+    const mark=marks[next]?.time===time?marks[next++]:null;
+    active.set(id,[time,key,v,mark?{reason:mark.reason,sourceSeconds:mark.sourceSeconds}:undefined])
    }else if(type===8||type===9){
     if(!active.has(id))continue;
     const [start,pitch,velocity,review]=active.get(id);active.delete(id);
@@ -5771,12 +5782,19 @@ function unpackSlice(s){
  for(let i=0;i<n;i++){left[i]=pcm(i*4);right[i]=pcm(i*4+2)}
  return {left,right,rate}
 }
+// Seconds from the start to a beat. An imported tempo map ([tick at 480 PPQ, µs per
+// quarter]) is followed as the engine follows it, its last tempo held past the clip.
+function silkSeconds(options,beat){
+ const map=options.tempos?.length>1?options.tempos:null;
+ if(!map)return beat*60/options.bpm;
+ return map.reduce((s,[t,us],i)=>s+Math.max(0,Math.min(beat*480,map[i+1]?.[0]??Infinity)-t)/480*us/1e6,0)
+}
 // Standalone PCM export. The same processor runs on the worklet audio thread,
 // in this chunked renderer and in the offline test harness.
 async function silkWave(options,progress,rate=48000){
  const Offline=createLoom(rate,class{port={postMessage(){}}},()=>{});
  const engine=new Offline({processorOptions:options});
- const frames=Math.round(options.duration*60/options.bpm*rate);
+ const frames=Math.round(silkSeconds(options,options.duration)*rate);
  const bytes=frames*6,buffer=new ArrayBuffer(44+bytes);
  const view=new DataView(buffer),ascii=(p,s)=>{for(let i=0;i<s.length;i++)view.setUint8(p+i,s.charCodeAt(i))};
  const u16=(i,x)=>view.setUint16(i,x,true),u32=(i,x)=>view.setUint32(i,x,true);
@@ -6035,7 +6053,7 @@ async function silkWave(options,progress,rate=48000){
     if(player!==session)return;
     session.beat=beat;mark();
     $('silkProgress').style.width=(100*beat/options.duration)+'%';
-    $('silkTime').textContent=clock(beat*60/options.bpm)+' / '+clock(options.duration*60/options.bpm);
+    $('silkTime').textContent=clock(silkSeconds(options,beat))+' / '+clock(silkSeconds(options,options.duration));
     if(scene==='song'||scene==='astral'){
      const list=scene==='astral'?astralScenes:silkScenes;
      const row=list.findLast(row=>beat>=row[0]*4);now(row[1]+'  ·  '+row[2])

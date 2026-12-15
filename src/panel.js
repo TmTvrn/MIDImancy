@@ -1,9 +1,16 @@
+// Seconds from the start to a beat. An imported tempo map ([tick at 480 PPQ, µs per
+// quarter]) is followed as the engine follows it, its last tempo held past the clip.
+function silkSeconds(options,beat){
+ const map=options.tempos?.length>1?options.tempos:null;
+ if(!map)return beat*60/options.bpm;
+ return map.reduce((s,[t,us],i)=>s+Math.max(0,Math.min(beat*480,map[i+1]?.[0]??Infinity)-t)/480*us/1e6,0)
+}
 // Standalone PCM export. The same processor runs on the worklet audio thread,
 // in this chunked renderer and in the offline test harness.
 async function silkWave(options,progress,rate=48000){
  const Offline=createLoom(rate,class{port={postMessage(){}}},()=>{});
  const engine=new Offline({processorOptions:options});
- const frames=Math.round(options.duration*60/options.bpm*rate);
+ const frames=Math.round(silkSeconds(options,options.duration)*rate);
  const bytes=frames*6,buffer=new ArrayBuffer(44+bytes);
  const view=new DataView(buffer),ascii=(p,s)=>{for(let i=0;i<s.length;i++)view.setUint8(p+i,s.charCodeAt(i))};
  const u16=(i,x)=>view.setUint16(i,x,true),u32=(i,x)=>view.setUint32(i,x,true);
@@ -262,7 +269,7 @@ async function silkWave(options,progress,rate=48000){
     if(player!==session)return;
     session.beat=beat;mark();
     $('silkProgress').style.width=(100*beat/options.duration)+'%';
-    $('silkTime').textContent=clock(beat*60/options.bpm)+' / '+clock(options.duration*60/options.bpm);
+    $('silkTime').textContent=clock(silkSeconds(options,beat))+' / '+clock(silkSeconds(options,options.duration));
     if(scene==='song'||scene==='astral'){
      const list=scene==='astral'?astralScenes:silkScenes;
      const row=list.findLast(row=>beat>=row[0]*4);now(row[1]+'  ·  '+row[2])
