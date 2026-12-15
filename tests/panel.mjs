@@ -58,6 +58,36 @@ await api.open();
 assert(ids.silkPanel.open);
 assert.equal(ids.silkKeys.children.length,25);
 assert.equal(ids.silkBank.children.length,23);
+// Fader values are plain text. Each label's first labelable element is its slider, and
+// nothing in the panel is an <output>, which browsers expose as a live status region.
+{
+ const html=read('MIDImancy.html'),start=html.indexOf('<dialog id="silkPanel"'),silk=html.slice(start,html.indexOf('</dialog>',start));
+ assert(!/<output\b/.test(silk),'Silk panel contains an output element');
+ const labels=[...silk.matchAll(/<label\b[^>]*>([\s\S]*?)<\/label>/g)];
+ assert.equal(labels.length,9);
+ for(const [,inner] of labels)assert.equal(inner.match(/<(button|input|meter|output|progress|select|textarea)\b/)?.[1],'input')
+}
+// Piano keys are one Tab stop. Arrows rove, names carry the letter printed on the key.
+{
+ const keys=ids.silkKeys.children,stops=()=>keys.filter(k=>k.tabIndex===0).map(k=>keys.indexOf(k));
+ const named=()=>keys.forEach((k,i)=>{
+  const label=k.getAttribute('aria-label'),[,note,letter]=label.match(/^([A-G]♯?\d)(?: \((.)\))?$/)??[];
+  assert(note,'Unexpected key name '+label);assert.equal(k.title,label);
+  assert.equal(letter??'',k.textContent);assert.equal(k.getAttribute('aria-keyshortcuts'),letter);
+  if(i)assert.notEqual(note,keys[i-1].getAttribute('aria-label').split(' ')[0])
+ });
+ named();assert.equal(keys.filter(k=>k.textContent).length,17);
+ const low=keys[0].getAttribute('aria-label');ids.silkUp.click();named();
+ assert.notEqual(keys[0].getAttribute('aria-label'),low);ids.silkDown.click();assert.equal(keys[0].getAttribute('aria-label'),low);
+ const press=key=>ids.silkKeys.onkeydown({key,preventDefault:noop});
+ assert.deepEqual(stops(),[0]);
+ press('ArrowLeft');assert.deepEqual(stops(),[0]);
+ press('ArrowRight');press('ArrowRight');assert.deepEqual(stops(),[2]);
+ press('End');press('ArrowRight');assert.deepEqual(stops(),[24]);
+ press('Home');assert.deepEqual(stops(),[0]);
+ keys[7].onfocus();assert.deepEqual(stops(),[7]);press('ArrowLeft');assert.deepEqual(stops(),[6]);
+ press('Home')
+}
 assert.equal(ids.silkName.textContent,'Nacre');
 ids.silkLoad.click();
 assert.equal(api.read().lead,'mistral');
@@ -192,6 +222,30 @@ assert.equal(created.at(-1).p.duration,38);
 assert(pump(created.at(-1),120)>.01);
 ids.silkPlay.click();
 ids.silkRevert.click();ids.silkDone.click();
+// A fader drag sends at most one message per animation frame, carrying only the moved
+// sound's row. The change event delivers the final value to the audio thread at once.
+{
+ const frames=new Map();let serial=0;
+ env.requestAnimationFrame=f=>{frames.set(++serial,f);return serial};
+ env.cancelAnimationFrame=id=>frames.delete(id);
+ const tick=()=>{const due=[...frames.values()];frames.clear();due.forEach(f=>f(0))};
+ await api.open();ids.silkMode.value='solo';ids.silkPlay.click();await wait();
+ const node=created.at(-1),sent=[],post=node.port.postMessage;
+ node.port.postMessage=m=>{if(m.silk)sent.push(m);post(m)};
+ const id=api.capture().selected,fader=ids.sf2,before=api.capture();
+ fader.onpointerdown();
+ for(let k=0;k<50;k++){fader.value=String(k*2);fader.oninput();if(k%10===9)tick()}
+ assert(sent.length>=1&&sent.length<=5,'50 inputs sent '+sent.length+' messages');
+ fader.value='77';fader.oninput();fader.onchange();
+ assert(sent.length<=6);tick();assert(sent.length<=6);
+ for(const m of sent)assert.deepEqual(Object.keys(m.silk),['settings']),assert.deepEqual(Object.keys(m.silk.settings),[id]);
+ assert.equal(api.read().settings[id][2],77);
+ assert.equal(node.p.silk.slots[node.p.silk.index[id]][2],.77);
+ ids.silkUndo.click();assert.deepEqual(api.capture(),before);
+ assert.equal(node.p.silk.slots[node.p.silk.index[id]][2],before.settings[id][2]/100);
+ ids.silkPlay.click();ids.silkDone.click();
+ env.requestAnimationFrame=()=>1;env.cancelAnimationFrame=noop
+}
 const wave=Buffer.from(await api.render('halo','compare'));
 assert.equal(wave.toString('utf8',0,4),'RIFF');
 assert.equal(wave.length,44+8*48000*6);
