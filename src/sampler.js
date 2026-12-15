@@ -71,10 +71,11 @@ class SampleVoice{
   this.releaseK=0;this.floor=0;this.fall=0;this.gl=0;this.gr=0;this.countdown=-1;this.edge=1
  }
  // time: seconds before an automatic release, or null to hold until release().
- start(zone,pitch,vel,time=null){
+ // gain: a linear trim from the caller, such as a mixer lane.
+ start(zone,pitch,vel,time=null,gain=1){
   const r=this.rate,v=Math.min(1,Math.max(0,vel/127)),t=zone.ampVeltrack/100,w=Math.abs(t),u=t<0?1-v:v;
   // SFZ velocity curve: at amp_veltrack=100 the gain is (velocity/127)².
-  const amp=Math.pow(10,zone.gain/20)*(1-w+w*u*u);
+  const amp=gain*Math.pow(10,zone.gain/20)*(1-w+w*u*u);
   const th=(zone.pan/100+1)*Math.PI/4,c=Math.cos(th),s=Math.sin(th);
   this.stereo=zone.channels>1;
   // Mono: constant power, −3 dB per side at centre. Stereo: balance, unity at centre.
@@ -203,13 +204,13 @@ class Sampler{
   return old
  }
  // Starts every zone that matches. Returns the number of voices started.
- note(id,pitch,vel,length=null){
+ note(id,pitch,vel,length=null,gain=1){
   const inst=this.instruments.get(id);
   if(!inst||!(vel>0))return 0;
   const n=inst.match(pitch,vel);
   for(let k=0;k<n;k++){
    const v=this.allocate();
-   v.start(inst.hits[k],pitch,vel,length);v.inst=id;v.serial=++this.serial
+   v.start(inst.hits[k],pitch,vel,length,gain);v.inst=id;v.serial=++this.serial
   }
   this.count=this.active();
   return n
@@ -224,6 +225,8 @@ class Sampler{
   if(!this.sustain)for(let i=0;i<voices.length;i++)if(!voices[i].dead&&voices[i].pedaled)voices[i].release(true)
  }
  stop(seconds=.005){const voices=this.voices;for(let i=0;i<voices.length;i++)voices[i].stop(seconds);this.sustain=false}
+ // Transport reset: silence at once, as the rack does for its own voices.
+ reset(){for(const v of this.voices)v.kill();for(const v of this.retiring)v.kill();this.sustain=false;this.count=0;this.left=this.right=0}
  active(){
   let n=0;const voices=this.voices,retiring=this.retiring;
   for(let i=0;i<voices.length;i++)if(!voices[i].dead)n++;

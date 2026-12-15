@@ -48,7 +48,7 @@
 #libMap .lib-zone.hit{fill:#82efbe55;stroke:#82efbe;stroke-width:2}
 #libMap .lib-root{stroke:#cdb3ff;stroke-width:2}
 #libMap .lib-octave{stroke:#ffffff17;stroke-width:1}
-#libMap .lib-hitpoint{fill:#f4fbff}
+#libMap .lib-hitpoint{stroke:#f4fbff;stroke-width:4;stroke-linecap:round}
 #library .lib-axis{justify-content:space-between;margin-top:4px}
 #library .lib-play{justify-content:space-between;flex-wrap:wrap}
 #library .lib-play button{min-width:30px;padding:4px 10px}

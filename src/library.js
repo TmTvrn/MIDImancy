@@ -259,7 +259,8 @@ ${regions.filter((r,i)=>i%2).join('\n')}
    const root=typeof r.root==='number'?r.root:null;
    if(root!==null&&root>=lo&&root<=hi)shape('line',{x1:(root-lo+.5)/span*1000,x2:(root-lo+.5)/span*1000,y1:(127-r.hivel)/127*118+1,y2:(128-r.lovel)/127*118+1,class:'lib-root','vector-effect':'non-scaling-stroke'})
   });
-  if(lastZone&&lastZone.pitch>=lo&&lastZone.pitch<=hi)shape('circle',{cx:(lastZone.pitch-lo+.5)/span*1000,cy:(127-lastZone.velocity)/127*118+1,r:5,class:'lib-hitpoint'});
+  // The map stretches to fit, so the played note is a stroke, which keeps its width.
+  if(lastZone&&lastZone.pitch>=lo&&lastZone.pitch<=hi){const x=(lastZone.pitch-lo+.5)/span*1000,y=(127-lastZone.velocity)/127*118+1;shape('line',{x1:x,x2:x,y1:Math.max(0,y-9),y2:Math.min(120,y+9),class:'lib-hitpoint','vector-effect':'non-scaling-stroke'})}
   svg.setAttribute('aria-label',`${regions.length} zone${regions.length>1?'s':''} from ${noteName(lo)} to ${noteName(hi)}`);
   byId('libLow').textContent=noteName(lo);byId('libHigh').textContent=noteName(hi)
  }

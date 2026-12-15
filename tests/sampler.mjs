@@ -313,7 +313,12 @@ const render=(zones,notes,seconds)=>{const s=new S.Sampler(32);s.load('i',zones)
  s.message({pedal:false});s.render(L,R,24000,24000);
  assert.equal(s.count,0,'pedal up releases');
  s.message({on:{id:'p',pitch:60,velocity:100}});s.message({unload:'p'});s.render(L,R,0,2400);
- assert.equal(s.count,0,'unload fades voices out');assert.equal(s.note('p',60,100),0)
+ assert.equal(s.count,0,'unload fades voices out');assert.equal(s.note('p',60,100),0);
+ // A per-note trim scales the voice; reset silences at once.
+ s.load('q',[pad()]);
+ const trim=g=>{s.reset();s.note('q',60,127,null,g);const a=new Float32Array(9600),b=new Float32Array(9600);s.render(a,b,0,9600);return rms(a,4800)};
+ assert.ok(Math.abs(trim(.5)/trim(1)-.5)<1e-6,'note gain is linear');
+ s.reset();assert.equal(s.count,0);assert.ok(s.voices.every(v=>v.dead))
 }
 
 // 13. Acceptance renders from the roadmap, with generated instruments.
