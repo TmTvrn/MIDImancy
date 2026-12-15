@@ -65,19 +65,20 @@ Fix these before Round 1, then commit a green baseline.
 
 ### 3. Deterministic capture harness
 Headless Chromium has no audio device and throttles timers. Never record real-time output and never sleep while waiting for playback.
-- Add `src/qa.js`, spliced in by `build.py`. It is active only when the URL has `?qa=1` and does nothing otherwise. It adds `window.midimancy.qa` with these methods:
+- `src/qa.js` is spliced in by `build.py`. It is active only when the URL has `?qa=1` and does nothing otherwise. It adds `window.midimancy.qa` with these methods:
   - `scenario(name)` jumps to a named state deterministically and resolves once it has rendered.
   - `seek(beat)` places the playhead without playing.
   - `render({seconds, rate, session})` runs the shipping AudioWorklet processor inside an `OfflineAudioContext` in 128-frame blocks with fixed seeds. It returns stereo PCM plus the time spent on each block. This replaces the game edition's `stepSim`.
   - `telemetry()` and `restoreState()`.
-- Add `tests/gauntlet/capture.mjs`. It uses the preinstalled Playwright and is a development tool, not a CI check, so the CI checks stay free of npm packages. It serves the repository on 127.0.0.1:8174 and opens `MIDImancy.html?qa=1` at 1440×900, and at 375×812 with touch enabled. It writes the following to `renders/gauntlet/round-N/`, which Git ignores:
+- `tests/gauntlet/capture.mjs` already exists. Run `node tests/gauntlet/capture.mjs N` for round N, with `AXE_CORE` set to the path of `axe.min.js` for the accessibility scan. The harness is a development tool, not a CI check. It uses the preinstalled Playwright, so the CI checks stay free of npm packages. It serves the repository on 127.0.0.1:8174 and opens `MIDImancy.html?qa=1` at 1440×900, and at 375×812 with touch enabled. It writes the following to `renders/gauntlet/round-N/`, which Git ignores:
   - `00_workstation.png`: the V4 chorus, paused
   - `01_import.png`: a fixture MIDI with tempo changes, pedal, CC and bends in the assignment dialog, with its summary of unsupported events
   - `02_review.png`: the handoff preview diff with revision history (parent IDs, seeds)
   - `03_transcription.png`: Spectrum notes in the piano roll with review flags and source offsets
   - `04_synths.png`: the Silk panel with Moon Pool loaded and a former legacy instrument on the shared controls
   - `05_sampler.png`: the zone map and library view (size, RAM, license, uninstall)
-  - `06_phone.png`: 375 px wide, the playhead mid-loop by `seek`, the instrument panel open
+  - `06_cartridges.png`: the lead cartridge bay open
+  - Every screenshot is taken at both sizes, as `NN_name.desktop.png` and `NN_name.phone.png`.
   - `audio/`: WAV renders with a spectrogram PNG of each (`ffmpeg -lavfi showspectrumpic`), so the Critic can see tails, clicks and DC offset
   - `listening/`: matched-loudness pairs and `LISTEN.md` (section 6)
   - `telemetry.json`

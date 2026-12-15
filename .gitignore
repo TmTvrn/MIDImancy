@@ -16,3 +16,14 @@ __pycache__/
 
 # Only the documented Glasshouse collection belongs in the public sample shelf.
 !/Samples/Glasshouse/WAV/*.wav
+
+# Generated MIDI, compressed audio and saved projects. The cartridge tour is tracked project media.
+*.mid
+*.midi
+*.mp3
+*.ogg
+*.opus
+*.flac
+*.m4a
+*.midimancy.json
+!/Studio/Cartridge-tour.mp3

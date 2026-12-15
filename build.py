@@ -36,6 +36,8 @@ sub('function send(m){',src('bank.js')+src('phrases.js')+'\nfunction send(m){')
 sub('</main>',src('desk.html')+src('panel.html')+'</main>')
 sub('</style><main>',src('desk.css')+src('panel.css')+'</style><main>')
 sub('</script></html>',src('sequence.js')+src('panel.js').replace('// Production desk',src('desk.js')).replace('// Preset handlers',src('presets.js'))+'\n</script></html>')
+# The Gauntlet QA bridge stays inert unless the page URL contains ?qa=1.
+sub('</script></html>',src('qa.js')+'\n</script></html>')
 # One implementation for the real-time AudioWorklet and the WAV renderer.
 sub('<script id="engine" type="text/plain">','''<script id="engine">
 function createLoom(sampleRate,AudioWorkletProcessor,registerProcessor){
@@ -46,7 +48,7 @@ return Loom
 }
 const Loom=typeof AudioWorkletProcessor==='undefined'?null:createLoom(sampleRate,AudioWorkletProcessor,registerProcessor);""")
 sub('this.silk.note(n,n[1]/480/this.step)',"this.silk.note(n,n[1]/480/this.step,null,typeof n[6]==='string'?this.silk.index[n[6]]:-1)")
-sub('processorOptions:{bpm:bpm(),frozen,mix:parts.map','processorOptions:{silk:silkState(),bpm:bpm(),frozen,mix:parts.map')
+sub('return {bpm:bpm(),frozen,mix:parts.map','return {silk:silkState(),bpm:bpm(),frozen,mix:parts.map')
 sub('processorOptions:{bpm:bpm(),notes:phrase','processorOptions:{silk:silkState(),bpm:bpm(),notes:phrase')
 sub('];\nlet installed=0,trial=',""",
  ...['ember','opal','copper','cedar','mistral','tachyon'].map(id=>silkBank.find(p=>p.id===id)).map((v,i)=>({

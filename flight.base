@@ -726,6 +726,8 @@ function paint(t,values,l,r){
  else if(waveform==='pulse')g.lineTo(i,46+z*2+(a/6.283185%1>1-(.17+.31*m)?-25:25));
  else if(waveform==='prism'){let u=(a/6.283185)*(1+z*m*.014);g.lineTo(i,42+z*5-31*(2*(u%1)-1))}else g.lineTo(i,48+z*4-38*(x+(y-x)*m))}g.strokeStyle=z?'#9d7cdb55':'#86f1cd';g.lineWidth=z?1:2;g.stroke()}
 }
+// The options Play sends to the processor. The QA renderer uses the same function.
+function mainOptions(){return {bpm:bpm(),frozen,mix:parts.map((_,i)=>+audible(i)),notes,curves,held,auto,tone:currentCart().id}}
 async function toggle(){
  stopPreview();
  $('play').disabled=true;
@@ -733,7 +735,7 @@ async function toggle(){
  if(!node){
  ctx=new AudioContext();await ctx.resume();let url=URL.createObjectURL(new Blob([$('engine').textContent],{type:'text/javascript'}));
  await ctx.audioWorklet.addModule(url);URL.revokeObjectURL(url);
- node=new AudioWorkletNode(ctx,'loom',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions:{bpm:bpm(),frozen,mix:parts.map((_,i)=>+audible(i)),notes,curves,held,auto,tone:currentCart().id}});
+ node=new AudioWorkletNode(ctx,'loom',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions:mainOptions()});
  node.port.onmessage=e=>{if(playing)paint(...e.data)};node.connect(ctx.destination)
  }
  if(playing){await ctx.suspend();playing=false;paint(beat,p,0,0)}else{await ctx.resume();playing=true}
