@@ -1,0 +1,97 @@
+/* Sample library • local instruments with sizes, rights and audition */
+#library{
+ --accent:var(--mint,#82efbe);--cool:var(--ice,#88e3ff);--edge-line:#3c4652;
+ width:min(1000px,96vw);max-width:none;max-height:94dvh;padding:0;margin:auto;overflow:auto;
+ border:1px solid #6c7782;border-radius:16px;color:#edf2fa;line-height:1.4;
+ font:13px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;
+ background:linear-gradient(125deg,#26303a,#161b22 58%,#222a33);
+ box-shadow:0 30px 100px #000a,inset 0 1px 0 #ffffff26;scrollbar-color:#6c7782 #161b22
+}
+#library::backdrop{background:#020306d6;backdrop-filter:blur(6px)}
+#library button{min-height:30px;padding:6px 12px;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,Arial,sans-serif;border-radius:7px}
+#library button:disabled{opacity:.45}
+#library :is(button,input,summary):focus-visible{outline:2px solid #f4fbff;outline-offset:2px}
+#library small{font:600 10px ui-monospace,Menlo,Consolas,monospace;letter-spacing:1.2px;color:#aab7c4;text-transform:uppercase}
+#library .lib-top,#library .lib-sign,#library .lib-actions,#library .lib-play,#library .lib-remove,#library .lib-axis{display:flex;align-items:center;gap:8px}
+#library .lib-top{justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--edge-line)}
+#library .lib-sign{color:var(--accent);gap:10px}
+#library .lib-sign span{font:italic 32px/1 Georgia,serif;letter-spacing:-1.4px;color:#dffbee}
+#library .lib-sign small{margin-left:8px}
+#library .lib-actions{flex-wrap:wrap;justify-content:flex-end}
+#library #libImport{color:#10261d;border-color:var(--accent);background:linear-gradient(#a6f7d2,#5fcf9d)}
+#library .lib-note{margin:0;padding:9px 18px;font-size:12px;color:#b6c5d5;border-bottom:1px solid var(--edge-line);background:#0d10153a}
+#library .lib-body{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:0}
+#library .lib-shelf{padding:14px 12px;border-right:1px solid var(--edge-line);background:#0d10154f;min-width:0}
+#library .lib-filter{display:grid;gap:5px;font-weight:600;color:#cfd9e3}
+#library input[type=search],#library input[type=text]{width:100%;height:32px;padding:0 9px;border-radius:6px;border:1px solid #070b10;background:#101720;color:#f4fbff;font:13px -apple-system,BlinkMacSystemFont,Arial,sans-serif;box-shadow:inset 0 2px 4px #0007,0 1px 0 #ffffff1c}
+#library input:disabled{opacity:.5}
+#libList{list-style:none;margin:10px 0;padding:0;display:grid;gap:5px}
+#library #libList button{width:100%;display:grid;gap:2px;text-align:left;padding:8px 10px;white-space:normal;background:none;border:1px solid transparent;box-shadow:none}
+#library #libList button[aria-pressed=true]{background:linear-gradient(110deg,#82efbe22,#ffffff05);border-color:var(--accent)}
+#libList b{font-size:14px;color:#f4fbff}
+#libList span{font-size:11px;font-weight:500;color:#aab7c4}
+#libEmpty,#libTotals{margin:8px 2px;font-size:12px;color:#aab7c4}
+#library .lib-detail{display:grid;gap:12px;padding:16px 20px;min-width:0;align-content:start}
+#library .lib-head h2{margin:3px 0 0;font:normal 32px/1.05 Georgia,serif;letter-spacing:-1px;color:#f4fbff;overflow-wrap:anywhere}
+#library #libFormat{color:var(--cool)}
+#library .lib-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+#library .lib-stats div{padding:8px 10px;border:1px solid #070b10;border-radius:9px;background:#101720;box-shadow:inset 0 3px 6px #0007,0 1px 1px #ffffff1c;min-width:0}
+#library .lib-stats dt{font:600 10px ui-monospace,Menlo,monospace;letter-spacing:1.2px;text-transform:uppercase;color:#aab7c4}
+#library .lib-stats dd{margin:3px 0 0;font:15px/1.25 ui-monospace,Menlo,monospace;color:var(--cool);overflow-wrap:anywhere}
+#library .lib-rights{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+#library .lib-rights label{display:grid;gap:4px;font-weight:600;color:#cfd9e3}
+#libRightsNote{grid-column:1/-1;margin:0;font-size:12px;color:#aab7c4}
+#libRightsNote.warn{color:#ffcb80}
+#library .lib-map{padding:8px 10px 6px;border:1px solid #070b10;border-radius:9px;background:#0d1319;box-shadow:inset 0 2px 10px #000a}
+#libMap{display:block;width:100%;height:110px}
+#libMap .lib-zone{fill:#88e3ff1f;stroke:#88e3ffaa;stroke-width:1}
+#libMap .lib-zone.hit{fill:#82efbe55;stroke:#82efbe;stroke-width:2}
+#libMap .lib-root{stroke:#cdb3ff;stroke-width:2}
+#libMap .lib-octave{stroke:#ffffff17;stroke-width:1}
+#libMap .lib-hitpoint{stroke:#f4fbff;stroke-width:4;stroke-linecap:round}
+#library .lib-axis{justify-content:space-between;margin-top:4px}
+#library .lib-play{justify-content:space-between;flex-wrap:wrap}
+#library .lib-play button{min-width:30px;padding:4px 10px}
+#library #libOctave{min-width:64px;text-align:center}
+#library .lib-velocity{display:flex;align-items:center;gap:9px;font-weight:600;color:#cfd9e3}
+#library .lib-velocity input{width:140px;accent-color:var(--accent);height:24px;margin:0}
+#library output{font:12px ui-monospace,Menlo,monospace;color:var(--accent);min-width:2.2em}
+#libKeys{display:grid;grid-template-columns:repeat(13,minmax(24px,1fr));gap:2px;padding:4px;border-radius:8px;background:#080c10}
+#library #libKeys button{height:46px;min-height:46px;padding:0 0 5px;display:flex;align-items:flex-end;justify-content:center;font:600 10px ui-monospace,Menlo,monospace;border-radius:0 0 5px 5px;box-shadow:inset 0 -4px #b1afa9;border:1px solid #181818;color:#3a4048;background:linear-gradient(#b2b2ae,#fbf8ef 25%,#e7e5de)}
+#library #libKeys button.black{color:#c3c9cf;background:linear-gradient(#14171c,#2d3238);box-shadow:inset 0 -5px #090b0d}
+#library #libKeys button:hover:not(:disabled){filter:brightness(1.1);box-shadow:inset 0 -3px var(--accent)}
+#libZone{margin:0;min-height:2.8em;font:12px/1.4 ui-monospace,Menlo,monospace;color:#d7e4ef}
+#libReport{border-top:1px solid var(--edge-line);padding:8px 0 0}
+#libReport summary{min-height:24px;font-weight:600;color:#cfd9e3}
+#libReport h3{margin:10px 0 3px;font:600 10px ui-monospace,Menlo,monospace;letter-spacing:1.2px;text-transform:uppercase;color:#aab7c4}
+#libReport ul{margin:3px 0;padding-left:18px}
+#libReport p{margin:3px 0}
+#libReport .lib-opcodes li{color:#ffcb80;font-family:ui-monospace,Menlo,monospace}
+#libReport .lib-files li{overflow-wrap:anywhere;font-size:12px}
+#library .lib-remove{flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--edge-line)}
+#library #libUninstall,#library #libDelete{color:#ffd0c8;border-color:#8a4a44;background:linear-gradient(#5a3534,#3a2424)}
+#libConfirm{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#libConfirm[hidden]{display:none}
+#libStatus{margin:0;padding:10px 18px;min-height:2.6em;border-top:1px solid var(--edge-line);color:#c9faff;font-size:12px}
+@media(max-width:760px){
+ #library{width:calc(100vw - 12px);max-height:96dvh}
+ #library .lib-body{grid-template-columns:1fr}
+ #library .lib-shelf{border-right:0;border-bottom:1px solid var(--edge-line)}
+ #libList{max-height:180px;overflow:auto}
+ #library .lib-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #library .lib-rights{grid-template-columns:1fr}
+ #library .lib-sign small{display:none}
+}
+@media(max-width:480px){
+ #library .lib-top{padding:10px;flex-wrap:wrap}
+ #library .lib-sign span{font-size:26px}
+ #library .lib-sign svg{display:none}
+ #library .lib-note{padding:8px 10px}
+ #library .lib-shelf{padding:10px}
+ #library .lib-detail{padding:12px 10px;gap:10px}
+ #library .lib-head h2{font-size:26px}
+ #library .lib-actions button{padding:6px 9px}
+ #library .lib-velocity input{width:110px}
+ #library #libKeys button{font-size:9px}
+ #libStatus{padding:8px 10px}
+}

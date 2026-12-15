@@ -1,0 +1,48 @@
+<dialog id="library" aria-label="Sample library">
+ <div class="lib-top">
+  <div class="lib-sign"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20h4l3-9 4 18 4-24 4 28 4-20 3 9 2-2h4"/></svg><span>Samples</span><small>MIDIMANCY &nbsp;/&nbsp; LOCAL LIBRARY</small></div>
+  <div class="lib-actions">
+   <input type="file" id="libFiles" multiple accept=".sfz,.wav,.wave,.sf2,audio/wav" hidden>
+   <input type="file" id="libFolder" multiple webkitdirectory hidden>
+   <button id="libImport">Import files</button>
+   <button id="libImportFolder">Import folder</button>
+   <button id="libClose" aria-label="Close sample library">Close &nbsp;×</button>
+  </div>
+ </div>
+ <p class="lib-note" id="libNote">Pick an .sfz with its WAV files, or WAV files on their own. Files stay on this device and nothing is uploaded. MIDImancy itself includes no samples.</p>
+ <div class="lib-body">
+  <div class="lib-shelf">
+   <label class="lib-filter">Filter <input id="libFilter" type="search" placeholder="Name, source or license" autocomplete="off"></label>
+   <ul id="libList" aria-label="Installed instruments"></ul>
+   <p id="libEmpty">No instruments yet. Import files to start.</p>
+   <p id="libTotals"></p>
+  </div>
+  <div class="lib-detail" id="libDetail">
+   <div class="lib-head"><small id="libFormat">LIBRARY</small><h2 id="libName">No instrument selected</h2></div>
+   <dl class="lib-stats" id="libStats">
+    <div><dt>Zones</dt><dd id="libZones">—</dd></div>
+    <div><dt>Installed</dt><dd id="libInstalled">—</dd></div>
+    <div><dt>Download</dt><dd id="libDownload">—</dd></div>
+    <div><dt>RAM</dt><dd id="libRam">—</dd></div>
+   </dl>
+   <div class="lib-rights">
+    <label>Source <input id="libSource" type="text" required aria-describedby="libRightsNote" placeholder="Where the files came from" autocomplete="off"></label>
+    <label>License <input id="libLicense" type="text" required aria-describedby="libRightsNote" placeholder="For example CC0 or CC BY 3.0" autocomplete="off"></label>
+    <p id="libRightsNote">Add a source and license before use.</p>
+   </div>
+   <div class="lib-map"><svg id="libMap" viewBox="0 0 1000 120" preserveAspectRatio="none" role="img" aria-label="Zone map"></svg><div class="lib-axis"><small id="libLow"></small><small>KEY → · VELOCITY ↑</small><small id="libHigh"></small></div></div>
+   <div class="lib-play">
+    <div class="lib-actions"><button id="libDown" aria-label="Octave down">−</button><small id="libOctave">C4–C5</small><button id="libUp" aria-label="Octave up">+</button></div>
+    <label class="lib-velocity">Velocity <input id="libVelocity" type="range" min="1" max="127" value="100"><output id="libVelValue">100</output></label>
+   </div>
+   <div id="libKeys" role="group" aria-label="Audition keys"></div>
+   <p id="libZone" role="status">Each key plays a 0.9 s note and its release.</p>
+   <details id="libReport"><summary>Import report</summary><div id="libReportBody"></div></details>
+   <div class="lib-remove">
+    <button id="libUninstall">Uninstall…</button>
+    <div id="libConfirm" role="group" aria-label="Confirm uninstall" hidden><span id="libConfirmText"></span><button id="libDelete">Uninstall</button><button id="libKeep">Keep</button></div>
+   </div>
+  </div>
+ </div>
+ <p id="libStatus" role="status" aria-live="polite"></p>
+</dialog>
