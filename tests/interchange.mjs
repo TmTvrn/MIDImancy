@@ -278,6 +278,56 @@ try{
   studio.restoreSession(run('demoSession'));
   say('Revision IDs from earlier builds are unchanged.')
  }
+
+ // 8. Spectrum review flags: trace.py marks each note with its source time and flags the uncertain ones.
+ {
+  const {writeSmf}=await import('./gauntlet/smf.mjs');
+  const text=(tick,words)=>({tick,order:-1,data:[0xff,1,words.length,...Buffer.from(words)]});
+  const tone=(tick,len,pitch)=>[{tick,order:1,data:[0x90,pitch,80]},{tick:tick+len,order:0,data:[0x80,pitch,0]}];
+  let lead=writeSmf({format:0,tracks:[[{tick:0,order:-2,data:[0xff,0x51,3,0x08,0xb8,0x15]},text(0,'source @0.0200'),...tone(0,420,64),
+   text(480,'flag: check @0.5700'),...tone(480,420,67),text(960,'flag: no peak @1.1200'),...tone(960,700,71),text(1700,'Verse')]]});
+  // Prefer a real trace when Python and FFmpeg are present.
+  const {spawnSync}=await import('node:child_process'),os=await import('node:os'),path=await import('node:path');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'trace-')),rate=44100,pcm=Buffer.alloc(2*rate*2);
+  for(let i=0;i<2*rate;i++){const t=i/rate,f=t<.55?329.63:t<1.1?392:493.88;pcm.writeInt16LE(Math.round(9000*Math.sin(2*Math.PI*f*t)),2*i)}
+  const header=Buffer.alloc(44);header.write('RIFF',0);header.writeUInt32LE(36+pcm.length,4);header.write('WAVEfmt ',8);
+  header.writeUInt32LE(16,16);header.writeUInt16LE(1,20);header.writeUInt16LE(1,22);header.writeUInt32LE(rate,24);header.writeUInt32LE(2*rate,28);
+  header.writeUInt16LE(2,32);header.writeUInt16LE(16,34);header.write('data',36);header.writeUInt32LE(pcm.length,40);
+  fs.writeFileSync(path.join(dir,'tone.wav'),Buffer.concat([header,pcm]));fs.writeFileSync(path.join(dir,'lead.txt'),'0.02 64 0.52\n0.57 67 1.07 *\n1.12 71 1.95\n');
+  const trace=spawnSync('python3',[new URL('../spectrum/trace.py',import.meta.url).pathname,'tone.wav','--start','0','--length','2','--bpm','105','--notes','lead.txt','--out','.'],{cwd:dir,encoding:'utf8'});
+  const traced=trace.status===0&&fs.existsSync(path.join(dir,'Lead.mid'))?new Uint8Array(fs.readFileSync(path.join(dir,'Lead.mid'))):null;
+  fs.rmSync(dir,{recursive:true,force:true});
+  if(traced){
+   assert((await load('Lead.mid',traced)).imported);
+   assert.deepEqual(plain(studio.read().lead.map(n=>[n.flag,n.sourceSeconds])),[[null,.02],['check',.57],[null,1.12]]);
+   assert.match(ids.count.textContent,/1 flagged/)
+  }else say('trace.py skipped: '+(trace.error?.message||trace.stderr.trim().split('\n').at(-1)));
+  const loaded=await load('Lead.mid',lead);
+  assert(loaded.imported);assert.match(loaded.summary,/Drops: 1 text\./);
+  const read=()=>plain(studio.read().lead.map(n=>[n.flag,n.sourceSeconds]));
+  assert.deepEqual(read(),[[null,.02],['check',.57],['no peak',1.12]]);
+  assert.match(ids.count.textContent,/2 flagged/);
+  run('chosen=lead[2];renderReview()');
+  assert.match(ids.noteInfo.textContent,/Flag: no peak   ·   1\.12 s in source/);
+  const rev=studio.revision(),saved=plain(studio.session());
+  assert.deepEqual(saved.flags[2],{reason:'no peak',sourceSeconds:1.12});
+  // Approving answers the flag. Undo restores it.
+  ids.approve.onclick();
+  assert.deepEqual(read()[2],[null,1.12]);assert.match(ids.count.textContent,/1 flagged/);
+  ids.undo.onclick();
+  assert.deepEqual(read()[2],['no peak',1.12]);
+  studio.restoreSession(plain(saved));assert.deepEqual(plain(studio.session()),saved);assert.equal(studio.revision(),rev);
+  // Export writes the marks back, so the next import sees the same flags.
+  const back=ctx.parseMidi(exported());
+  assert.deepEqual(plain(ctx.excerpt(back,0,1,'Again').flags),saved.flags);
+  for(const change of [s=>s.flags[99]={reason:'check',sourceSeconds:1},s=>s.flags[1].reason='',s=>s.flags[1].sourceSeconds=-1,s=>s.flags=[]]){
+   const bad=plain(saved);change(bad);assert.throws(()=>studio.restoreSession(bad),/flags/)
+  }
+  studio.restoreSession(run('demoSession'));
+  assert('flag' in studio.read().lead[0]);assert.equal(studio.read().lead[0].flag,null);
+  assert(!('flags' in studio.session()));
+  say('Spectrum review flags import, show, clear on approval, undo and survive sessions.')
+ }
 }catch(e){failure=e}
 if(json)console.log(JSON.stringify({fixtures:report,edges,passed:!failure,...failure&&{error:String(failure.message)}}));
 if(failure){if(!json)throw failure;process.exitCode=1}

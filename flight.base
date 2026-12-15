@@ -464,6 +464,9 @@ let low=60,high=84,rows=25;
 let source=notes.map(n=>n.slice()),lead=source.map((n,i)=>n[4]===0?i:-1).filter(i=>i>=0);
 let harmony=false;
 let draft=source.map(n=>n.slice()),locks=new Set(),chosen=lead[0],page=0,original=false,history=[],variant=0;
+// Review notes from a Spectrum trace: lead ID → {reason, sourceSeconds}. A null reason is not flagged.
+let flags=null;
+const flagOf=i=>flags?.[i]?.reason??null,flagCount=()=>lead.filter(flagOf).length;
 const order=(a,b)=>a[0]-b[0];
 const changes=i=>draft[i][0]!==source[i][0]||draft[i][2]!==source[i][2];
 
@@ -482,7 +485,7 @@ function proposal(){
  const edits=variant%2===0?[[1,-30,0],[3,60,2],[8,30,0],[14,-60,4],[19,0,-2],[24,60,0],[29,-30,3],[38,30,0],[41,0,3]]:[[1,0,2],[3,-30,0],[8,0,3],[14,30,0],[19,0,-4],[24,-30,4],[29,0,6],[38,-30,2],[41,30,0]];
  return edits.map(([j,t,p])=>({id:lead[j],ticks:source[lead[j]][0]+t,pitch:source[lead[j]][2]+p}))
 }
-function snapshot(){return {notes:lead.map(i=>draft[i].slice()),locks:[...locks],chosen,variant}}
+function snapshot(){return {notes:lead.map(i=>draft[i].slice()),locks:[...locks],chosen,variant,...flags&&{flags:structuredClone(flags)}}}
 function checkpoint(entry=snapshot()){
  history.push(entry);if(history.length>64)history.shift()
 }
@@ -545,15 +548,19 @@ function renderReview(){
  }
  for(let ghost of [true,false])for(let i of lead){
   const [a,d,n]=ghost?source[i]:draft[i];if(a+d<=start||a>=start+3840)continue;
-  const x=document.createElement(ghost?'span':'button');x.className='event '+(ghost?'ghost':locks.has(i)?'locked':changes(i)?'moved':'')+(i===chosen&&!ghost?' chosen':'');
+  const x=document.createElement(ghost?'span':'button');x.className='event '+(ghost?'ghost':locks.has(i)?'locked':changes(i)?'moved':'')+(i===chosen&&!ghost?' chosen':'')+(!ghost&&flagOf(i)?' flagged':'');
+  // A dashed amber edge, the review colour of the Spectrum pitch map. The chosen outline stays white.
+  if(!ghost&&flagOf(i))x.style.border='2px dashed #ffb152';
   x.style.left=Math.max(0,(a-start)/38.4)+'%';x.style.width=(Math.min(a+d,start+3840)-Math.max(a,start))/38.4+'%';x.style.top=(high-n)*100/rows+'%';
-  if(!ghost){grab(x,i);x.title=pname(n)+' · tick '+a;x.setAttribute('aria-label',x.title);x.onclick=()=>{chosen=i;renderReview();grid.focus({preventScroll:true})}}
+  if(!ghost){grab(x,i);x.title=pname(n)+' · tick '+a+(flagOf(i)?' · Flag: '+flagOf(i):'');x.setAttribute('aria-label',x.title);x.onclick=()=>{chosen=i;renderReview();grid.focus({preventScroll:true})}}
   grid.append(x)
  }
  const n=draft[chosen],o=source[chosen],delta=n[0]-o[0],locked=locks.has(chosen);
- $('noteInfo').textContent=pname(o[2])+' → '+pname(n[2])+'   ·   '+(delta>=0?'+':'')+delta+' ticks   ·   '+(locked?'Approved':changes(chosen)?'Edited':'Unchanged');
+ const mark=flags?.[chosen];
+ $('noteInfo').textContent=pname(o[2])+' → '+pname(n[2])+'   ·   '+(delta>=0?'+':'')+delta+' ticks   ·   '+(locked?'Approved':changes(chosen)?'Edited':'Unchanged')+
+  (mark?.reason?'   ·   Flag: '+mark.reason:'')+(mark&&mark.sourceSeconds!==null?'   ·   '+mark.sourceSeconds.toFixed(2)+' s in source':'');
  $('page').textContent='Bars '+(clip.bar+page*2)+' – '+(clip.bar+1+page*2);
- $('count').textContent=lead.filter(changes).length+' changed  /  '+locks.size+' approved';
+ $('count').textContent=lead.filter(changes).length+' changed  /  '+locks.size+' approved'+(flagCount()?'  /  '+flagCount()+' flagged':'');
  $('approve').textContent=locked?'Unlock':'Approve';
  for(let id of ['up','down','left','right','revert'])$(id).disabled=locked;
  $('undo').disabled=!history.length;
@@ -571,7 +578,12 @@ for(const [key,id,t,n] of [['ArrowLeft','left',-1,0],['ArrowRight','right',1,0],
  $('grid').addEventListener('keydown',e=>{if(e.key===key){e.preventDefault();$(id).click()}})
 }
 for(const [id,d] of [['prev',-1],['next',1]])$(id).onclick=()=>{page=(page+d+4)%4;chosen=lead.find(i=>Math.floor(draft[i][0]/3840)===page)??chosen;renderReview()};
-$('approve').onclick=()=>{checkpoint();if(locks.has(chosen))locks.delete(chosen);else locks.add(chosen);renderReview();handoff()};
+$('approve').onclick=()=>{
+ checkpoint();
+ // Approving a note answers its review flag. Undo brings the flag back.
+ if(locks.has(chosen))locks.delete(chosen);else{locks.add(chosen);if(flagOf(chosen))flags={...flags,[chosen]:{...flags[chosen],reason:null}}}
+ renderReview();handoff()
+};
 $('revert').onclick=()=>move(source[chosen][0]-draft[chosen][0],source[chosen][2]-draft[chosen][2]);
 $('undo').onclick=()=>{
  const h=history.pop();if(!h)return;
@@ -581,7 +593,7 @@ $('undo').onclick=()=>{
   if(!playing)paint(beat,targets(beat),0,0);
   handoff();$('status').textContent='Restored previous controls.';return
  }
- lead.forEach((i,j)=>draft[i]=h.notes[j]);locks=new Set(h.locks);chosen=h.chosen;variant=h.variant;
+ lead.forEach((i,j)=>draft[i]=h.notes[j]);locks=new Set(h.locks);chosen=h.chosen;variant=h.variant;if(h.flags)flags=h.flags;
  page=Math.floor(draft[chosen][0]/3840);original=false;update()
 };
 $('original').onclick=()=>{original=true;update()};$('draft').onclick=()=>{original=false;update()};
@@ -599,11 +611,12 @@ function midiBytes(song){
 }
 // Format 1 at 480 PPQ: a conductor track with the name, 4/4 and the tempo map,
 // then one track per part in part order with its source name and program
-// (or the built-in one), controllers, bends and draft notes. A clip imported
+// (or the built-in one), controllers, bends, review flags and draft notes. A clip imported
 // from format 0 goes back to one track. Events are [tick, order, ...bytes].
 function draftMidi(builtin){
  const vlq=x=>{let a=[x&127];while(x>>=7)a.unshift(128|(x&127));return a};
- const named=text=>{const b=[...unescape(encodeURIComponent(text.toWellFormed?.()??text))].map(c=>c.charCodeAt(0));return [0,0,255,3,...vlq(b.length),...b]};
+ const meta=(type,text)=>{const b=[...unescape(encodeURIComponent(text.toWellFormed?.()??text))].map(c=>c.charCodeAt(0));return [255,type,...vlq(b.length),...b]};
+ const named=text=>[0,0,...meta(3,text)];
  const chunk=events=>{
   const body=[];let last=0;
   for(const [t,,...data] of events.sort((a,b)=>a[0]-b[0]||a[1]-b[1])){body.push(...vlq(t-last),...data);last=t}
@@ -620,13 +633,15 @@ function draftMidi(builtin){
   for(const [kind,cc] of [['sustain',64],['modulation',1],['expression',11]])for(const [t,v] of c[kind]||[])events.push([t,3,176+ch,cc,v]);
   for(const [t,v] of c.bend||[])events.push([t,3,224+ch,v+8192&127,v+8192>>7]);
   for(const [t,d,n,v] of own)events.push([t,4,144+ch,n,v],[t+d,2,128+ch,n,0]);
+  // Review flags go back out as the text markers trace.py writes, just before their notes.
+  if(!k)for(const i of lead){const f=flags?.[i];if(f&&f.sourceSeconds!==null)events.push([draft[i][0],3,...meta(1,(f.reason?'flag: '+f.reason:'source')+' @'+f.sourceSeconds.toFixed(4))])}
   tracks.push(events)
  }
  const one=clip.file?.format===0,all=one?[[...conductor,...tracks.flatMap(e=>e.slice(1))]]:[conductor,...tracks];
  return new Uint8Array([77,84,104,100,0,0,0,6,0,one?0:1,0,all.length,1,224,...all.flatMap(chunk)])
 }
 $('midi').onclick=()=>download(midiBytes(),'audio/midi',fileStem()+'-draft.mid');
-window.midimancy={revision,propose,apply,set:(name,v)=>hold(names.indexOf(name),v),read:()=>structuredClone({lead:lead.map(id=>({id,ticks:draft[id][0],pitch:draft[id][2],locked:locks.has(id)})),original,beat,playing,auto,controls:Object.fromEntries(names.map((n,i)=>[n,p[i]])),held,muted:[...muted],solo:[...solo],tone:library[installed].id,previewTone:trial===null?null:currentCart().id,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]]))})};
+window.midimancy={revision,propose,apply,set:(name,v)=>hold(names.indexOf(name),v),read:()=>structuredClone({lead:lead.map(id=>({id,ticks:draft[id][0],pitch:draft[id][2],locked:locks.has(id),flag:flagOf(id),sourceSeconds:flags?.[id]?.sourceSeconds??null})),original,beat,playing,auto,controls:Object.fromEntries(names.map((n,i)=>[n,p[i]])),held,muted:[...muted],solo:[...solo],tone:library[installed].id,previewTone:trial===null?null:currentCart().id,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]]))})};
 function handoff(){
  const state=window.midimancy.read(),rev=revision();
  const prompts=[
@@ -972,7 +987,7 @@ function parseMidi(bytes){
   // Skip chunks of unknown type, as the standard requires.
   if(kind!==0x4d54726b){pos+=size;continue}
   end=pos+size;
-  let time=0,running=0,title='',finished=false;
+  let time=0,running=0,title='',finished=false,mark=null;
   const channels=new Map(),active=new Map();
   const lane=ch=>{if(!channels.has(ch))channels.set(ch,{events:[],program:null,controls:{}});return channels.get(ch)};
   while(pos<end){
@@ -983,6 +998,10 @@ function parseMidi(bytes){
    if(status===255){
     const type=byte(),len=delta(),start=take(len),data=bytes.subarray(start,start+len);
     if(type===3){if(!title)title=new TextDecoder().decode(data.subarray(0,80)).trim()}
+    else if(type===1&&/^(flag: .{1,40}|source) @\d{1,6}(\.\d+)?$/.test(String.fromCharCode(...data.subarray(0,64)))){
+     const [,reason,seconds]=String.fromCharCode(...data).match(/^(?:flag: (.+)|source) @(.+)$/);
+     mark={time,reason:reason??null,sourceSeconds:+seconds}
+    }
     else if(type===81){
      if(len!==3)throw Error('Invalid tempo event.');
      tempos.push([time,data[0]*65536+data[1]*256+data[2]])
@@ -1000,11 +1019,11 @@ function parseMidi(bytes){
    if(type===9&&v){
     if(++total>100000)throw Error('Choose a shorter file (100,000 notes maximum).');
     if(active.has(id))throw Error('Overlapping copies of the same pitch on one channel. Separate the voices first.');
-    active.set(id,[time,key,v])
+    active.set(id,[time,key,v,mark?.time===time?{reason:mark.reason,sourceSeconds:mark.sourceSeconds}:undefined]);mark=null
    }else if(type===8||type===9){
     if(!active.has(id))continue;
-    const [start,pitch,velocity]=active.get(id);active.delete(id);
-    lane(ch).events.push([start,time,pitch,velocity])
+    const [start,pitch,velocity,review]=active.get(id);active.delete(id);
+    lane(ch).events.push(review?[start,time,pitch,velocity,review]:[start,time,pitch,velocity])
    }else if(type===11){
     const kind=controlKinds[key];
     if(kind)(lane(ch).controls[kind]??=[]).push([time,v]);else drop('CC'+key+(ccNames[key]?' '+ccNames[key]:''))
@@ -1109,7 +1128,7 @@ function excerpt(song,index,bar,title,backing=defaultParts(song,index)){
  if(map.some(([,u])=>u<150000||u>3000000))throw Error('Use tempos between 20 and 400 BPM.');
  if(map.length>1024)throw Error('Choose a passage with fewer tempo changes (1,024 maximum).');
  const events=[];
- const selected=[index,...backing],used=new Set(),sources=Array(7).fill(null),controls=Array(7).fill(null);let controlled=0;
+ const selected=[index,...backing],used=new Set(),sources=Array(7).fill(null),controls=Array(7).fill(null),marks=new Map();let controlled=0;
  for(const [part,i] of selected.entries()){
   if(i===-1)continue;
   const lane=lanes[i];
@@ -1117,10 +1136,10 @@ function excerpt(song,index,bar,title,backing=defaultParts(song,index)){
   if(used.has(i))throw Error('Each MIDI track can play only one part. Choose Silent for unused parts.');
   used.add(i);
   const rows=[];
-  for(const [a,b,pitch,v] of lane.events){
+  for(const [a,b,pitch,v,review] of lane.events){
    if(b<=origin||a>=origin+division*32)continue;
-   const start=Math.max(0,Math.min(15359,toTick(a)));
-   rows.push([start,Math.max(1,Math.min(15360,toTick(b))-start),pitch,v])
+   const start=Math.max(0,Math.min(15359,toTick(a))),row=[start,Math.max(1,Math.min(15360,toTick(b))-start),pitch,v];
+   if(review&&!part)marks.set(row,review);rows.push(row)
   }
   if(!rows.length){if(lane===melody)throw Error('The selected lead is silent here. Try another bar.');continue}
   if(events.length+rows.length>4096)throw Error('Choose a less dense excerpt (4,096 notes maximum).');
@@ -1128,21 +1147,22 @@ function excerpt(song,index,bar,title,backing=defaultParts(song,index)){
   const kept=windowControls(lane.controls,origin,origin+division*32,toTick);
   if(kept){controls[part]=kept;for(const list of Object.values(kept))controlled+=list.length}
   if(controlled>16384)throw Error('Choose a passage with fewer controller events (16,384 maximum).');
-  for(const row of rows)events.push([...row,part])
+  for(const row of rows){const n=[...row,part];if(marks.has(row))marks.set(n,marks.get(row));events.push(n)}
  }
  events.sort(order);
- const first=events.findIndex(n=>n[4]===0);
+ const first=events.findIndex(n=>n[4]===0),review={};
+ events.forEach((n,i)=>{if(marks.has(n))review[i]=marks.get(n)});
  return {format:'MIDImancy',version:1,clip:{title,bar,us,imported:true,...map.length>1&&{tempos:map},...sources.some(Boolean)&&{parts:sources},...controls.some(Boolean)&&{controls},
   ...Number.isInteger(song.format)&&{file:{format:song.format,name:song.name||''}}},source:events,draft:events,locks:[],chosen:first,
   page:Math.floor(events[first][0]/3840),original:false,variant:0,tone:'prism',muted:[],solo:[],auto:true,frozen:null,
-  held:names.map(()=>null),score:demo}
+  held:names.map(()=>null),score:demo,...Object.keys(review).length&&{flags:review}}
 }
 // The source array defines stable IDs. Never sort it when editing the draft.
 // The initial V4 snapshot is taken before the panel is mounted.
 let silkSession=null;
 function session(){
  return structuredClone({format:'MIDImancy',version:1,silk:silkSession?.capture(),clip,source,draft,locks:[...locks],chosen,page,original,variant,
-  tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]]))})
+  tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]])),...flags&&{flags}})
 }
 function validateSession(s){
  const integer=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
@@ -1189,6 +1209,12 @@ function validateSession(s){
   if(ids.some(i=>s.draft[i][2]<min||s.draft[i][2]>max))throw Error('Draft outside lead range.');
  }
  const idSet=new Set(ids);
+ if(s.flags!==undefined){
+  const entries=s.flags&&typeof s.flags==='object'&&!Array.isArray(s.flags)?Object.entries(s.flags):[null];
+  if(!entries.every(e=>e&&idSet.has(+e[0])&&String(+e[0])===e[0]&&e[1]&&typeof e[1]==='object'&&
+     (e[1].reason===null||typeof e[1].reason==='string'&&e[1].reason.length>0&&e[1].reason.length<=40)&&
+     (e[1].sourceSeconds===null||Number.isFinite(e[1].sourceSeconds)&&e[1].sourceSeconds>=0)))throw Error('Invalid review flags.')
+ }
  if(!idSet.has(s.chosen)||!list(s.locks,ids.length,i=>idSet.has(i))||!integer(s.variant,0,Number.MAX_SAFE_INTEGER)||
     !integer(s.page,0,3)||typeof s.original!=='boolean')throw Error('Invalid lead selection or locks.');
  if(s.auto?s.frozen!==null:!Array.isArray(s.frozen)||s.frozen.length!==6||
@@ -1211,7 +1237,7 @@ function restoreSession(input){
  if(ctx){ctx.close().catch(()=>{});ctx=null}
  $('play').textContent='▶ Play';beat=0;
  clip=s.clip;source=s.source;draft=s.draft.map(n=>n.slice());lead=ids;locks=new Set(s.locks);
- chosen=s.chosen;page=s.page;original=s.original;variant=s.variant;history=[];
+ chosen=s.chosen;page=s.page;original=s.original;variant=s.variant;history=[];flags=s.flags??null;
  curves=lanes;held=s.held;auto=s.auto;frozen=s.frozen;p=targets(0);
  for(const [set,tracks] of [[muted,s.muted],[solo,s.solo]]){
   set.clear();for(const k of tracks)set.add(k)

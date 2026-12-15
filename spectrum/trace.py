@@ -76,15 +76,21 @@ def chunk(tag, body):
     return tag + struct.pack('>I', len(body)) + body
 
 
-def midi(notes, bpm, length):
+def marker(status, seconds):
+    # MIDImancy reads these text events back as review flags on the lead.
+    text = (f'flag: {status}' if status != 'candidate' else 'source') + f' @{seconds:.4f}'
+    return b'\xff\x01' + vlq(len(text)) + text.encode()
+
+
+def midi(notes, bpm, length, start=0):
     tempo = round(60_000_000 / bpm)
     events = bytearray(b'\x00\xff\x51\x03' + tempo.to_bytes(3, 'big') + b'\x00\xc0\x49')
     tick = 0
-    for a, b, n, v, _, _ in notes:
+    for a, b, n, v, status, _ in notes:
         on, off = [round(t * PPQ * bpm / 60) for t in (a, b)]
         if off == on:
             raise ValueError('Note shorter than MIDI resolution')
-        events += vlq(on - tick) + bytes([144, n, v]) + vlq(off - on) + bytes([128, n, 0])
+        events += vlq(on - tick) + marker(status, start + a) + b'\x00' + bytes([144, n, v]) + vlq(off - on) + bytes([128, n, 0])
         tick = off
     events += vlq(round(length * PPQ * bpm / 60) - tick) + bytes([255, 47, 0])
     return chunk(b'MThd', struct.pack('>HHH', 0, 1, PPQ)) + chunk(b'MTrk', events)
@@ -165,7 +171,7 @@ def main():
     (out/'peaks.json').write_text(json.dumps(frames))
     (out/'Pitch-map.svg').write_text(chart(frames, notes, args.start, args.length, low, high))
     if notes:
-        (out/'Lead.mid').write_bytes(midi(notes, args.bpm, args.length))
+        (out/'Lead.mid').write_bytes(midi(notes, args.bpm, args.length, args.start))
         with (out/'notes.csv').open('w', newline='') as f:
             w = csv.writer(f)
             w.writerow(['source_seconds','key','MIDI','duration_ms','velocity','review','mean_peak_cents_from_note'])
