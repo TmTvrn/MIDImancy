@@ -41,7 +41,19 @@ async function load(name,bytes,{lead,bar}={}){
 }
 const exported=()=>new Uint8Array(run('midiBytes()'));
 const all={...fixtures(),...edgeFixtures()};
-const report={};
+const report={},edges={};
+// Import, export and compare. The diff comes from the independent reader.
+async function roundTrip(name,bytes,options){
+ const loaded=await load(name,bytes,options);
+ const entry={imported:loaded.imported,status:loaded.status,unsupported:loaded.summary};
+ if(!loaded.imported)return {entry};
+ const out=exported(),diff=diffSmf(readSmf(bytes),readSmf(out));
+ const rev=studio.revision();studio.restoreSession(plain(studio.session()));
+ Object.assign(entry,{notesExact:diff.notes.exact,notesIn:diff.notes.in,notesOut:diff.notes.out,events:diff.events,
+  tempoMapIn:diff.tempoMap.in,tempoMapOut:diff.tempoMap.out,trackNamesIn:diff.trackNames.in,trackNamesOut:diff.trackNames.out,
+  format:diff.format,division:diff.division,revisionStable:studio.revision()===rev});
+ return {entry,diff,out}
+}
 let failure=null;
 try{
  // 1. The parser keeps tracks, names, programs, tempo and meter ticks, and per-lane controllers.
@@ -172,7 +184,45 @@ try{
   studio.restoreSession(saved);assert.equal(studio.revision(),rev);
   say('Pedal, modulation, expression and bends are kept per part and shape playback.')
  }
+
+ // 5. Export: format 1 with a conductor track and one named track per part; format 0 sources stay format 0.
+ {
+  for(const [name,bytes] of Object.entries(fixtures())){
+   const {entry,out}=await roundTrip(name,bytes);report[name]=entry;
+   assert(entry.imported,name+': '+entry.status);
+   assert.equal(entry.notesExact,entry.notesIn,name+' notes');
+   assert.equal(entry.notesIn,169);assert.equal(entry.notesOut,169);
+   for(const [kind,{in:a,out:b}] of Object.entries(entry.events))assert.equal(b,a,name+' '+kind);
+   assert.deepEqual(entry.tempoMapOut,entry.tempoMapIn,name+' tempo map');
+   assert.deepEqual(entry.trackNamesOut,entry.trackNamesIn,name+' track names');
+   assert.deepEqual(entry.format,[name==='format0.mid'?0:1,name==='format0.mid'?0:1]);
+   assert(entry.revisionStable,name+' revision');
+   // Programs match part by part, and every part's controllers sit on its own channel.
+   const src=readSmf(bytes),dst=readSmf(out),programs=smf=>smf.tracks.flatMap(t=>t.events.filter(e=>e.kind==='program').map(e=>[e.ch,e.program]));
+   assert.deepEqual(programs(dst),programs(src));
+   const controllers=smf=>smf.tracks.flatMap(t=>t.events.filter(e=>e.kind==='cc'||e.kind==='bend').map(e=>[e.tick,e.ch,e.cc??'bend',e.value])).sort().join();
+   assert.equal(controllers(dst),controllers(src))
+  }
+  assert.deepEqual(report['tempo-map.mid'].tempoMapOut,[[0,96],[7680,120]]);
+  // The V4 draft: a conductor and seven parts, built-in names and programs, lane 0 as the lead.
+  studio.restoreSession(run('demoSession'));
+  const v4=readSmf(exported());
+  assert.equal(v4.format,1);
+  assert.deepEqual(v4.tracks.map(t=>t.name),['Duath Maethor V4',...plain(run('partNames'))]);
+  assert.deepEqual(v4.tracks.flatMap(t=>t.events.filter(e=>e.kind==='program').map(e=>e.program)),[81,4,38,10,89,7]);
+  assert.deepEqual(v4.tracks[0].events.filter(e=>e.kind==='tempo').map(e=>e.us),[571429]);
+  const again=ctx.excerpt(ctx.parseMidi(exported()),0,1,'Round trip');
+  assert.deepEqual(plain(again.source).map(String).sort(),plain(run('source')).map(String).sort());
+  // The pickup fixture exports its eight 4/4 bars from bar 2 at tick 0.
+  const pickup=await roundTrip('pickup-meter.mid',all['pickup-meter.mid']);edges['pickup-meter.mid']=pickup.entry;
+  assert.deepEqual(pickup.entry.events.meter,{in:3,out:1});
+  assert.equal(pickup.entry.notesOut,169);
+  const late=await roundTrip('late-tempo.mid',all['late-tempo.mid']);edges['late-tempo.mid']=late.entry;
+  assert.deepEqual([late.entry.tempoMapIn,late.entry.tempoMapOut],[[[96,96]],[[0,120],[96,96]]]);
+  assert.equal(late.entry.notesExact,169);
+  say('Exports keep notes, tempo maps, meters, programs, controllers, bends, track names and format.')
+ }
 }catch(e){failure=e}
-if(json)console.log(JSON.stringify({fixtures:report,passed:!failure,...failure&&{error:String(failure.message)}}));
+if(json)console.log(JSON.stringify({fixtures:report,edges,passed:!failure,...failure&&{error:String(failure.message)}}));
 if(failure){if(!json)throw failure;process.exitCode=1}
 else say('Interchange passed.');
