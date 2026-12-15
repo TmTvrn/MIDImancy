@@ -116,6 +116,9 @@ const sampleLibrary=(()=>{
    const files=[],refused=[];
    for(const f of list){
     const label=String(f?.name??'file').replace(/^.*[\\/]/,''),size=f?.size??f?.bytes?.byteLength??0;
+    // Only files the import can use are read. The rest pass by name, so the
+    // report counts them and still points out a license or readme.
+    if(!/\.(sfz|wave?|sf2)$/i.test(label)){files.push({name:label,path:String(f?.webkitRelativePath||f?.path||f?.name||label).replace(/\\/g,'/'),size,bytes:null});continue}
     // Checked before reading, so an oversized file never enters memory.
     if(size>FILE_CAP){refused.push(`${label} is ${bytesText(size)}. The limit is ${bytesText(FILE_CAP)} per file.`);continue}
     try{

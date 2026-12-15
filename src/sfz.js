@@ -234,8 +234,8 @@ function sampleNoteFromName(name){
  for(let i=all.length-1;i>=0;i--){const n=sfzNote(all[i][1]+all[i][2]+all[i][3]);if(n>=0&&n<=127)return n}
  return null
 }
-// files: [{name, path, size, bytes: Uint8Array}]. Each SFZ becomes one
-// instrument. Without an SFZ the WAVs become one instrument, one zone per file.
+// files: [{name, path, size, bytes: Uint8Array or null when not read}]. Each SFZ
+// becomes one instrument. Without an SFZ the WAVs become one instrument, one zone per file.
 function planSampleImport(files){
  const out={instruments:[],errors:[],notes:[]};
  const key=f=>sfzJoin(f.path||f.name).toLowerCase();
@@ -257,6 +257,8 @@ function planSampleImport(files){
   const regions=parsed.regions.filter(r=>{
    const hit=byPath.get(sfzJoin(dir,r.sample).toLowerCase())||byName.get(r.sample.replace(/^.*\//,'').toLowerCase());
    if(!hit){warnings.push(`Line ${r.line}: ${r.sample} was not in the selection.`);return false}
+   // The library passes files it does not read, such as FLAC or Ogg, by name only.
+   if(!hit.bytes){warnings.push(`Line ${r.line}: ${r.sample} is not a WAV file, so this region was skipped.`);return false}
    r.file=key(hit);members.set(r.file,hit);used.add(r.file);return true
   });
   if(!regions.length){out.errors.push(f.name+': no playable regions.'+(warnings.length?' '+warnings[0]:''));continue}

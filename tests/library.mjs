@@ -189,4 +189,21 @@ await check('uninstall while auditioning stops the note and frees the instrument
  w.idb.db.transaction=()=>{throw Object.assign(Error('x'),{name:'UnknownError'})};
  await assert.rejects(w.lib.uninstall(c.id),/was not uninstalled/);assert.equal(w.lib.list().length,1)
 });
+await check('only SFZ, WAV and SF2 files are read; the rest are skipped by name',async()=>{
+ const w=world();await w.lib.open();const reads=[];
+ const lazy=(name,size,bytes=new Uint8Array(8))=>({name,size,arrayBuffer:async()=>{reads.push(name);return bytes.slice().buffer}});
+ let r=await w.lib.import([lazy('movie.mkv',4e9),lazy('notes.pdf',5e7),lazy('LICENSE.txt',900),lazy('Harp C4.wav',wav().length,wav()),lazy('Harp G4.WAVE',wav().length,wav())]);
+ assert.deepEqual(reads,['Harp C4.wav','Harp G4.WAVE'],'files that cannot be imported are never read');
+ assert.equal(r.instruments.length,1);assert.deepEqual(r.errors,[],'a large unusable file is skipped, not refused');
+ assert(r.notes.some(n=>/Skipped 2 files that are not SFZ, WAV or SF2/.test(n)),r.notes.join(' '));
+ assert(r.notes.some(n=>/Found LICENSE\.txt/.test(n)));
+ // An SFZ that names a FLAC sample: the FLAC is not read and its region is skipped by name.
+ reads.length=0;
+ r=await w.lib.import([lazy('kit.sfz',60,new TextEncoder().encode('<region> sample=kick.flac key=36\n<region> sample=snare.wav key=38')),lazy('kick.flac',3e8),lazy('snare.wav',wav().length,wav())]);
+ assert.deepEqual(reads,['kit.sfz','snare.wav']);assert.equal(r.instruments.length,1);
+ assert(r.instruments[0].warnings.some(x=>/Line 1: kick\.flac is not a WAV file, so this region was skipped/.test(x)),r.instruments[0].warnings.join(' '));
+ assert.deepEqual(r.instruments[0].files.map(f=>f.name).sort(),['kit.sfz','snare.wav']);
+ r=await w.lib.import([lazy('kit.sfz',40,new TextEncoder().encode('<region> sample=kick.flac key=36')),lazy('kick.flac',3e8)]);
+ assert.equal(r.instruments.length,0);assert.match(r.errors[0],/kick\.flac is not a WAV file/);plain(w.alert())
+});
 console.log(`library: ${cases} failure scenarios passed`);
