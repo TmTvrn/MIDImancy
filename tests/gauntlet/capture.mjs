@@ -184,6 +184,7 @@ function spectrogram(file,png,title){sh('ffmpeg',['-hide_banner','-loglevel','er
    renders[label]={file:'audio/'+label+'.wav',...analyse(f32,r.rate,loop),...loudness(one),mono:loudness(one,true),voices:r.voices,steals:r.steals,blocks:r.blocks};
    renders[label].monoLossLU=+(renders[label].lufs-renders[label].mono.lufs).toFixed(2);
    spectrogram(one,path.join(out,'audio',label+'.png'),label);
+   fs.rmSync(file);renders[label].file='audio/'+label+'.loop.wav'
    log('render',label,renders[label].lufs,'LUFS mono loss',renders[label].monoLossLU,'voices',r.voices,'p99',r.blocks.p99)
   }
   await capture('V4-factory');
