@@ -452,6 +452,27 @@ try{
   run('stopPreview();seat(false,false)');
   say('The cartridge Preview hears pedal, expression, bends and modulation like Play.')
  }
+
+ // 14. The Silk WAV export and its play clock follow an imported tempo map, as the engine does.
+ {
+  ctx.createLoom=new Function(engine+';return createLoom')();
+  assert((await load('tempo-map.mid',all['tempo-map.mid'])).imported);
+  // The Current V4 mix scene: 32 beats and six more for the last chord to decay.
+  const options=run('({...mainOptions(),once:true,duration:38,curves:curves.map(c=>[...c,[38,c.at(-1)[1]]])})');
+  // Slow to fast: 16 beats at 96 BPM are 10 s, then 22 beats at 120 BPM are 11 s (not 23.75 s at 96).
+  assert.equal(ctx.silkSeconds(options,38),21);
+  // Fast to slow: 16 beats at 120 BPM are 8 s, then 22 beats at 60 BPM are 22 s (not 19 s at 120).
+  assert.equal(ctx.silkSeconds({bpm:120,tempos:[[0,500000],[7680,1000000]]},38),30);
+  assert.equal(ctx.silkSeconds({bpm:105},38),38*60/105);
+  const rate=8000,wav=await ctx.silkWave(options,null,rate),frames=new DataView(wav).getUint32(40,true)/6;
+  assert.equal(frames,21*rate);
+  // The engine reaches its last beat in the same time.
+  const Offline=ctx.createLoom(rate,class{port={postMessage(){}}},()=>{}),proc=new Offline({processorOptions:options});
+  const out=[[new Float32Array(128),new Float32Array(128)]];let played=0;
+  while(proc.process([],out)!==false&&played<rate*60)played+=128;
+  assert(Math.abs(played-frames)<=128,played+' frames played, '+frames+' written');
+  say('The Silk WAV export and its clock follow the tempo map.')
+ }
 }catch(e){failure=e}
 if(json)console.log(JSON.stringify({fixtures:report,edges,passed:!failure,...failure&&{error:String(failure.message)}}));
 if(failure){if(!json)throw failure;process.exitCode=1}
