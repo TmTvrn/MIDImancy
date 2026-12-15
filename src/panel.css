@@ -2,7 +2,7 @@
 #silkOpen{color:#ffe1a5;border-color:#a48a5c}
 #socket #bay:not([hidden]){overflow-y:auto;grid-template-rows:repeat(4,minmax(85px,48%));scrollbar-width:thin;scrollbar-color:#8399a8 #131822}
 @media(min-width:991px) and (max-width:1380px){header .levels{display:none}header>.row:last-child button{padding:5px;font-size:11px}header{padding-right:8px}.brand{min-width:160px}}
-@media(min-width:991px) and (max-width:1160px){header .project{display:none}}
+@media(min-width:991px) and (max-width:1160px){header .project{position:absolute;clip-path:inset(50%);pointer-events:none}}
 #silkPanel{
  --honey:#ffa86b;--panel-edge:#40464e;--faint:#acb4b9;
  width:min(1000px,96vw);max-width:none;max-height:95dvh;padding:0;margin:auto;
