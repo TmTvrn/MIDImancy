@@ -7,6 +7,24 @@ const names=['spring','sirocco','pewter','mistral','cedar','lumen'];
 for(const rate of [44100,48000,96000]){
  const {instantiate,ui}=make(rate);
  const options=new Function(ui.slice(0,ui.indexOf('function send'))+';return silkOptions')();
+ // Body changes affect new strikes only, including during a roll.
+ const ratios={shell:1.47,wood:4,bronze:6.56/3.56,glass:5.3225/2.3225};
+ for(const [pewterBody,second] of Object.entries(ratios)){
+  const engine=instantiate(options([],100,32,{effect:false,pewterBody},false));
+  const strike=key=>send(engine,{on:{id:'pewter',pitch:69,velocity:89,key}});
+  strike(1);
+  const first=engine.silk.voices.find(v=>v.key===1);
+  assert.equal(first.partials[0],440/rate);
+  assert(Math.abs(first.partials[1]*rate-440*second)<1e-8);
+  const next=pewterBody==='wood'?'glass':'wood';
+  send(engine,{silk:{pewterBody:next}});
+  strike(2);
+  const other=engine.silk.voices.find(v=>v.key===2);
+  assert(Math.abs(other.partials[1]*rate-440*ratios[next])<1e-8);
+  assert(Math.abs(first.partials[1]*rate-440*second)<1e-8);
+  const hit=render(engine,rate/2);
+  assert(hit.data.every(Number.isFinite)&&hit.peak>.02&&hit.peak<1,pewterBody)
+ }
  const clips=[];
  for(const id of names){
   function play(motion){

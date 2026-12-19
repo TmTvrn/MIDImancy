@@ -119,6 +119,8 @@ async function silkWave(options,progress,rate=48000){
   $('silkFamily').textContent=String(i+1).padStart(2,'0')+'  /  '+active.voice;
   const pairName=byId(silkPairs[active.id][0]).name;
   $('silkInfo').textContent=active.description;
+  $('pewterBody').hidden=active.id!=='pewter';
+  $('pewterBody').value=pewterBody;
   $('silkLayer').textContent='+ '+pairName;
   $('sf7').disabled=!silkLayers[active.id];
   $('silkLayer').title='Layer '+pairName+' on new notes';
@@ -133,14 +135,14 @@ async function silkWave(options,progress,rate=48000){
   if(panel.open)scopePaint()
  }
  function broadcast(){
-  const m={silk:silkState()};send(m);sendTo(live,m);sendTo(player,m);
+  const m={silk:{...silkState(),pewterBody}};send(m);sendTo(live,m);sendTo(player,m);
   if(preview)sendTo(preview,m);
   handoff()
  }
  function remember(){
-  const snap={id:active.id,values:silkControls[active.id].slice(),wet:silkWet,layer:silkLayers[active.id]};
+  const snap={id:active.id,pewterBody,values:silkControls[active.id].slice(),wet:silkWet,layer:silkLayers[active.id]};
   const last=previous.at(-1);
-  if(last&&last.id===snap.id&&last.wet===snap.wet&&last.layer===snap.layer&&last.values.every((x,i)=>x===snap.values[i]))return;
+  if(last&&last.id===snap.id&&last.pewterBody===pewterBody&&last.wet===snap.wet&&last.layer===snap.layer&&last.values.every((x,i)=>x===snap.values[i]))return;
   previous.push(snap);if(previous.length>64)previous.shift();
   $('silkUndo').disabled=false
  }
@@ -352,10 +354,14 @@ async function silkWave(options,progress,rate=48000){
   if(player&&!['mix','song','astral'].includes(player.mode))play()
  };
  $('silkDry').onclick=()=>{remember();silkWet=!silkWet;broadcast();refresh()};
- $('silkReset').onclick=()=>{remember();silkControls[active.id]=active.settings.slice();silkLayers[active.id]=false;silkWet=true;broadcast();refresh()};
+ $('pewterBody').onchange=()=>{
+  remember();pewterBody=$('pewterBody').value;broadcast();refresh()
+ };
+ $('silkReset').onclick=()=>{remember();if(active.id==='pewter')pewterBody='shell';silkControls[active.id]=active.settings.slice();silkLayers[active.id]=false;silkWet=true;broadcast();refresh()};
  $('silkUndo').onclick=()=>{
   const last=previous.pop();if(!last)return;
   if(last.bank){initial=last.original;recall(last.bank,false);return}
+  if(last.id==='pewter')pewterBody=last.pewterBody;
   silkControls[last.id]=last.values;silkWet=last.wet;silkLayers[last.id]=last.layer;broadcast();
   if(last.id!==active.id)patch(last.id);else refresh()
  };

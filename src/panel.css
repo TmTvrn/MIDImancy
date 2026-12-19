@@ -54,6 +54,9 @@
 #silkPanel #silkFamily{color:var(--honey);letter-spacing:1.7px;text-transform:uppercase;font-size:10px}
 #silkPanel h2#silkName{margin:5px 0 6px;color:#fff6e6;letter-spacing:-1.8px;font:normal 45px/1 Georgia,serif;text-transform:none}
 #silkPanel #silkInfo{color:#c2c9ce;font:13px/1.45 system-ui,sans-serif;margin:0}
+#pewterBody{position:absolute;right:14px;top:18px;color:var(--honey)}
+#pewterBody[hidden]{display:none}
+@media(max-width:600px){#pewterBody{position:static;margin-top:9px}}
 #silkMeter{position:absolute;right:14px;bottom:11px;color:var(--honey)}
 #silkPanel .silk-faders{display:grid;grid-template-columns:repeat(4,1fr);gap:21px;padding:1px 3px}
 #silkPanel label,#silkPanel output{font:600 12px system-ui,sans-serif;color:#e2e5e8}

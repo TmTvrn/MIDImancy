@@ -18,6 +18,7 @@ class SilkVoice{
   this.bpm=105;this.dub=this.syncP=this.fmFb=this.shVal=this.syncRatio=this.fmIndex=this.panPing=0;
   this.shStep=-1;this.gate=1;
   // All pooled voices share the same layout, regardless of first assignment.
+  this.body=null;
   this.patch=this.slot=this.key=this.parent=this.cabinet=null;this.secondary=false;
   this.part=this.note=this.hz=this.velocity=this.driveMix=this.warmL=this.warmR=this.pole=0;
   this.hold=this.bend=this.throw=this.seed=this.spin=this.attack=this.df=this.widthTarget=0;
@@ -27,7 +28,8 @@ class SilkVoice{
   this.blend=this.hi=this.vectorX=this.vectorY=this.tonePole=this.friction=0;
   this.dc=this.dw=this.fx=this.echo=this.pan=this.pressure=0
  }
- begin(n,patch,slot,hold,serial,from,liveKey,offset=0,secondary=false){
+ begin(n,patch,slot,hold,serial,from,liveKey,offset=0,secondary=false,body=null){
+  this.body=body;
   this.patch=patch;this.slot=slot;this.part=n[4];this.note=clip(n[2]+offset,12,108);this.key=liveKey;this.secondary=secondary;
   this.hz=440*Math.pow(2,(this.note-69)/12);
   this.fund=this.hz/sampleRate;
@@ -78,8 +80,8 @@ class SilkVoice{
      this.spinRate=.72+.32*this.velocity;
      this.nextImpact=sampleRate*(.065+.16*(1-this.motion));
      for(let i=0;i<6;i++){
-      const f=this.partials[i]=this.fund*shellRatio[i];
-      const decay=Math.exp(-(1.8+1.24*i)/sampleRate);
+      const f=this.partials[i]=this.fund*(body?.[i].ratio??shellRatio[i]);
+      const decay=body?.[i].decay??Math.exp(-(1.8+1.24*i)/sampleRate);
       this.rotCos[i]=decay*Math.cos(TAU*f);
       this.rotSin[i]=decay*Math.sin(TAU*f)
      }

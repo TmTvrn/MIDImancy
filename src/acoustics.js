@@ -53,10 +53,26 @@ function water(v,w,b,m){
 // at contact, leaving its displacement continuous even during a fast roll.
 const shellRatio=[1,1.47,2.32,3.91,5.13,7.68];
 const shellGain=[1,.41,.34,.28,.19,.13];
+// Simply supported bending modes. A bar rings at n² times its root.
+// For a rectangular plate, sum the squared wave numbers on both axes.
+// Normalize to the MIDI pitch and keep only the six lowest modes.
+function bendingBody(aspect,loss){
+ const modes=[];
+ for(let x=1;x<=6;x++)for(let y=1;y<=(aspect?6:1);y++){
+  const ratio=(x*x+(y*aspect)**2)/(1+aspect**2);
+  modes.push({x,y:aspect?y:0,ratio,decay:Math.exp(-loss*(1+.46*(ratio-1))/sampleRate)})
+ }
+ return modes.sort((a,b)=>a.ratio-b.ratio).slice(0,6)
+}
+// Aspect and damping are musical approximations, computed once per processor.
+const pewterBodies={wood:bendingBody(0,4.6),bronze:bendingBody(1.6,1.65),glass:bendingBody(1.15,.96)};
 function strikeShell(v,force,b){
  const spot=.19+.15*airNoise(v);
  for(let i=0;i<6;i++){
-  const coupling=i?sine(.5*(i+1)*spot)*(.19+1.14*b):1;
+  const mode=v.body?.[i];
+  // A strike near a node barely excites that mode. Keep the root steady.
+  const shape=mode?sine(.5*mode.x*spot)*(mode.y?sine(.5*mode.y*.37):1):sine(.5*(i+1)*spot);
+  const coupling=i?shape*(.19+1.14*b):1;
   v.modes[i]+=force*shellGain[i]*coupling*clip((.45-v.partials[i])*20)
  }
 }

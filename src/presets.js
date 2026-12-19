@@ -26,6 +26,8 @@
     !library.some(p=>p.id===raw.lead)||typeof raw.effect!=='boolean'||
     !Array.isArray(raw.routes)||raw.routes.length!==6||raw.routes[0]!==null)
    throw Error('Choose a Silk sound bank.');
+  if(raw.pewterBody!==undefined&&!['shell','wood','bronze','glass'].includes(raw.pewterBody))
+   throw Error('Unknown Pewter body.');
   for(let k=1;k<6;k++){
    const id=raw.routes[k];
    if(id!==null&&(!byId(id)||byId(id).home!==k&&!(k===3&&id==='copper')))throw Error('Unrecognized instrument assignment.')
@@ -57,6 +59,7 @@
    if(!legacy)silkControls[id].splice(0,raw.settings[id].length,...raw.settings[id]);
    silkLayers[id]=legacy?false:raw.layers[id]
   }
+  pewterBody=raw.pewterBody??'shell';
   silkWet=raw.effect;active=byId(raw.selected);octave(active.oct);
  }
  const factory=capture();

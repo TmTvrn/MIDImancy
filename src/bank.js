@@ -47,7 +47,7 @@ const silkIII=[
 const silkIV=[
  {id:'spring',name:'Spring',family:'Pluck',voice:'Water cavities',ink:'#70e4e4',home:5,oct:4,gm:98,level:.26,attack:.0017,release:.61,settings:[58,64,46,53],phrase:'spring',acoustic:true,description:'Each drop rises into pitch. Hold a note and raise Motion for a stream of smaller drops. Brightness emphasizes their splash.'},
  {id:'sirocco',name:'Sirocco',family:'Pad',voice:'Wind pipes',ink:'#c7dc98',home:4,oct:3,gm:76,level:.22,attack:.23,release:1.83,settings:[47,71,55,66],phrase:'sirocco',acoustic:true,description:'Noise whistles across two tuned openings. Motion drives gusts and eddies. Brightness brings out the upper pipe.'},
- {id:'pewter',name:'Pewter',family:'Bell',voice:'Rolling metal',ink:'#eab896',home:3,oct:4,gm:14,level:.21,attack:.0018,release:.8,settings:[57,60,49,36],phrase:'pewter',acoustic:true,description:'A hollow shell rolls to a stop. Set Motion to zero for a single strike or turn it up for a tumbling fill. Brightness hardens the contact.'}
+ {id:'pewter',name:'Pewter',family:'Bell',voice:'Rolling metal',ink:'#eab896',home:3,oct:4,gm:14,level:.21,attack:.0018,release:.8,settings:[57,60,49,36],phrase:'pewter',acoustic:true,description:'Choose a body for new notes. Set Motion to zero for a single strike or turn it up for a roll. Brightness hardens the contact.'}
 ];
 const silkPages=[silkI,silkII,silkIII,silkIV];
 const silkBank=silkPages.flat();

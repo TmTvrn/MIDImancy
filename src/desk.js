@@ -119,7 +119,7 @@
   if(tab===0){
    const patches=silkBank.map(v=>[v.id,v.name]);
    for(const i of [0,1])choose(controls,ids[3+i],patches,p.instruments[i],id=>{p.instruments[i]=id;sync()});
-   btn(controls,'Use current Silk settings',()=>{p.settings=silkState().settings;sync();info('Copied current Silk patch settings.')});
+   btn(controls,'Use current Silk settings',()=>{p.settings=silkState().settings;p.pewterBody=pewterBody;sync();info('Copied current Silk patch settings.')});
    sliders(p,[['swing','Swing'],['human','Timing variation'],['transition','Final-bar push']]);
    el(b,'p','Timing variation leaves kick and bass locked. Step ms, Send and Throw affect the whole column. Harmony adds a fifth and the Top interval. Kit 38 snare · 42 hat · 46 open · 70 shaker · other notes play tuned drums.')
   }else if(tab===1){
@@ -274,7 +274,7 @@
   stopPreview();if(trial!==null)seat(false,false);if(playing)await toggle();
   if(!p){
    api=createLoom(48000,class{},()=>{});
-   p=productionScore(silkState().settings);
+   p=productionScore(silkState().settings,false,pewterBody);
    for(let i=1;i<=8;i++)el(q('Bars'),'option',i).value=i
   }
   desk.showModal();refresh()
@@ -290,7 +290,7 @@
  q('Copy').onclick=()=>copyBar(false);q('Paste').onclick=()=>copyBar(true);
  q('New').onclick=()=>{
   if(!window.confirm('Clear the Produce sequence and slice? Save first if you want to keep them.'))return;
-  load(productionScore(silkState().settings,true),null);info('Blank sequence. Click a step to add a note.')
+  load(productionScore(silkState().settings,true,pewterBody),null);info('Blank sequence. Click a step to add a note.')
  };
  q('Save').onclick=()=>{
   download('Produce.json',JSON.stringify({...p,sample:packSlice(sample)}),'application/json');

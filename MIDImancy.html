@@ -410,6 +410,9 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
 #silkPanel #silkFamily{color:var(--honey);letter-spacing:1.7px;text-transform:uppercase;font-size:10px}
 #silkPanel h2#silkName{margin:5px 0 6px;color:#fff6e6;letter-spacing:-1.8px;font:normal 45px/1 Georgia,serif;text-transform:none}
 #silkPanel #silkInfo{color:#c2c9ce;font:13px/1.45 system-ui,sans-serif;margin:0}
+#pewterBody{position:absolute;right:14px;top:18px;color:var(--honey)}
+#pewterBody[hidden]{display:none}
+@media(max-width:600px){#pewterBody{position:static;margin-top:9px}}
 #silkMeter{position:absolute;right:14px;bottom:11px;color:var(--honey)}
 #silkPanel .silk-faders{display:grid;grid-template-columns:repeat(4,1fr);gap:21px;padding:1px 3px}
 #silkPanel label,#silkPanel output{font:600 12px system-ui,sans-serif;color:#e2e5e8}
@@ -665,6 +668,10 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
    <div class="silk-screen">
     <canvas id="silkScope" width="720" height="160" aria-hidden="true"></canvas>
     <div class="silk-heading"><small id="silkFamily"></small><h2 id="silkName"></h2><p id="silkInfo"></p></div>
+    <select id="pewterBody" aria-label="Pewter body" title="Body for new notes" hidden>
+     <option value="shell">Pewter shell</option><option value="wood">Wood bar</option>
+     <option value="bronze">Bronze plate</option><option value="glass">Glass plate</option>
+    </select>
     <span id="silkMeter">READY</span>
    </div>
    <div class="silk-faders" id="silkFaders">
@@ -753,7 +760,7 @@ const silkIII=[
 const silkIV=[
  {id:'spring',name:'Spring',family:'Pluck',voice:'Water cavities',ink:'#70e4e4',home:5,oct:4,gm:98,level:.26,attack:.0017,release:.61,settings:[58,64,46,53],phrase:'spring',acoustic:true,description:'Each drop rises into pitch. Hold a note and raise Motion for a stream of smaller drops. Brightness emphasizes their splash.'},
  {id:'sirocco',name:'Sirocco',family:'Pad',voice:'Wind pipes',ink:'#c7dc98',home:4,oct:3,gm:76,level:.22,attack:.23,release:1.83,settings:[47,71,55,66],phrase:'sirocco',acoustic:true,description:'Noise whistles across two tuned openings. Motion drives gusts and eddies. Brightness brings out the upper pipe.'},
- {id:'pewter',name:'Pewter',family:'Bell',voice:'Rolling metal',ink:'#eab896',home:3,oct:4,gm:14,level:.21,attack:.0018,release:.8,settings:[57,60,49,36],phrase:'pewter',acoustic:true,description:'A hollow shell rolls to a stop. Set Motion to zero for a single strike or turn it up for a tumbling fill. Brightness hardens the contact.'}
+ {id:'pewter',name:'Pewter',family:'Bell',voice:'Rolling metal',ink:'#eab896',home:3,oct:4,gm:14,level:.21,attack:.0018,release:.8,settings:[57,60,49,36],phrase:'pewter',acoustic:true,description:'Choose a body for new notes. Set Motion to zero for a single strike or turn it up for a roll. Brightness hardens the contact.'}
 ];
 const silkPages=[silkI,silkII,silkIII,silkIV];
 const silkBank=silkPages.flat();
@@ -982,10 +989,26 @@ function water(v,w,b,m){
 // at contact, leaving its displacement continuous even during a fast roll.
 const shellRatio=[1,1.47,2.32,3.91,5.13,7.68];
 const shellGain=[1,.41,.34,.28,.19,.13];
+// Simply supported bending modes. A bar rings at n² times its root.
+// For a rectangular plate, sum the squared wave numbers on both axes.
+// Normalize to the MIDI pitch and keep only the six lowest modes.
+function bendingBody(aspect,loss){
+ const modes=[];
+ for(let x=1;x<=6;x++)for(let y=1;y<=(aspect?6:1);y++){
+  const ratio=(x*x+(y*aspect)**2)/(1+aspect**2);
+  modes.push({x,y:aspect?y:0,ratio,decay:Math.exp(-loss*(1+.46*(ratio-1))/sampleRate)})
+ }
+ return modes.sort((a,b)=>a.ratio-b.ratio).slice(0,6)
+}
+// Aspect and damping are musical approximations, computed once per processor.
+const pewterBodies={wood:bendingBody(0,4.6),bronze:bendingBody(1.6,1.65),glass:bendingBody(1.15,.96)};
 function strikeShell(v,force,b){
  const spot=.19+.15*airNoise(v);
  for(let i=0;i<6;i++){
-  const coupling=i?sine(.5*(i+1)*spot)*(.19+1.14*b):1;
+  const mode=v.body?.[i];
+  // A strike near a node barely excites that mode. Keep the root steady.
+  const shape=mode?sine(.5*mode.x*spot)*(mode.y?sine(.5*mode.y*.37):1):sine(.5*(i+1)*spot);
+  const coupling=i?shape*(.19+1.14*b):1;
   v.modes[i]+=force*shellGain[i]*coupling*clip((.45-v.partials[i])*20)
  }
 }
@@ -1028,6 +1051,7 @@ class SilkVoice{
   this.bpm=105;this.dub=this.syncP=this.fmFb=this.shVal=this.syncRatio=this.fmIndex=this.panPing=0;
   this.shStep=-1;this.gate=1;
   // All pooled voices share the same layout, regardless of first assignment.
+  this.body=null;
   this.patch=this.slot=this.key=this.parent=this.cabinet=null;this.secondary=false;
   this.part=this.note=this.hz=this.velocity=this.driveMix=this.warmL=this.warmR=this.pole=0;
   this.hold=this.bend=this.throw=this.seed=this.spin=this.attack=this.df=this.widthTarget=0;
@@ -1037,7 +1061,8 @@ class SilkVoice{
   this.blend=this.hi=this.vectorX=this.vectorY=this.tonePole=this.friction=0;
   this.dc=this.dw=this.fx=this.echo=this.pan=this.pressure=0
  }
- begin(n,patch,slot,hold,serial,from,liveKey,offset=0,secondary=false){
+ begin(n,patch,slot,hold,serial,from,liveKey,offset=0,secondary=false,body=null){
+  this.body=body;
   this.patch=patch;this.slot=slot;this.part=n[4];this.note=clip(n[2]+offset,12,108);this.key=liveKey;this.secondary=secondary;
   this.hz=440*Math.pow(2,(this.note-69)/12);
   this.fund=this.hz/sampleRate;
@@ -1088,8 +1113,8 @@ class SilkVoice{
      this.spinRate=.72+.32*this.velocity;
      this.nextImpact=sampleRate*(.065+.16*(1-this.motion));
      for(let i=0;i<6;i++){
-      const f=this.partials[i]=this.fund*shellRatio[i];
-      const decay=Math.exp(-(1.8+1.24*i)/sampleRate);
+      const f=this.partials[i]=this.fund*(body?.[i].ratio??shellRatio[i]);
+      const decay=body?.[i].decay??Math.exp(-(1.8+1.24*i)/sampleRate);
       this.rotCos[i]=decay*Math.cos(TAU*f);
       this.rotSin[i]=decay*Math.sin(TAU*f)
      }
@@ -1949,6 +1974,7 @@ class SilkRack{
   this.routes=Array(6).fill(-1);
   this.slots=silkBank.map(v=>v.settings.map(x=>x*.01));
   this.index=Object.fromEntries(silkBank.map((v,i)=>[v.id,i]));
+  this.pewterBody=null;
   this.layers={};this.effect=true;this.tone=-1;
   this.configure(options.silk??{});this.reset()
  }
@@ -1961,6 +1987,7 @@ class SilkRack{
  }
  configure(c){
   if(typeof c.enabled==='boolean')this.enabled=c.enabled;
+  if(c.pewterBody!==undefined)this.pewterBody=Object.hasOwn(pewterBodies,c.pewterBody)?pewterBodies[c.pewterBody]:null;
   if(c.layers)this.layers=c.layers;
   if(typeof c.effect==='boolean')this.effect=c.effect;
   if(Array.isArray(c.routes))for(let i=0;i<6;i++){
@@ -2026,7 +2053,7 @@ class SilkRack{
   }
   const v=this.voices[chosen];
   v.bpm=this.bpm;
-  v.begin(n,patch,this.slots[id],hold,++this.serial,from,key,offset,secondary);
+  v.begin(n,patch,this.slots[id],hold,++this.serial,from,key,offset,secondary,patch.id==='pewter'?this.pewterBody:null);
   v.cabinet=this.cabinet;v.parent=parent;
   v.blend=parent?parent[7]*2:1;
   v.gain*=gain;v.pan=this.solo&&!Number.isFinite(n[7])?0:silkPan[patch.id];
@@ -2726,7 +2753,7 @@ class Production{
   this.low.beat=sampleRate*60/Math.max(20,Math.min(400,c.bpm||96));
   this.silk.bpm=c.bpm;
   this.low.configure(c.low);this.deck.configure(c.fx);this.space.configure(c.space,c.bpm);
-  this.silk.configure({settings:c.settings});
+  this.silk.configure({settings:c.settings,pewterBody:c.pewterBody??'shell'});
   this.line=syllables(c.words);
   this.clock=new StepTimeline(c,sampleRate);
   this.cursor=0;let word=0;
@@ -3083,7 +3110,7 @@ const silkIII=[
 const silkIV=[
  {id:'spring',name:'Spring',family:'Pluck',voice:'Water cavities',ink:'#70e4e4',home:5,oct:4,gm:98,level:.26,attack:.0017,release:.61,settings:[58,64,46,53],phrase:'spring',acoustic:true,description:'Each drop rises into pitch. Hold a note and raise Motion for a stream of smaller drops. Brightness emphasizes their splash.'},
  {id:'sirocco',name:'Sirocco',family:'Pad',voice:'Wind pipes',ink:'#c7dc98',home:4,oct:3,gm:76,level:.22,attack:.23,release:1.83,settings:[47,71,55,66],phrase:'sirocco',acoustic:true,description:'Noise whistles across two tuned openings. Motion drives gusts and eddies. Brightness brings out the upper pipe.'},
- {id:'pewter',name:'Pewter',family:'Bell',voice:'Rolling metal',ink:'#eab896',home:3,oct:4,gm:14,level:.21,attack:.0018,release:.8,settings:[57,60,49,36],phrase:'pewter',acoustic:true,description:'A hollow shell rolls to a stop. Set Motion to zero for a single strike or turn it up for a tumbling fill. Brightness hardens the contact.'}
+ {id:'pewter',name:'Pewter',family:'Bell',voice:'Rolling metal',ink:'#eab896',home:3,oct:4,gm:14,level:.21,attack:.0018,release:.8,settings:[57,60,49,36],phrase:'pewter',acoustic:true,description:'Choose a body for new notes. Set Motion to zero for a single strike or turn it up for a roll. Brightness hardens the contact.'}
 ];
 const silkPages=[silkI,silkII,silkIII,silkIV];
 const silkBank=silkPages.flat();
@@ -3567,8 +3594,8 @@ function astralShow(settings){
 const silkControls=Object.fromEntries(silkBank.map(p=>[p.id,p.settings.slice()]));
 const silkRoutes=Array(6).fill(null);
 const silkLayers=Object.fromEntries(silkBank.map(v=>[v.id,false]));
-let silkWet=true;
-function silkState(){return {routes:silkRoutes.slice(),settings:structuredClone(silkControls),layers:{...silkLayers},effect:silkWet}}
+let silkWet=true,pewterBody='shell';
+function silkState(){return {routes:silkRoutes.slice(),settings:structuredClone(silkControls),layers:{...silkLayers},effect:silkWet,...(pewterBody==='shell'?{}:{pewterBody})}}
 function send(m){
  node?.port.postMessage(m);
  if(m.held&&preview?.node)preview.node.port.postMessage({held:m.held.map((v,i)=>v??preview.base[i])})
@@ -4594,9 +4621,9 @@ function museumOptions(song,rich=false){
  if(window.location?.hash==='#theme')panel.showModal()
 })();
 // The seed is an original four-bar call and response. All events are editable.
-function productionScore(settings,blank=false){
+function productionScore(settings,blank=false,pewterBody='shell'){
  const fill=n=>Array(128).fill(n);
- const p={format:'MIDImancy Produce 1',bpm:96,bars:4,instruments:['cedar','nacre'],settings:structuredClone(settings),
+ const p={format:'MIDImancy Produce 1',bpm:96,bars:4,pewterBody,instruments:['cedar','nacre'],settings:structuredClone(settings),
   rows:Array.from({length:7},()=>fill(0)),pitch:[38,38,70,62,50,50,60].map(fill),
   length:[1,.9,1,2,12,2.8,1].map(fill),color:fill(14),region:fill(0),mute:Array(7).fill(false),
   timing:fill(0),swing:.17,human:.34,transition:.28,automation:{send:fill(.42),throw:fill(0)},
@@ -4636,6 +4663,10 @@ function readProduction(raw,bank){
  const retired=new Map([['brook','cedar'],['kinetik','caldera'],['aether','nacre'],['zephyr','mistral']]);
  const resolve=id=>retired.get(id)??id;
  if(raw?.format!==p.format||typeof raw.words!=='string'||raw.words.length>256)fail();
+ if(raw.pewterBody!==undefined){
+  if(!['shell','wood','bronze','glass'].includes(raw.pewterBody))fail();
+  p.pewterBody=raw.pewterBody
+ }
  if(raw.settings!==undefined&&(!raw.settings||typeof raw.settings!=='object'||Array.isArray(raw.settings)))fail();
  p.words=raw.words;p.bars=Math.round(num(raw.bars,1,8));p.bpm=num(raw.bpm,45,200);
  p.instruments=list(raw.instruments,2,id=>{const next=resolve(id);return bank.some(b=>b.id===next)?next:fail()});
@@ -4807,6 +4838,8 @@ async function silkWave(options,progress,rate=48000){
   $('silkFamily').textContent=String(i+1).padStart(2,'0')+'  /  '+active.voice;
   const pairName=byId(silkPairs[active.id][0]).name;
   $('silkInfo').textContent=active.description;
+  $('pewterBody').hidden=active.id!=='pewter';
+  $('pewterBody').value=pewterBody;
   $('silkLayer').textContent='+ '+pairName;
   $('sf7').disabled=!silkLayers[active.id];
   $('silkLayer').title='Layer '+pairName+' on new notes';
@@ -4821,14 +4854,14 @@ async function silkWave(options,progress,rate=48000){
   if(panel.open)scopePaint()
  }
  function broadcast(){
-  const m={silk:silkState()};send(m);sendTo(live,m);sendTo(player,m);
+  const m={silk:{...silkState(),pewterBody}};send(m);sendTo(live,m);sendTo(player,m);
   if(preview)sendTo(preview,m);
   handoff()
  }
  function remember(){
-  const snap={id:active.id,values:silkControls[active.id].slice(),wet:silkWet,layer:silkLayers[active.id]};
+  const snap={id:active.id,pewterBody,values:silkControls[active.id].slice(),wet:silkWet,layer:silkLayers[active.id]};
   const last=previous.at(-1);
-  if(last&&last.id===snap.id&&last.wet===snap.wet&&last.layer===snap.layer&&last.values.every((x,i)=>x===snap.values[i]))return;
+  if(last&&last.id===snap.id&&last.pewterBody===pewterBody&&last.wet===snap.wet&&last.layer===snap.layer&&last.values.every((x,i)=>x===snap.values[i]))return;
   previous.push(snap);if(previous.length>64)previous.shift();
   $('silkUndo').disabled=false
  }
@@ -5040,10 +5073,14 @@ async function silkWave(options,progress,rate=48000){
   if(player&&!['mix','song','astral'].includes(player.mode))play()
  };
  $('silkDry').onclick=()=>{remember();silkWet=!silkWet;broadcast();refresh()};
- $('silkReset').onclick=()=>{remember();silkControls[active.id]=active.settings.slice();silkLayers[active.id]=false;silkWet=true;broadcast();refresh()};
+ $('pewterBody').onchange=()=>{
+  remember();pewterBody=$('pewterBody').value;broadcast();refresh()
+ };
+ $('silkReset').onclick=()=>{remember();if(active.id==='pewter')pewterBody='shell';silkControls[active.id]=active.settings.slice();silkLayers[active.id]=false;silkWet=true;broadcast();refresh()};
  $('silkUndo').onclick=()=>{
   const last=previous.pop();if(!last)return;
   if(last.bank){initial=last.original;recall(last.bank,false);return}
+  if(last.id==='pewter')pewterBody=last.pewterBody;
   silkControls[last.id]=last.values;silkWet=last.wet;silkLayers[last.id]=last.layer;broadcast();
   if(last.id!==active.id)patch(last.id);else refresh()
  };
@@ -5186,7 +5223,7 @@ async function silkWave(options,progress,rate=48000){
   if(tab===0){
    const patches=silkBank.map(v=>[v.id,v.name]);
    for(const i of [0,1])choose(controls,ids[3+i],patches,p.instruments[i],id=>{p.instruments[i]=id;sync()});
-   btn(controls,'Use current Silk settings',()=>{p.settings=silkState().settings;sync();info('Copied current Silk patch settings.')});
+   btn(controls,'Use current Silk settings',()=>{p.settings=silkState().settings;p.pewterBody=pewterBody;sync();info('Copied current Silk patch settings.')});
    sliders(p,[['swing','Swing'],['human','Timing variation'],['transition','Final-bar push']]);
    el(b,'p','Timing variation leaves kick and bass locked. Step ms, Send and Throw affect the whole column. Harmony adds a fifth and the Top interval. Kit 38 snare · 42 hat · 46 open · 70 shaker · other notes play tuned drums.')
   }else if(tab===1){
@@ -5341,7 +5378,7 @@ async function silkWave(options,progress,rate=48000){
   stopPreview();if(trial!==null)seat(false,false);if(playing)await toggle();
   if(!p){
    api=createLoom(48000,class{},()=>{});
-   p=productionScore(silkState().settings);
+   p=productionScore(silkState().settings,false,pewterBody);
    for(let i=1;i<=8;i++)el(q('Bars'),'option',i).value=i
   }
   desk.showModal();refresh()
@@ -5357,7 +5394,7 @@ async function silkWave(options,progress,rate=48000){
  q('Copy').onclick=()=>copyBar(false);q('Paste').onclick=()=>copyBar(true);
  q('New').onclick=()=>{
   if(!window.confirm('Clear the Produce sequence and slice? Save first if you want to keep them.'))return;
-  load(productionScore(silkState().settings,true),null);info('Blank sequence. Click a step to add a note.')
+  load(productionScore(silkState().settings,true,pewterBody),null);info('Blank sequence. Click a step to add a note.')
  };
  q('Save').onclick=()=>{
   download('Produce.json',JSON.stringify({...p,sample:packSlice(sample)}),'application/json');
@@ -5427,6 +5464,8 @@ async function silkWave(options,progress,rate=48000){
     !library.some(p=>p.id===raw.lead)||typeof raw.effect!=='boolean'||
     !Array.isArray(raw.routes)||raw.routes.length!==6||raw.routes[0]!==null)
    throw Error('Choose a Silk sound bank.');
+  if(raw.pewterBody!==undefined&&!['shell','wood','bronze','glass'].includes(raw.pewterBody))
+   throw Error('Unknown Pewter body.');
   for(let k=1;k<6;k++){
    const id=raw.routes[k];
    if(id!==null&&(!byId(id)||byId(id).home!==k&&!(k===3&&id==='copper')))throw Error('Unrecognized instrument assignment.')
@@ -5458,6 +5497,7 @@ async function silkWave(options,progress,rate=48000){
    if(!legacy)silkControls[id].splice(0,raw.settings[id].length,...raw.settings[id]);
    silkLayers[id]=legacy?false:raw.layers[id]
   }
+  pewterBody=raw.pewterBody??'shell';
   silkWet=raw.effect;active=byId(raw.selected);octave(active.oct);
  }
  const factory=capture();

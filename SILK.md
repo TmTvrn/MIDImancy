@@ -12,6 +12,10 @@ Choose **04 · Acoustics**. Turn off the effects and hold D4 for two seconds. Co
 | Sirocco | Slow pressure changes and faster turbulence drive two filtered noise bands around a pitched tone. | Motion raises the gust depth. Hold an open fifth to hear the pipes swell independently. |
 | Pewter | Impacts add energy to six ringing modes at different positions on a shell. The impacts slow down and get softer. | Motion at zero gives one strike. Turn it up and hold the note to hear a roll. |
 
+**Pewter bodies** — Set Motion to zero, select Dry and hold D4. Compare the short Wood bar with the longer ring of the Bronze plate and Glass plate. Raise Motion for a roll. Switching bodies affects new notes only. Banks and sessions remember your choice. In Produce, choose **Use current Silk settings** to copy it into an existing project.
+
+The original Pewter shell is the default. The bar and plates use six bending modes of idealized, simply supported shapes. Plate proportions set the overtones and damping shapes the decay. The material names describe the sound by ear. The lowest mode stays on the played note.
+
 Mistral now shares Sirocco’s pressure model. Cedar feeds a brief pick scrape through its soundboard resonance. Lumen uses velocity and brightness to set mallet hardness and adds the sound of contact. These are tuned musical approximations. The oscillators and resonators use no recordings. See [design references](CREDITS.md#procedural-acoustics).
 
 ## The Listening Tree

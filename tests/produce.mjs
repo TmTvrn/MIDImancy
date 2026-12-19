@@ -15,6 +15,10 @@ for(const bad of [{bars:9},{bpm:0},{instruments:['bad','halo']},{words:[]},{slic
  assert.throws(()=>readProduction({...p,...bad},bank));
 const legacy=JSON.parse(json);
 delete legacy.region;
+delete legacy.pewterBody;
+assert.equal(readProduction(legacy,bank).pewterBody,'shell');
+assert.equal(readProduction({...p,pewterBody:'glass'},bank).pewterBody,'glass');
+assert.throws(()=>readProduction({...p,pewterBody:'ice'},bank));
 assert.deepEqual(readProduction(legacy,bank).region,Array(128).fill(0));
 const retired=JSON.parse(json);
 retired.instruments=['brook','aether'];
