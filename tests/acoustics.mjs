@@ -7,6 +7,41 @@ const names=['spring','sirocco','pewter','mistral','cedar','lumen'];
 for(const rate of [44100,48000,96000]){
  const {instantiate,ui}=make(rate);
  const options=new Function(ui.slice(0,ui.indexOf('function send'))+';return silkOptions')();
+ const models={spring:['mist','pool'],sirocco:['open','stopped'],mistral:['open','stopped'],
+  lumen:['crystal','ceramic','metal'],velour:['soft','hard']};
+ for(const [id,choices] of Object.entries(models)){
+  const recordings=[];
+  for(const model of [undefined,...choices]){
+   const e=instantiate(options([],100,32,{effect:false,models:{[id]:model}},false));
+   send(e,{on:{id,pitch:57,velocity:90,key:1}});
+   const voice=e.silk.voices.find(v=>v.key===1);
+   send(e,{silk:{models:{}}});
+   assert.equal(voice.model,model);
+   const hit=render(e,Math.floor(rate*.4));
+   assert(hit.data.every(Number.isFinite)&&hit.peak>.01&&hit.peak<.95,id);
+   for(const prior of recordings){
+    let delta=0;
+    for(let i=0;i<prior.length;i++)delta+=(prior[i]-hit.data[i])**2;
+    assert(delta/prior.length>1e-7,id+' '+model+' should be distinct')
+   }
+   recordings.push(hit.data);
+   if(id==='spring'&&model)assert(voice.dropIndex>0);
+   if(id==='lumen')assert.equal(voice.partials[0],220/rate);
+  }
+ }
+ // A fifth or octave drives a held string. A semitone and a released
+ // string must receive no energy from the new key.
+ for(const gap of [1,7,12,19]){
+  const e=instantiate(options([],100,32,{models:{velour:'hard'}},false));
+  const key=(key,pitch)=>send(e,{on:{id:'velour',pitch,velocity:90,key}});
+  key(1,48);render(e,1024);
+  const held=e.silk.voices.find(v=>v.key===1);
+  key(2,48+gap);
+  assert.equal(held.modes[0]>0,gap!==1);
+  send(e,{off:1});
+  const before=held.modes[0];key(3,60);
+  assert.equal(held.modes[0],before)
+ }
  // Body changes affect new strikes only, including during a roll.
  const ratios={shell:1.47,wood:4,bronze:6.56/3.56,glass:5.3225/2.3225};
  for(const [pewterBody,second] of Object.entries(ratios)){

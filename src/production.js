@@ -21,7 +21,7 @@ class Production{
   this.low.beat=sampleRate*60/Math.max(20,Math.min(400,c.bpm||96));
   this.silk.bpm=c.bpm;
   this.low.configure(c.low);this.deck.configure(c.fx);this.space.configure(c.space,c.bpm);
-  this.silk.configure({settings:c.settings,pewterBody:c.pewterBody??'shell',stringTouch:c.stringTouch??{}});
+  this.silk.configure({settings:c.settings,pewterBody:c.pewterBody??'shell',stringTouch:c.stringTouch??{},models:c.models??{}});
   this.line=syllables(c.words);
   this.clock=new StepTimeline(c,sampleRate);
   this.cursor=0;let word=0;

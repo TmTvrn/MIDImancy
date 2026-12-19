@@ -89,6 +89,23 @@ for(const file of ['Golden Hour','Night Ferry','First Snow','Silk Standard','Res
  }
  ids.silkUndo.click();assert.equal(JSON.stringify(api.capture()),before)
 }
+const original=api.capture();
+const choices={spring:'mist',sirocco:'stopped',mistral:'open',velour:'hard',lumen:'ceramic'};
+for(const [id,model] of Object.entries(choices)){
+ ids.silkBank.children[api.bank().findIndex(p=>p.id===id)].click();
+ assert(!ids.silkModel.hidden);
+ assert(ids.silkModel.children.some(c=>c.value===model));
+ ids.silkModel.value=model;ids.silkModel.onchange()
+}
+const customized=api.capture();
+assert.deepEqual({...customized.models},choices);
+ids.silkReset.click();assert.equal(ids.silkModel.value,'original');
+ids.silkUndo.click();assert.equal(ids.silkModel.value,'ceramic');
+api.recall(original);assert(!api.capture().models);
+api.recall(customized);assert.deepEqual({...api.capture().models},choices);
+for(const models of [null,[],{spring:'metal'},{lumen:['metal']},{unknown:'mist'}])
+ assert.throws(()=>api.recall({...customized,models}));
+api.recall(original);
 const initialTouch=api.capture();
 for(const [id,touch] of [['cedar','center'],['sitara','mute']]){
  ids.silkBank.children[api.bank().findIndex(p=>p.id===id)].click();

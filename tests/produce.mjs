@@ -14,6 +14,11 @@ assert.deepEqual(readProduction(JSON.parse(json),bank),p);
 for(const bad of [{bars:9},{bpm:0},{instruments:['bad','halo']},{words:[]},{slice:{...p.slice,start:1}},{rows:[]}])
  assert.throws(()=>readProduction({...p,...bad},bank));
 const legacy=JSON.parse(json);
+const models={velour:'soft',mistral:'open',spring:'pool',lumen:'metal',sirocco:'stopped'};
+assert.deepEqual(readProduction(productionScore(settings,true,'shell',{},models),bank).models,models);
+assert.throws(()=>readProduction({...p,models:{velour:'pool'}},bank));
+delete legacy.models;
+assert.deepEqual(readProduction(legacy,bank).models,{});
 delete legacy.region;
 delete legacy.stringTouch;
 assert.deepEqual(readProduction(legacy,bank).stringTouch,{});

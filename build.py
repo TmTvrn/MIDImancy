@@ -65,8 +65,8 @@ sub('<button id="museum">','<button id="pdOpen" aria-haspopup="dialog">Produce</
 sub('function send(m){',"""const silkControls=Object.fromEntries(silkBank.map(p=>[p.id,p.settings.slice()]));
 const silkRoutes=Array(6).fill(null);
 const silkLayers=Object.fromEntries(silkBank.map(v=>[v.id,false]));
-let silkWet=true,pewterBody='shell',stringTouch={};
-function silkState(){return {routes:silkRoutes.slice(),settings:structuredClone(silkControls),layers:{...silkLayers},effect:silkWet,...(Object.keys(stringTouch).length?{stringTouch:{...stringTouch}}:{}),...(pewterBody==='shell'?{}:{pewterBody})}}
+let silkWet=true,pewterBody='shell',stringTouch={},models={};
+function silkState(){return {routes:silkRoutes.slice(),settings:structuredClone(silkControls),layers:{...silkLayers},effect:silkWet,...(Object.keys(models).length?{models:{...models}}:{}),...(Object.keys(stringTouch).length?{stringTouch:{...stringTouch}}:{}),...(pewterBody==='shell'?{}:{pewterBody})}}
 function send(m){""")
 # Route a selection of the title arrangement through Silk. Route changes
 # apply to new attacks; notes already in progress keep their own releases.

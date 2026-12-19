@@ -15,6 +15,13 @@ function windPressure(v){
  return clip(.21*v.gust+.065*v.eddy,-.65,.65)
 }
 
+// Relative contact hardness, ringing time and mode ratios. Musical
+// approximations with the same tuned fundamental for each surface.
+const surfaces={
+ crystal:[1.12,1.45,1,2.01,3.98,5.08,7.12,9.3],
+ ceramic:[.73,.44,1,1.72,2.65,3.82,5.16,6.74],
+ metal:[1.3,1.18,1,1.48,2.31,3.94,5.38,8.21]
+};
 // Small cavities ring higher and lose energy faster. A short upward chirp
 // follows each impact. The four satellite cavities refill independently.
 function fillDrop(v,j,ratio,strength){
@@ -22,7 +29,8 @@ function fillDrop(v,j,ratio,strength){
  v.chirp[j]=1;v.partials[j]=f;
  v.chimePhase[j]=0;
  v.modes[j]=strength*clip((.415-f)*25);
- v.decays[j]=Math.exp(-1/(sampleRate*(.042+.105/ratio)))
+ if(j)v.decays[j]=v.model?Math.exp(-ratio/(sampleRate*(v.model==='mist'?.14:.29))):
+  Math.exp(-1/(sampleRate*(.042+.105/ratio)))
 }
 function water(v,w,b,m){
  // Retire the previous droplet at a zero crossing to avoid a cut in the tail.
@@ -30,9 +38,12 @@ function water(v,w,b,m){
  if(!v.end&&v.age>=v.nextImpact&&(v.modes[next]<.0001||v.chimePhase[next]<v.partials[next])){
   const size=airNoise(v),side=airNoise(v);
   const j=next;v.dropIndex++;
-  fillDrop(v,j,size<-.45?1.5:size<.35?2:3,m*(.18+.32*b)*(.8+.2*side));
+  // Smaller bubbles ring higher. Vary the radius continuously while
+  // leaving the played pitch anchored by the main cavity.
+  const ratio=v.model?(v.model==='mist'?3.2:1.18)/(1+.24*size):size<-.45?1.5:size<.35?2:3;
+  fillDrop(v,j,ratio,m*(.18+.32*b)*(.8+.2*side));
   v.dropPan[j]=side*.73;
-  v.nextImpact=v.age+sampleRate*(.059+.31*(1-m)+.033*airNoise(v))
+  v.nextImpact=v.age+sampleRate*(.059+.31*(1-m)+.033*airNoise(v))*(v.model==='mist'?.64:v.model==='pool'?1.52:1)
  }
  let body=0,side=0;
  for(let j=0;j<5;j++){

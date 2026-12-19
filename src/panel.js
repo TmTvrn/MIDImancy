@@ -119,6 +119,18 @@ async function silkWave(options,progress,rate=48000){
   $('silkFamily').textContent=String(i+1).padStart(2,'0')+'  /  '+active.voice;
   const pairName=byId(silkPairs[active.id][0]).name;
   $('silkInfo').textContent=active.description;
+  const picker=$('silkModel'),choices=modelChoices[active.id];
+  picker.hidden=!choices;
+  if(choices){
+   if(picker.sound!==active.id){
+    picker.replaceChildren();
+    for(const [value,label] of Object.entries({original:'Original',...choices})){
+     const option=document.createElement('option');option.value=value;option.textContent=label;picker.append(option)
+    }
+    picker.sound=active.id
+   }
+   picker.value=models[active.id]??'original'
+  }
   $('stringTouch').hidden=!['cedar','sitara'].includes(active.id);
   $('stringTouch').value=stringTouch[active.id]??'natural';
   $('pewterBody').hidden=active.id!=='pewter';
@@ -137,14 +149,14 @@ async function silkWave(options,progress,rate=48000){
   if(panel.open)scopePaint()
  }
  function broadcast(){
-  const m={silk:{...silkState(),pewterBody,stringTouch:{...stringTouch}}};send(m);sendTo(live,m);sendTo(player,m);
+  const m={silk:{...silkState(),pewterBody,models:{...models},stringTouch:{...stringTouch}}};send(m);sendTo(live,m);sendTo(player,m);
   if(preview)sendTo(preview,m);
   handoff()
  }
  function remember(){
-  const snap={id:active.id,pewterBody,touch:stringTouch[active.id],values:silkControls[active.id].slice(),wet:silkWet,layer:silkLayers[active.id]};
+  const snap={id:active.id,pewterBody,model:models[active.id],touch:stringTouch[active.id],values:silkControls[active.id].slice(),wet:silkWet,layer:silkLayers[active.id]};
   const last=previous.at(-1);
-  if(last&&last.id===snap.id&&last.touch===snap.touch&&last.pewterBody===pewterBody&&last.wet===snap.wet&&last.layer===snap.layer&&last.values.every((x,i)=>x===snap.values[i]))return;
+  if(last&&last.id===snap.id&&last.model===snap.model&&last.touch===snap.touch&&last.pewterBody===pewterBody&&last.wet===snap.wet&&last.layer===snap.layer&&last.values.every((x,i)=>x===snap.values[i]))return;
   previous.push(snap);if(previous.length>64)previous.shift();
   $('silkUndo').disabled=false
  }
@@ -356,6 +368,12 @@ async function silkWave(options,progress,rate=48000){
   if(player&&!['mix','song','astral'].includes(player.mode))play()
  };
  $('silkDry').onclick=()=>{remember();silkWet=!silkWet;broadcast();refresh()};
+ $('silkModel').onchange=()=>{
+  remember();
+  const value=$('silkModel').value;
+  if(value==='original')delete models[active.id];else models[active.id]=value;
+  broadcast();refresh()
+ };
  function setTouch(id,value){
   if(value&&value!=='natural')stringTouch[id]=value;
   else delete stringTouch[id]
@@ -366,10 +384,11 @@ async function silkWave(options,progress,rate=48000){
  $('pewterBody').onchange=()=>{
   remember();pewterBody=$('pewterBody').value;broadcast();refresh()
  };
- $('silkReset').onclick=()=>{remember();setTouch(active.id);if(active.id==='pewter')pewterBody='shell';silkControls[active.id]=active.settings.slice();silkLayers[active.id]=false;silkWet=true;broadcast();refresh()};
+ $('silkReset').onclick=()=>{remember();delete models[active.id];setTouch(active.id);if(active.id==='pewter')pewterBody='shell';silkControls[active.id]=active.settings.slice();silkLayers[active.id]=false;silkWet=true;broadcast();refresh()};
  $('silkUndo').onclick=()=>{
   const last=previous.pop();if(!last)return;
   if(last.bank){initial=last.original;recall(last.bank,false);return}
+  if(last.model)models[last.id]=last.model;else delete models[last.id];
   setTouch(last.id,last.touch);
   if(last.id==='pewter')pewterBody=last.pewterBody;
   silkControls[last.id]=last.values;silkWet=last.wet;silkLayers[last.id]=last.layer;broadcast();

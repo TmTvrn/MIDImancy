@@ -17,7 +17,7 @@ class SilkRack{
   this.routes=Array(6).fill(-1);
   this.slots=silkBank.map(v=>v.settings.map(x=>x*.01));
   this.index=Object.fromEntries(silkBank.map((v,i)=>[v.id,i]));
-  this.stringTouch={};this.pewterBody=null;
+  this.models={};this.stringTouch={};this.pewterBody=null;
   this.layers={};this.effect=true;this.tone=-1;
   this.configure(options.silk??{});this.reset()
  }
@@ -30,6 +30,7 @@ class SilkRack{
  }
  configure(c){
   if(typeof c.enabled==='boolean')this.enabled=c.enabled;
+  if(c.models)this.models=c.models;
   if(c.stringTouch)this.stringTouch=c.stringTouch;
   if(c.pewterBody!==undefined)this.pewterBody=Object.hasOwn(pewterBodies,c.pewterBody)?pewterBodies[c.pewterBody]:null;
   if(c.layers)this.layers=c.layers;
@@ -97,7 +98,16 @@ class SilkRack{
   }
   const v=this.voices[chosen];
   v.bpm=this.bpm;
+  v.model=this.models[patch.id];
   v.begin(n,patch,this.slots[id],hold,++this.serial,from,key,offset,secondary,patch.id==='pewter'?this.pewterBody:null,this.stringTouch[patch.id]);
+  // A new piano strike excites matching undamped strings. Transfer
+  // velocity only, leaving displacement continuous. No extra voices.
+  if(patch.id==='velour'&&v.model)for(const held of this.voices){
+   if(held===v||held.dead||held.end||held.patch!==patch||!held.model||held.part!==part)continue;
+   const gap=Math.abs(held.note-v.note);
+   const coupling=gap===12?.15:gap===7||gap===19?.075:0;
+   held.modes[0]=clip(held.modes[0]+coupling*v.velocity,-.32,.32)
+  }
   v.cabinet=this.cabinet;v.parent=parent;
   v.blend=parent?parent[7]*2:1;
   v.gain*=gain;v.pan=this.solo&&!Number.isFinite(n[7])?0:silkPan[patch.id];

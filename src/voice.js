@@ -2,7 +2,7 @@ class SilkVoice{
  constructor(){
   this.rotCos=new Float64Array(6);this.rotSin=new Float64Array(6);
   this.dropPan=new Float64Array(5);this.chirp=new Float64Array(5);
-  this.chirpDecay=Math.exp(-1/(.014*sampleRate));
+  this.chirpDecay=0;
   this.gust=this.eddy=this.spinRate=this.nextImpact=this.dropIndex=0;
   this.string=new SilkString();this.partials=new Float64Array(6);
   this.chimePhase=new Float64Array(6);this.modes=new Float64Array(6);this.decays=new Float64Array(6);
@@ -18,7 +18,7 @@ class SilkVoice{
   this.bpm=105;this.dub=this.syncP=this.fmFb=this.shVal=this.syncRatio=this.fmIndex=this.panPing=0;
   this.shStep=-1;this.gate=1;
   // All pooled voices share the same layout, regardless of first assignment.
-  this.body=null;
+  this.model=undefined;this.body=null;
   this.patch=this.slot=this.key=this.parent=this.cabinet=null;this.secondary=false;
   this.part=this.note=this.hz=this.velocity=this.driveMix=this.warmL=this.warmR=this.pole=0;
   this.hold=this.bend=this.throw=this.seed=this.spin=this.attack=this.df=this.widthTarget=0;
@@ -72,7 +72,12 @@ class SilkVoice{
     case 'spring':
      this.dropIndex=0;this.nextImpact=.067*sampleRate;
      fillDrop(this,0,1,1);
-     this.decays[0]=Math.exp(-1/(sampleRate*.39));
+     this.decays[0]=Math.exp(-1/(sampleRate*(this.model==='mist'?.23:this.model==='pool'?.69:.39)));
+     if(this.model){
+      const small=this.model==='mist';
+      this.nextImpact=sampleRate*(small?.028:.105);
+      this.chirpDecay=Math.exp(-1/(sampleRate*(small?.007:.026)))
+     }else this.chirpDecay=Math.exp(-1/(.014*sampleRate));
      this.b1.tune(this.hz*2.5,3);break;
     case 'sirocco':
      this.b3.tune(530,1.2);break;
@@ -89,25 +94,39 @@ class SilkVoice{
     case 'cedar':
      this.string.pluck(this,false,touch);
      this.b1.tune(208,3.7);this.b2.tune(460,4.3);this.b3.tune(1080,5);break;
-    case 'lumen':
-     this.b1.tune(1150+2850*this.brightness,2.4);
+    case 'lumen':{
+     const surface=surfaces[this.model],hard=surface?.[0]??1;
+     this.b1.tune((1150+2850*this.brightness)*hard,2.4);
      this.a=this.b=this.c=0;
      for(let j=0;j<6;j++){
-      const inc=this.fund*chimeRatio[j];
+      const inc=this.fund*(surface?.[j+2]??chimeRatio[j]);
       this.partials[j]=inc;
       // Softer mallets contact the bar longer and suppress short wavelengths.
-      const hardness=.32+.48*this.velocity+.36*this.brightness;
+      const hardness=hard*(.32+.48*this.velocity+.36*this.brightness);
       this.modes[j]=clip((.456-inc)*20)*chimeGain[j]*(j?Math.min(1.24,hardness**(j*.53)):1);
-      this.decays[j]=Math.exp(-1/(sampleRate*chimeLife[j]))
+      this.decays[j]=Math.exp(-1/(sampleRate*chimeLife[j]*(surface?.[1]??1)))
      }
-     break;
+     break
+    }
     case 'mistral':
-     this.a=0;this.b2.tune(2830,2.3);break;
+     this.a=0;this.b2.tune(this.model==='stopped'?1640:this.model==='open'?3850:2830,2.3);break;
     case 'moire':
      this.b1.tune(455,2.6);this.b2.tune(2450,1.65);break;
     case 'velour':
      this.a=this.d=this.e=0;this.b=.004;this.c=.996;
-     this.b1.tune(700+this.hz*.44,1.7);break;
+     if(!this.model)this.b1.tune(700+this.hz*.44,1.7);
+     else{
+      const hard=this.model==='hard';
+      this.attack*=hard?1.65:.55;
+      this.b1.tune((hard?1900:410)+this.hz*.44,1.7);
+      // An octave string receives the second partial through the bridge.
+      this.ringA.x=this.ringA.y=0;
+      this.ringA.tune(this.hz*2.001,Math.min(2200,this.hz*2.6));
+      const loss=Math.exp(-2.4/sampleRate);
+      this.rotCos[0]=loss*Math.cos(TAU*this.fund);
+      this.rotSin[0]=loss*Math.sin(TAU*this.fund)
+     }
+     break;
     case 'orbit':
      this.a=wrap(this.hz*serial*.013);
      this.b1.tune(1340,2.2);break;
@@ -244,9 +263,15 @@ class SilkVoice{
     case 'sirocco':{
      const flow=windPressure(this)*m;
      this.b1.tune(newF*sampleRate*(1+.019*flow),12+19*b);
-     this.b2.tune(newF*sampleRate*(2.01+.11*flow),6+13*b);
+     const stopped=this.model==='stopped';
+     const ratio=stopped?3:this.model?2:2.01;
+     this.b2.tune(newF*sampleRate*(ratio+.11*flow),6+13*b);
      this.controlTarget=.79+flow;
      this.lift=.16+.34*b;
+     if(this.model){
+      this.lift*=stopped?.84:1.28;
+      this.controlTarget=(.79+flow*(stopped?.64:1.1))*(.68+.38*vel)*(1-Math.exp(-(stopped?9:34)*t))
+     }
      break
     }
     case 'spring':
@@ -254,18 +279,24 @@ class SilkVoice{
      break;
     case 'mistral':{
      const flow=windPressure(this)*m;
-     const wind=1-Math.exp(-26*t),reed=clip((b-.24)*1.85);
-     this.b1.tune(740+510*b+hz*.34+240*m*sine(.24*t+this.spin),2.8);
+     const wind=1-Math.exp(-(this.model==='stopped'?13:this.model==='open'?48:26)*t),reed=clip((b-.24)*1.85);
+     if(!this.model)this.b1.tune(740+510*b+hz*.34+240*m*sine(.24*t+this.spin),2.8);
      this.friction=(.071-.045*reed+(.45-.14*reed)*Math.exp(-32*t))*Math.sqrt(vel);
      this.controlTarget=(.15+.50*b)*wind*(.58+.39*vel);
      this.lift=.86+.14*wind+.04*m*sine(5.1*t)+.13*flow;
      this.friction*=1+.8*flow;
+     if(this.model){
+      const stopped=this.model==='stopped';
+      this.b1.tune(newF*sampleRate*(stopped?3:2),5);
+      this.friction*=stopped?.58:1.5;
+      this.controlTarget*=stopped?1.25:.88
+     }
      this.controlTarget*=1+.27*flow;
      if(this.pressure){
       this.friction*=1.45+.38*sine(9.3*t+this.spin);
       this.controlTarget*=.72+airLift*(.84+.38*sine(t*3));
       this.lift*=.81+.19*airLift;
-      this.b3.tune(2.01*hz,7)
+      this.b3.tune((this.model==='stopped'?3:2.01)*hz,7)
      }
      this.dub=this.space*.38*(1-reed);
      break
@@ -282,6 +313,10 @@ class SilkVoice{
      this.controlTarget=(.13+.65*b)*(.32+.75*vel*vel)*Math.exp(-3.1*t*speed);
      this.lift=(.59*Math.exp(-1.86*t*speed)+.41*Math.exp(-.47*t*speed));
      this.friction=(.06+.29*b)*hit*vel;
+     if(this.model){
+      const hardness=this.model==='hard'?1.35+.4*vel:.24+.22*vel;
+      this.controlTarget*=hardness;this.friction*=hardness
+     }
      this.inc2=1+.00043+.0026*m;this.inc3=1-.00057-.0032*m;
      break
     }
@@ -418,7 +453,7 @@ class SilkVoice{
     const gust=airNoise(this);
     const pipe=this.b1.sample(gust),overtone=this.b2.sample(gust);
     const air=this.b3.sample(gust);
-    x=mod*(.67*sine(a)+this.lift*this.hi*sine(2*a)+2.8*pipe+this.lift*4*overtone+.51*air);
+    x=mod*(.67*sine(a)+this.lift*this.hi*sine((this.model==='stopped'?3:2)*a)+2.8*pipe+this.lift*4*overtone+.51*air);
     y=m*mod*(pipe-overtone+.19*air+.14*(sine(h)-sine(c)));break
    }
    case 'mistral':{
@@ -429,7 +464,9 @@ class SilkVoice{
     const reed=clip((b-.24)*1.85);
     const air=this.pressure?this.pressure*this.b3.sample(breath):0;
     const fundamental=sine(a+.014*mod*sine(2*a)+.018*breath);
-    const upper=(.46+.24*reed)*sine(2*a)+(.17+.67*reed)*this.hi*sine(3*a)+.35*reed*this.edge*sine(5*a);
+    // A stopped cylindrical pipe favors odd harmonics.
+    const upper=this.model==='stopped'?(.54+.45*reed)*this.hi*sine(3*a)+.32*this.edge*sine(5*a):
+     (.46+.24*reed)*sine(2*a)+(.17+.67*reed)*this.hi*sine(3*a)+.35*reed*this.edge*sine(5*a);
     const tone=fundamental+mod*upper+1.7*air;
     x=this.lift*(.8*tone+.34*this.b1.sample(tone+breath)+breath);
     y=m*(.075*breath+.026*sine(h));break
@@ -448,6 +485,12 @@ class SilkVoice{
     const top=.51*sine(2*a)+.37*this.hi*sine(3*this.d)+.21*this.edge*sine(4*this.e);
     this.d=wrap(this.d+w*this.inc4);this.e=wrap(this.e+w*this.inc5);
     x=this.lift*(.58*i+.28*(j+k)+mod*top)+strike;
+    if(this.model){
+     const u=this.chimePhase[0],v=this.modes[0];
+     this.chimePhase[0]=u*this.rotCos[0]+v*this.rotSin[0];
+     this.modes[0]=v*this.rotCos[0]-u*this.rotSin[0];
+     x+=u+.58*this.ringA.sample(x)
+    }
     y=this.lift*(.28*m*(j-k)+.12*mod*(sine(2*h)-sine(2*c)));break
    }
    case 'lumen':{

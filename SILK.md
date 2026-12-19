@@ -18,6 +18,20 @@ The original Pewter shell is the default. The bar and plates use six bending mod
 
 Mistral now shares Sirocco’s pressure model. Cedar feeds a brief pick scrape through its soundboard resonance. Lumen uses velocity and brightness to set mallet hardness and adds the sound of contact. These are tuned musical approximations. The oscillators and resonators use no recordings. See [design references](CREDITS.md#procedural-acoustics).
 
+## Acoustic models
+
+In **Synths**, select an instrument and choose a model beside its name. **Original** restores the existing sound. Play a new note after each change. Choose **Dry** for a direct comparison.
+
+| Bank | Instrument | What to try |
+| --- | --- | --- |
+| 04 · Acoustics | Spring | Hold D4 with Motion high. **Fine mist** scatters small, high drops. **Deep pool** leaves more time between larger, longer ringing drops. The main cavity settles on the played pitch. |
+| 04 · Acoustics | Sirocco | Hold an open fifth. **Open pipe** brings in the octave quickly. **Stopped pipe** swells more slowly and emphasizes the third harmonic. Motion varies the gusts. |
+| 02 · Resonance | Mistral | Alternate soft and hard notes. **Open pipe** has a breathy attack. **Stopped pipe** favors odd harmonics and takes longer to speak. |
+| 02 · Resonance | Lumen | Tap a single key. **Crystal** rings brightly, **Ceramic** gives a short knock and **Metal** spreads the overtones into uneven intervals. |
+| 02 · Resonance | Velour | Compare **Soft hammer** and **Hard hammer** at the same velocity. Hold D3 and tap A3 or D4. The held string picks up energy from fifths, octaves and twelfths on the same part. Release D3 to damp it. |
+
+The models are musical approximations. Each uses the existing voice pool. Banks and sessions remember the choices separately. In Produce, **Use current Silk settings** copies them to an existing project.
+
 ## The Listening Tree
 
 Press **The Listening Tree** in Synths. The 40-second performance uses the current patch settings and layers. Open a fresh copy for the factory mix. Choose **WAV** to export it. The arrangement leaves the MIDI draft alone.

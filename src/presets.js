@@ -26,7 +26,7 @@
     !library.some(p=>p.id===raw.lead)||typeof raw.effect!=='boolean'||
     !Array.isArray(raw.routes)||raw.routes.length!==6||raw.routes[0]!==null)
    throw Error('Choose a Silk sound bank.');
-  checkedTouch(raw.stringTouch);
+  checkedModels(raw.models);checkedTouch(raw.stringTouch);
   if(raw.pewterBody!==undefined&&!['shell','wood','bronze','glass'].includes(raw.pewterBody))
    throw Error('Unknown Pewter body.');
   for(let k=1;k<6;k++){
@@ -60,6 +60,7 @@
    if(!legacy)silkControls[id].splice(0,raw.settings[id].length,...raw.settings[id]);
    silkLayers[id]=legacy?false:raw.layers[id]
   }
+  models=checkedModels(raw.models);
   stringTouch=checkedTouch(raw.stringTouch);
   pewterBody=raw.pewterBody??'shell';
   silkWet=raw.effect;active=byId(raw.selected);octave(active.oct);
