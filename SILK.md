@@ -30,6 +30,12 @@ The V2 mix captures Mistral, Sitara, Tachyon and Mycelium before the room send. 
 
 Run `node tests/tree.mjs Listening-Tree-V2.wav` from the repository root to render the factory mix at 48 kHz in 24-bit stereo.
 
+## String techniques
+
+Choose **02 · Resonance → Cedar** or **03 · Astral → Sitara**. Select Dry and play D4 twice, first at **Near bridge** and then at **Midpoint**. Listen for the sharper attack near the bridge and fewer even harmonics at the middle. Hold the key with **Palm mute** to hear the string die away early.
+
+**Natural** restores each original instrument. Cedar varies the pluck position with Motion and Sitara responds to velocity. Each instrument remembers its own technique in banks and sessions. Changes apply to new notes, including layers. In Produce, choose **Use current Silk settings** to update an existing project.
+
 ## Resonance
 
 | Instrument | Character | What to play with |

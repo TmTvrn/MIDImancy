@@ -28,7 +28,7 @@ class SilkVoice{
   this.blend=this.hi=this.vectorX=this.vectorY=this.tonePole=this.friction=0;
   this.dc=this.dw=this.fx=this.echo=this.pan=this.pressure=0
  }
- begin(n,patch,slot,hold,serial,from,liveKey,offset=0,secondary=false,body=null){
+ begin(n,patch,slot,hold,serial,from,liveKey,offset=0,secondary=false,body=null,touch){
   this.body=body;
   this.patch=patch;this.slot=slot;this.part=n[4];this.note=clip(n[2]+offset,12,108);this.key=liveKey;this.secondary=secondary;
   this.hz=440*Math.pow(2,(this.note-69)/12);
@@ -87,7 +87,7 @@ class SilkVoice{
      }
      strikeShell(this,1,this.brightness);break;
     case 'cedar':
-     this.string.pluck(this);
+     this.string.pluck(this,false,touch);
      this.b1.tune(208,3.7);this.b2.tune(460,4.3);this.b3.tune(1080,5);break;
     case 'lumen':
      this.b1.tune(1150+2850*this.brightness,2.4);
@@ -120,7 +120,7 @@ class SilkVoice{
     case 'helix':
      this.a=0;this.b=0;this.b1.tune(2200,2.4);break;
     case 'sitara':
-     this.string.pluck(this,true);
+     this.string.pluck(this,true,touch);
      this.contact=0;
      this.impactScale=.065/this.fund;
      this.b3.tune(3100,4.8);

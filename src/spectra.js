@@ -36,14 +36,21 @@ class SilkString{
  constructor(){
   this.line=new Float32Array(Math.ceil(sampleRate/16)+8)
  }
- pluck(v,nearBridge=false){
+ pluck(v,nearBridge=false,touch='natural'){
   this.length=sampleRate/v.hz;
   this.n=Math.floor(this.length-1);
   this.frac=this.length-1-this.n;
   this.position=0;this.x1=this.x2=0;this.last=0;
   this.pick=nearBridge?Math.max(1/this.n,.085-.04*v.velocity):.12+.24*(.5+.5*sine(v.spin))*v.motion;
+  // A symmetric displacement suppresses even harmonics. A short ramp
+  // near the bridge adds upper partials. Resolve at least one sample.
+  if(touch==='center')this.pick=.5;
+  if(touch==='bridge'||touch==='mute')this.pick=Math.max(1/this.n,touch==='mute'?.14:.035);
   this.pickHeight=1/this.pick;this.pickSlope=1/(1-this.pick);
-  this.decay=Math.exp(-6.90776/(v.hz*(2.4+2.8*v.brightness)));
+  // Loss per trip around the string, normalized to the requested time
+  // for a 60 dB fall. The palm damps even a held string.
+  const t60=touch==='mute'?.32+.36*v.brightness:2.4+2.8*v.brightness;
+  this.decay=Math.exp(-6.90776/(v.hz*t60));
   this.smoothing=.235-.178*v.brightness;
   this.line.fill(0,0,this.n+1)
  }

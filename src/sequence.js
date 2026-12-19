@@ -1,7 +1,13 @@
 // The seed is an original four-bar call and response. All events are editable.
-function productionScore(settings,blank=false,pewterBody='shell'){
+function checkedTouch(touch={}){
+ if(!touch||typeof touch!=='object'||Array.isArray(touch)||
+  Object.entries(touch).some(([id,value])=>!['cedar','sitara'].includes(id)||!['bridge','center','mute'].includes(value)))
+  throw Error('Invalid string technique.');
+ return {...touch}
+}
+function productionScore(settings,blank=false,pewterBody='shell',touch={}){
  const fill=n=>Array(128).fill(n);
- const p={format:'MIDImancy Produce 1',bpm:96,bars:4,pewterBody,instruments:['cedar','nacre'],settings:structuredClone(settings),
+ const p={format:'MIDImancy Produce 1',bpm:96,bars:4,pewterBody,stringTouch:checkedTouch(touch),instruments:['cedar','nacre'],settings:structuredClone(settings),
   rows:Array.from({length:7},()=>fill(0)),pitch:[38,38,70,62,50,50,60].map(fill),
   length:[1,.9,1,2,12,2.8,1].map(fill),color:fill(14),region:fill(0),mute:Array(7).fill(false),
   timing:fill(0),swing:.17,human:.34,transition:.28,automation:{send:fill(.42),throw:fill(0)},
@@ -41,6 +47,7 @@ function readProduction(raw,bank){
  const retired=new Map([['brook','cedar'],['kinetik','caldera'],['aether','nacre'],['zephyr','mistral']]);
  const resolve=id=>retired.get(id)??id;
  if(raw?.format!==p.format||typeof raw.words!=='string'||raw.words.length>256)fail();
+ p.stringTouch=checkedTouch(raw.stringTouch);
  if(raw.pewterBody!==undefined){
   if(!['shell','wood','bronze','glass'].includes(raw.pewterBody))fail();
   p.pewterBody=raw.pewterBody

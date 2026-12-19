@@ -15,6 +15,11 @@ for(const bad of [{bars:9},{bpm:0},{instruments:['bad','halo']},{words:[]},{slic
  assert.throws(()=>readProduction({...p,...bad},bank));
 const legacy=JSON.parse(json);
 delete legacy.region;
+delete legacy.stringTouch;
+assert.deepEqual(readProduction(legacy,bank).stringTouch,{});
+const touch={cedar:'bridge',sitara:'mute'};
+assert.deepEqual(readProduction(productionScore(settings,true,'shell',touch),bank).stringTouch,touch);
+assert.throws(()=>readProduction({...p,stringTouch:{cedar:'ice'}},bank));
 delete legacy.pewterBody;
 assert.equal(readProduction(legacy,bank).pewterBody,'shell');
 assert.equal(readProduction({...p,pewterBody:'glass'},bank).pewterBody,'glass');

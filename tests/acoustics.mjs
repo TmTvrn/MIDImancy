@@ -25,6 +25,24 @@ for(const rate of [44100,48000,96000]){
   const hit=render(engine,rate/2);
   assert(hit.data.every(Number.isFinite)&&hit.peak>.02&&hit.peak<1,pewterBody)
  }
+ for(const id of ['cedar','sitara']){
+  function pluck(touch){
+   const e=instantiate(options([],100,32,{effect:false,stringTouch:{[id]:touch}},false));
+   send(e,{on:{id,pitch:50,velocity:88,key:1}});
+   const string=e.silk.voices.find(v=>v.key===1).string;
+   const pick=string.pick;
+   send(e,{silk:{stringTouch:{[id]:'mute'}}});
+   render(e,Math.floor(.28*rate));
+   assert.equal(string.pick,pick);
+   const tail=render(e,Math.floor(.1*rate));
+   assert(tail.data.every(Number.isFinite));
+   return {pick,rms:tail.rms}
+  }
+  const bridge=pluck('bridge'),center=pluck('center'),mute=pluck('mute');
+  assert.equal(center.pick,.5);
+  assert(bridge.pick<.05);
+  assert(center.rms>.001&&mute.rms<center.rms*.2,id+' palm damping')
+ }
  const clips=[];
  for(const id of names){
   function play(motion){

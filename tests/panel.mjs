@@ -89,6 +89,21 @@ for(const file of ['Golden Hour','Night Ferry','First Snow','Silk Standard','Res
  }
  ids.silkUndo.click();assert.equal(JSON.stringify(api.capture()),before)
 }
+const initialTouch=api.capture();
+for(const [id,touch] of [['cedar','center'],['sitara','mute']]){
+ ids.silkBank.children[api.bank().findIndex(p=>p.id===id)].click();
+ assert.equal(ids.stringTouch.hidden,false);
+ ids.stringTouch.value=touch;ids.stringTouch.onchange();
+}
+const touched=api.capture();
+assert.equal(touched.stringTouch.cedar,'center');
+assert.equal(touched.stringTouch.sitara,'mute');
+ids.silkReset.click();assert.equal(ids.stringTouch.value,'natural');
+ids.silkUndo.click();assert.equal(ids.stringTouch.value,'mute');
+assert.throws(()=>api.recall({...touched,stringTouch:{cedar:'invalid'}}));
+api.recall(initialTouch);assert(!api.capture().stringTouch);
+api.recall(touched);assert.equal(ids.stringTouch.value,'mute');
+api.recall(initialTouch);assert(ids.stringTouch.hidden);
 // Pre-Acoustics v2 banks omit spring, sirocco and pewter and keep factory defaults.
 const preAcoustics=JSON.parse(read('Banks/Moon Pool.json'));
 for(const id of ['spring','sirocco','pewter']){

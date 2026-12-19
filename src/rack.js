@@ -17,7 +17,7 @@ class SilkRack{
   this.routes=Array(6).fill(-1);
   this.slots=silkBank.map(v=>v.settings.map(x=>x*.01));
   this.index=Object.fromEntries(silkBank.map((v,i)=>[v.id,i]));
-  this.pewterBody=null;
+  this.stringTouch={};this.pewterBody=null;
   this.layers={};this.effect=true;this.tone=-1;
   this.configure(options.silk??{});this.reset()
  }
@@ -30,6 +30,7 @@ class SilkRack{
  }
  configure(c){
   if(typeof c.enabled==='boolean')this.enabled=c.enabled;
+  if(c.stringTouch)this.stringTouch=c.stringTouch;
   if(c.pewterBody!==undefined)this.pewterBody=Object.hasOwn(pewterBodies,c.pewterBody)?pewterBodies[c.pewterBody]:null;
   if(c.layers)this.layers=c.layers;
   if(typeof c.effect==='boolean')this.effect=c.effect;
@@ -96,7 +97,7 @@ class SilkRack{
   }
   const v=this.voices[chosen];
   v.bpm=this.bpm;
-  v.begin(n,patch,this.slots[id],hold,++this.serial,from,key,offset,secondary,patch.id==='pewter'?this.pewterBody:null);
+  v.begin(n,patch,this.slots[id],hold,++this.serial,from,key,offset,secondary,patch.id==='pewter'?this.pewterBody:null,this.stringTouch[patch.id]);
   v.cabinet=this.cabinet;v.parent=parent;
   v.blend=parent?parent[7]*2:1;
   v.gain*=gain;v.pan=this.solo&&!Number.isFinite(n[7])?0:silkPan[patch.id];
