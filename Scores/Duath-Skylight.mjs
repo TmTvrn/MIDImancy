@@ -1,4 +1,4 @@
-// Skylight II. Duath Maethor arranged from its own two transcriptions: V3 gives
+// Skylight III. Duath Maethor arranged from its own two transcriptions: V3 gives
 // the verse and closing chord, V4 gives the hook and both choruses. The harmony
 // line, arpeggio, drum layers and transitions are new writing. Every sound is a
 // Silk instrument or a drum from src/polish.js, mixed by the same Polish engine
@@ -50,49 +50,51 @@ function score(){
  const chords=Array.from({length:8},(_,b)=>[...new Set(v4[1].filter(n=>Math.floor(n[0]/16+.02)===b).map(n=>n[2]%12))]);
  const arp=(at,from,to,id,gain,oct=60)=>{const run=[0,2,1,3,2,0,3,1];for(let b=from;b<to;b++){const c=chords[b].map(n=>n+oct).sort((x,y)=>x-y);
   for(let i=0;i<16;i++)(lanes.arp??=[]).push([at+(b-from)*16+i,.7,c[run[(i+b)%8]%c.length]+(i%8===6?12:0),66+(i%4===0?26:i%2?0:12),0,null,id,gain])}};
- // Hook, bars 1 to 4: the tune heard through a closed filter that opens.
- put('lead','ember',v4[0],HOOK,{to:60,shape:sing});put('keys','opal',v4[1],HOOK,{to:60});
- put('pad','halo',v4[4],HOOK,{to:64,gate:.96});arp(HOOK,0,4,'helix',.9);
- // Verse, bars 5 to 12.
- put('lead','mistral',v3[0],0,{from:VERSE,to:188,shape:sing,gain:.75});put('pluck','cedar',v3[0],0,{from:VERSE,to:188,gate:1.5});
- put('keys','opal',v3[1],0,{from:VERSE,to:188});put('bass','atlas',v3[2],0,{from:VERSE,to:188});
- put('reply','lumen',v3[3],0,{from:VERSE,to:188,shape:{throw:.3}});put('pad','halo',v3[1],0,{from:128,to:186,gain:.8});
- arp(128,0,3,'helix',.8);
- // Chorus. The second time adds a harmony, brass, choir and the arpeggio.
+ // Fewer parts, one job each. The chord root belongs to the bass, so the keys
+ // play only the notes above it, short, and the bells answer when the tune rests.
+ const upper=k=>k.filter(([t,,p])=>k.some(n=>abs(n[0]-t)<.4&&n[2]<p));
+ const chordsV4=upper(v4[1]),chordsV3=upper(v3[1]);
+ // Hook, bars 1 to 4: tune and chords only.
+ put('lead','ember',v4[0],HOOK,{to:60,shape:sing});put('keys','opal',chordsV4,HOOK,{to:60,gate:.8});
+ // Verse, bars 5 to 12: plucked tune, bass, drums. Chords join halfway.
+ put('lead','cedar',v3[0],0,{from:VERSE,to:188,gate:1.2,gain:1.6});
+ put('bass','atlas',v3[2],0,{from:VERSE,to:188,gate:.8});put('keys','opal',chordsV3,0,{from:128,to:186,gate:.45});
+ // First chorus: drums, bass, tune, chords and answers.
+ // Second: the arpeggio joins above everything, a harmony in its last four bars.
  const chorus=(at,big)=>{
-  put('lead','ember',v4[0],at,{shape:sing});
-  put('keys','opal',v4[1],at,{gain:big?.8:1});if(big)put('keys','copper',v4[1],at,{gain:.75,gate:.85});
-  put('pad','halo',v4[4],at,{gate:.98});if(big)put('choir','vesper',v4[4],at,{up:12});
-  put('bass','atlas',v4[2],at);put('reply','lumen',v4[3],at,{shape:{throw:.3}});put('pluck','cedar',v4[5],at,{gain:1.2,up:big?12:0});
-  arp(at,0,8,'helix',big?1:.6,big?72:60);
-  if(big)put('harmony','ember',v4[0].filter(n=>n[1]>1.4&&n[0]<122).map(([t,d,p,v])=>{const c=chords[min(7,Math.floor(t/16+.02))];let q=p-3;while(!c.includes(q%12))q--;return [t,d,q,v*.9]}),at,{shape:sing})
+  put('lead','ember',v4[0],at,{shape:sing});put('keys','opal',chordsV4,at,{gate:.6});
+  put('bass','atlas',v4[2],at,{gate:.85});put('reply','lumen',v4[3],at,{shape:{throw:.25}});
+  if(!big)return;
+  arp(at,0,8,'helix',1,84);
+  put('harmony','ember',v4[0].filter(n=>n[0]>=64&&n[1]>1.9&&n[0]<122).map(([t,d,p,v])=>{const c=chords[min(7,Math.floor(t/16+.02))];let q=p-3;while(!c.includes(q%12))q--;return [t,d,q,v*.9]}),at,{shape:sing})
  };
  chorus(DROP,false);chorus(BIG,true);
- // Break, bars 21 to 24: choir and one flute, then the climb.
+ // Break, bars 21 to 24: choir and flute alone, then the climb.
  const late=k=>k.map(([t,d,p,v])=>[t-64,d,p,v]).filter(n=>n[0]>=-.3);
- put('choir','vesper',late(v4[4]),BREAK,{to:56});put('pad','halo',late(v4[4]),BREAK,{to:56});
- put('lead','mistral',late(v4[0]),BREAK,{to:59.5,shape:sing});put('reply','lumen',late(v4[3]),BREAK,{to:58,shape:{throw:.45}});
- put('keys','opal',late(v4[1]),BREAK,{from:32,to:60});arp(BREAK+32,6,7,'helix',.9);arp(BREAK+48,7,8,'helix',1,72);lanes.arp=lanes.arp.filter(n=>!(n[0]>=BREAK+60&&n[0]<BIG)&&!(n[0]>=60&&n[0]<64));
+ put('choir','vesper',late(v4[4]),BREAK,{to:56,up:12});
+ put('lead','mistral',late(v4[0]),BREAK,{to:59.5,shape:sing});
+ arp(BREAK+32,6,7,'helix',.8,72);arp(BREAK+48,7,8,'helix',1,84);lanes.arp=lanes.arp.filter(n=>!(n[0]>=BREAK+60&&n[0]<BIG));
  // Three notes on their own before each chorus.
  for(const at of [DROP,BIG])put('lead','ember',v4[0],at-128,{from:123.8,shape:{glide:.03,throw:.2}});
  // Ending: the closing chord of V3.
- put('keys','opal',v3[1],LAST-192,{from:192});put('pad','halo',v3[1],LAST-192,{from:192,gate:1.1});put('choir','vesper',v3[1],LAST-192,{from:192,gain:.8});
- put('bass','atlas',v3[2],LAST-192,{from:192});put('reply','lumen',v3[3],LAST-192,{from:192,shape:{throw:.5}});put('lead','mistral',v3[0],LAST-192,{from:192,shape:{vib:.7,throw:.4}});
+ put('keys','opal',chordsV3,LAST-192,{from:192});put('choir','vesper',chordsV3,LAST-192,{from:192,up:12});
+ put('bass','atlas',v3[2],LAST-192,{from:192});put('lead','cedar',v3[0],LAST-192,{from:192,shape:{throw:.4}});
  // Drums are the transcribed grooves with a clap under the backbeat and a shaker.
  kit(v3[4],0,{from:VERSE,to:187});for(const at of [DROP,BIG])kit(v4[6],at,{to:127.5});
  const back=[];for(const [t,p,g] of hits)if(p===38&&g>.5&&t>=DROP)back.push([t,39,t>=BIG?.95:.7]);hits.push(...back);
- for(let i=0;i<128;i++){hits.push([BIG+i+(i%2?.08:0),70,[.95,.4,.7,.45][i%4]]);if(i>=64)hits.push([128+(i-64)*.9375+(i%2?.08:0),70,[.7,.3,.5,.3][i%4]])}
+ for(let i=0;i<128;i++){if(i%2===0)hits.push([BIG+i,70,[.8,0,.5,0][i%4]]);if(i>=64&&i%2===0)hits.push([128+(i-64)*.9375+(i%2?.08:0),70,[.7,.3,.5,.3][i%4]])}
  for(let i=0;i<4;i++)hits.push([BREAK+32+i*4,36,.6]);
  for(let i=0;i<20;i++)hits.push([BREAK+(i<8?40+i*1.5:52+(i-8)*.66),38,.18+i*.032]);
  for(const [t,p,g] of [[188,50,.7],[189,47,.8],[190,45,.9],[191,41,1],[188,38,.6],[190,38,.7],[191,38,.85],[VERSE,49,.7],[DROP,49,1],[BIG,49,1.1],[BIG,57,.8],[BIG+64,49,.8],[LAST,49,1.1],[LAST,36,1]])hits.push([t,p,g]);
  return {lanes,hits:hits.filter(([t])=>t<=LAST).sort((a,b)=>a[0]-b[0])}
 }
 // Knob moves while the instruments play. Values run from 0 to 100.
+// The third value is the release and the fourth the space: both stay low, so
+// each note gets out of the way of the next.
 const moves=t=>({
- ember:[t<64?10+50*smooth(t,0,58):t>=BIG?66:62,46,42,34],opal:[t<64?26+22*smooth(t,0,60):t<DROP?46:54,34,48,30],
- halo:[t<64?16+30*smooth(t,0,60):t>=BREAK&&t<BIG?24+50*smooth(t,BREAK,BIG-8):52,58,50,50],mistral:[52,56,46,44],
- atlas:[t<DROP?46:56,40,38,0],lumen:[50,44,56,50],helix:[t<64?14+44*smooth(t,0,60):t<DROP?28+30*smooth(t,128,186):t>=BREAK&&t<BIG?24+60*smooth(t,BREAK+30,BIG-4):56,48,36,34],
- cedar:[56,48,42,34],copper:[60,46,42,24],vesper:[50,56,58,56]});
+ ember:[t<64?14+48*smooth(t,0,58):t>=BIG?66:62,40,26,14],opal:[t<64?30+20*smooth(t,0,60):56,26,22,8],
+ mistral:[52,50,40,44],atlas:[t<DROP?46:56,30,24,0],lumen:[54,34,34,26],
+ helix:[t>=BREAK&&t<BIG?24+60*smooth(t,BREAK+30,BIG-4):60,34,18,10],cedar:[62,34,30,18],vesper:[54,50,36,t<LAST?40:60]});
 function renderLane(name,notes){
  const rack=new SilkRack({silkSolo:true,duration:N/R*BPM/60},BPM),L=new Float32Array(N),Q=new Float32Array(N),p=[50,75,70,80,65,55],mix=Array(9).fill(1);
  notes.sort((a,b)=>a[0]-b[0]);let k=0;
@@ -122,23 +124,21 @@ function level(L,Q){const e=[],n=R*.4|0;for(let i=0;i+n<N;i+=n){let s=0;for(let 
 
 // The desk: one strip per lane. Lanes arrive at the same level, so gain is the balance.
 const desk={
- lead:{gain:-3,eq:[['hp',200],['bell',420,-2,.8],['bell',1400,3.5,.7],['bell',2600,3,.9],['high',6000,-7],['lp',11000]],comp:{at:-23,ratio:3.5,attack:9,release:110,make:3},heat:[7,.2],wide:.2,send:.14,duck:.18},
- harmony:{gain:-10,eq:[['hp',260],['bell',800,2,.8],['high',4000,-6]],comp:{at:-24,ratio:3,attack:10,release:120,make:2},heat:[6,.2],wide:.6,send:.2,duck:.3},
- keys:{gain:-6,eq:[['hp',150],['bell',300,4.5,.8],['bell',900,2.5,.8],['high',4500,-8]],comp:{at:-24,ratio:3,attack:16,release:130,make:2.5},heat:[8,.25],wide:.4,send:.1,duck:.55,yield:4},
- pad:{gain:-10,eq:[['hp',190],['bell',300,3,.8],['bell',2200,-2,.7],['high',5000,-7]],comp:{at:-26,ratio:2,attack:30,release:200,make:2},heat:[5,.2],wide:.6,send:.15,duck:.8,yield:5},
- choir:{gain:-12,eq:[['hp',300],['bell',700,2,.8],['high',6000,-5]],comp:{at:-26,ratio:2,attack:30,release:200,make:2},heat:[4,.15],wide:.5,send:.25,duck:.7,yield:4},
- arp:{gain:-14,eq:[['hp',420],['bell',1700,2,.8],['high',6000,-6]],comp:{at:-24,ratio:2.5,attack:10,release:80,make:2},heat:[5,.15],wide:.5,send:.22,duck:.45,yield:3},
- pluck:{gain:-13,eq:[['hp',330],['bell',1100,3,.8],['high',6000,-5]],comp:{at:-24,ratio:3,attack:14,release:80,make:2},heat:[6,.15],wide:.35,send:.2,duck:.3},
- reply:{gain:-13,eq:[['hp',450],['high',6000,-6]],comp:{at:-24,ratio:2,attack:6,release:120,make:2},heat:[4,.1],wide:.4,send:.3,duck:.3},
- bass:{gain:-2.6,eq:[['hp',36],['low',62,-3],['bell',135,2,.8],['bell',270,3,.8],['bell',700,5,.7],['lp',3800]],comp:{at:-24,ratio:4.5,attack:16,release:90,make:3},heat:[11,.25],wide:0,send:0,duck:.85},
- fx:{gain:-15,eq:[['hp',30],['high',6000,-5]],wide:0,send:.1,duck:.2},
- drums:{gain:-5,eq:[['low',75,-1.5],['bell',330,-1.5,.9],['bell',1800,2,.8],['high',8000,-2]],comp:{at:-15,ratio:3.2,attack:22,release:85,make:3.5,mix:.7},heat:[5,.08,.7],wide:0,send:.05,duck:0}
+ lead:{gain:-1.8,eq:[['hp',280],['hp',240],['bell',420,-3,.9],['bell',1500,3,.7],['bell',3000,2,.9],['high',7500,-4]],comp:{at:-19,ratio:2.5,attack:14,release:120,make:1.5},heat:[4,.15,.6],wide:.1,send:.12,duck:.12},
+ harmony:{gain:-13,eq:[['hp',450],['bell',900,-2,.8],['high',5000,-5]],wide:.8,send:.15,duck:.25},
+ keys:{gain:-7,eq:[['hp',240],['hp',220],['bell',430,-2.5,.8],['bell',1000,1.5,.9],['high',5000,-4]],heat:[3,.15,.5],wide:.4,send:.05,duck:.5,yield:6},
+ choir:{gain:-13,eq:[['hp',480],['hp',420],['bell',800,-2,.8],['high',7000,-2]],wide:.5,send:.15,duck:.6,yield:5},
+ arp:{gain:-20.5,eq:[['hp',1100],['hp',900],['bell',2600,1.5,.8],['high',9000,-2]],wide:.6,send:.1,duck:.35,yield:3},
+ reply:{gain:-14,eq:[['hp',700],['bell',2800,2,.8],['high',9000,-2]],wide:.5,send:.22,duck:.2},
+ bass:{gain:-3,eq:[['hp',40],['low',60,-2],['bell',300,-3.5,.8],['bell',850,3.5,.9],['lp',3000]],comp:{at:-20,ratio:3.5,attack:20,release:90,make:2},heat:[7,.2,.7],wide:0,send:0,duck:.9},
+ fx:{gain:-19,eq:[['hp',30],['bell',300,-6,.6],['high',7000,-3]],wide:0,send:.05,duck:.2},
+ drums:{gain:-4.5,eq:[['low',70,-1.5],['bell',210,-2,1.2],['bell',380,-3,.9],['high',5500,-2.5]],comp:{at:-13,ratio:2.5,attack:28,release:80,make:1.5,mix:.6},heat:[3,.08,.5],wide:0,send:.03,duck:0}
 };
-const master={glue:{at:-17,ratio:2,attack:28,release:170,make:1.5,key:110},eq:[['hp',30],['bell',1200,1,.6],['bell',4200,-1.5,.9],['high',9500,3.5]],side:2.5,push:5.2,heat:[2,.05,.3],ceiling:-1.5};
+const master={glue:{at:-15,ratio:1.7,attack:35,release:140,make:1,key:110},eq:[['hp',30],['bell',320,-1,.7],['high',9500,2]],side:2,push:4.2,heat:[1.5,.05,.25],ceiling:-1.5};
 if(!isMainThread){const {L,Q,steals,faults}=renderLane(workerData.name,workerData.notes);parentPort.postMessage({L,Q,steals,faults},[L.buffer,Q.buffer])}
 else{
  fs.mkdirSync(root+'renders',{recursive:true});
- const out=process.argv[2]??root+'renders/Duath-Skylight-II',cache=process.env.STEMS,{lanes,hits}=score(),stems={};
+ const out=process.argv[2]??root+'renders/Duath-Skylight-III',cache=process.env.STEMS,{lanes,hits}=score(),stems={};
  const jobs=Object.entries(lanes).sort((a,b)=>b[1].length-a[1].length);
  const work=async()=>{for(let j;j=jobs.shift();){
   const [name,notes]=j,file=cache&&cache+'/'+name+'.f32';
@@ -154,14 +154,14 @@ else{
  // The choir pulses in the climb and the last chorus. Two short stutters repeat
  // a sixteenth of everything melodic at the turn of a phrase.
  {const {L,Q}=stems.choir,beat=[1,.12,.8,.12,1,.6,.12,.9,.12,1,.12,.8,1,.12,.7,.35];let g=1;for(let i=Math.round((BREAK+32)*S);i<LAST*S;i++){g+=(beat[Math.floor(i/S)%16]-g)*.0025;L[i]*=g;Q[i]*=g}}
- for(const [at,len] of [[DROP+60,1],[BIG+60,1],[BIG+62,.5]])for(const name of ['lead','harmony','keys','arp','pluck','choir']){
+ for(const [at,len] of [[DROP+60,1],[BIG+60,1],[BIG+62,.5]])for(const name of ['lead','harmony','keys','arp']){
   const {L,Q}=stems[name],a=Math.round(at*S),n=Math.round(len*S),end=Math.round((at===BIG+60?BIG+62:DROP+64===at+4?at+4:BIG+64)*S);
   for(let i=a+n;i<end;i++){const j=(i-a)%n,w=min(1,j/90,(n-j)/90);L[i]=L[a+j]*w;Q[i]=Q[a+j]*w}
  }
  const order=Object.keys(desk),mix=new Polish(BPM,{strips:order.map(k=>desk[k]),lead:0,kit:order.indexOf('drums'),master});
  const trim=order.map(k=>stems[k]&&k!=='fx'?.1/level(stems[k].L,stems[k].Q):1);
  // Section rides: the verse sits back so the chorus has somewhere to go.
- const ride=t=>t<VERSE?.4:t<DROP?.56:t<BREAK?.92:t<BIG?.4+.2*smooth(t,BREAK+16,BIG-4):1.04;
+ const ride=t=>t<VERSE?.42:t<DROP?.68:t<BREAK?.92:t<BIG?.4+.2*smooth(t,BREAK+16,BIG-4):1.04;
  const pcm=new Float32Array(2*N),a=new Float64Array(128),b=new Float64Array(128),heard=process.env.ONLY?.split(',');let h=0;
  for(let i=0;i+128<=N;i+=128){
   const r=ride(i/S);
@@ -173,6 +173,6 @@ else{
  if(!pcm.every(Number.isFinite))throw Error('Invalid master');
  fs.writeFileSync(out+'.f32',Buffer.from(pcm.buffer));
  const ff=(...x)=>execFileSync('ffmpeg',['-y','-v','error','-f','f32le','-ar',R,'-ac',2,'-i',out+'.f32',...x]);
- ff('-c:a','pcm_s24le',out+'.wav');if(!heard)ff('-c:a','libmp3lame','-b:a','320k','-metadata','title=Duath Maethor (Skylight II)',out+'.mp3');fs.rmSync(out+'.f32');
+ ff('-c:a','pcm_s24le',out+'.wav');if(!heard)ff('-c:a','libmp3lame','-b:a','320k','-metadata','title=Duath Maethor (Skylight III)',out+'.mp3');fs.rmSync(out+'.f32');
  console.log('Wrote',out+'.wav',(N/R).toFixed(1)+' s')
 }

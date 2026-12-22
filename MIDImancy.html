@@ -4203,7 +4203,7 @@ function bakeKit(){
   let a=0,b=0;const click=filt(filt(make(.03,t=>hiss()*exp(-t*420)),'bell',3400,9,1.1),'hp',1300);
   const x=make(.36,(t,i)=>{
    a+=(56+74*exp(-t*31)+310*exp(-t*205))/R;b+=(150+90*exp(-t*70))/R;
-   const body=sin(TAU*a)*min(1,i/9)*(t<.07?1:exp(-(t-.07)*10.5)),knock=.42*sin(TAU*b)*exp(-t*52);
+   const body=sin(TAU*a)*min(1,i/9)*(t<.05?1:exp(-(t-.05)*17)),knock=.42*sin(TAU*b)*exp(-t*52);
    return tanh(2.5*(body+knock))*.82+(click[i]??0)*.62
   });
   return mono(filt(filt(x,'hp',34),'bell',280,-4,.9))
@@ -4268,14 +4268,17 @@ class PolishKit{
 }
 // Strip recipes. eq rows are [kind, Hz, dB, Q]. duck is how far the kick pushes
 // the lane down and yield how far the lane dips around 1.9 kHz under the lead.
+// Each part owns one range. Everything above the bass gives up its low end
+// twice over (two filters, 24 dB per octave), and the 200-500 Hz band is cut
+// rather than boosted. Only the parts that need control are compressed.
 const polishStrips={
- lead:{gain:0,eq:[['hp',190],['bell',420,-2.5,.8],['bell',1500,3,.7],['bell',3100,1.5,.9],['high',7000,-3]],comp:{at:-21,ratio:3,attack:9,release:110,make:3},heat:[7,.18],wide:.22,send:.16,duck:.16},
- keys:{gain:0,eq:[['hp',170],['bell',300,2,.8],['bell',900,2,.8],['high',5200,-5]],comp:{at:-23,ratio:2.5,attack:16,release:140,make:2},heat:[6,.2],wide:.3,send:.12,duck:.5,yield:4.5},
- bass:{gain:0,eq:[['hp',34],['low',70,-1],['bell',190,2.5,.8],['bell',750,4,.8],['lp',5200]],comp:{at:-22,ratio:4,attack:14,release:90,make:3},heat:[10,.22],wide:0,send:0,duck:.72},
- reply:{gain:0,eq:[['hp',420],['bell',2600,2,.8],['high',8000,-3]],comp:{at:-24,ratio:2,attack:6,release:120,make:2},heat:[4,.1],wide:.4,send:.34,duck:.3},
- pad:{gain:0,eq:[['hp',220],['bell',360,1.5,.8],['bell',2200,-2,.7],['high',6000,-4]],comp:{at:-26,ratio:2,attack:30,release:200,make:2},heat:[4,.15],wide:.5,send:.2,duck:.72,yield:5},
- pluck:{gain:0,eq:[['hp',320],['bell',1200,2.5,.8],['high',7000,-3]],comp:{at:-24,ratio:3,attack:14,release:80,make:2},heat:[6,.15],wide:.35,send:.26,duck:.35,yield:3},
- drums:{gain:0,eq:[['low',75,-1.5],['bell',330,-2,.9],['bell',5200,1.5,.8]],comp:{at:-15,ratio:3.2,attack:22,release:85,make:3.5,mix:.7},heat:[5,.08,.7],wide:0,send:.05,duck:0}
+ lead:{gain:1,eq:[['hp',260],['bell',380,-3,.9],['bell',1500,2.5,.7],['bell',3000,1.5,.9],['high',8000,-3]],comp:{at:-19,ratio:2.5,attack:14,release:120,make:1.5},heat:[4,.15,.6],wide:.1,send:.12,duck:.12},
+ keys:{gain:-3,eq:[['hp',260],['hp',240],['bell',420,-4,.8],['bell',1000,1.5,.9],['high',5500,-4]],heat:[3,.15,.5],wide:.35,send:.05,duck:.5,yield:6},
+ bass:{gain:-.5,eq:[['hp',38],['low',60,-2],['bell',300,-4,.8],['bell',900,3,.9],['lp',3200]],comp:{at:-20,ratio:3.5,attack:20,release:90,make:2},heat:[7,.2,.7],wide:0,send:0,duck:.85},
+ reply:{gain:-1,eq:[['hp',600],['bell',2600,2,.8],['high',9000,-2]],wide:.45,send:.22,duck:.2},
+ pad:{gain:-6,eq:[['hp',420],['hp',380],['bell',600,-3,.8],['bell',2000,-3,.7],['high',6500,-2]],wide:.6,send:.05,duck:.8,yield:6},
+ pluck:{gain:-2,eq:[['hp',650],['bell',1600,1.5,.8],['high',8000,-2]],wide:.4,send:.12,duck:.3,yield:4},
+ drums:{gain:1,eq:[['bell',350,-4,.9],['bell',5200,1.5,.8]],comp:{at:-13,ratio:2.5,attack:28,release:80,make:1.5,mix:.6},heat:[3,.08,.5],wide:0,send:.03,duck:0}
 };
 const polishLanes=['lead','keys','bass','reply','pad','pluck','drums'];
 // Raw level of each workstation lane, evened out before its strip. The first row
@@ -4291,7 +4294,7 @@ class PolishStrip{
  }
  reset(){for(const x of [...this.eq,this.dip,this.comp,this.heat,this.width])x?.reset();this.L.fill(0);this.R.fill(0)}
 }
-const polishMaster={glue:{at:-17,ratio:2,attack:28,release:170,make:1.5,key:110},eq:[['hp',29],['bell',1200,1,.6],['bell',4200,-1.5,.9],['high',9500,2.5]],side:2.5,push:1.6,heat:[2,.05,.3],ceiling:-1.4};
+const polishMaster={glue:{at:-15,ratio:1.7,attack:35,release:140,make:1,key:110},eq:[['hp',29],['bell',1200,1,.6],['bell',4200,-1.5,.9],['high',9500,2.5]],side:2.5,push:1.6,heat:[2,.05,.3],ceiling:-1.4};
 class Polish{
  constructor(bpm=105,o={}){
   this.strips=(o.strips??polishLanes.map(k=>polishStrips[k])).map(s=>new PolishStrip(s));
@@ -4303,7 +4306,10 @@ class Polish{
   this.backL=new Float64Array(polishBlock);this.backR=new Float64Array(polishBlock);this.kitLevel=1;this.power=1;
   this.low=new Float64Array(12);this.sum=new Float64Array(12);
   this.leadAt=o.lead??0;this.kit=new PolishKit();this.kitAt=o.kit===undefined?6:o.kit;
-  this.room=new OrbitSpace(sampleRate,bpm,{room:.55,hall:.42,delay:.1,feedback:.22,motion:.2,tone:.5});
+  this.room=new OrbitSpace(sampleRate,bpm,{room:.6,hall:.07,delay:.08,feedback:.15,motion:.2,tone:.5});
+  // Only the band from 500 Hz to 7 kHz reaches the room, so it adds depth without
+  // mud. Echo and hall returns lose their low mids too.
+  this.sendCut=[new PolishFilter('hp',500),new PolishFilter('lp',7000)];this.backCut=new PolishFilter('hp',380);
   const m={...polishMaster,...o.master};
   this.glue=new PolishComp(m.glue);this.tone=m.eq.map(([k,f,g,q])=>new PolishFilter(k,f,g,q));this.heat=new PolishHeat(...m.heat);
   this.side=db(m.side)-1;this.push=db(m.push);this.ceiling=db(m.ceiling);
@@ -4314,7 +4320,7 @@ class Polish{
  }
  configure(o){if('power' in o)this.power=o.power?1:0;for(const k of polishStages)if(k in o)this.on[k]=o[k]?1:0}
  reset(){
-  for(const s of this.strips)s.reset();for(const f of this.tone)f.reset();this.glue.reset();this.heat.reset();this.kit.reset();this.room.reset?.();
+  for(const s of this.strips)s.reset();for(const f of [...this.tone,...this.sendCut,this.backCut])f.reset();this.glue.reset();this.heat.reset();this.kit.reset();this.room.reset?.();
   this.backL.fill(0);this.backR.fill(0);this.low.fill(0);this.sum.fill(0);this.dl.fill(0);this.dr.fill(0);this.at=this.timer=this.env=this.s1=this.s2=this.s3=0;this.hold=this.g=1;this.since=1e9;this.next=-1;this.amount=1;this.faults=0;
   this.a1=this.a2=this.a3=this.b1=this.b2=this.b3=0
  }
@@ -4348,8 +4354,8 @@ class Polish{
    for(let i=0;i<n;i++){const q=g*(1-d*key[i]),x=A[i]*q,y=B[i]*q;L[i]+=x;R[i]+=y;sl[i]+=e*x;sr[i]+=e*y}
    A.fill(0);B.fill(0)
   }
-  const A=this.backL,B=this.backR;for(let i=0;i<n;i++){const q=1-.5*w.pump*key[i];L[i]+=q*A[i];R[i]+=q*B[i]}A.fill(0);B.fill(0);
-  if(w.wide){const r=this.room;for(let i=0;i<n;i++){r.process(sl[i],sr[i]);const q=1-.55*w.pump*key[i];L[i]+=q*(r.left-sl[i]);R[i]+=q*(r.right-sr[i])}
+  const A=this.backL,B=this.backR;if(w.carve)this.backCut.run(A,B,n,w.carve);for(let i=0;i<n;i++){const q=1-.5*w.pump*key[i];L[i]+=q*A[i];R[i]+=q*B[i]}A.fill(0);B.fill(0);
+  if(w.wide){for(const f of this.sendCut)f.run(sl,sr,n);const r=this.room;for(let i=0;i<n;i++){r.process(sl[i],sr[i]);const q=1-.55*w.pump*key[i];L[i]+=q*(r.left-sl[i]);R[i]+=q*(r.right-sr[i])}
    // Everything under 130 Hz is centred. The sides rise above 420 Hz.
    let {s1,s2,s3}=this;const c=this.lowCut,h=this.sideCut,q=this.side;
    for(let i=0;i<n;i++){const m=.5*(L[i]+R[i]),d=.5*(L[i]-R[i]);s1+=c*(d-s1);s2+=c*(d-s1-s2);s3+=h*(d-s3);const e=d+w.wide*(q*(d-s3)-s1-s2);L[i]=m+e;R[i]=m-e}
