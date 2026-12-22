@@ -1,6 +1,6 @@
 /* Silk • local instrument browser and playable keyboard */
 #silkOpen{color:#ffe1a5;border-color:#a48a5c}
-#socket #bay:not([hidden]){overflow-y:auto;grid-template-rows:repeat(4,minmax(85px,48%));scrollbar-width:thin;scrollbar-color:#8399a8 #131822}
+#socket #bay:not([hidden]){overflow-y:auto;grid-template-rows:repeat(5,minmax(85px,48%));scrollbar-width:thin;scrollbar-color:#8399a8 #131822}
 @media(min-width:991px) and (max-width:1380px){header .levels{display:none}header>.row:last-child button{padding:5px;font-size:11px}header{padding-right:8px}.brand{min-width:160px}}
 @media(min-width:991px) and (max-width:1160px){header .project{position:absolute;clip-path:inset(50%);pointer-events:none}}
 #silkPanel{
@@ -120,7 +120,6 @@
 #silkPanel #silkPage{margin:12px 12px 0;height:34px;max-width:100%;font-size:13px;color:var(--honey)}
 #silkPanel #silkBank{flex:1;border:0;background:none;padding:9px 12px 13px}
 #silkPanel #silkBank button[hidden]{display:none}
-#socket #bay:not([hidden]){grid-template-rows:repeat(5,minmax(85px,48%))}
 @media(max-width:900px){
  #silkPanel .silk-pages{border:0;border-bottom:1px solid var(--panel-edge)}
  #silkPanel #silkPage{margin:10px 10px 0}

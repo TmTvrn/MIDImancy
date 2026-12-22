@@ -124,15 +124,17 @@ node tests/sf2.mjs
 node tests/library.mjs
 node tests/fuzz.mjs
 node tests/panel.mjs
+node tests/acoustics.mjs
 node tests/flight.mjs
 node tests/controls.mjs
 node tests/tree.mjs
+node tests/balance.mjs --compare
 node tests/tuning.mjs --full
 node tests/dsp.mjs --quick
 node tests/load.mjs
 ```
 
-`bash tests/gate.sh` runs the same list in the same order as CI and stops at the first failure. Add `--all` to run every check. The tests use an offline processor harness and simulated DOM. Pass local MIDI paths to `node session-test.mjs` to import the first eight bars using the default assignments, reopen the selection and check the MIDI export. Check playback in a browser separately. See [design notes](DESIGN.md) for the scope of the next iteration.
+`bash tests/gate.sh` runs every CI check, using all available cores and finishing with the block-timing test on its own. The tests use an offline processor harness and simulated DOM. Pass local MIDI paths to `node session-test.mjs` to import the first eight bars using the default assignments, reopen the selection and check the MIDI export. Check playback in a browser separately. See [design notes](DESIGN.md) for the scope of the next iteration.
 
 ## Publishing
 

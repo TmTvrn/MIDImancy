@@ -31,6 +31,8 @@ class Production{
   }
  }
  update(c){
+  this.low.beat=sampleRate*60/Math.max(20,Math.min(400,c.bpm||96));
+  this.silk.bpm=c.bpm;
   this.low.configure(c.low);this.deck.configure(c.fx);this.space.configure(c.space,c.bpm);
   this.silk.configure({settings:c.settings});
   // A slider move leaves the events alone. Only a changed score recompiles.
@@ -43,7 +45,7 @@ class Production{
   this.clock=new StepTimeline(c,sampleRate);
   this.cursor=0;let word=0;
   for(const e of this.clock.events){
-   if(e.row===5)e.syllable=this.line[word++%this.line.length];
+   if(e.row===5)e.syllable=this.line.length?this.line[word++%this.line.length]:null;
    if(e.frame<this.frame)this.cursor++
   }
  }
@@ -83,7 +85,7 @@ class Production{
   const t=this.clock,s=this.silk,low=this.low,kit=this.kit,d=this.deck,space=this.space;
   for(let i=0;i<l.length;i++){
    if(this.frame>=t.frames&&!this.ended){
-    if(this.once)this.ended=true;
+    if(this.once){this.ended=true;this.send=t.value('send',t.frames-1,.45);this.throw=0}
     else{this.frame=this.cursor=0;this.step=-1}
    }
    const f=this.frame++;
@@ -91,7 +93,7 @@ class Production{
    if(!this.ended&&Math.floor(f/t.stepFrames)!==this.step){
     this.step=Math.floor(f/t.stepFrames);this.port.postMessage(this.step)
    }
-   if(!(f&15)){
+   if(!this.ended&&!(f&15)){
     this.send=t.value('send',f,.45);this.throw=t.value('throw',f,0)
    }
    const bass=low.next(),voice=this.voice.next();

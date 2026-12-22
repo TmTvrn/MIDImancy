@@ -50,8 +50,11 @@ def check(path, frames, length):
         if notes and notes[-1][1] > a:
             raise ValueError(f'Overlapping notes on line {i}. Use separate files for each voice.')
         hits, track = [], []
-        first = math.ceil(a * 50)
-        for i, frame in enumerate(frames[first:math.ceil(b * 50)], first):
+        lo, hi = math.ceil(a * 50), math.ceil(b * 50)
+        if lo == hi and frames:
+            lo = max(0, min(len(frames) - 1, round((a + b) * 25)))
+            hi = lo + 1
+        for i, frame in enumerate(frames[lo:hi], lo):
             for m, db in frame:
                 if abs(m - n) < .55:
                     hits.append((m, db))
@@ -107,7 +110,7 @@ def track(notes, bpm, length, head=b'', channel=0, start=None):
     events = []
     for a, b, n, v, status, _, curve in notes:
         on, off = at(a), at(b)
-        if off == on:
+        if off <= on:
             raise ValueError('Note shorter than MIDI resolution')
         events += [(on, 4, bytes([144 | channel, n, v])), (off, 0, bytes([128 | channel, n, 0]))]
         for t, value in curve:
@@ -124,7 +127,7 @@ def track(notes, bpm, length, head=b'', channel=0, start=None):
     for t, _, data in sorted(events, key=lambda e: e[:2]):
         body += vlq(t - tick) + data
         tick = t
-    return chunk(b'MTrk', body + vlq(at(length) - tick) + bytes([255, 47, 0]))
+    return chunk(b'MTrk', body + vlq(max(0, at(length) - tick)) + bytes([255, 47, 0]))
 
 
 def midi(notes, bpm, length, start=0):
@@ -185,8 +188,8 @@ def review(path, samples, notes):
 
     mix = [0.] * len(samples)
     for a, b, n, v, *_ in notes:
-        at = round(a * RATE)
-        size = round(b * RATE) - at
+        at = max(0, min(len(samples), round(a * RATE)))
+        size = max(0, min(len(samples), round(b * RATE)) - at)
         inc = math.tau * 440 * 2**((n-69)/12) / RATE
         for i in range(size):
             mix[at+i] += min(1, i/68, (size-i)/118) * v/100 * (math.sin(inc*i) + .15*math.sin(2*inc*i))

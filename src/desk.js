@@ -28,10 +28,11 @@
   for(const [key,name] of options)el(input,'option',name).value=key;
   input.value=value;input.onchange=()=>fn(input.value)
  }
+ const syncSolo=()=>q('Tools').querySelector('.pdsolo')?.setAttribute('aria-pressed',String(solo));
  function halt(){
   serial++;solo=false;dispose(handle);handle=null;
   if(source){source.stop();source=null}
-  q('Play').textContent='▶ Play';tick(-1)
+  q('Play').textContent='▶ Play';tick(-1);syncSolo()
  }
  function tick(step){
   q('Clock').textContent=step<0?'— · —':String(1+(step>>4)).padStart(2,'0')+' · '+String(1+step%16).padStart(2,'0');
@@ -44,7 +45,7 @@
  const soon=()=>{due||=requestAnimationFrame(()=>{due=0;sync()})};
  const flush=()=>{if(due)sync()};
  async function play(voiceOnly=false){
-  halt();solo=voiceOnly;const token=serial;
+  halt();solo=voiceOnly;syncSolo();const token=serial;
   try{
    const worklet=await prepare();
    if(token!==serial||!desk.open)return;
@@ -67,7 +68,7 @@
   const g=q('Grid');g.replaceChildren();el(g,'span','Mute / lane');
   for(let i=0;i<16;i++)el(g,'div',i%4?['','e','&','a'][i%4]:i/4+1,'pdtick');
   ids.forEach((name,r)=>{
-   const m=btn(g,(p.mute[r]?'× ':'● ')+name,()=>{p.mute[r]=!p.mute[r];sync();grid()});
+   const m=btn(g,(p.mute[r]?'× ':'● ')+name,()=>{p.mute[r]=!p.mute[r];sync();grid()},p.mute[r]);
    m.className='pdname'+(p.mute[r]?' mute':'');m.style.setProperty('--ink',inks[r]);m.title='Mute '+name;
    for(let i=bar*16;i<bar*16+16;i++){
     const v=p.rows[r][i],n=p.pitch[r][i];
@@ -102,7 +103,7 @@
  function copyBar(to){
   const lanes=[...p.rows,...p.pitch,...p.length,p.timing,p.color,p.region,p.automation.send,p.automation.throw];
   if(!to){clipboard=lanes.map(a=>a.slice(bar*16,bar*16+16));q('Paste').disabled=false;info('Bar copied. Select a destination and paste.')}
-  else{lanes.forEach((a,i)=>a.splice(bar*16,16,...clipboard[i]));sync();refresh()}
+  else if(clipboard){lanes.forEach((a,i)=>a.splice(bar*16,16,...clipboard[i]));sync();refresh();info('Pasted to bar '+(bar+1)+'.')}
  }
  function refresh(){
   q('Bars').value=p.bars;q('Tempo').value=p.bpm;pages();grid();edit();tools()
@@ -165,7 +166,7 @@
     }
     p.mute[5]=false;bar=pos=0;row=5;sync();refresh()
    });
-   btn(controls,'Voice solo',()=>{if(solo)halt();else play(true)});
+   btn(controls,'Voice solo',()=>{if(solo)halt();else play(true)},solo).className='pdsolo';
    const parsed=el(b,'p');
    const parse=()=>{
     const list=api.syllables(p.words),hits=p.rows[5].slice(0,p.bars*16).filter(Boolean).length;
@@ -192,7 +193,8 @@
  function sampleTools(box,controls,line,sliders){
   btn(controls,'Load local audio',()=>q('Audio').click());
   if(ref){
-   number(controls,'From · s',at,0,ref.duration-.01,n=>{at=n;draw()},.001);
+   const maxAt=Math.max(0,ref.duration-.01);at=Math.min(at,maxAt);
+   number(controls,'From · s',at,0,maxAt,n=>{at=n;draw()},.001);
    const end=()=>Math.min(ref.duration,at+p.bars*240/p.bpm);
    btn(controls,'Loop reference',()=>audition(ref,at,end()));
    btn(controls,'Take slice',()=>{
@@ -205,8 +207,10 @@
    const graph=el(box,'canvas');graph.width=1024;graph.height=88;
    function draw(){
     const ctx=graph.getContext('2d'),wave=ref.getChannelData(0);
-    const a=Math.round(at*ref.sampleRate),w=(end()-at)*ref.sampleRate/1024;
+    const a=Math.round(at*ref.sampleRate),span=end()-at;
     ctx.clearRect(0,0,1024,88);
+    if(span<=0)return;
+    const w=span*ref.sampleRate/1024;
     for(let i=0;i<1024;i++){
      let peak=0;
      for(let j=a+Math.floor(i*w);j<Math.min(wave.length,a+(i+1)*w);j++)peak=Math.max(peak,Math.abs(wave[j]));
@@ -214,7 +218,7 @@
     }
     for(let i=0;i<p.bars*16;i++){
      ctx.fillStyle=i%16===0?'#ffc08f':i%4===0?'#ffdbbb9c':'#bbdbfb38';
-     ctx.fillRect(Math.round(i*1024*15/p.bpm/(end()-at)),0,1,88)
+     ctx.fillRect(Math.round(i*1024*15/p.bpm/span),0,1,88)
     }
    }
    draw()
@@ -251,6 +255,7 @@
   halt();sample=prior.sample;p.slice=prior.slice;prior=null;tools();info('Restored previous slice.')
  }
  async function audition(buffer,start,end){
+  if(!(end>start))return;
   halt();const token=serial;
   try{
    await prepare();if(token!==serial)return;

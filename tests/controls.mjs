@@ -36,12 +36,17 @@ for(const rate of [44100,48000,96000]){
  send(organ,{silk:{settings:{orbit:[50,0,40,0]}}});
  render(organ,rate);assert(cabinet.hornRate<3);
  console.log(rate,'controls and cabinet passed');
- if(rate===48000)for(const file of ['Moon Pool','Canopy','Resonance','Below the Archive','Dub Temple','Goa Dawn','Forest Grid','Orbital Drift']){
-  const silk=JSON.parse(read('Banks/'+file+'.json'));
-  const proc=instantiate({tone:silk.lead,silk});
-  const result=render(proc,Math.round(rate*32*60/105));
-  assert(result.data.every(Number.isFinite)&&result.peak<.92&&result.rms>.015);
-  assert.equal(proc.silk.steals,0,file);
-  console.log(file,'peak',result.peak.toFixed(3),'RMS',result.rms.toFixed(3),'peak voices',result.high,'steals',proc.silk.steals)
+ if(rate===48000){
+  const ensembles=[
+   ...['Moon Pool','Canopy','Resonance','Below the Archive','Dub Temple','Goa Dawn','Forest Grid','Orbital Drift'].map(file=>[file,JSON.parse(read('Banks/'+file+'.json'))]),
+   ['Acoustics',{lead:'mistral',routes:[null,'velour','atlas','pewter','sirocco','spring'],settings:{},layers:{},effect:true}]
+  ];
+  for(const [name,silk] of ensembles){
+   const proc=instantiate({tone:silk.lead,silk});
+   const result=render(proc,Math.round(rate*32*60/105));
+   assert(result.data.every(Number.isFinite)&&result.peak<.92&&result.rms>.015);
+   assert.equal(proc.silk.steals,0,name);
+   console.log(name,'peak',result.peak.toFixed(3),'RMS',result.rms.toFixed(3),'peak voices',result.high,'steals',proc.silk.steals)
+  }
  }
 }

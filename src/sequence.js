@@ -38,10 +38,14 @@ function readProduction(raw,bank){
  const num=(n,a,b)=>Number.isFinite(n)&&n>=a&&n<=b?n:fail();
  const flag=v=>typeof v==='boolean'?v:fail();
  const list=(v,n,f)=>Array.isArray(v)&&v.length===n?Array.from(v,f):fail();
+ const retired=new Map([['brook','cedar'],['kinetik','caldera'],['aether','nacre'],['zephyr','mistral']]);
+ const resolve=id=>retired.get(id)??id;
  if(raw?.format!==p.format||typeof raw.words!=='string'||raw.words.length>256)fail();
+ if(raw.settings!==undefined&&(!raw.settings||typeof raw.settings!=='object'||Array.isArray(raw.settings)))fail();
  p.words=raw.words;p.bars=Math.round(num(raw.bars,1,8));p.bpm=num(raw.bpm,45,200);
- p.instruments=list(raw.instruments,2,id=>bank.some(b=>b.id===id)?id:fail());
- for(const {id,settings} of bank)p.settings[id]=list(raw.settings?.[id]??settings,8,v=>num(v,0,100));
+ p.instruments=list(raw.instruments,2,id=>{const next=resolve(id);return bank.some(b=>b.id===next)?next:fail()});
+ const prior=Object.fromEntries([...retired].map(([old,id])=>[id,old]));
+ for(const {id,settings} of bank)p.settings[id]=list(raw.settings?.[id]??raw.settings?.[prior[id]]??settings,8,v=>num(v,0,100));
  p.mute=list(raw.mute,7,flag);
  for(const [k,a,b] of [['rows',0,127],['pitch',12,108],['length',.1,32]])
   p[k]=list(raw[k],7,row=>list(row,128,v=>num(v,a,b)));

@@ -938,7 +938,7 @@ function chooseCart(index){
 }
 const cards=library.map((c,i)=>{
  const button=document.createElement('button');
- button.innerHTML=icon(c)+'<span>TT–0'+(i+1)+'</span><b>'+c.name+'</b><small>'+c.type+'</small>';
+ button.innerHTML=icon(c)+'<span>TT–'+String(i+1).padStart(2,'0')+'</span><b>'+c.name+'</b><small>'+c.type+'</small>';
  button.style.setProperty('--tint',c.tint);
  button.onclick=()=>chooseCart(i);
  button.ondblclick=()=>seat(true);
@@ -961,7 +961,7 @@ function seat(commit,focus=true){
  trial=null;
  const c=currentCart(),label=$('module').querySelector('.label');
  $('name').textContent=c.name;$('kind').textContent=c.label;$('kana').textContent=c.kana;
- $('serial').textContent='TT–0'+(installed+1)+'  ✦';
+ $('serial').textContent='TT–'+String(installed+1).padStart(2,'0')+'  ✦';
  const cart=$('module').querySelector('.cart');
  cart.style.filter=c.hue?'hue-rotate('+c.hue+'deg)':'';
  cart.querySelector('.pins').style.filter=c.hue?'hue-rotate('+(-c.hue)+'deg)':'';
