@@ -5,7 +5,7 @@ def sub(a,b):
  global s
  assert a in s,a
  s=s.replace(a,b,1)
-sub('class Loom extends', '\n'.join(src(n+'.js') for n in ['bank','osc','voicing','voice','tones-keys','tones-air','tones-low','space','splice','mirage','sampler','rack','pocket','timeline','orbit-space','rework','phonemes','production'])+'\nclass Loom extends')
+sub('class Loom extends', '\n'.join(src(n+'.js') for n in ['bank','osc','voicing','voice','tones-keys','tones-air','tones-low','space','splice','mirage','sampler','rack','pocket','timeline','orbit-space','polish','rework','phonemes','production'])+'\nclass Loom extends')
 sub('  this.concert=','''  const options=o.processorOptions;
   if(options.production){this.production=new Production(options,this.port);return}
   this.silk=options.concert?null:new SilkRack(options,options.bpm||105);
@@ -33,7 +33,7 @@ sub('if(!this.concert&&this.beat>=32){this.beat-=32;this.idx=0}', '''if(!this.co
 sub('if(this.silk&&n[4]!==6','if(this.silk?.stage&&n[6]==="drum"){this.silk.stage.hit(n);return}if(this.silk&&n[4]!==6')
 sub('if(this.silk&&this.silk.serial)', 'if(this.silk&&(this.silk.serial||this.silk.stage||this.silk.sampler?.count))')
 sub('function send(m){',src('bank.js')+src('phrases.js')+'\nfunction send(m){')
-sub('</main>',src('desk.html')+src('panel.html')+src('library.html')+'</main>')
+sub('</main>',src('desk.html')+src('polish.html')+src('panel.html')+src('library.html')+'</main>')
 sub('<style>/* src/studio.css */','<style>'+src('studio.css'))
 sub('</style><main>',src('desk.css')+src('panel.css')+src('library.css')+'</style><main>')
 sub('/* src/art.js */',src('art.js'))
@@ -44,6 +44,7 @@ sub('<small>Sample shelf · Empty · 0 MB</small>','<small id="shelfSize">Sample
 # Chassis, dials, faders and pads for every panel. Last, so it wins over each panel's own sheet.
 sub('<dialog id="gallery"','<style>'+src('hardware.css')+'</style><dialog id="gallery"')
 # The Gauntlet QA bridge stays inert unless the page URL contains ?qa=1.
+sub('</script></html>',src('polish-ui.js')+'\n</script></html>')
 sub('</script></html>',src('qa.js')+'\n</script></html>')
 # One implementation for the real-time AudioWorklet and the WAV renderer.
 sub('<script id="engine" type="text/plain">','''<script id="engine">
@@ -55,8 +56,8 @@ return Loom
 }
 const Loom=typeof AudioWorkletProcessor==='undefined'?null:createLoom(sampleRate,AudioWorkletProcessor,registerProcessor);""")
 sub('this.silk.note(n,n[1]/480/this.step)',"this.silk.note(n,n[1]/480/this.step,null,typeof n[6]==='string'?this.silk.index[n[6]]:-1)")
-sub('return {bpm:bpm(),frozen,mix:parts.map','return {silk:silkState(),bpm:bpm(),frozen,mix:parts.map')
-sub('processorOptions:{bpm:bpm(),notes:phrase','processorOptions:{silk:silkState(),bpm:bpm(),notes:phrase')
+sub('return {bpm:bpm(),frozen,mix:parts.map','return {silk:silkState(),polish:{...polish},bpm:bpm(),frozen,mix:parts.map')
+sub('processorOptions:{bpm:bpm(),notes:phrase','processorOptions:{silk:silkState(),polish:{...polish},bpm:bpm(),notes:phrase')
 sub('];\nlet installed=0,trial=',""",
  ...['ember','opal','copper','cedar','mistral','tachyon'].map(id=>silkBank.find(p=>p.id===id)).map((v,i)=>({
   id:v.id,name:v.name,type:v.family,label:v.voice,kana:['エンバー','オパール','カッパー','シダー','ミストラル','タキオン'][i],
@@ -75,6 +76,10 @@ sub('function send(m){',"""const silkControls=Object.fromEntries(silkBank.map(p=
 const silkRoutes=Array(6).fill(null);
 const silkLayers=Object.fromEntries(silkBank.map(v=>[v.id,false]));
 let silkWet=true;
+// Boost switches. A session stores them only when one is off.
+const polish={power:true,carve:true,pump:true,punch:true,wide:true,master:true},polishWatch=[];
+const validPolish=o=>!!o&&typeof o==='object'&&Object.keys(o).every(k=>Object.hasOwn(polish,k)&&typeof o[k]==='boolean');
+function polishChanged(){for(const f of polishWatch)f()}
 function silkState(){return {routes:silkRoutes.slice(),settings:structuredClone(silkControls),layers:{...silkLayers},effect:silkWet}}
 function send(m){""")
 # Route a selection of the title arrangement through Silk. Route changes
@@ -101,4 +106,33 @@ sub(' (song?[75,4,35,10,89,12,0,60]:[81,4,38,10,89,7]).forEach((p,c)=>body.push(
   })
  }
  programs.forEach((p,c)=>body.push(0,192+c,p));""")
+# Polish. With it on, every lane keeps its own signal until the mix engine.
+sub('  this.concert=!!o.processorOptions.concert;\n','''  this.concert=!!o.processorOptions.concert;
+  this.polish=options.polish&&!this.concert&&!options.mirage?new Polish(options.bpm||105):null;
+  if(this.polish){this.polish.configure(options.polish);if(options.silkSolo)this.polish.configure({carve:false})}
+''')
+sub('   if(m.mix)this.target=m.mix;','   if(m.polish)this.polish?.configure(this.silk?.solo?{...m.polish,carve:false}:m.polish);\n   if(m.mix)this.target=m.mix;')
+sub('  let v=this.voices[0];for(let z of this.voices)if(z.left<v.left)v=z;','  if(n[4]===6&&this.polish?.power&&this.duration){this.polish.drum(n[2],(n[3]/110)**1.4,this.at);return}\n  let v=this.voices[0];for(let z of this.voices)if(z.left<v.left)v=z;')
+sub('  for(let j=0;j<L.length;j++){','''  const desk=this.polish?.power?this.polish:null,sum=desk?.sum;
+  if(this.silk)this.silk.desk=desk?.strips??null;
+  if(desk)desk.kitLevel=this.mix[6];
+  for(let j=0;j<L.length;j++){
+   if(desk)this.at=this.silk.at=j;''')
+sub('l+=gain*(mono-v.hp+side);r+=gain*(mono-v.hp-side);','const pl=gain*(mono-v.hp+side),pr=gain*(mono-v.hp-side);if(desk){sum[0]+=pl;sum[1]+=pr}else{l+=pl;r+=pr}')
+sub('l+=z*(1-v.pan);r+=z*(1+v.pan);','if(desk){const k=2*v.part;sum[k]+=z*(1-v.pan);sum[k+1]+=z*(1+v.pan)}else{l+=z*(1-v.pan);r+=z*(1+v.pan)}')
+sub('   this.lo+=cut*(l-this.lo);this.ro+=cut*(r-this.ro);','''   if(desk){
+    const low=desk.low;let a=0,b=0;
+    for(let k=0;k<6;k++){
+     const x=low[2*k]+=cut*(sum[2*k]-low[2*k]),y=low[2*k+1]+=cut*(sum[2*k+1]-low[2*k+1]),s=desk.strips[k],g=polishTrim[0][k];
+     s.L[j]+=g*x;s.R[j]+=g*y;a+=x;b+=y;sum[2*k]=sum[2*k+1]=0
+    }
+    this.lo=a;this.ro=b
+   }else{this.lo+=cut*(l-this.lo);this.ro+=cut*(r-this.ro)}''')
+sub('let mainL=this.lo+kit+u*p[5]*.006,mainR=this.ro+kit+w*p[5]*.006;','let mainL=(desk?0:this.lo)+kit+u*p[5]*.006,mainR=(desk?0:this.ro)+kit+w*p[5]*.006;')
+sub('L[j]=.92*Math.tanh(mainL);R[j]=.92*Math.tanh(mainR);','if(desk){desk.backL[j]=mainL;desk.backR[j]=mainR}else{L[j]=.92*Math.tanh(mainL);R[j]=.92*Math.tanh(mainR)}')
+sub('this.l=Math.max(this.l,Math.abs(L[j]));this.r=Math.max(this.r,Math.abs(R[j]));','if(!desk){this.l=Math.max(this.l,Math.abs(L[j]));this.r=Math.max(this.r,Math.abs(R[j]))}')
+sub('     L.fill(0,j+1);R.fill(0,j+1);this.port.postMessage([this.duration','     desk?.run(L,R,j+1);L.fill(0,j+1);R.fill(0,j+1);this.port.postMessage([this.duration')
+sub('  this.count+=L.length;if(this.count>=sampleRate/30)','  if(desk){desk.run(L,R,L.length);for(let j=0;j<L.length;j++){this.l=Math.max(this.l,Math.abs(L[j]));this.r=Math.max(this.r,Math.abs(R[j]))}}\n  this.count+=L.length;if(this.count>=sampleRate/30)')
+sub('reset(){if(this.silk)','reset(){this.polish?.reset();if(this.silk)')
+sub('Object.assign(Loom,{Rework,','Object.assign(Loom,{Polish,Rework,')
 Path('MIDImancy.html').write_text(s)

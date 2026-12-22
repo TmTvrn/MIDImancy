@@ -52,11 +52,11 @@ async function silkWave(options,progress,rate=48000){
  const status=x=>{$('silkRouteInfo').textContent=x};
  const mode=()=>Object.hasOwn(auditionNames,select.value)?select.value:'solo';
  function auditionOptions(id,scene){
-  if(scene!=='mix')return silkPhrase(id,scene,silkState());
+  if(scene!=='mix')return {...silkPhrase(id,scene,silkState()),polish:{...polish}};
   // Six additional beats leave the last chord room to decay.
   const duration=38;
   return {bpm:bpm(),frozen:frozen?.slice(),once:true,duration,notes:performed(notes).map(n=>n.slice()),...clip.tempos&&{tempos:clip.tempos},
-   silk:silkState(),tone:currentCart().id,mix:parts.map((_,i)=>+audible(i)),
+   silk:silkState(),polish:{...polish},tone:currentCart().id,mix:parts.map((_,i)=>+audible(i)),
    auto,held:auto?held.slice():p.slice(),
    curves:curves.map(c=>[...c.map(pt=>pt.slice()),[duration,c.at(-1)[1]]])}
  }
@@ -293,7 +293,7 @@ async function silkWave(options,progress,rate=48000){
   try{
    const worklet=await prepare();
    if(generation!==token||!panel.open||pressed.get(source)!==n&&!sustained.has(n))return;
-   if(!live)live=make(silkOptions([],100,32,silkState(),false),worklet);
+   if(!live)live=make({...silkOptions([],100,32,silkState(),false),polish:{...polish}},worklet);
    sendTo(live,{on:n});if(!player)now(active.name+'  ·  '+nameOf(n.pitch))
   }catch(e){pressed.delete(source);mark();failure(e)}
  }
@@ -422,6 +422,7 @@ async function silkWave(options,progress,rate=48000){
   }catch(e){status('Render failed. '+e.message)}
   finally{if(token===renderId){exporting=false;btn.textContent='WAV ↓'}}
  };
+ polishWatch.push(()=>{for(const h of [live,player])sendTo(h,{polish:{...polish}})});
  // Production desk
  // Preset handlers
  window.midimancy.silk={

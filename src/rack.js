@@ -20,6 +20,8 @@ class SilkRack{
   this.slots=silkBank.map(v=>v.settings.map(x=>x*.01));
   this.index=Object.fromEntries(silkBank.map((v,i)=>[v.id,i]));
   this.layers={};this.effect=true;this.tone=-1;this.gains=new Float64Array(16);
+  // The channel strips of Polish and the sample being written, when it is on.
+  this.desk=null;this.at=0;
   this.configure(options.silk??{});this.reset();
   if(!silkWarm){this.warm();this.reset()}
  }
@@ -179,7 +181,7 @@ class SilkRack{
   if(!this.stage&&now>this.stopAt&&this.count===0){this.left=this.right=0;return}
   if((now&127)===0)this.guard();
   let l=0,r=0,sl=0,sr=0,ul=0,ur=0,cl=0,cr=0,el=0,er=0,dl=0,dr=0,focusL=0,focusR=0;
-  const solo=this.solo,voices=this.voices,gains=this.gains;
+  const solo=this.solo,voices=this.voices,gains=this.gains,desk=this.desk,trim=desk?polishTrim[solo?2:1]:null,at=this.at;
   // Lane gains once per sample rather than once per voice.
   if(!solo)for(let k=0,n=Math.min(16,mix.length);k<n;k++)gains[k]=mix[k]*(k===0?p[1]/75:k===2?p[2]/70:k===3?p[3]/80:1);
   for(let k=0,n=this.fading?64:32;k<n;k++){
@@ -193,7 +195,8 @@ class SilkRack{
    }
    v.age++;
    const f=solo?1:gains[v.part],a=v.L[i]*f,b=v.R[i]*f;
-   l+=a;r+=b;sl+=a*v.fx;sr+=b*v.fx;el+=a*v.echo;er+=b*v.echo;
+   if(desk){const lane=solo?v.patch.home:Math.min(5,v.part),s=desk[lane],g=trim[lane];s.L[at]+=a*g;s.R[at]+=b*g}else{l+=a;r+=b}
+   sl+=a*v.fx;sr+=b*v.fx;el+=a*v.echo;er+=b*v.echo;
    if(v.aura){ul+=a*v.aura;ur+=b*v.aura}
    if(v.wash){cl+=a*v.wash;cr+=b*v.wash}
    if(this.stage&&(v.patch.home===0||v.patch.home===5||v.patch.family==='Acid')){

@@ -6,7 +6,7 @@
 <div class="row transport"><button id="reset" aria-label="Rewind" title="Return to bar 17">⏮</button><button id="play">▶ Play</button></div>
 <div class="lcd"><div id="bar"></div><div><b id="tempo">105</b> <small>BPM</small></div></div>
 <div class="levels" aria-hidden="true"><div>L<span class="meter"><i></i></span></div><div>R<span class="meter"><i></i></span></div></div>
-<div class="row keypad"><button id="files" aria-haspopup="dialog">Files</button><button id="museum">♫ Title theme</button><button id="ai">AI handoff</button><button id="midi">Export MIDI ↓</button></div>
+<div class="row keypad"><button id="files" aria-haspopup="dialog">Files</button><button id="museum">♫ Title theme</button><button id="ai">AI handoff</button><button id="boostOpen" aria-haspopup="dialog" title="Turn the mix engine stages on and off">Boost</button><button id="midi">Export MIDI ↓</button></div>
 </header>
 <div id="studio">
 <section id="module">
@@ -1193,7 +1193,7 @@ function excerpt(song,index,bar,title,backing=defaultParts(song,index)){
 let silkSession=null;
 function session(){
  return structuredClone({format:'MIDImancy',version:1,silk:silkSession?.capture(),clip,source,draft,locks:[...locks],chosen,page,original,variant,
-  tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]])),...flags&&{flags},...lineage.length&&{lineage}})
+  tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]])),...flags&&{flags},...lineage.length&&{lineage},...Object.values(polish).includes(false)&&{polish:{...polish}}})
 }
 function validateSession(s){
  const integer=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
@@ -1261,6 +1261,7 @@ function validateSession(s){
   silkSession.validate(s.silk);
   if(s.silk.lead!==s.tone)throw Error('Inconsistent Silk lead cartridge.')
  }
+ if(s.polish!==undefined&&!validPolish(s.polish))throw Error('Invalid Boost settings.');
  return {ids,tone,lanes:validateScore(s.score)}
 }
 function restoreSession(input){
@@ -1276,6 +1277,8 @@ function restoreSession(input){
  chosen=s.chosen;page=s.page;original=s.original;variant=s.variant;history=[];
  flags=s.flags?Object.fromEntries(Object.entries(s.flags).map(([id,f])=>[id,pick(f,['reason','sourceSeconds'])])):null;
  lineage=(s.lineage??[]).map(e=>pick(e,['id','parent','seed','kind']));
+ for(const k in polish)polish[k]=s.polish?.[k]??true;
+ polishChanged();
  curves=lanes;held=s.held;auto=s.auto;frozen=s.frozen;p=targets(0);
  for(const [set,tracks] of [[muted,s.muted],[solo,s.solo]]){
   set.clear();for(const k of tracks)set.add(k)

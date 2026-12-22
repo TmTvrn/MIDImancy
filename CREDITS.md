@@ -44,6 +44,6 @@ The [renderer](spectrum/farnell.py) uses the original signal graphs from INSECTS
 
 ## Skylight
 
-A 40-bar arrangement of Duath Maethor at 105 BPM, made for MIDImancy. The [score](Scores/Duath-Skylight.mjs) reads the song from its own transcriptions: the intro, verse and closing chord come from V3, both choruses and the breakdown come from V4. The harmony line and arpeggio in the second chorus, the snare builds, the clap and shaker layers and the transitions are new writing.
+A 36-bar arrangement of Duath Maethor at 105 BPM, made for MIDImancy. The [score](Scores/Duath-Skylight.mjs) reads the song from its own transcriptions: the verse and closing chord come from V3, the opening hook, both choruses and the break come from V4. The harmony line, the arpeggio, the fills, the clap and shaker layers and the transitions are new writing.
 
-Every pitched part is a Silk instrument and the drums are synthesized in the score. It uses no samples. Run `node Scores/Duath-Skylight.mjs` with Python 3 and FFmpeg on the path. The audio goes to `renders/`, which stays out of Git.
+Every pitched part is a Silk instrument. The drums and the mix come from [the Boost engine](src/polish.js), with one channel strip per part. The balance was set by comparing third-octave levels with the owner's original recording. It uses no samples. Run `node Scores/Duath-Skylight.mjs` with Python 3 and FFmpeg on the path. The audio goes to `renders/`, which stays out of Git.

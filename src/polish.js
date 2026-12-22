@@ -1,0 +1,293 @@
+// Polish: the mix engine. Each lane gets a channel strip (low cut, EQ, compressor,
+// saturation, width, sidechain), the lanes share a plate, and the sum runs
+// through a master chain. Blocks of up to 128 samples, no allocation while running.
+//
+// Five switches turn the stages on and off:
+//   carve   per-lane EQ, plus a dip in the backing that opens while the lead plays
+//   pump    the kick pushes every other lane down for a moment (sidechain)
+//   punch   layered drums, compression and saturation
+//   wide    ensemble width, the plate and mono bass
+//   master  glue compression, tone, clipping and the limiter
+const polishStages=['carve','pump','punch','wide','master'];
+const polishBlock=128;
+const db=x=>10**(x/20);
+// One state-variable filter section over a stereo block. The bell and shelves
+// add a scaled band to the input, so a zero gain is exactly transparent.
+class PolishFilter{
+ constructor(kind,hz,gain=0,q=.707){
+  this.kind=kind;const g=Math.tan(Math.PI*Math.min(.45,hz/sampleRate));
+  this.k=1/q;this.a=1/(1+g*(g+this.k));this.b=g*this.a;this.c=g*this.b;this.m=db(gain)-1;this.reset()
+ }
+ reset(){this.x=this.y=this.u=this.v=0}
+ // amount scales the effect. key, when given, scales it per sample.
+ run(L,R,n,amount=1,key=null){
+  const {a,b,c,k,kind}=this;let {x,y,u,v}=this;const m=this.m*amount;
+  for(let i=0;i<n;i++){
+   const l=L[i],r=R[i],h=l-y,H=r-v;
+   const p=x*a+h*b,q=y+x*b+h*c,P=u*a+H*b,Q=v+u*b+H*c;
+   x=2*p-x;y=2*q-y;u=2*P-u;v=2*Q-v;
+   if(kind==='bell'){const g=key?m*key[i]:m;L[i]=l+g*k*p;R[i]=r+g*k*P}
+   else if(kind==='low'){L[i]=l+m*q;R[i]=r+m*Q}
+   else if(kind==='high'){L[i]=l+m*(l-k*p-q);R[i]=r+m*(r-k*P-Q)}
+   else if(kind==='lp'){L[i]=l+amount*(q-l);R[i]=r+amount*(Q-r)}
+   else{L[i]=l-amount*(k*p+q);R[i]=r-amount*(k*P+Q)}
+  }
+  this.x=tiny(x);this.y=tiny(y);this.u=tiny(u);this.v=tiny(v)
+ }
+}
+// Feed-forward compressor, linked in stereo. Gain is worked out every eight
+// samples and interpolated. mix below one keeps some of the dry signal.
+class PolishComp{
+ constructor({at=-18,ratio=3,attack=12,release=120,make=0,mix=1,key=0}){
+  this.at=at;this.s=1/ratio-1;this.up=1-Math.exp(-1/(attack*.001*sampleRate));this.down=1-Math.exp(-1/(release*.001*sampleRate));
+  this.make=db(make);this.mix=mix;this.hp=key?1-Math.exp(-TAU*key/sampleRate):0;this.reset()
+ }
+ reset(){this.env=0;this.g=1;this.lo=0;this.cut=0}
+ run(L,R,n,amount){
+  let {env,g,lo}=this;const {hp,up,down}=this;
+  for(let i=0;i<n;i+=8){
+   const end=Math.min(n,i+8);
+   for(let j=i;j<end;j++){
+    let s=.5*(L[j]+R[j]);const d=.5*(L[j]-R[j]);if(hp){lo+=hp*(s-lo);s-=lo}
+    const e=s*s+d*d;env+=(e-env)*(e>env?up:down)
+   }
+   const over=10*Math.log10(env+1e-12)-this.at,w=6;
+   const cut=over<=-w/2?0:over>=w/2?over:(over+w/2)**2/(2*w);
+   const to=1+amount*this.mix*(db(this.s*cut)*this.make-1)+amount*(1-this.mix)*(this.make-1)*.0;
+   const step=(to-g)/(end-i);this.cut=this.s*cut;
+   for(let j=i;j<end;j++){g+=step;L[j]*=g;R[j]*=g}
+  }
+  this.env=tiny(env);this.g=g;this.lo=tiny(lo)
+ }
+}
+// Antialiased soft saturation (the slope between neighbouring samples of the
+// curve's integral). bias adds even harmonics, the warm half of the effect.
+class PolishHeat{
+ constructor(drive,bias=.12,mix=1){this.d=db(drive);this.bias=bias;this.mix=mix;this.off=soft(bias);this.norm=(1+bias*bias)**1.5/this.d**.62;this.reset()}
+ reset(){this.x=this.bias;this.y=this.bias;this.r=this.q=Math.sqrt(1+this.bias**2)}
+ run(L,R,n,amount){
+  const {d,bias,off,norm}=this,m=amount*this.mix;let {x,y,r,q}=this;if(!m)return;
+  for(let i=0;i<n;i++){
+   const a=d*L[i]+bias,b=d*R[i]+bias,s=Math.sqrt(1+a*a),t=Math.sqrt(1+b*b);
+   L[i]+=m*(norm*((a+x)/(s+r)-off)-L[i]);R[i]+=m*(norm*((b+y)/(t+q)-off)-R[i]);x=a;y=b;r=s;q=t
+  }
+  this.x=x;this.y=y;this.r=r;this.q=q
+ }
+}
+// Two slowly moving taps added to the sides only. The mono sum is untouched.
+class PolishWidth{
+ constructor(amount){this.g=amount;this.n=Math.ceil(.03*sampleRate);this.b=new Float32Array(this.n);this.reset()}
+ reset(){this.b.fill(0);this.at=0;this.t=0;this.lo=0;this.cut=1-Math.exp(-TAU*260/sampleRate)}
+ run(L,R,n,amount){
+  const {b,cut}=this,N=this.n,g=this.g*amount;let {at,lo}=this,t=this.t;
+  const ms=sampleRate*.001,w=(9.2+2.1*sine(t*.31))*ms,z=(17.4-2.6*sine(t*.23+.3))*ms;t+=n/sampleRate;
+  const dw=((9.2+2.1*sine(t*.31))*ms-w)/n,dz=((17.4-2.6*sine(t*.23+.3))*ms-z)/n;
+  for(let i=0;i<n;i++){
+   const m=.5*(L[i]+R[i]);lo+=cut*(m-lo);b[at]=m-lo;
+   let p=at-w-dw*i,q=at-z-dz*i;if(p<0)p+=N;if(q<0)q+=N;
+   let j=p|0,k=j+1===N?0:j+1;const u=b[j]+(p-j)*(b[k]-b[j]);j=q|0;k=j+1===N?0:j+1;
+   const s=g*(u-b[j]-(q-j)*(b[k]-b[j]));L[i]+=s;R[i]-=s;if(++at===N)at=0
+  }
+  this.at=at;this.t=t;this.lo=tiny(lo)
+ }
+}
+// Drums. Every hit is synthesized once, with its layers, saturation and room,
+// then played back. Several takes of each hit alternate so no two are alike.
+let polishKit=null;
+function bakeKit(){
+ if(polishKit?.rate===sampleRate)return polishKit;
+ const R=sampleRate,{sin,exp,tanh,min,max,abs}=Math;let seed=90210;
+ const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296),hiss=()=>2*rnd()-1;
+ const make=(sec,f)=>{const n=Math.round(sec*R),x=new Float32Array(n);for(let i=0;i<n;i++)x[i]=f(i/R,i)*min(1,(n-i)/(.012*R));return x};
+ const filt=(x,kind,hz,g,q)=>{const f=new PolishFilter(kind,hz,g,q);f.run(x,Float32Array.from(x),x.length);return x};
+ // Early reflections: sparse random taps that thin out, darker with time.
+ const room=(x,sec,size,level,gate=0)=>{
+  const burst=min(x.length,Math.round(.11*R)),n=x.length+Math.round(sec*R),out=[new Float32Array(n),new Float32Array(n)];
+  for(let c=0;c<2;c++){
+   const wet=new Float32Array(n);
+   for(let k=0;k<64;k++){
+    const t=size*(.06+(k+rnd())/64),at=Math.round(t*R),g=(rnd()<.5?-1:1)*exp(-3.2*t/size)*(1-.3*rnd())*(gate&&t>gate?.08:1);
+    for(let i=0;i<burst&&i+at<n;i++)wet[i+at]+=g*x[i]
+   }
+   filt(wet,'lp',5200);filt(wet,'hp',240);
+   for(let i=0;i<n;i++)out[c][i]=(x[i]??0)+level*.19*wet[i]
+  }
+  return out
+ };
+ const pair=(l,r)=>[l,r],mono=x=>[x,x];
+ const kick=()=>{
+  let a=0,b=0;const click=filt(filt(make(.03,t=>hiss()*exp(-t*420)),'bell',3400,9,1.1),'hp',1300);
+  const x=make(.36,(t,i)=>{
+   a+=(56+74*exp(-t*31)+310*exp(-t*205))/R;b+=(150+90*exp(-t*70))/R;
+   const body=sin(TAU*a)*min(1,i/9)*(t<.07?1:exp(-(t-.07)*10.5)),knock=.42*sin(TAU*b)*exp(-t*52);
+   return tanh(2.5*(body+knock))*.82+(click[i]??0)*.62
+  });
+  return mono(filt(filt(x,'hp',34),'bell',280,-4,.9))
+ };
+ const snare=k=>{
+  let a=0,b=0,c=0;const tune=1+.012*(k-1);
+  const wire=make(.42,t=>hiss()*(.62*exp(-t*13.5)+.75*exp(-t*62)));filt(wire,'hp',1100);filt(wire,'bell',2300+140*k,7,1.1);filt(wire,'bell',5400,4,.8);filt(wire,'lp',10500);
+  const x=make(.42,(t,i)=>{
+   a+=tune*(189+120*exp(-t*85))/R;b+=tune*(338+70*exp(-t*85))/R;c+=tune*511/R;
+   const skin=.95*sin(TAU*a)*exp(-t*17)+.5*sin(TAU*b)*exp(-t*27)+.24*sin(TAU*c)*exp(-t*40);
+   return tanh(1.7*(skin*min(1,i/6)+.62*wire[i]))*.72+.35*hiss()*exp(-t*900)
+  });
+  return room(filt(x,'bell',480,-3,1.2),.24,.2,1.05,.17)
+ };
+ const clap=k=>{
+  const out=[0,1].map(c=>{
+   const x=make(.4,t=>{let e=0;for(const q of [0,.0098,.0201,.0287])if(t>=q)e=max(e,exp(-(t-q)*(q>.028?17:250)));return hiss()*e});
+   filt(x,'bell',1150+90*c+40*k,12,1.6);filt(x,'hp',620);filt(x,'lp',8200);for(let i=0;i<x.length;i++)x[i]=tanh(.8*x[i]);return x});
+  const l=room(out[0],.2,.18,.8)[0],r=room(out[1],.2,.18,.8)[1];return pair(l,r)
+ };
+ const metal=[205.3,304.4,369.6,522.7,540,800];
+ const cymbal=(sec,env,hp,ratio,tone,pan)=>[0,1].map(c=>{
+  const ph=metal.map(()=>rnd()),skew=1+(c?.004:-.004);
+  const x=make(sec,t=>{let s=0;for(let j=0;j<6;j++){ph[j]=(ph[j]+metal[j]*ratio*skew/R)%1;s+=ph[j]<.5?1:-1}return (tone*s*.2+(1-tone)*hiss())*env(t)});
+  filt(x,'hp',hp);filt(x,'hp',hp*.8);filt(x,'bell',hp*1.25,4,1.2);filt(x,'lp',12500);
+  const g=1+(c?pan:-pan);for(let i=0;i<x.length;i++)x[i]*=g;return x});
+ const hat=k=>cymbal(.13,t=>min(1,t*4000)*(.75*exp(-t*(58+7*k))+.4*exp(-t*300)),6600+260*k,1.62+.02*k,.55,.16);
+ const open=k=>cymbal(.42,t=>min(1,t*4000)*(.7*exp(-t*8.5)+.3*exp(-t*70)),6100+200*k,1.6,.5,-.2);
+ const ride=()=>cymbal(1.1,t=>.55*exp(-t*3.6)+.6*exp(-t*60),4600,1.31,.72,.3);
+ const crash=k=>cymbal(2.7,t=>min(1,t*900)*(.62*exp(-t*1.75)+.5*exp(-t*11)),3300+300*k,1.93+.08*k,.34,k?.25:-.25);
+ const shaker=k=>cymbal(.11,t=>min(1,t/.014)*exp(-max(0,t-.014)*(48+6*k)),5200,1.5,.05,.4);
+ const tom=p=>{let a=0;const f=82*2**((p-41)/12*1.05);const x=make(.55,(t,i)=>{a+=f*(1+.75*exp(-t*34))/R;return tanh(1.9*sin(TAU*a)*min(1,i/8)*exp(-t*6.8))*.8+.3*hiss()*exp(-t*160)});
+  return room(x,.24,.21,.8,.18).map((y,c)=>{const g=1+(c?1:-1)*.055*(p-45);for(let i=0;i<y.length;i++)y[i]*=g;return y})};
+ const rim=()=>{let a=0,b=0;return room(make(.09,t=>{a+=1720/R;b+=455/R;return tanh(2*(sin(TAU*a)*exp(-t*105)+.7*sin(TAU*b)*exp(-t*80)))*.6}),.16,.14,.8)};
+ const K=kick(),S=[0,1,2].map(snare),H=[0,1,2,3].map(hat),O=[0,1].map(open),C=[0,1].map(clap),X=[0,1].map(crash),Z=[0,1,2].map(shaker),D=[ride()],M=[rim()];
+ const T={41:tom(41),45:tom(45),47:tom(47),50:tom(50)},near=p=>[T[p<43?41:p<46?45:p<49?47:50]];
+ // Peak level of every family, so a strip can rely on the balance.
+ const set=(hits,peak)=>{let m=0;for(const h of hits)for(const x of h)for(const v of x)m=max(m,abs(v));for(const h of new Set(hits.flat()))for(let i=0;i<h.length;i++)h[i]*=peak/m;return hits};
+ set([K],.74);set(S,.74);set(H,.2);set(O,.2);set(C,.4);set(X,.3);set(Z,.12);set(D,.16);set(M,.4);set(Object.values(T),.72);
+ const map=p=>p===35||p===36?[K]:p===38||p===40?S:p===37?M:p===39?C:p===42||p===44?H:p===46?O:p===49||p===55||p===57||p===52?X:p===51||p===53||p===59?D:p===70||p===69||p===82||p===54?Z:near(p);
+ return polishKit={rate:R,of:Array.from({length:128},(_,p)=>map(p))}
+}
+class PolishKit{
+ constructor(){this.kit=bakeKit();this.voices=Array.from({length:20},()=>({l:null,r:null,at:0,g:0,cut:0,yl:0,yr:0,open:false,fade:0,k:1}));this.reset()}
+ reset(){for(const v of this.voices)v.l=null;this.turn=0}
+ hit(pitch,gain,offset=0){
+  const takes=this.kit.of[pitch],take=takes[this.turn++%takes.length],closed=pitch===42||pitch===44;
+  let v=this.voices[0];for(const z of this.voices){if(closed&&z.l&&z.open)z.k=.985;if(!z.l){if(v.l)v=z}else if(v.l&&z.at>v.at)v=z}
+  v.l=take[0];v.r=take[1];v.at=-offset;v.g=gain;v.yl=v.yr=0;v.open=pitch===46;v.fade=v.k=1;
+  // Softer hits are darker. The kick keeps its click.
+  v.cut=pitch<37?1:Math.min(1,.4+.62*gain)
+ }
+ run(L,R,n,level=1){
+  for(const v of this.voices){
+   if(!v.l)continue;
+   const l=v.l,r=v.r,len=l.length,g=v.g*level,c=v.cut;let at=v.at,yl=v.yl,yr=v.yr,f=v.fade,i=0;
+   if(at<0){i=Math.min(n,-at);at+=i}
+   for(;i<n&&at<len;i++,at++){yl+=c*(l[at]-yl);yr+=c*(r[at]-yr);f*=v.k;L[i]+=g*f*yl;R[i]+=g*f*yr}
+   v.at=at;v.yl=yl;v.yr=yr;v.fade=f;if(at>=len||f<1e-4)v.l=null
+  }
+ }
+}
+// Strip recipes. eq rows are [kind, Hz, dB, Q]. duck is how far the kick pushes
+// the lane down and yield how far the lane dips around 1.9 kHz under the lead.
+const polishStrips={
+ lead:{gain:0,eq:[['hp',190],['bell',420,-2.5,.8],['bell',1500,3,.7],['bell',3100,1.5,.9],['high',7000,-3]],comp:{at:-21,ratio:3,attack:9,release:110,make:3},heat:[7,.18],wide:.22,send:.16,duck:.16},
+ keys:{gain:0,eq:[['hp',170],['bell',300,2,.8],['bell',900,2,.8],['high',5200,-5]],comp:{at:-23,ratio:2.5,attack:16,release:140,make:2},heat:[6,.2],wide:.3,send:.12,duck:.5,yield:4.5},
+ bass:{gain:0,eq:[['hp',34],['low',70,-1],['bell',190,2.5,.8],['bell',750,4,.8],['lp',5200]],comp:{at:-22,ratio:4,attack:14,release:90,make:3},heat:[10,.22],wide:0,send:0,duck:.72},
+ reply:{gain:0,eq:[['hp',420],['bell',2600,2,.8],['high',8000,-3]],comp:{at:-24,ratio:2,attack:6,release:120,make:2},heat:[4,.1],wide:.4,send:.34,duck:.3},
+ pad:{gain:0,eq:[['hp',220],['bell',360,1.5,.8],['bell',2200,-2,.7],['high',6000,-4]],comp:{at:-26,ratio:2,attack:30,release:200,make:2},heat:[4,.15],wide:.5,send:.2,duck:.72,yield:5},
+ pluck:{gain:0,eq:[['hp',320],['bell',1200,2.5,.8],['high',7000,-3]],comp:{at:-24,ratio:3,attack:14,release:80,make:2},heat:[6,.15],wide:.35,send:.26,duck:.35,yield:3},
+ drums:{gain:0,eq:[['low',75,-1.5],['bell',330,-2,.9],['bell',5200,1.5,.8]],comp:{at:-15,ratio:3.2,attack:22,release:85,make:3.5,mix:.7},heat:[5,.08,.7],wide:0,send:.05,duck:0}
+};
+const polishLanes=['lead','keys','bass','reply','pad','pluck','drums'];
+// Raw level of each workstation lane, evened out before its strip. The first row
+// is for the built-in tones, the second for Silk, the third for Silk on its own.
+const polishTrim=[[1,1,1,1,1,1],[1,1,1,1,1,1],[1,1,1,1,1,1]];
+class PolishStrip{
+ constructor(o){
+  this.gain=db(o.gain??0);this.duck=o.duck??0;this.send=o.send??0;
+  this.eq=(o.eq??[]).map(([k,f,g,q])=>new PolishFilter(k,f,g,q));
+  this.dip=o.yield?new PolishFilter('bell',o.yieldAt??1900,-o.yield,.75):null;
+  this.comp=o.comp?new PolishComp(o.comp):null;this.heat=o.heat?new PolishHeat(...o.heat):null;this.width=o.wide?new PolishWidth(o.wide):null;
+  this.L=new Float64Array(polishBlock);this.R=new Float64Array(polishBlock);this.idle=true
+ }
+ reset(){for(const x of [...this.eq,this.dip,this.comp,this.heat,this.width])x?.reset();this.L.fill(0);this.R.fill(0)}
+}
+const polishMaster={glue:{at:-17,ratio:2,attack:28,release:170,make:1.5,key:110},eq:[['hp',29],['bell',1200,1,.6],['bell',4200,-1.5,.9],['high',9500,2.5]],side:2.5,push:1.6,heat:[2,.05,.3],ceiling:-1.4};
+class Polish{
+ constructor(bpm=105,o={}){
+  this.strips=(o.strips??polishLanes.map(k=>polishStrips[k])).map(s=>new PolishStrip(s));
+  this.on=Object.fromEntries(polishStages.map(k=>[k,1]));this.now={...this.on};
+  this.key=new Float64Array(polishBlock);this.voice=new Float64Array(polishBlock);
+  this.sendL=new Float64Array(polishBlock);this.sendR=new Float64Array(polishBlock);
+  this.L=new Float64Array(polishBlock);this.R=new Float64Array(polishBlock);
+  // Echo and hall returns that belong to no single lane.
+  this.backL=new Float64Array(polishBlock);this.backR=new Float64Array(polishBlock);this.kitLevel=1;this.power=1;
+  this.low=new Float64Array(12);this.sum=new Float64Array(12);
+  this.leadAt=o.lead??0;this.kit=new PolishKit();this.kitAt=o.kit===undefined?6:o.kit;
+  this.room=new OrbitSpace(sampleRate,bpm,{room:.55,hall:.42,delay:.1,feedback:.22,motion:.2,tone:.5});
+  const m={...polishMaster,...o.master};
+  this.glue=new PolishComp(m.glue);this.tone=m.eq.map(([k,f,g,q])=>new PolishFilter(k,f,g,q));this.heat=new PolishHeat(...m.heat);
+  this.side=db(m.side)-1;this.push=db(m.push);this.ceiling=db(m.ceiling);
+  this.release=1-Math.exp(-1/(.13*sampleRate));
+  this.look=96;this.dl=new Float64Array(96);this.dr=new Float64Array(96);this.att=1-Math.exp(-6/96);
+  this.lowCut=1-Math.exp(-TAU*130/sampleRate);this.sideCut=1-Math.exp(-TAU*420/sampleRate);this.follow=1-Math.exp(-1/(.012*sampleRate));this.fall=1-Math.exp(-1/(.16*sampleRate));
+  this.reset()
+ }
+ configure(o){if('power' in o)this.power=o.power?1:0;for(const k of polishStages)if(k in o)this.on[k]=o[k]?1:0}
+ reset(){
+  for(const s of this.strips)s.reset();for(const f of this.tone)f.reset();this.glue.reset();this.heat.reset();this.kit.reset();this.room.reset?.();
+  this.backL.fill(0);this.backR.fill(0);this.low.fill(0);this.sum.fill(0);this.dl.fill(0);this.dr.fill(0);this.at=this.timer=this.env=this.s1=this.s2=this.s3=0;this.hold=this.g=1;this.since=1e9;this.next=-1;this.amount=1;this.faults=0;
+  this.a1=this.a2=this.a3=this.b1=this.b2=this.b3=0
+ }
+ // A kick retriggers the sidechain from the exact sample it lands on.
+ drum(pitch,gain,offset=0){
+  this.kit.hit(pitch,gain,offset);if(pitch===35||pitch===36){this.next=offset;this.amount=Math.min(1,.35+.75*gain)}
+ }
+ // Lanes are in strips[k].L and R. Mixes n samples into outL and outR.
+ run(outL,outR,n){
+  const w=this.now,L=this.L,R=this.R,key=this.key,voice=this.voice,sl=this.sendL,sr=this.sendR;
+  for(const k of polishStages){const d=this.on[k]-w[k];w[k]=Math.abs(d)<.02?this.on[k]:w[k]+.12*d}
+  L.fill(0);R.fill(0);sl.fill(0);sr.fill(0);
+  // Duck curve: down in 3 ms, held, then a smooth climb over about a quarter second.
+  let t=this.since;
+  for(let i=0;i<n;i++){
+   if(i===this.next){t=0;this.next=-1}
+   const s=t/sampleRate;key[i]=this.amount*(s>.34?0:s<.003?s/.003:s<.045?1:(.5+.5*Math.cos(Math.PI*(s-.045)/.295))**1.35);t++
+  }
+  this.since=t;if(this.next>=0)this.next=Math.max(0,this.next-n);
+  if(this.kitAt!=null){const d=this.strips[this.kitAt];this.kit.run(d.L,d.R,n,this.kitLevel)}
+  // How present the lead is, 0 to 1.
+  const lead=this.strips[this.leadAt];let env=this.env;
+  for(let i=0;i<n;i++){const x=Math.min(1,7*(Math.abs(lead.L[i])+Math.abs(lead.R[i])));env+=(x-env)*(x>env?this.follow:this.fall);voice[i]=env}
+  this.env=tiny(env);
+  for(const s of this.strips){
+   const A=s.L,B=s.R;
+   if(w.carve){for(const f of s.eq)f.run(A,B,n,w.carve);s.dip?.run(A,B,n,w.carve,voice)}
+   if(w.punch){s.comp?.run(A,B,n,w.punch);s.heat?.run(A,B,n,w.punch)}
+   if(w.wide)s.width?.run(A,B,n,w.wide);
+   const d=s.duck*w.pump,g=s.gain,e=s.send*w.wide;
+   for(let i=0;i<n;i++){const q=g*(1-d*key[i]),x=A[i]*q,y=B[i]*q;L[i]+=x;R[i]+=y;sl[i]+=e*x;sr[i]+=e*y}
+   A.fill(0);B.fill(0)
+  }
+  const A=this.backL,B=this.backR;for(let i=0;i<n;i++){const q=1-.5*w.pump*key[i];L[i]+=q*A[i];R[i]+=q*B[i]}A.fill(0);B.fill(0);
+  if(w.wide){const r=this.room;for(let i=0;i<n;i++){r.process(sl[i],sr[i]);const q=1-.55*w.pump*key[i];L[i]+=q*(r.left-sl[i]);R[i]+=q*(r.right-sr[i])}
+   // Everything under 130 Hz is centred. The sides rise above 420 Hz.
+   let {s1,s2,s3}=this;const c=this.lowCut,h=this.sideCut,q=this.side;
+   for(let i=0;i<n;i++){const m=.5*(L[i]+R[i]),d=.5*(L[i]-R[i]);s1+=c*(d-s1);s2+=c*(d-s1-s2);s3+=h*(d-s3);const e=d+w.wide*(q*(d-s3)-s1-s2);L[i]=m+e;R[i]=m-e}
+   this.s1=tiny(s1);this.s2=tiny(s2);this.s3=tiny(s3)
+  }
+  const M=w.master;
+  if(M){this.glue.run(L,R,n,M);for(const f of this.tone)f.run(L,R,n,M);const p=1+M*(this.push-1);for(let i=0;i<n;i++){L[i]*=p;R[i]*=p}this.heat.run(L,R,n,M)}
+  this.limit(L,R,outL,outR,n)
+ }
+ // Look-ahead limiter. It also estimates the peak between two samples.
+ limit(L,R,outL,outR,n){
+  const {dl,dr,look,ceiling,att,release}=this;let {at,hold,timer,g,a1,a2,a3,b1,b2,b3}=this;
+  for(let i=0;i<n;i++){
+   let l=L[i],r=R[i];if(!Number.isFinite(l+r)){l=r=0;this.faults++}
+   const u=.5625*(a1+a2)-.0625*(l+a3),v=.5625*(b1+b2)-.0625*(r+b3);a3=a2;a2=a1;a1=l;b3=b2;b2=b1;b1=r;
+   const peak=Math.max(Math.abs(l),Math.abs(r),Math.abs(u),Math.abs(v)),need=peak>ceiling?ceiling/peak:1;
+   if(need<=hold){hold=need;timer=look+4}else if(timer>0)timer--;else hold+=(Math.min(need,1)-hold)*release;
+   g+=(hold-g)*att;
+   const x=dl[at]*g,y=dr[at]*g;dl[at]=l;dr[at]=r;if(++at===look)at=0;
+   outL[i]=x>ceiling?ceiling:x<-ceiling?-ceiling:x;outR[i]=y>ceiling?ceiling:y<-ceiling?-ceiling:y
+  }
+  Object.assign(this,{at,hold,timer,g,a1,a2,a3,b1,b2,b3});
+  if(this.faults){this.faults=0;const on=this.on,now=this.now;this.reset();this.on=on;this.now=now}
+ }
+}

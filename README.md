@@ -31,6 +31,20 @@ python3 -m http.server 8174 --bind 127.0.0.1
 
 Choose **Produce** for the [production workspace and first reference study](PRODUCE.md). Edit up to eight bars of kick, bass, percussion, Silk melody and harmony, synthetic vocals and stereo samples. Save Produce projects separately from MIDI sessions.
 
+## Boost
+
+Choose **Boost** for the mix engine. It is on by default and has five switches you can flip while the song plays:
+
+| Switch | What it does |
+| --- | --- |
+| Carve | Gives each part its own frequency range and dips the backing while the lead plays |
+| Pump | Sidechain: each kick pushes the other parts down for a moment |
+| Punch | Layered synthesized drums, compression and saturation |
+| Wide | Stereo width and a shared room, with the bass kept in the centre |
+| Master | Glue compression, tone and a limiter at release loudness |
+
+With Boost off, the sound is exactly the plain mix. That mix is also about 4 dB quieter, so match the volume when you compare them.
+
 ## Instruments and title music
 
 **Synths** opens the [Silk instrument panel](SILK.md). Choose Originals, Resonance, Astral or Acoustics to reach all 23 Silk instruments. Try Acoustics for water drops, singing wind and a steel pan. Press **The Listening Tree** for the 40-second Astral showcase. Load an ensemble to assign six parts. Save session stores the project and sounds together. Save bank exports only the sound settings and assignments. Twelve [bank files](Banks) are included.
