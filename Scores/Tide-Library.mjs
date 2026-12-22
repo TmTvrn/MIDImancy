@@ -289,7 +289,7 @@ const chan={kick,bass,kit,hands,keys,solo,air,mouth,print,echo,room};
 function filter(bus,f,kind){
  for(const lane of bus){
   const filter=new Band();filter.tune(f,.707);
-  for(let i=0;i<N;i++){filter.sample(lane[i]);lane[i]=filter[kind]}
+  for(let i=0;i<N;i++){const x=lane[i],bp=filter.sample(x);lane[i]=kind==='hp'?x-bp-filter.lp:filter.lp}
  }
 }
 for(const [bus,f] of [[air,112],[keys,126],[solo,144],[mouth,149],[hands,112],[kit,93],[print,159],[echo,211],[room,230],[bass,28]])filter(bus,f,'hp');

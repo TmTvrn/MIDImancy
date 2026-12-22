@@ -105,6 +105,8 @@ class SilkRack{
   let from=0,youngest=Infinity,cheapest=Infinity,chosen=0,free=false;
   for(let i=0;i<this.voices.length;i++){
    const v=this.voices[i];
+   // A release that ended inside the current span leaves only silence.
+   if(!v.dead&&v.rel<=0){v.dead=true;this.count--}
    if(v.dead){if(!free){chosen=i;free=true}continue}
    if(v.part===part&&v.patch===patch&&v.secondary===secondary&&mono){
     // Do not slide into a detached note. A brief key gap is acceptable.

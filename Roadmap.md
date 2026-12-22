@@ -17,6 +17,7 @@ The standalone HTML app plays the V4 chorus and supports ten lead cartridges, tr
 - [x] Preserve the Duath V2/V3 studies, ship the portable [Spectrum transcription tool](spectrum/README.md) and verify the [Glasshouse CC0 sample shelf](Samples/Glasshouse/Sources.md) checksums in CI.
 - [x] Save the entire bank in session v1, restore older sessions with stock backing and reject inconsistent instrument assignments before changing the open project.
 - [x] Match all 23 Silk instruments within 0.3 LU of −20 LUFS on the shared comparison phrase (verified in CI). Check the Resonance, Astral and Acoustics ensembles at 48 kHz over one V4 loop each with zero voice stealing.
+- [x] Rebuild all 23 Silk instruments on a stereo block engine with unison, stereo filters and a longer shared hall, shimmer and chorus. Every instrument keeps its factory knob positions and its loudness in the mix, so saved sessions and banks load unchanged. The sounds still need a listening verdict from the owner.
 - [x] Check tuning, procedural acoustics, shared rotary motion and held-note control changes offline at 44.1, 48 and 96 kHz.
 
 ## Next three milestones
