@@ -93,11 +93,11 @@ silkPatch.halo={
   const body=swell(v,4),late=1-Math.exp(-.42*t),open=1-Math.exp(-1.1*t),deep=1-Math.exp(-.2*t),edge=Math.exp(-4.5*t);
   k[0]=6+25*m*m+5*m;k[1]=1;k[2]=.5*(.3+.7*body);
   k[3]=4+6*m;k[4]=.8;k[5]=.27*body*clip((v.note-34)/14);
-  k[6]=9+20*m;k[7]=1;k[8]=(.05+.3*b)*late*(1+.5*m*v.slow);
+  k[6]=9+20*m;k[7]=1;k[8]=(.09+.38*b)*late*(1+.5*m*v.slow);
   // Keep low notes open and stop high notes from turning brittle.
   k[9]=Math.min(16500,(240+v.hz*1.6+(900+9800*b*b)*(.2+1.05*vel*vel)*(.42*open+.75*deep+1.3*edge*vel))*2**(.8*m*v.slow+.5*m*v.lfo));
   k[10]=.35+.75*m;k[11]=.85;
-  k[12]=.3;k[13]=0;
+  k[12]=.26;k[13]=0;
   // Air rides above the filter and breathes with the bloom.
   k[14]=(.006+.075*b*b)*(.35*late+.65*body)*(1+.45*m*v.lfo)*(.5+.6*vel)+.16*b*vel*vel*edge;
   k[15]=5200+3600*b;k[16]=.7;
@@ -233,13 +233,14 @@ silkPatch.moire={
  shape(v){
   const t=v.time,b=v.brightness,m=v.motion,k=v.k,vel=v.velocity;
   const bite=Math.exp(-t*(7+7*vel)),open=1-Math.exp(-1.9*t),slow=1-Math.exp(-.45*t);
-  k[0]=Math.min(17000,(420+1.5*v.hz+(700+11500*b*b+3000*b)*(.2+.95*vel*vel)*(.55*open+.35*slow+1.1*bite*vel))*2**(.3*m*v.slow));k[1]=.62;
+  k[0]=Math.min(17000,(420+1.5*v.hz+(700+11500*b*b+3000*b)*(.2+.95*vel*vel)*(.4+.6*clip(2*m))*(.55*open+.35*slow+1.1*bite*vel))*2**(.3*m*v.slow));k[1]=.62;
+  // Low Motion bows over the fingerboard: darker and stiller.
   k[2]=.44;
-  const tremble=clip((m-.55)*2.2);
+  const tremble=clip((m-.55)*2.2),bright=.4+.9*b+.9*tremble*b;
   k[3]=(.02+.05*b)*(.45+.5*vel)*(1+1.6*tremble)+.27*bite*vel*(.35+b);
-  k[4]=.16;k[5]=0;
+  k[4]=.11;k[5]=0;
   setBand(0,265,292,3.2,.5,.5);setBand(1,455,512,3.6,.55,.55);
-  setBand(2,1120,980,3,.35,.35);setBand(3,2550,2950,1.5,.4+.9*b,.4+.9*b);
+  setBand(2,1120,980,3,.35,.35);setBand(3,2550,2950,1.5,bright,bright);
   const silver=.25+2.2*b*b;setBand(4,6800,7700,.9,silver,silver)
  },
  desk(v,n,from,width){
@@ -257,9 +258,9 @@ silkPatch.moire={
  },
  render(v,L,R){
   const A=busA,B=busB,b=v.brightness,p=silkPatch.moire;A.fill(0);B.fill(0);
-  const n=crowd(v,7);p.desk(v,n,0,6);players(v,A,B,n,0,0,1,.5);
+  const n=crowd(v,7),even=2**(-Math.max(0,v.note-60)/42);p.desk(v,n,0,6);players(v,A,B,n,0,0,1,.5*even);
   p.desk(v,2,7,2);players(v,A,B,2,7,14,.5,.3*clip((v.note-42)/14));
-  p.desk(v,2,9,2.5);if(!v.lite)players(v,A,B,2,9,18,2,(.03+.24*b)*(1-Math.exp(-1.1*v.time)));
+  p.desk(v,2,9,2.5);if(!v.lite)players(v,A,B,2,9,18,2,even*(.04+.28*b)*(1-Math.exp(-1.1*v.time)));
   hissInto(v,A,3);hissInto(v,B,3);
   svf(v,A,B,22,0,0);
   pour(v,A,B,L,R,2);
@@ -271,6 +272,7 @@ silkPatch.moire={
 // Sirocco. Separate turbulence on each side excites narrow openings tuned to
 // the note and its overtones. Two of them wander and whistle when a gust
 // arrives. A bottle tone underneath keeps chords clear.
+const windScale=9000*sampleRate/48000;
 const windOver=Float64Array.from([3,4,5,6,8,6,5,4]);
 function windStep(v,s){
  const z=v.st;
@@ -278,7 +280,7 @@ function windStep(v,s){
  return clip(.42*z[s]+.12*z[s+1],-.95,1.3)
 }
 // White noise through a band of quality q has power f/q. Undo that.
-function windBand(j,l,r,q,gl,gr){setBand(j,l,r,q,gl*Math.sqrt(9000*q/l),gr*Math.sqrt(9000*q/r))}
+function windBand(j,l,r,q,gl,gr){setBand(j,l,r,q,gl*Math.sqrt(windScale*q/l),gr*Math.sqrt(windScale*q/r))}
 // Glide between neighbouring overtones, resting on each.
 function windSing(x){
  const i=Math.floor(x),f=x-i,a=windOver[i&7],b=windOver[i+1&7],s=clip((f-.55)/.45);
@@ -292,7 +294,7 @@ silkPatch.sirocco={
   const a=1.35*windStep(v,0)*m,c=1.35*windStep(v,2)*m,l=Math.max(.05,1+a),r=Math.max(.05,1+c),both=.5*(l+r);
   const puff=Math.exp(-11*t),late=1-Math.exp(-.8*t);
   const q=34+70*b;
-  windBand(0,hz*(1-.002+.006*a),hz*(1+.002+.006*c),q,.13*l,.13*r);
+  windBand(0,hz*(1-.002+.006*a),hz*(1+.002+.006*c),q,.19*l,.19*r);
   windBand(1,2*hz*(1+.012*c),2*hz*(1-.012*a),q*1.2,(.05+.07*b)*l*l,(.05+.07*b)*r*r);
   // Whistles rise with the square of the pressure.
   const song=(.3+1.1*m)*(.018+.15*b)*(.25+1.05*vel*vel)*late,pace=.12+.42*m;
@@ -303,8 +305,8 @@ silkPatch.sirocco={
   windBand(4,380*2**(.6*b+.9*a),410*2**(.6*b+.9*c),1.3,.045*l,.045*r);
   const sand=(.5+.8*m)*(.012+.075*b*b)*(.3+.9*vel*vel)+.16*puff*vel*b;
   windBand(5,6400*2**(.5*a),7300*2**(.5*c),.8,sand*l*l,sand*r*r);
-  k[0]=1;k[1]=.44*both*(1-.35*puff);k[2]=0;
-  k[3]=.075*l;k[4]=-.9;k[5]=.075*r;k[6]=.9;
+  k[0]=1;k[1]=.38*both*(1-.35*puff);k[2]=0;
+  k[3]=.082*l;k[4]=-.9;k[5]=.082*r;k[6]=.9;
   k[7]=(.03+.13*b)*l*(.2+1.1*vel*vel);k[8]=-.7;k[9]=(.02+.12*b)*r*(.1+1.2*vel*vel);k[10]=.7
  },
  render(v,L,R){
