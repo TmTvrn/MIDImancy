@@ -2079,7 +2079,7 @@ class SilkVoice{
   this.falloff=Math.exp(-1/(.022*sampleRate));
   // Every number a voice uses exists from the start, so all pooled voices
   // share one layout whatever they play first.
-  this.dead=true;this.end=false;this.lite=false;this.secondary=false;
+  this.dead=true;this.end=false;this.lite=false;this.secondary=false;this.organ=false;
   this.patch=this.slot=this.key=this.parent=this.cabinet=null;this.sound=null;
   this.part=this.age=this.serial=0;
   this.energy=this.left=this.right=this.amp=this.rel=this.release=this.attack=0;
@@ -2092,7 +2092,7 @@ class SilkVoice{
   legacyFields(this)
  }
  begin(n,patch,slot,hold,serial,from,liveKey,offset=0,secondary=false){
-  this.patch=patch;this.sound=silkPatch[patch.id]??null;this.slot=slot;this.part=n[4];this.serial=serial;
+  this.patch=patch;this.sound=silkPatch[patch.id]??null;this.organ=patch.id==='orbit';this.slot=slot;this.part=n[4];this.serial=serial;
   this.note=clip(n[2]+offset,12,108);this.key=liveKey;this.secondary=secondary;
   this.hz=440*Math.pow(2,(this.note-69)/12);
   this.fund=this.hz/sampleRate;
