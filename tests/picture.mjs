@@ -3,6 +3,7 @@
 // One row per instrument, one column per set. Up is pitch on a musical scale
 // from 30 Hz to 18 kHz, brightness is level over 75 dB, and colour is width:
 // blue is centred, white is half and half, orange is mostly side signal.
+// PLAIN=1 leaves out the labels.
 import fs from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
@@ -40,5 +41,5 @@ ids.forEach((id,row)=>cols.forEach((set,col)=>{
  }
 }));
 const labels=ids.flatMap((id,r)=>cols.map((s,c)=>`drawtext=text='${id} ${s}':x=${c*(W+8)+6}:y=${r*(H+6)+4}:fontcolor=white:fontsize=17:box=1:boxcolor=black@0.5`)).join(',');
-const r=spawnSync('ffmpeg',['-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',`${width}x${height}`,'-i','pipe:0','-vf',labels,'-frames:v','1',file],{input:px,maxBuffer:1<<28});
+const r=spawnSync('ffmpeg',['-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',`${width}x${height}`,'-i','pipe:0',...(process.env.PLAIN?[]:['-vf',labels]),'-frames:v','1',file],{input:px,maxBuffer:1<<28});
 if(r.status)throw Error(r.stderr.toString());
