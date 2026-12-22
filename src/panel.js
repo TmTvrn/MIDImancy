@@ -63,15 +63,18 @@ async function silkWave(options,progress,rate=48000){
  const sendTo=(target,m)=>target?.node.port.postMessage(m);
  const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
  const waveform=new Float32Array(1024);
+ // One control: the hidden range input keeps the value, the dial shows it.
+ function turn(x,j){$('sf'+j).value=x;$('sv'+j).textContent=x;$('dsv'+j).style.setProperty('--v',x*2.7+'deg')}
+ let shown='';
  function scopePaint(){
   const canvas=$('silkScope'),g=canvas.getContext('2d');
   if(!g||!canvas.clientWidth)return;
   const w=canvas.clientWidth,h=canvas.clientHeight,r=Math.min(window.devicePixelRatio||1,2);
   if(canvas.width!==Math.round(w*r)||canvas.height!==Math.round(h*r)){canvas.width=Math.round(w*r);canvas.height=Math.round(h*r)}
   g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
-  const tint=active.ink,fade=g.createLinearGradient(.38*w,0,w,0);
-  fade.addColorStop(0,tint+'00');fade.addColorStop(.36,tint+'4d');fade.addColorStop(.78,tint);fade.addColorStop(1,tint+'42');
-  const bloom=g.createRadialGradient(w*.77,h*.5,2,w*.77,h*.5,w*.35);
+  const tint=active.ink,fade=g.createLinearGradient(0,0,w,0);
+  fade.addColorStop(0,tint+'50');fade.addColorStop(.25,tint);fade.addColorStop(.75,tint);fade.addColorStop(1,tint+'50');
+  const bloom=g.createRadialGradient(w*.5,h*.5,2,w*.5,h*.5,w*.6);
   bloom.addColorStop(0,tint+'27');bloom.addColorStop(1,tint+'00');g.fillStyle=bloom;g.fillRect(0,0,w,h);
   let peak=0,start=0;
   if(scope){
@@ -89,7 +92,7 @@ async function silkWave(options,progress,rate=48000){
     const u=i/329,phase=6.28318*(u*2.3+j*.016);
     const trace=liveDisplay?waveform[start+Math.min(650,Math.floor(630*u)+j)]*.69/Math.max(.15,peak):
       (.50*Math.sin(phase)+.22*Math.cos(phase*(1.3+.13*m))+.16*Math.sin(phase*2.95+.18*j));
-    const x=w*(.37+u*.67),y=h*(.51+.32*trace+.018*(j-9)*Math.sin(Math.PI*u));
+    const x=w*u,y=h*(.51+.32*trace+.018*(j-9)*Math.sin(Math.PI*u));
     if(!i)g.moveTo(x,y);else g.lineTo(x,y)
    }
    g.stroke()
@@ -136,7 +139,8 @@ async function silkWave(options,progress,rate=48000){
   $('silkHold').setAttribute('aria-pressed',String(hold));
   $('silkRevert').disabled=!initial;
   tabs.forEach((el,j)=>el.setAttribute('aria-pressed',String(j===i)));
-  silkControls[active.id].forEach((x,j)=>{$('sf'+j).value=x;$('sv'+j).textContent=x});
+  silkControls[active.id].forEach(turn);
+  if(shown!==active.id){shown=active.id;$('silkArt').innerHTML=artwork(shown)}
   if(panel.open)scopePaint()
  }
  function broadcast(){
@@ -313,11 +317,7 @@ async function silkWave(options,progress,rate=48000){
   if(tabs.length)return;
   order.forEach((id,i)=>{
    const p=byId(id),el=document.createElement('button');
-   const lines=Array.from({length:7},(_,k)=>{
-    const y=5+k*5;
-    return '<path d="M4 '+y+' Q12 '+(y-3-5*Math.sin(i*.8+k*.45))+' 19 '+y+' T35 '+y+'"/>'
-   }).join('');
-   el.innerHTML='<svg aria-hidden="true" viewBox="0 0 39 39" fill="none" stroke="currentColor">'+lines+'</svg><b>'+p.name+'</b><span>'+p.family+'</span>';
+   el.innerHTML='<i class="plate">'+artwork(id)+'</i><b>'+p.name+'</b><span>'+p.family+'</span>';
    el.style.setProperty('--tint',p.ink);el.onclick=()=>patch(id);$('silkBank').append(el);tabs.push(el)
   });
   // --x places a black key on the 15-key keyboard, --xr within its octave row on phones.
@@ -343,8 +343,19 @@ async function silkWave(options,progress,rate=48000){
   for(let i=0;i<8;i++){
    const x=$('sf'+i);
    x.onpointerdown=remember;x.onkeydown=e=>{if(!e.repeat)remember()};
-   x.oninput=()=>{silkControls[active.id][i]=+x.value;$('sv'+i).textContent=x.value;moved.add(active.id);frame||=requestAnimationFrame(flush)};
-   x.onchange=flush
+   x.oninput=()=>{silkControls[active.id][i]=+x.value;turn(+x.value,i);moved.add(active.id);frame||=requestAnimationFrame(flush)};
+   x.onchange=flush;
+   // Drag up or down to turn. Hold Shift for fine steps, double-click for the factory value.
+   const dial=$('dsv'+i);dial.innerHTML=scale;
+   const set=v=>{x.value=Math.max(0,Math.min(100,Math.round(v)));x.oninput()};
+   dial.onpointerdown=e=>{
+    if(e.button!==0||x.disabled)return;
+    e.preventDefault();x.focus();remember();dial.setPointerCapture(e.pointerId);
+    let y=e.clientY,v=+x.value;
+    dial.onpointermove=m=>{v=Math.max(0,Math.min(100,v+(y-m.clientY)*(m.shiftKey?.15:.7)));y=m.clientY;set(v)};
+    dial.onpointerup=dial.onpointercancel=()=>{dial.onpointermove=dial.onpointerup=dial.onpointercancel=null;flush()}
+   };
+   dial.ondblclick=()=>{if(x.disabled)return;remember();set(active.settings[i]);flush()}
   }
  }
  const keyIndex=e=>letters.indexOf(e.key.toLowerCase());

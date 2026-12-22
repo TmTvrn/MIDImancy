@@ -27,7 +27,7 @@ python3 -m http.server 8174 --bind 127.0.0.1
 
 ## Produce
 
-[Music credits and sources](CREDITS.md) · [The Tide Library score](Scores/Tide-Library.mjs) · [Glasshouse sample ledger](Samples/Glasshouse/Sources.md)
+[Music credits and sources](CREDITS.md) · [The Tide Library score](Scores/Tide-Library.mjs) · [Skylight score](Scores/Duath-Skylight.mjs) · [Glasshouse sample ledger](Samples/Glasshouse/Sources.md)
 
 Choose **Produce** for the [production workspace and first reference study](PRODUCE.md). Edit up to eight bars of kick, bass, percussion, Silk melody and harmony, synthetic vocals and stereo samples. Save Produce projects separately from MIDI sessions.
 

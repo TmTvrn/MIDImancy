@@ -41,3 +41,9 @@ The Spring, Sirocco and Pewter models in [tones-keys.js](src/tones-keys.js) and 
 This separate, local study runs Andy Farnell’s [Designing Sound examples](https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/8375/designing_sound.zip/index.html) in [Pure Data 0.55-2](https://github.com/pure-data/pure-data/tree/0.55-2). The reviewed publisher tarball has SHA-256 `cc0ed3ea85ec5e3d54971fda2ff88af447b4e1301ba59985c15455fda2af067a`. No blanket redistribution grant was found in the archive. Keep these reference patches, their audio and the project that embeds it local pending permission to distribute.
 
 The [renderer](spectrum/farnell.py) uses the original signal graphs from INSECTS (cricket1, cicada1, cicada2), BIRDS (bird2 with its abstractions), TECHNIQUE (complexfm) and FIRE (fire_lapping3, fire_hissing3). It routes audio to a file, supplies FM settings and draws two new pitch and amplitude gestures for the bird. The [kit builder](spectrum/farnell-kit.mjs) trims and levels the takes and sequences them with Spring and Sirocco. The browser includes only the general region selector. No Pd patches or recordings are embedded in the HTML.
+
+## Skylight
+
+A 40-bar arrangement of Duath Maethor at 105 BPM, made for MIDImancy. The [score](Scores/Duath-Skylight.mjs) reads the song from its own transcriptions: the intro, verse and closing chord come from V3, both choruses and the breakdown come from V4. The harmony line and arpeggio in the second chorus, the snare builds, the clap and shaker layers and the transitions are new writing.
+
+Every pitched part is a Silk instrument and the drums are synthesized in the score. It uses no samples. Run `node Scores/Duath-Skylight.mjs` with Python 3 and FFmpeg on the path. The audio goes to `renders/`, which stays out of Git.

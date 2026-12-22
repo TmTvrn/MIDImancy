@@ -36,10 +36,13 @@ sub('function send(m){',src('bank.js')+src('phrases.js')+'\nfunction send(m){')
 sub('</main>',src('desk.html')+src('panel.html')+src('library.html')+'</main>')
 sub('<style>/* src/studio.css */','<style>'+src('studio.css'))
 sub('</style><main>',src('desk.css')+src('panel.css')+src('library.css')+'</style><main>')
+sub('/* src/art.js */',src('art.js'))
 sub('</script></html>',src('sequence.js')+src('panel.js').replace('// Production desk',src('desk.js')).replace('// Preset handlers',src('presets.js'))+'\n</script></html>')
 # The local sample library. Instruments are imported by the user and stored in IndexedDB.
 sub('</script></html>',src('sfz.js')+src('sf2.js')+src('library.js')+'\n</script></html>')
 sub('<small>Sample shelf · Empty · 0 MB</small>','<small id="shelfSize">Sample shelf · Empty · 0 MB</small>')
+# Chassis, dials, faders and pads for every panel. Last, so it wins over each panel's own sheet.
+sub('<dialog id="gallery"','<style>'+src('hardware.css')+'</style><dialog id="gallery"')
 # The Gauntlet QA bridge stays inert unless the page URL contains ?qa=1.
 sub('</script></html>',src('qa.js')+'\n</script></html>')
 # One implementation for the real-time AudioWorklet and the WAV renderer.

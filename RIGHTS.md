@@ -35,6 +35,7 @@ Resolved on December 15, 2026:
 | `Banks/*.json` | Technomancy Tavern | Sound settings made with the Silk panel and `tests/resonance.mjs` | Not chosen | Project |
 | `Scores/Thirteenth-Room.mjs` | Not recorded | The original five-minute score behind Flight | Not chosen | Open (authorship) |
 | `Scores/Tide-Library.mjs` | Arranged for MIDImancy. See [CREDITS.md](CREDITS.md#the-tide-library) | Duath V3 material and new writing. Shpongle was a production reference only. | Not chosen | Project |
+| `Scores/Duath-Skylight.mjs` | Arranged for MIDImancy. See [CREDITS.md](CREDITS.md#skylight) | Duath V3 and V4 notes, with a new harmony line, arpeggio, fills and drum layers. No samples. | Not chosen | Project |
 | `spectrum/*` | Technomancy Tavern | Spectrum tools written for MIDImancy | Not chosen | Project |
 | `spectrum/duath/**` | Project owner | Transcription studies of the owner's Duath Maethor recording | Not chosen | Project |
 | `Studio/Workstation.png` | Technomancy Tavern | Screenshot of the workstation showing the V4 chorus | Not chosen | Project |
