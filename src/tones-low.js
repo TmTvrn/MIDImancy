@@ -271,10 +271,10 @@ silkPatch.ember={
   if(t<.25&&!v.startOffset)lean(v,2**(-.055*vel*Math.exp(-34*t)));
   const env=Math.exp(-4.2*t),spit=Math.exp(-42*t),sing=1-Math.exp(-1.5*t);
   const sung=clip((t-.25)*2)*sine((5.02+.34*v.spin)*t);
-  k[0]=0;k[1]=0;k[2]=.60;
+  k[0]=0;k[1]=0;k[2]=.68;
   k[3]=0;k[4]=0;k[5]=.36;k[6]=.5-(.08+.3*m)*(.5+.5*sine(.31*t+v.spin));
   k[7]=9+17*m;k[8]=1;k[9]=.66+.45*sing;
-  k[10]=.10;k[11]=0;
+  k[10]=.26;k[11]=0;
   k[12]=5;k[13]=.5;k[14]=.20;k[15]=.5;
   const move=.6*m*v.lfo+.4*m*v.slow+(.06+.16*m)*sung;
   k[16]=Math.min(15500,(420+v.hz*(1.5+3.4*b)+9800*b*b*(.35+.65*hit)*(.55+.45*sing)+hit*(700+5600*b)*env+hit*(1200+3000*b)*spit)*2**move);
@@ -283,10 +283,12 @@ silkPatch.ember={
   k[19]=4600;k[20]=.7;k[21]=(.05+.85*b*b)*(.3+.7*hit)*(.4+.6*sing+.8*spit);
   k[22]=12+8*m;k[23]=.95;k[24]=(.06+.36*b)*sing;
   k[25]=1.05+.5*b;
-  k[26]=.35*hit*Math.exp(-110*t)
+  k[26]=.35*hit*Math.exp(-110*t);
+  // The stack gives up its fundamental, so its beating never hollows the note.
+  k[27]=v.hz*1.55;k[28]=.8
  },
  render(v,L,R){
-  swarm(v,L,R,crowd(v,7),4,7,1);swarm(v,L,R,crowd(v,3),12,22,2);
+  swarm(v,L,R,crowd(v,7),4,7,1);svf(v,L,R,16,27,2);swarm(v,L,R,crowd(v,3),12,22,2);
   hissInto(v,L,26);hissInto(v,R,26);
   copyPair(L,R,busA,busB);
   swarm(v,L,R,1,0,0,1);swarmPulse(v,L,R,1,1,3,1);swarmPulse(v,L,R,1,3,12,.5);
@@ -364,7 +366,7 @@ silkPatch.copper={
   k[6]=13+19*m;k[7]=1;k[8]=(.20+.46*swell)*(1+.35*m*(surge-.5));
   k[9]=Math.min(15000,(200+v.hz*1.4+(.25+.75*vel)*swell*(700+v.hz*1.5+(600+11000*b*b+1900*b)*(.62+.6*m*surge)))/rate);
   k[10]=.5+.5*m;k[11]=1.05;
-  k[12]=.12;k[13]=0;
+  k[12]=.28;k[13]=0;
   // The octave below gives the chord its height; it leaves low notes alone.
   k[14]=.20*clip((v.hz-90)/160)*(.35+.65*swell);k[15]=0;
   // The tear.
@@ -400,7 +402,7 @@ const pipeSpectra=[
  h=>h>40?0:(.5/h+.55*Math.exp(-((h-3.6)**2)/4)+.40*Math.exp(-((h-8)**2)/11)+.16*Math.exp(-((h-15)**2)/30))
 ];
 const pipeWaves=makeWaves(pipeSpectra);
-const pipeWavesFar=makeWaves(pipeSpectra.map(f=>h=>[f(h),h===1?.09:.13*Math.sin(2.4*h+1)]));
+const pipeWavesFar=makeWaves(pipeSpectra.map(f=>h=>[f(h),h===1?.03:.11*Math.sin(2.4*h+1)]));
 silkPatch.mistral={
  fx:[.52,.12,.08,.26,0],drift:2.2,
  begin(v){v.ph[0]=0;v.st[50]=v.st[51]=0},
