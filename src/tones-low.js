@@ -273,7 +273,7 @@ silkPatch.ember={
   const sung=clip((t-.25)*2)*sine((5.02+.34*v.spin)*t);
   k[0]=0;k[1]=0;k[2]=.68;
   k[3]=0;k[4]=0;k[5]=.36;k[6]=.5-(.08+.3*m)*(.5+.5*sine(.31*t+v.spin));
-  k[7]=9+17*m;k[8]=1;k[9]=.66+.45*sing;
+  k[7]=9+17*m;k[8]=1;k[9]=.95+.6*sing;
   k[10]=.26;k[11]=0;
   k[12]=5;k[13]=.5;k[14]=.20;k[15]=.5;
   const move=.6*m*v.lfo+.4*m*v.slow+(.06+.16*m)*sung;
@@ -281,7 +281,7 @@ silkPatch.ember={
   k[17]=.75+.75*m+.35*sing;k[18]=1.0+.45*b;
   // Air and the upper octave.
   k[19]=4600;k[20]=.7;k[21]=(.05+.85*b*b)*(.3+.7*hit)*(.4+.6*sing+.8*spit);
-  k[22]=12+8*m;k[23]=.95;k[24]=(.06+.36*b)*sing;
+  k[22]=12+8*m;k[23]=.95;k[24]=(.08+.46*b)*sing;
   k[25]=1.05+.5*b;
   k[26]=.35*hit*Math.exp(-110*t);
   // The stack gives up its fundamental, so its beating never hollows the note.
@@ -402,7 +402,7 @@ const pipeSpectra=[
  h=>h>40?0:(.5/h+.55*Math.exp(-((h-3.6)**2)/4)+.40*Math.exp(-((h-8)**2)/11)+.16*Math.exp(-((h-15)**2)/30))
 ];
 const pipeWaves=makeWaves(pipeSpectra);
-const pipeWavesFar=makeWaves(pipeSpectra.map(f=>h=>[f(h),h===1?.03:.11*Math.sin(2.4*h+1)]));
+const pipeWavesFar=makeWaves(pipeSpectra.map(f=>h=>[f(h),h===1?.03:h===2?.09:h===3?.02:.11*Math.sin(2.4*h+1)]));
 silkPatch.mistral={
  fx:[.52,.12,.08,.26,0],drift:2.2,
  begin(v){v.ph[0]=0;v.st[50]=v.st[51]=0},
