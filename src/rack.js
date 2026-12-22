@@ -13,7 +13,7 @@ class SilkRack{
  constructor(options,bpm){
   this.duration=options.duration;this.bpm=bpm||105;this.stage=options.mirage?new Mirage(this.bpm):null;
   this.solo=!!options.silkSolo;this.concert=!!options.concert;this.enabled=!this.concert;
-  this.fx=new SilkSpace(this.bpm);this.cabinet=new SilkCabinet();
+  this.lite=!!options.lite;this.fx=new SilkSpace(this.bpm,this.lite);this.cabinet=new SilkCabinet();
   this.voices=Array.from({length:32},()=>new SilkVoice());
   this.retiring=Array.from({length:32},()=>new SilkVoice());
   this.routes=Array(6).fill(-1);
@@ -37,7 +37,7 @@ class SilkRack{
   // and discards the code compiled for it. Rare paths, such as a legato glide,
   // would do that mid-performance, so make every fractional field a double
   // first, then bring each pooled voice and its filters to the final layout.
-  const first=this.voices[0],ints=['age','part','note','dropIndex','shStep','seed'];
+  const first=this.voices[0],ints=['age','part','serial','dropIndex','shStep','seed'];
   for(const k of Object.keys(first))if(typeof first[k]==='number'&&!ints.includes(k)){const x=first[k];first[k]=.5;first[k]=x}
   const wet=this.wet;this.wet=.5;this.wet=wet;
   for(let round=0;round<2;round++)for(const id of [this.index.sitara,this.index.cedar])
@@ -139,14 +139,14 @@ class SilkRack{
    retiring[i].off(.006);this.steals++
   }
   const v=this.voices[chosen];
-  v.bpm=this.bpm;
+  v.bpm=this.bpm;v.lite=this.lite;v.cabinet=this.cabinet;
   v.begin(n,patch,this.slots[id],hold,++this.serial,from,key,offset,secondary);
-  v.cabinet=this.cabinet;v.parent=parent;
+  v.parent=parent;
   v.blend=parent?parent[7]*2:1;
   v.gain*=gain;v.pan=this.solo&&!Number.isFinite(n[7])?0:silkPan[patch.id];
   if(this.stage&&Number.isFinite(n[5]?.pan))v.pan=n[5].pan;
   if(free)this.count++;
-  this.stopAt=this.tick+sampleRate*5;
+  this.stopAt=this.tick+sampleRate*7;
   return true
  }
  message(m){
@@ -182,7 +182,7 @@ class SilkRack{
   const now=this.tick++;
   if(!this.stage&&now>this.stopAt&&this.count===0){this.left=this.right=0;return}
   if((now&127)===0)this.guard();
-  let l=0,r=0,sl=0,sr=0,el=0,er=0,dl=0,dr=0,focusL=0,focusR=0;
+  let l=0,r=0,sl=0,sr=0,ul=0,ur=0,cl=0,cr=0,el=0,er=0,dl=0,dr=0,focusL=0,focusR=0;
   const solo=this.solo,voices=this.voices,gains=this.gains;
   // Lane gains once per sample rather than once per voice.
   if(!solo)for(let k=0,n=Math.min(16,mix.length);k<n;k++)gains[k]=mix[k]*(k===0?p[1]/75:k===2?p[2]/70:k===3?p[3]/80:1);
@@ -196,12 +196,14 @@ class SilkRack{
    const f=solo?1:gains[lane];
    const a=v.left*f*(1-v.pan),b=v.right*f*(1+v.pan);
    l+=a;r+=b;sl+=a*v.fx;sr+=b*v.fx;el+=a*v.echo;er+=b*v.echo;
+   if(v.aura){ul+=a*v.aura;ur+=b*v.aura}
+   if(v.wash){cl+=a*v.wash;cr+=b*v.wash}
    if(this.stage&&(v.patch.home===0||v.patch.home===5||v.patch.family==='Acid')){
     focusL+=a;focusR+=b
    }
    if(v.dub){dl+=a*v.dub;dr+=b*v.dub}
   }
-  if(this.count)this.stopAt=now+sampleRate*5;
+  if(this.count)this.stopAt=now+sampleRate*7;
   const send=solo?1:p[5]/55;
   const stage=this.stage;
   if(stage){
@@ -212,7 +214,7 @@ class SilkRack{
   // With the effect off and its return faded out, the space is skipped.
   if(this.effect||this.wet){
    const fx=this.fx,s=fx.input;
-   s[0]=sl;s[1]=sr;s[2]=el*send;s[3]=er*send;s[4]=dl*send;s[5]=dr*send;
+   s[0]=sl;s[1]=sr;s[2]=ul;s[3]=ur;s[4]=cl;s[5]=cr;s[6]=el*send;s[7]=er*send;s[8]=dl*send;s[9]=dr*send;
    fx.next();
    this.wet+=.002*((this.effect?1:0)-this.wet);
    l+=fx.left*this.wet;r+=fx.right*this.wet

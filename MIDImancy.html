@@ -965,25 +965,25 @@ const silkPairs={
  vesper:['halo',0,.83,.77],jet:['atlas',-12,.40,1.00]
 };
 const silkI=[
- {id:'ember',name:'Ember',family:'Lead',voice:'Gliding saw and pulse',ink:'#ffa86b',home:0,oct:4,gm:81,level:.35,attack:.009,release:.31,settings:[56,48,45,37],description:'A rounded singing lead. Connect the notes for a glide, then hold one to bring in vibrato.'},
- {id:'atlas',name:'Atlas',family:'Bass',voice:'Ladder bass',ink:'#f3c270',home:2,oct:2,gm:38,level:.276,attack:.004,release:.145,settings:[47,51,39,0],description:'A centered, weighty fundamental under a resonant sweep. Hit harder to open the filter.'},
- {id:'halo',name:'Halo',family:'Pad',voice:'Drifting ensemble',ink:'#91e2cc',home:4,oct:3,gm:89,level:.16,attack:.41,release:2.75,settings:[54,71,57,68],description:'Five drifting voices and an octave of soft light. Hold a chord as the stereo image unfolds.'},
- {id:'opal',name:'Opal',family:'Keys',voice:'FM tines',ink:'#9ccdfd',home:1,oct:3,gm:4,level:.155,attack:.0028,release:.58,settings:[54,39,51,38],description:'A felt-soft fundamental with a glassy tine and slow tremolo. Play gently for a darker tone.'},
- {id:'copper',name:'Copper',family:'Brass',voice:'Poly brass',ink:'#f59e8e',home:0,oct:3,gm:62,level:.265,attack:.056,release:.38,settings:[58,46,44,27],description:'Detuned saws bloom into a bright brass accent. Try open fifths or short syncopated chords.'},
- {id:'vesper',name:'Vesper',family:'Choir',voice:'Vowel ensemble',ink:'#c2a3ff',home:4,oct:3,gm:91,level:.228,attack:.32,release:2.3,settings:[42,64,59,65],description:'Sweep Brightness through oo, ah and ee. Motion lets the choir drift between vowels.'},
- {id:'jet',name:'Jet',family:'Bass',voice:'Talking bass',ink:'#c9e785',home:2,oct:2,gm:39,level:.349,attack:.004,release:.17,settings:[58,72,38,0],description:'A rubbery pulse with two sliding resonances. Motion locks the vowel sweep to a triplet pulse.'}
+ {id:'ember',name:'Ember',family:'Lead',voice:'Gliding saw and pulse',ink:'#ffa86b',home:0,oct:4,gm:81,level:0.338,attack:.009,release:.31,settings:[56,48,45,37],description:'A rounded singing lead. Connect the notes for a glide, then hold one to bring in vibrato.'},
+ {id:'atlas',name:'Atlas',family:'Bass',voice:'Ladder bass',ink:'#f3c270',home:2,oct:2,gm:38,level:0.276,attack:.004,release:.145,settings:[47,51,39,0],description:'A centered, weighty fundamental under a resonant sweep. Hit harder to open the filter.'},
+ {id:'halo',name:'Halo',family:'Pad',voice:'Drifting ensemble',ink:'#91e2cc',home:4,oct:3,gm:89,level:0.319,attack:.41,release:2.75,settings:[54,71,57,68],description:'Five drifting voices and an octave of soft light. Hold a chord as the stereo image unfolds.'},
+ {id:'opal',name:'Opal',family:'Keys',voice:'FM tines',ink:'#9ccdfd',home:1,oct:3,gm:4,level:0.148,attack:.0028,release:.58,settings:[54,39,51,38],description:'A felt-soft fundamental with a glassy tine and slow tremolo. Play gently for a darker tone.'},
+ {id:'copper',name:'Copper',family:'Brass',voice:'Poly brass',ink:'#f59e8e',home:0,oct:3,gm:62,level:0.256,attack:.056,release:.38,settings:[58,46,44,27],description:'Detuned saws bloom into a bright brass accent. Try open fifths or short syncopated chords.'},
+ {id:'vesper',name:'Vesper',family:'Choir',voice:'Vowel ensemble',ink:'#c2a3ff',home:4,oct:3,gm:91,level:0.208,attack:.32,release:2.3,settings:[42,64,59,65],description:'Sweep Brightness through oo, ah and ee. Motion lets the choir drift between vowels.'},
+ {id:'jet',name:'Jet',family:'Bass',voice:'Talking bass',ink:'#c9e785',home:2,oct:2,gm:39,level:0.349,attack:.004,release:.17,settings:[58,72,38,0],description:'A rubbery pulse with two sliding resonances. Motion locks the vowel sweep to a triplet pulse.'}
 ];
 
 // Silk 02. The phrase field reuses an existing audition pattern. No extra scores.
 const silkII=[
- {id:'nacre',name:'Nacre',family:'Pad',voice:'Vector glass',ink:'#80dbef',home:4,oct:3,gm:92,level:.19,attack:.37,release:3.12,settings:[52,76,54,69],phrase:'halo',description:'Four moving spectra. Push Motion past 75 for sweeping notches and a pulse locked to the beat.'},
- {id:'moire',name:'Moiré',family:'Strings',voice:'Bowed ensemble',ink:'#e7b7ee',home:4,oct:3,gm:50,level:.18,attack:.225,release:1.74,settings:[49,61,50,57],phrase:'vesper',description:'A soft bow catches before the string section opens up. Brightness draws out the upper strings.'},
- {id:'mistral',name:'Mistral',family:'Lead',voice:'Flute to reed',ink:'#adeddc',home:0,oct:4,gm:85,level:.245,attack:.032,release:.29,settings:[48,60,43,48],phrase:'ember',mono:true,description:'Breath noise gives way to a rounded reed. Overlap notes for a gentle slide and stay on one for vibrato.'},
- {id:'cedar',name:'Cedar',family:'Pluck',voice:'Resonant string',ink:'#f7bb79',home:5,oct:4,gm:46,level:.26,attack:.0024,release:.94,settings:[58,53,43,44],phrase:'pluck',description:'A plucked string with a resonant wooden body. Motion shifts the pick position. Brightness changes how long the upper harmonics ring.'},
- {id:'velour',name:'Velour',family:'Keys',voice:'Felt piano',ink:'#f3a89f',home:1,oct:3,gm:0,level:.23,attack:.004,release:.43,settings:[45,37,54,41],phrase:'opal',description:'A felt hammer strikes three beating strings. Low notes linger. Harder strikes reveal stretched upper partials.'},
- {id:'lumen',name:'Lumen',family:'Bell',voice:'Crystal bars',ink:'#ecd17f',home:3,oct:4,gm:10,level:.225,attack:.0025,release:1.15,settings:[46,38,54,52],phrase:'pluck',description:'Six independently decaying partials over a warm fundamental. Motion changes the beating of the paired bars.'},
- {id:'orbit',name:'Orbit',family:'Organ',voice:'Rotary wheels',ink:'#b6c6fc',home:1,oct:3,gm:17,level:.22,attack:.008,release:.145,settings:[54,43,35,30],phrase:'opal',description:'Drawbar harmonics with slow and fast rotating bands. Move Motion through the middle to accelerate the horn.'},
- {id:'caldera',name:'Caldera',family:'Bass',voice:'Saturated sub',ink:'#ff9d70',home:2,oct:2,gm:39,level:.31,attack:.0035,release:.28,settings:[55,45,42,0],phrase:'atlas',description:'Centered sub with a falling attack. Raise Motion and shorten Release for tight repeating bass.'}
+ {id:'nacre',name:'Nacre',family:'Pad',voice:'Vector glass',ink:'#80dbef',home:4,oct:3,gm:92,level:0.192,attack:.37,release:3.12,settings:[52,76,54,69],phrase:'halo',description:'Four moving spectra. Push Motion past 75 for sweeping notches and a pulse locked to the beat.'},
+ {id:'moire',name:'Moiré',family:'Strings',voice:'Bowed ensemble',ink:'#e7b7ee',home:4,oct:3,gm:50,level:0.172,attack:.225,release:1.74,settings:[49,61,50,57],phrase:'vesper',description:'A soft bow catches before the string section opens up. Brightness draws out the upper strings.'},
+ {id:'mistral',name:'Mistral',family:'Lead',voice:'Flute to reed',ink:'#adeddc',home:0,oct:4,gm:85,level:0.234,attack:.032,release:.29,settings:[48,60,43,48],phrase:'ember',mono:true,description:'Breath noise gives way to a rounded reed. Overlap notes for a gentle slide and stay on one for vibrato.'},
+ {id:'cedar',name:'Cedar',family:'Pluck',voice:'Resonant string',ink:'#f7bb79',home:5,oct:4,gm:46,level:0.257,attack:.0024,release:.94,settings:[58,53,43,44],phrase:'pluck',description:'A plucked string with a resonant wooden body. Motion shifts the pick position. Brightness changes how long the upper harmonics ring.'},
+ {id:'velour',name:'Velour',family:'Keys',voice:'Felt piano',ink:'#f3a89f',home:1,oct:3,gm:0,level:0.222,attack:.004,release:.43,settings:[45,37,54,41],phrase:'opal',description:'A felt hammer strikes three beating strings. Low notes linger. Harder strikes reveal stretched upper partials.'},
+ {id:'lumen',name:'Lumen',family:'Bell',voice:'Crystal bars',ink:'#ecd17f',home:3,oct:4,gm:10,level:0.22,attack:.0025,release:1.15,settings:[46,38,54,52],phrase:'pluck',description:'Six independently decaying partials over a warm fundamental. Motion changes the beating of the paired bars.'},
+ {id:'orbit',name:'Orbit',family:'Organ',voice:'Rotary wheels',ink:'#b6c6fc',home:1,oct:3,gm:17,level:0.217,attack:.008,release:.145,settings:[54,43,35,30],phrase:'opal',description:'Drawbar harmonics with slow and fast rotating bands. Move Motion through the middle to accelerate the horn.'},
+ {id:'caldera',name:'Caldera',family:'Bass',voice:'Saturated sub',ink:'#ff9d70',home:2,oct:2,gm:39,level:0.31,attack:.0035,release:.28,settings:[55,45,42,0],phrase:'atlas',description:'Centered sub with a falling attack. Raise Motion and shorten Release for tight repeating bass.'}
 ];
 
 Object.assign(silkPairs,{
@@ -994,16 +994,16 @@ Object.assign(silkPairs,{
 
 // Silk 03 · Astral. Psytrance and psybient voices with tempo-synced motion and dub space.
 const silkIII=[
- {id:'mycelium',name:'Mycelium',family:'Acid',voice:'Acid ladder',ink:'#b8f26a',home:3,oct:3,gm:81,level:.25,attack:.003,release:.22,mono:true,settings:[52,58,36,44],phrase:'mycelium',astral:true,description:'High-resonance acid ladder with velocity accent and slide. Push Motion into liquid Goa squelch.'},
- {id:'tachyon',name:'Tachyon',family:'Lead',voice:'Sync FM chatter',ink:'#ff70d9',home:0,oct:4,gm:82,level:.23,attack:.005,release:.24,mono:true,settings:[56,54,34,48],phrase:'tachyon',astral:true,description:'Hard-sync and feedback FM with tempo-locked stepped modulation. Morphs from Goa lead to forest chatter.'},
- {id:'helix',name:'Helix',family:'Arp',voice:'Folded FM pluck',ink:'#66e8ff',home:3,oct:4,gm:98,level:.24,attack:.002,release:.36,settings:[55,52,42,56],phrase:'helix',astral:true,description:'Short metallic pluck. Motion deepens the pitch dive and moves the attack across the stereo field.'},
- {id:'sitara',name:'Sitara',family:'Pluck',voice:'Buzzing bridge',ink:'#ffcf6e',home:5,oct:4,gm:104,level:.273,attack:.0022,release:1.05,settings:[58,56,52,48],phrase:'sitara',astral:true,description:'Brightness sets when the string buzzes against the bridge. Motion brings out the octave and twelfth.'},
- {id:'terrarium',name:'Terrarium',family:'Keys',voice:'Resonant dub chord',ink:'#5ce6b8',home:1,oct:3,gm:5,level:.23,attack:.004,release:.38,settings:[50,54,40,62],phrase:'terrarium',astral:true,description:'Play short chords for resonant echoes. Motion sweeps the pulse width in time with the beat.'},
+ {id:'mycelium',name:'Mycelium',family:'Acid',voice:'Acid ladder',ink:'#b8f26a',home:3,oct:3,gm:81,level:0.236,attack:.003,release:.22,mono:true,settings:[52,58,36,44],phrase:'mycelium',astral:true,description:'High-resonance acid ladder with velocity accent and slide. Push Motion into liquid Goa squelch.'},
+ {id:'tachyon',name:'Tachyon',family:'Lead',voice:'Sync FM chatter',ink:'#ff70d9',home:0,oct:4,gm:82,level:0.217,attack:.005,release:.24,mono:true,settings:[56,54,34,48],phrase:'tachyon',astral:true,description:'Hard-sync and feedback FM with tempo-locked stepped modulation. Morphs from Goa lead to forest chatter.'},
+ {id:'helix',name:'Helix',family:'Arp',voice:'Folded FM pluck',ink:'#66e8ff',home:3,oct:4,gm:98,level:0.229,attack:.002,release:.36,settings:[55,52,42,56],phrase:'helix',astral:true,description:'Short metallic pluck. Motion deepens the pitch dive and moves the attack across the stereo field.'},
+ {id:'sitara',name:'Sitara',family:'Pluck',voice:'Buzzing bridge',ink:'#ffcf6e',home:5,oct:4,gm:104,level:0.279,attack:.0022,release:1.05,settings:[58,56,52,48],phrase:'sitara',astral:true,description:'Brightness sets when the string buzzes against the bridge. Motion brings out the octave and twelfth.'},
+ {id:'terrarium',name:'Terrarium',family:'Keys',voice:'Resonant dub chord',ink:'#5ce6b8',home:1,oct:3,gm:5,level:0.217,attack:.004,release:.38,settings:[50,54,40,62],phrase:'terrarium',astral:true,description:'Play short chords for resonant echoes. Motion sweeps the pulse width in time with the beat.'},
 ];
 const silkIV=[
- {id:'spring',name:'Spring',family:'Pluck',voice:'Water cavities',ink:'#70e4e4',home:5,oct:4,gm:98,level:.26,attack:.0017,release:.61,settings:[58,64,46,53],phrase:'spring',acoustic:true,description:'Each drop rises into pitch. Hold a note and raise Motion for a stream of smaller drops. Brightness emphasizes their splash.'},
- {id:'sirocco',name:'Sirocco',family:'Pad',voice:'Wind pipes',ink:'#c7dc98',home:4,oct:3,gm:76,level:.22,attack:.23,release:1.83,settings:[47,71,55,66],phrase:'sirocco',acoustic:true,description:'Noise whistles across two tuned openings. Motion drives gusts and eddies. Brightness brings out the upper pipe.'},
- {id:'pewter',name:'Pewter',family:'Bell',voice:'Rolling metal',ink:'#eab896',home:3,oct:4,gm:14,level:.21,attack:.0018,release:.8,settings:[57,60,49,36],phrase:'pewter',acoustic:true,description:'A hollow shell rolls to a stop. Set Motion to zero for a single strike or turn it up for a tumbling fill. Brightness hardens the contact.'}
+ {id:'spring',name:'Spring',family:'Pluck',voice:'Water cavities',ink:'#70e4e4',home:5,oct:4,gm:98,level:0.245,attack:.0017,release:.61,settings:[58,64,46,53],phrase:'spring',acoustic:true,description:'Each drop rises into pitch. Hold a note and raise Motion for a stream of smaller drops. Brightness emphasizes their splash.'},
+ {id:'sirocco',name:'Sirocco',family:'Pad',voice:'Wind pipes',ink:'#c7dc98',home:4,oct:3,gm:76,level:0.208,attack:.23,release:1.83,settings:[47,71,55,66],phrase:'sirocco',acoustic:true,description:'Noise whistles across two tuned openings. Motion drives gusts and eddies. Brightness brings out the upper pipe.'},
+ {id:'pewter',name:'Pewter',family:'Bell',voice:'Rolling metal',ink:'#eab896',home:3,oct:4,gm:14,level:0.21,attack:.0018,release:.8,settings:[57,60,49,36],phrase:'pewter',acoustic:true,description:'A hollow shell rolls to a stop. Set Motion to zero for a single strike or turn it up for a tumbling fill. Brightness hardens the contact.'}
 ];
 const silkPages=[silkI,silkII,silkIII,silkIV];
 const silkBank=silkPages.flat();
@@ -1281,239 +1281,154 @@ function roll(v){
  v.panPing=.39*side;v.x=body
 }
 
-class SilkVoice{
- constructor(){
-  this.rotCos=new Float64Array(6);this.rotSin=new Float64Array(6);
-  this.dropPan=new Float64Array(5);this.chirp=new Float64Array(5);
-  this.chirpDecay=Math.exp(-1/(.014*sampleRate));
-  this.gust=this.eddy=this.spinRate=this.nextImpact=this.dropIndex=0;
-  this.string=new SilkString();this.partials=new Float64Array(6);
-  this.chimePhase=new Float64Array(6);this.modes=new Float64Array(6);this.decays=new Float64Array(6);
-  this.ringA=new Band();this.ringB=new Band();
-  this.b1=new Band();this.b2=new Band();this.b3=new Band();
-  this.falloff=Math.exp(-1/(.022*sampleRate));
-  this.dead=true;this.energy=this.age=this.left=this.right=0;
-  this.f=this.z1=this.z2=this.z3=this.z4=this.g=this.res=this.norm=0;
-  this.a=this.b=this.c=this.d=this.e=this.fund=this.detune=0;
-  this.amount=this.control=this.end=this.amp=this.rel=this.release=this.vibrato=0;
-  this.brightness=this.motion=this.gain=this.space=this.glide=this.startOffset=0;
-  this.air=this.state=this.expr=this.width=this.trim=this.lift=0;
-  this.bpm=105;this.dub=this.syncP=this.fmFb=this.shVal=this.syncRatio=this.fmIndex=this.panPing=0;
-  this.shStep=-1;this.gate=1;
-  // All pooled voices share the same layout, regardless of first assignment.
-  this.patch=this.slot=this.key=this.parent=this.cabinet=null;this.secondary=false;
-  this.part=this.note=this.hz=this.velocity=this.driveMix=this.warmL=this.warmR=this.pole=0;
-  this.hold=this.bend=this.throw=this.seed=this.spin=this.attack=this.df=this.widthTarget=0;
-  this.controlTarget=this.inc2=this.inc3=this.inc4=this.inc5=0;
-  this.cutA=this.cutB=this.smooth=this.edge=this.harmonic=0;
-  this.contact=this.impactScale=0;
-  this.blend=this.hi=this.vectorX=this.vectorY=this.tonePole=this.friction=0;
-  this.dc=this.dw=this.fx=this.echo=this.pan=this.pressure=this.x=this.y=0;
-  this.tone=silkTones.halo;this.shape=silkShapes.halo;this.opal=this.organ=false;
-  this.time=this.lfo=this.slow=this.airLift=this.pitchF=this.beat=this.ring=this.speed=0;
-  this.colors=silkColors[0];
-  // Phases and shapes for the patches that read many per sample.
-  this.ph=new Float64Array(9);this.osc=new Float64Array(9)
- }
- begin(n,patch,slot,hold,serial,from,liveKey,offset=0,secondary=false){
-  this.patch=patch;this.tone=silkTones[patch.id];this.shape=silkShapes[patch.id];this.opal=patch.id==='opal';this.organ=patch.id==='orbit';this.slot=slot;this.part=n[4];this.note=clip(n[2]+offset,12,108);this.key=liveKey;this.secondary=secondary;
-  this.hz=440*Math.pow(2,(this.note-69)/12);
-  this.fund=this.hz/sampleRate;
-  this.velocity=clip(n[3]/100,.01,1.27);
-  // Pivot dynamics at a normal playing velocity, preserving the default gain.
-  this.gain=this.velocity**1.66*patch.level*(this.velocity/.84)**(2*(slot[5]-.5));
-  this.driveMix=slot[6];
-  this.warmL=this.warmR=0;this.pole=1-Math.exp(-TAU*6800/sampleRate);
-  this.hold=hold;this.age=0;this.dead=false;this.end=false;
-  this.amp=this.energy=this.air=this.state=this.lift=this.left=this.right=0;
-  this.dub=this.syncP=this.fmFb=this.shVal=this.syncRatio=this.fmIndex=this.panPing=0;
-  this.shStep=-1;this.gate=1;
-  this.z1=this.z2=this.z3=this.z4=0;
-  this.b1.x=this.b1.y=this.b2.x=this.b2.y=this.b3.x=this.b3.y=0;
-  const exp=n[5]&&typeof n[5]==='object'?n[5]:null;
-  this.vibrato=exp?.vib??1;
-  this.pressure=exp?.pressure??0;
-  this.bend=(exp?.bend??0)/1200;
-  this.glide=exp?.glide??(from?((patch.id==='ember'||patch.id==='mistral')?0.055:patch.id==='mycelium'?.045:.038):0);
-  this.startOffset=from&&this.glide>0?clip(Math.log2(from/this.hz),-.75,.75):0;
-  this.throw=secondary?0:exp?.throw??0;
-  this.gust=this.eddy=0;
-  this.seed=(serial*16807+this.note*7919+1)>>>0;
-  const p=this.spin=wrap(serial*.381966+this.note*.1527);
-  this.a=patch.family==='Bass'?0:p;
-  this.b=wrap(.23+.67*p);this.c=wrap(.61+p);this.d=wrap(.39+p);this.e=wrap(.12+p);
-  if(patch.id==='atlas')this.b=0;
-  if(patch.id==='opal'){this.a=0;this.b=.062+.065*p}
-  this.brightness=slot[0];this.motion=slot[1];this.space=slot[3];
-  this.attack=1/Math.max(1,sampleRate*patch.attack*2**(8*(slot[4]-.5)));
-  this.rel=1;this.release=0;this.df=this.f=0;
-  this.width=this.widthTarget=this.control=this.controlTarget=0;
-  this.trim=1;this.inc2=this.inc3=this.inc4=this.inc5=1;
+// Temporary: patches still written one sample at a time. Each leaves this file
+// when its block version lands in tones-*.js.
+function legacyFields(v){
+ v.rotCos=new Float64Array(6);v.rotSin=new Float64Array(6);v.dropPan=new Float64Array(5);v.chirp=new Float64Array(5);
+ v.chirpDecay=Math.exp(-1/(.014*sampleRate));v.partials=new Float64Array(6);
+ v.chimePhase=new Float64Array(6);v.modes=new Float64Array(6);v.decays=new Float64Array(6);v.osc=new Float64Array(9);
+ v.ringA=new Band();v.ringB=new Band();v.b1=new Band();v.b2=new Band();v.b3=new Band();
+ v.gust=v.eddy=v.spinRate=v.nextImpact=v.dropIndex=v.z1=v.z2=v.z3=v.z4=v.g=v.res=v.norm=0;
+ v.a=v.b=v.c=v.d=v.e=v.control=v.width=v.air=v.lift=v.syncP=v.fmFb=v.shVal=v.syncRatio=v.fmIndex=v.panPing=0;
+ v.shStep=-1;v.gate=1;v.df=v.widthTarget=v.controlTarget=v.trim=v.cutA=v.cutB=v.smooth=v.edge=v.harmonic=0;
+ v.inc2=v.inc3=v.inc4=v.inc5=1;v.contact=v.impactScale=v.hi=v.vectorX=v.vectorY=v.tonePole=v.friction=v.dc=v.x=v.y=0;
+ v.dwOld=v.pitchF=v.ring=v.speed=0;v.colors=silkColors[0];v.seed=1;v.toneOld=silkTones.halo;v.shapeOld=silkShapes.halo;v.opal=v.organ=false
+}
+function legacyBegin(v,patch,serial){
+ const p=v.spin;v.toneOld=silkTones[patch.id];v.shapeOld=silkShapes[patch.id];v.opal=patch.id==='opal';v.organ=patch.id==='orbit';
+ v.syncP=v.fmFb=v.shVal=v.syncRatio=v.fmIndex=v.panPing=0;v.shStep=-1;v.gate=1;v.z1=v.z2=v.z3=v.z4=v.air=v.lift=0;
+ v.b1.x=v.b1.y=v.b2.x=v.b2.y=v.b3.x=v.b3.y=0;v.gust=v.eddy=0;v.seed=(serial*16807+v.note*7919+1)>>>0;
+  v.a=patch.family==='Bass'?0:p;
+  v.b=wrap(.23+.67*p);v.c=wrap(.61+p);v.d=wrap(.39+p);v.e=wrap(.12+p);
+  if(patch.id==='atlas')v.b=0;
+  if(patch.id==='opal'){v.a=0;v.b=.062+.065*p}
+  v.df=v.f=0;
+  v.width=v.widthTarget=v.control=v.controlTarget=0;
+  v.trim=1;v.inc2=v.inc3=v.inc4=v.inc5=1;
   if(patch.phrase){
-   this.cutA=0;this.cutB=0;
-   this.smooth=0;this.edge=0;
-   this.colors=silkColors[this.harmonic=clip(Math.floor(Math.log2(.43/this.fund)),0,4)];
-   this.chimePhase.fill(0);this.partials.fill(0);this.modes.fill(0);
+   v.cutA=0;v.cutB=0;
+   v.smooth=0;v.edge=0;
+   v.colors=silkColors[v.harmonic=clip(Math.floor(Math.log2(.43/v.fund)),0,4)];
+   v.chimePhase.fill(0);v.partials.fill(0);v.modes.fill(0);
    switch(patch.id){
     case 'spring':
-     this.dropIndex=0;this.nextImpact=.067*sampleRate;
-     fillDrop(this,0,1,1);
-     this.decays[0]=Math.exp(-1/(sampleRate*.39));
-     this.b1.tune(this.hz*2.5,3);break;
+     v.dropIndex=0;v.nextImpact=.067*sampleRate;
+     fillDrop(v,0,1,1);
+     v.decays[0]=Math.exp(-1/(sampleRate*.39));
+     v.b1.tune(v.hz*2.5,3);break;
     case 'sirocco':
-     this.b3.tune(530,1.2);break;
+     v.b3.tune(530,1.2);break;
     case 'pewter':
-     this.spinRate=.72+.32*this.velocity;
-     this.nextImpact=sampleRate*(.065+.16*(1-this.motion));
+     v.spinRate=.72+.32*v.velocity;
+     v.nextImpact=sampleRate*(.065+.16*(1-v.motion));
      for(let i=0;i<6;i++){
-      const f=this.partials[i]=this.fund*shellRatio[i];
+      const f=v.partials[i]=v.fund*shellRatio[i];
       const decay=Math.exp(-(1.8+1.24*i)/sampleRate);
-      this.rotCos[i]=decay*Math.cos(TAU*f);
-      this.rotSin[i]=decay*Math.sin(TAU*f)
+      v.rotCos[i]=decay*Math.cos(TAU*f);
+      v.rotSin[i]=decay*Math.sin(TAU*f)
      }
-     strikeShell(this,1,this.brightness);break;
+     strikeShell(v,1,v.brightness);break;
     case 'cedar':
-     this.string.pluck(this);
-     this.b1.tune(208,3.7);this.b2.tune(460,4.3);this.b3.tune(1080,5);break;
+     v.string.pluck(v);
+     v.b1.tune(208,3.7);v.b2.tune(460,4.3);v.b3.tune(1080,5);break;
     case 'lumen':
-     this.b1.tune(1150+2850*this.brightness,2.4);
-     this.a=this.b=this.c=0;
+     v.b1.tune(1150+2850*v.brightness,2.4);
+     v.a=v.b=v.c=0;
      // Each bar mode is a decaying phasor: the cosine part starts at the
      // mode's level in modes, the sine part, which sounds, in chimePhase.
      for(let j=0;j<6;j++){
-      const inc=this.fund*chimeRatio[j];
-      this.partials[j]=inc;
+      const inc=v.fund*chimeRatio[j];
+      v.partials[j]=inc;
       // Softer mallets contact the bar longer and suppress short wavelengths.
-      const hardness=.32+.48*this.velocity+.36*this.brightness;
-      this.modes[j]=clip((.456-inc)*20)*chimeGain[j]*(j?Math.min(1.24,hardness**(j*.53)):1);
-      const decay=this.decays[j]=Math.exp(-1/(sampleRate*chimeLife[j]));
-      this.rotCos[j]=decay*Math.cos(TAU*inc);this.rotSin[j]=decay*Math.sin(TAU*inc)
+      const hardness=.32+.48*v.velocity+.36*v.brightness;
+      v.modes[j]=clip((.456-inc)*20)*chimeGain[j]*(j?Math.min(1.24,hardness**(j*.53)):1);
+      const decay=v.decays[j]=Math.exp(-1/(sampleRate*chimeLife[j]));
+      v.rotCos[j]=decay*Math.cos(TAU*inc);v.rotSin[j]=decay*Math.sin(TAU*inc)
      }
-     this.ring=this.modes[0];
+     v.ring=v.modes[0];
      break;
     case 'mistral':
-     this.a=0;this.b2.tune(2830,2.3);break;
+     v.a=0;v.b2.tune(2830,2.3);break;
     case 'moire':
-     this.b1.tune(455,2.6);this.b2.tune(2450,1.65);break;
+     v.b1.tune(455,2.6);v.b2.tune(2450,1.65);break;
     case 'velour':
-     this.a=this.d=this.e=0;this.b=.004;this.c=.996;this.speed=2**((this.note-60)/46);
-     this.b1.tune(700+this.hz*.44,1.7);break;
+     v.a=v.d=v.e=0;v.b=.004;v.c=.996;v.speed=2**((v.note-60)/46);
+     v.b1.tune(700+v.hz*.44,1.7);break;
     case 'orbit':
-     this.a=wrap(this.hz*serial*.013);
-     this.b1.tune(1340,2.2);break;
+     v.a=wrap(v.hz*serial*.013);
+     v.b1.tune(1340,2.2);break;
     case 'caldera':
-     this.b=0;this.c=.25;break;
+     v.b=0;v.c=.25;break;
     case 'mycelium':
-     this.a=0;this.b=0;break;
+     v.a=0;v.b=0;break;
     case 'tachyon':
-     this.a=0;this.syncP=0;this.fmFb=0;this.b1.tune(1800,2.2);break;
+     v.a=0;v.syncP=0;v.fmFb=0;v.b1.tune(1800,2.2);break;
     case 'helix':
-     this.a=0;this.b=0;this.b1.tune(2200,2.4);break;
+     v.a=0;v.b=0;v.b1.tune(2200,2.4);break;
     case 'sitara':
-     this.string.pluck(this,true);
-     this.contact=0;
-     this.impactScale=.065/this.fund;
-     this.b3.tune(3100,4.8);
+     v.string.pluck(v,true);
+     v.contact=0;
+     v.impactScale=.065/v.fund;
+     v.b3.tune(3100,4.8);
      // A pair of narrow resonators driven by actual bridge contact.
-     this.ringA.x=this.ringA.y=this.ringB.x=this.ringB.y=0;
-     this.ringA.tune(this.hz*2.002,Math.min(1100,this.hz*1.26));
-     this.ringB.tune(this.hz*2.997,Math.min(1400,this.hz*1.58));
+     v.ringA.x=v.ringA.y=v.ringB.x=v.ringB.y=0;
+     v.ringA.tune(v.hz*2.002,Math.min(1100,v.hz*1.26));
+     v.ringB.tune(v.hz*2.997,Math.min(1400,v.hz*1.58));
      break;
     case 'terrarium':
-     this.b1.tune(950,2.4);this.b2.tune(2100,2.2);break;
+     v.b1.tune(950,2.4);v.b2.tune(2100,2.2);break;
    }
   }
 
  }
- off(seconds){
-  if(this.dead||this.end&&seconds==null)return;
-  this.end=true;this.key=null;
-  const time=seconds??this.patch.release*(.25+1.6*this.slot[2]);
-  this.release=this.rel/Math.max(1,time*sampleRate)
- }
- modulate(p,frame,solo){
-  const t=this.age/sampleRate,kind=this.patch.id;
-  const s=this.slot;
-  const morph=this.part===0&&!solo?(p[0]-50)*.0045:0;
-  const sweep=solo?0:(p[4]-65)*.002;
-  const slew=this.age?silkSlew:1;
-  this.brightness+=(clip(s[0]+morph+sweep)-this.brightness)*slew;
-  this.motion+=(s[1]-this.motion)*slew;
-  this.driveMix+=(s[6]-this.driveMix)*slew;
-  if(this.parent)this.blend+=(2*this.parent[7]-this.blend)*slew;
-  this.space+=(s[3]-this.space)*slew;
-  const m=this.motion;
-  const lfo=this.lfo=sine(.158*t+this.spin),slow=this.slow=sine(.087*t+.16+this.spin*.77);
-  const airLift=this.airLift=this.pressure?this.pressure*clip(t*10)*clip((this.hold-this.age)/(.12*sampleRate)):0;
+function legacyModulate(v,p,frame,solo){
+  const t=v.age/sampleRate,kind=v.patch.id;
+  const m=v.motion;
+  const lfo=v.lfo=v.lfo,slow=v.slow;
+  const airLift=v.airLift=v.pressure?v.pressure*clip(t*10)*clip((v.hold-v.age)/(.12*sampleRate)):0;
   // Most notes neither glide nor bend: skip the exponentials, which give 0.
   let pitch=0;
-  if(this.startOffset){const slide=Math.max(0,1-t/Math.max(.00001,this.glide));pitch=this.startOffset*slide*slide}
-  if(this.bend)pitch+=this.bend*Math.exp(-12*t);
-  if(this.pressure){
-   const fall=clip((this.age-this.hold)/(.1*sampleRate));
-   pitch+=(airLift*(9*sine(2.1*t)+4*sine(7.37*t+this.spin))-32*this.pressure*fall)/1200
+  if(v.startOffset){const slide=Math.max(0,1-t/Math.max(.00001,v.glide));pitch=v.startOffset*slide*slide}
+  if(v.bend)pitch+=v.bend*Math.exp(-12*t);
+  if(v.pressure){
+   const fall=clip((v.age-v.hold)/(.1*sampleRate));
+   pitch+=(airLift*(9*sine(2.1*t)+4*sine(7.37*t+v.spin))-32*v.pressure*fall)/1200
   }
-  const vib=this.vibrato*clip((t-.125)*3.3);
+  const vib=v.vibrato*clip((t-.125)*3.3);
   const brass=kind==='copper',isLead=kind==='ember'||kind==='mistral';
   const sung=isLead||brass||kind==='vesper'||kind==='moire';
-  const cents=sung?m*((isLead?8.2:brass?4.6:2.8)*vib*sine((5.14+.16*this.spin)*t)+2.35*lfo):0;
+  const cents=sung?m*((isLead?8.2:brass?4.6:2.8)*vib*sine((5.14+.16*v.spin)*t)+2.35*lfo):0;
   const shift=pitch+cents/1200;
-  const newF=this.pitchF=Math.min(.205,shift?this.fund*2**shift:this.fund);
-  if(this.age===0)this.f=newF;
-  this.df=(newF-this.f)/16;
-  this.inc2=1+(.0012+.008*m)*(1+.15*lfo);
-  this.inc3=1-(.0016+.009*m)*(1+.11*slow);
-  this.inc4=1+(.003+.012*m)*(1-.13*slow);
-  this.inc5=1-(.003+.012*m)*(1-.1*lfo);
-  this.widthTarget=.49+(.07+.15*m)*sine(.42*t+this.spin);
-  this.time=t;this.beat=(frame/sampleRate)*(this.bpm/60);
-  if(this.patch.phrase){
+  const newF=v.pitchF=Math.min(.205,shift?v.fund*2**shift:v.fund);
+  if(v.age===0)v.f=newF;
+  v.df=(newF-v.f)/16;
+  v.inc2=1+(.0012+.008*m)*(1+.15*lfo);
+  v.inc3=1-(.0016+.009*m)*(1+.11*slow);
+  v.inc4=1+(.003+.012*m)*(1-.13*slow);
+  v.inc5=1-(.003+.012*m)*(1-.1*lfo);
+  v.widthTarget=.49+(.07+.15*m)*sine(.42*t+v.spin);
+  v.time=t;v.beat=(frame/sampleRate)*(v.bpm/60);
+  if(v.patch.phrase){
    // Band limits and resonances change at the control rate. Audio-rate
    // modulation uses interpolated parameters, continuous phases and smooth gain.
-   this.edge=clip((.444-5*newF)*16);this.hi=clip((.445-3*newF)*18)
+   v.edge=clip((.444-5*newF)*16);v.hi=clip((.445-3*newF)*18)
   }
   // The patch's own control-rate shaping reads time, lfo, slow, airLift,
   // pitchF and beat from the voice.
-  this.shape(this);
-  if(!this.age){this.control=this.controlTarget;this.width=this.widthTarget}
-  this.dc=(this.controlTarget-this.control)/16;this.dw=(this.widthTarget-this.width)/16;
-  this.fx=this.space;
-  if(this.patch.astral)this.dub+=this.throw*clip(1-(this.hold-this.age)/(.14*sampleRate));
-  this.echo=this.patch.astral?this.fx*.14+this.throw*.35:this.fx*(kind==='cedar'?.56:isLead?.48:.21)+this.throw*clip(1-(this.hold-this.age)/(.18*sampleRate));
+  v.shapeOld(v);
+  if(!v.age){v.control=v.controlTarget;v.width=v.widthTarget}
+  v.dc=(v.controlTarget-v.control)/16;v.dwOld=(v.widthTarget-v.width)/16;
+  v.fx=v.space;
+  if(v.patch.astral)v.dub+=v.throw*clip(1-(v.hold-v.age)/(.14*sampleRate));
+  v.echo=v.patch.astral?v.fx*.14+v.throw*.35:v.fx*(kind==='cedar'?.56:isLead?.48:.21)+v.throw*clip(1-(v.hold-v.age)/(.18*sampleRate));
  }
- next(p,frame,solo){
-  if(!this.end&&this.age>=this.hold)this.off();
-  if((this.age&15)===0)this.modulate(p,frame,solo);
-  const w=this.f+=this.df;
-  this.control+=this.dc;this.width+=this.dw;
-  // Each patch writes this.x and this.y and advances its own extra phases.
-  this.tone(this);
-  let x=this.x,y=this.y;
-  this.a=wrap(this.a+w);this.b=wrap(this.b+w*this.inc2);
-  this.c=wrap(this.c+w*(this.opal?7.013:this.inc3));
-  if(!this.end)this.amp=Math.min(1,this.amp+this.attack);
-  else{
-   this.rel=Math.max(0,this.rel-this.release);
-   if(this.rel<=0)this.dead=true
-  }
-  // Shape the two channels independently before reverb. The low-pass
-  // after the nonlinear path takes the edge off the extra harmonics.
-  if(this.driveMix>1e-6){
-   const l=x+y,r=x-y,d=this.driveMix;
-   this.warmL+=this.pole*(.78*drive(l*2.4)-this.warmL);
-   this.warmR+=this.pole*(.78*drive(r*2.4)-this.warmR);
-   x+=d*(.5*(this.warmL+this.warmR)-x);
-   y+=d*(.5*(this.warmL-this.warmR)-y)
-  }
-  const value=this.blend*this.amp*(2-this.amp)*this.rel*this.rel*this.gain;
-  // Rank releases by their recent audio level, including quiet pad onsets
-  // and percussive sounds whose oscillators have already decayed.
-  this.energy=Math.max(this.energy*this.falloff,value*(Math.abs(x)+Math.abs(y)));
-  this.left=(x+y)*value;this.right=(x-y)*value;
-  this.age++
+function legacyRender(v,L,R){
+ for(let i=0;i<SPAN;i++){
+  const w=v.f+=v.df;v.control+=v.dc;v.width+=v.dwOld;
+  v.toneOld(v);L[i]=v.x+v.y;R[i]=v.x-v.y;
+  v.a=wrap(v.a+w);v.b=wrap(v.b+w*v.inc2);v.c=wrap(v.c+w*(v.opal?7.013:v.inc3))
  }
 }
-const silkSlew=1-Math.exp(-16/(.018*sampleRate));
 // Control-rate shaping per patch, chosen with the render function in begin().
 const silkShapes={
  ember(v){
@@ -1950,131 +1865,505 @@ const silkTones={
  }
 };
 
-// Two fractional taps per side, moving at incommensurate rates. Fed only from
-// the space send, leaving the dry mid component in place for mono playback.
-class SilkEnsemble{
- constructor(){
-  this.n=Math.ceil(.049*sampleRate);
-  this.delay=new Float32Array(this.n);this.taps=new Float64Array(4);this.reset()
+// Building blocks for the Silk patches. A voice renders SPAN samples at a time
+// into stereo buffers, so oscillators and filters run as tight local loops.
+//
+// Conventions. v.ph holds oscillator phases in turns, v.st filter and delay
+// state, and v.k the control values a patch sets once per span; v.q holds the
+// same values from the previous span. Helpers take an index c into v.k and
+// glide from q to k across the span, so nothing zippers. They add to or filter
+// L and R in place and never allocate.
+const SPAN=16,spanStep=1/SPAN;
+const centRatio=Math.log(2)/1200;
+// Scratch pairs for patches that mix several sources before a filter.
+const busA=new Float64Array(SPAN),busB=new Float64Array(SPAN),busC=new Float64Array(SPAN),busD=new Float64Array(SPAN);
+// Bounded, smooth, unity slope at the origin. Even harmonics come from a bias.
+function soft(x){return x/Math.sqrt(1+x*x)}
+// Unison layouts for one to nine oscillators: detune position, pan and level.
+// The spacing is uneven, so the beating never lines up into a pulse, and
+// neighbours sit on opposite sides, so the stack stays centred in pitch and pan.
+const swarmShape=Array.from({length:10},(_,n)=>{
+ const s=new Float64Array(3*n),mid=(n-1)/2;let power=0;
+ for(let j=0;j<n;j++){
+  const x=n===1?0:(j-mid)/mid;
+  s[3*j]=Math.sign(x)*(.62*Math.abs(x)+.38*Math.abs(x)**2.2)*(1+.037*Math.sin(5.1*j+1));
+  // Mirrored: the pair at +d and -d cents always sits on opposite sides.
+  s[3*j+1]=x===0?0:Math.sign(x)*(Math.ceil(Math.abs(j-mid))%2?1:-1)*(.84+.16*Math.abs(x));
+  s[3*j+2]=j===mid?.95:1-.15*Math.abs(x);
+  power+=s[3*j+2]**2
  }
- reset(){
-  this.index=this.l=this.r=this.low=this.input=0;this.delay.fill(0)
- }
- // Input arrives in a field and time as a sample count, and the four taps
- // are read in one loop, so no number crosses a call boxed.
- next(i){
-  const t=i/sampleRate,d=this.delay,n=this.n,taps=this.taps;
-  this.low+=.47*(this.input-this.low);d[this.index]=this.low;
-  const a=sine(t*.247),b=sine(t*.337+.23);
-  taps[0]=.0137+.00198*a;taps[1]=.0244-.0023*b;taps[2]=.0169-.00193*a;taps[3]=.0225+.00238*b;
-  for(let k=0;k<4;k++){
-   let pos=this.index-taps[k]*sampleRate;
-   if(pos<0)pos+=n;
-   const j=pos|0;
-   taps[k]=d[j]+(pos-j)*(d[j+1===n?0:j+1]-d[j])
+ for(let j=0;j<n;j++)s[3*j+2]/=Math.sqrt(power);
+ return s
+});
+// Fewer unison voices on slow devices. The layouts keep the same loudness.
+function crowd(v,n){return v.lite?(n>5?4:n>2?3:n):n}
+// Unison saws. k[c] detune in cents at the outer pair, k[c+1] width 0-1, k[c+2] level.
+// p0 is the first of n phases. ratio transposes the stack.
+function swarm(v,L,R,n,p0,c,ratio){
+ const S=swarmShape[n],ph=v.ph,cents=v.k[c]*centRatio,width=v.k[c+1];
+ const g0=v.q[c+2],dg=(v.k[c+2]-g0)*spanStep;
+ for(let j=0;j<n;j++){
+  const r=ratio*(1+cents*S[3*j]),pan=width*S[3*j+1];
+  const a=S[3*j+2]*Math.sqrt(1-pan),b=S[3*j+2]*Math.sqrt(1+pan),d=v.dw*r;
+  let p=ph[p0+j],w=v.w0*r,g=g0;
+  if(w>.45)continue;
+  for(let i=0;i<SPAN;i++){
+   w+=d;p+=w;if(p>=1)p-=1;
+   let y=2*p-1;
+   if(p<w){const t=p/w-1;y+=t*t}else if(p>1-w){const t=(p-1)/w+1;y-=t*t}
+   g+=dg;y*=g;L[i]+=a*y;R[i]+=b*y
   }
-  this.l=taps[0]+.61*taps[1];this.r=taps[2]+.61*taps[3];
-  if(++this.index===n)this.index=0
+  ph[p0+j]=p
+ }
+}
+// Unison pulses. As swarm, with k[c+3] the duty cycle of each pulse.
+function swarmPulse(v,L,R,n,p0,c,ratio){
+ const S=swarmShape[n],ph=v.ph,cents=v.k[c]*centRatio,width=v.k[c+1];
+ const g0=v.q[c+2],dg=(v.k[c+2]-g0)*spanStep,q0=v.q[c+3],dq=(v.k[c+3]-q0)*spanStep;
+ for(let j=0;j<n;j++){
+  const r=ratio*(1+cents*S[3*j]),pan=width*S[3*j+1];
+  const a=S[3*j+2]*Math.sqrt(1-pan),b=S[3*j+2]*Math.sqrt(1+pan),d=v.dw*r;
+  let p=ph[p0+j],w=v.w0*r,g=g0,pw=q0;
+  if(w>.45)continue;
+  for(let i=0;i<SPAN;i++){
+   w+=d;pw+=dq;p+=w;if(p>=1)p-=1;
+   let u=p+pw;if(u>=1)u-=1;
+   let y=2*(p-u)+2*pw-1;
+   if(p<w){const t=p/w-1;y+=t*t}else if(p>1-w){const t=(p-1)/w+1;y-=t*t}
+   if(u<w){const t=u/w-1;y-=t*t}else if(u>1-w){const t=(u-1)/w+1;y+=t*t}
+   g+=dg;y*=g;L[i]+=a*y;R[i]+=b*y
+  }
+  ph[p0+j]=p
+ }
+}
+// Morphing wavetables. Each frame is a function of the harmonic number that
+// returns an amplitude, or [amplitude, phase in turns]. Every frame is stored
+// band-limited at nine harmonic limits and matched in power.
+const WAVE=1024;
+function makeWaves(frames){
+ const count=frames.length,limits=[1,2,4,8,16,32,64,128,256];
+ const data=limits.map(limit=>{
+  const out=new Float32Array(count*(WAVE+1));
+  frames.forEach((f,m)=>{
+   const x=new Float64Array(WAVE);let full=0;
+   for(let h=1;h<=256;h++){
+    const e=f(h),a=e.length?e[0]:e,p=e.length?e[1]:0;full+=a*a;
+    if(h>limit||!a)continue;
+    let s=Math.sin(TAU*p),c=Math.cos(TAU*p);const ds=Math.sin(TAU*h/WAVE),dc=Math.cos(TAU*h/WAVE);
+    for(let i=0;i<WAVE;i++){x[i]+=a*s;const t=s*dc+c*ds;c=c*dc-s*ds;s=t}
+   }
+   const norm=1/Math.sqrt(full*.5);
+   for(let i=0;i<=WAVE;i++)out[m*(WAVE+1)+i]=x[i%WAVE]*norm
+  });
+  return out
+ });
+ return {count,data}
+}
+// Unison wavetable reader. As swarm, with k[c+3] the position 0-1 through the
+// frames. Phase warp k[c+4] (0 = none, up to .9) bends each cycle toward its start.
+function swarmWave(v,L,R,n,p0,c,waves,ratio){
+ const S=swarmShape[n],ph=v.ph,cents=v.k[c]*centRatio,width=v.k[c+1];
+ const g0=v.q[c+2],dg=(v.k[c+2]-g0)*spanStep;
+ const last=waves.count-1,m0=v.q[c+3]*last,dm=(v.k[c+3]*last-m0)*spanStep,z0=v.q[c+4],dz=(v.k[c+4]-z0)*spanStep;
+ for(let j=0;j<n;j++){
+  const r=ratio*(1+cents*S[3*j]),pan=width*S[3*j+1];
+  const a=S[3*j+2]*Math.sqrt(1-pan),b=S[3*j+2]*Math.sqrt(1+pan),d=v.dw*r;
+  let p=ph[p0+j],w=v.w0*r,g=g0,m=m0,z=z0;
+  if(w>.45)continue;
+  // Warping speeds up part of the cycle, so it needs a lower harmonic limit.
+  const level=Math.max(0,Math.min(8,Math.floor(Math.log2(.46/(w*(1+1.6*z0))))));
+  const T=waves.data[level];
+  for(let i=0;i<SPAN;i++){
+   w+=d;p+=w;if(p>=1)p-=1;m+=dm;z+=dz;
+   const u=(p+z*p*(1-p))*WAVE,x=u|0,f=u-x;
+   let e=m|0;if(e>=last)e=last-1;if(e<0)e=0;
+   const h=m-e,o=e*(WAVE+1)+x,o2=o+WAVE+1;
+   const y0=T[o]+f*(T[o+1]-T[o]),y1=T[o2]+f*(T[o2+1]-T[o2]);
+   g+=dg;const y=g*(y0+h*(y1-y0));L[i]+=a*y;R[i]+=b*y
+  }
+  ph[p0+j]=p
+ }
+}
+// One sine partial. k[c] level, k[c+1] pan -1 to 1.
+function tone(v,L,R,p0,c,ratio){
+ let p=v.ph[p0],w=v.w0*ratio;const d=v.dw*ratio;
+ if(w>.47){v.ph[p0]=wrap(p+w*SPAN);return}
+ const g0=v.q[c],dg=(v.k[c]-g0)*spanStep,a=1-v.k[c+1],b=1+v.k[c+1];let g=g0;
+ for(let i=0;i<SPAN;i++){
+  w+=d;p+=w;if(p>=1)p-=1;g+=dg;
+  const t=p*4096,j=t|0,y=g*(sineTable[2*j]+(t-j)*sineTable[2*j+1]);
+  L[i]+=a*y;R[i]+=b*y
+ }
+ v.ph[p0]=p
+}
+// White noise, a new independent stream for every call. Adds level k[c] into X.
+function hissInto(v,X,c){
+ let s=v.rng[0]|0,g=v.q[c];const dg=(v.k[c]-g)*spanStep;
+ for(let i=0;i<SPAN;i++){s=Math.imul(1664525,s)+1013904223|0;g+=dg;X[i]+=g*s*4.656612873e-10}
+ v.rng[0]=s
+}
+function cutoff(hz){const x=Math.tan(Math.PI*Math.min(.42,Math.max(.0004,hz/sampleRate)));return x/(1+x)}
+// Four-pole ladder with a saturating input stage, in stereo. The loop is solved
+// before each update, so it stays in tune at high cutoffs, and the saturation
+// bounds self-oscillation. k[c] Hz, k[c+1] resonance 0-4, k[c+2] input drive.
+// Uses eight states from s.
+function moog(v,L,R,s,c){
+ const z=v.st,k=v.k,q=v.q;
+ const g0=cutoff(q[c]),dg=(cutoff(k[c])-g0)*spanStep,r0=q[c+1],dr=(k[c+1]-r0)*spanStep,d0=q[c+2],dd=(k[c+2]-d0)*spanStep;
+ for(let ch=0;ch<2;ch++){
+  const X=ch?R:L,o=s+4*ch;
+  let z1=z[o],z2=z[o+1],z3=z[o+2],z4=z[o+3],g=g0,r=r0,dv=d0;
+  for(let i=0;i<SPAN;i++){
+   g+=dg;r+=dr;dv+=dd;
+   const b=1-g,g2=g*g;
+   let u=(dv*X[i]-r*b*(z4+g*(z3+g*(z2+g*z1))))/(1+r*g2*g2);
+   u=u/Math.sqrt(1+u*u);
+   let e=g*(u-z1);u=z1+e;z1=u+e;
+   e=g*(u-z2);u=z2+e;z2=u+e;
+   e=g*(u-z3);u=z3+e;z3=u+e;
+   e=g*(u-z4);u=z4+e;z4=u+e;
+   X[i]=u*(1+.5*r)
+  }
+  z[o]=z1;z[o+1]=z2;z[o+2]=z3;z[o+3]=z4
+ }
+}
+// Two-pole state-variable filter in stereo. k[c] Hz, k[c+1] Q.
+// mode 0 low-pass, 1 band-pass with unity peak, 2 high-pass. Uses four states.
+function svf(v,L,R,s,c,mode){
+ const z=v.st,tan=hz=>Math.tan(Math.PI*Math.min(.42,Math.max(.0004,hz/sampleRate)));
+ const g0=tan(v.q[c]),dg=(tan(v.k[c])-g0)*spanStep,k0=1/v.q[c+1],dk=(1/v.k[c+1]-k0)*spanStep;
+ for(let ch=0;ch<2;ch++){
+  const X=ch?R:L,o=s+2*ch;let a=z[o],b=z[o+1],g=g0,k=k0;
+  for(let i=0;i<SPAN;i++){
+   g+=dg;k+=dk;
+   const x=X[i],n=1/(1+g*(g+k)),hp=(x-(g+k)*a-b)*n,bp=g*hp+a,lp=g*bp+b;
+   a=g*hp+bp;b=g*bp+lp;
+   X[i]=mode===0?lp:mode===1?k*bp:hp
+  }
+  z[o]=a;z[o+1]=b
+ }
+}
+// Mix one pair into another with a gliding level k[c].
+function pour(v,A,B,L,R,c){
+ let g=v.q[c];const dg=(v.k[c]-g)*spanStep;
+ for(let i=0;i<SPAN;i++){g+=dg;L[i]+=g*A[i];R[i]+=g*B[i]}
+}
+// A tilted, biased saturation in place. The bias adds even harmonics; its
+// constant part is removed. k[c] drive in, output compensated by its slope.
+function warmth(v,L,R,c,bias){
+ let d=v.q[c];const dd=(v.k[c]-d)*spanStep,off=soft(bias),slope=(1+bias*bias)**1.5;
+ for(let i=0;i<SPAN;i++){
+  d+=dd;const n=slope/(.35+.65*d);
+  const a=d*L[i]+bias,b=d*R[i]+bias;
+  L[i]=n*(a/Math.sqrt(1+a*a)-off);R[i]=n*(b/Math.sqrt(1+b*b)-off)
  }
 }
 
-// Separate sends let a bass stay dry while a held chord fills the stereo field.
-// No audio-rate memory allocation. The eight delay lengths are deliberately
-// unequal. The orthogonal feedback transform preserves energy before damping.
+// One pooled Silk voice: pitch, envelopes, drift, sends and the shared drive.
+// The patch supplies the sound. A patch in silkPatch is an object with
+//   begin(v)          set phases and state for a new note (optional)
+//   shape(v)          once per span: write targets into v.k from time and controls
+//   render(v,L,R)     add SPAN samples into the cleared stereo buffers
+//   vibrato, drift    pitch movement in cents (optional)
+//   fx                sends [hall, shimmer, chorus, echo, dub], scaled by Space
+const silkPatch={};
+const silkSlew=1-Math.exp(-SPAN/(.018*sampleRate));
+const wanderSlew=1-Math.exp(-SPAN/(.31*sampleRate));
+const silkDry=[1,0,0,.21,0];
+class SilkVoice{
+ constructor(){
+  this.L=new Float64Array(SPAN);this.R=new Float64Array(SPAN);
+  this.ph=new Float64Array(32);this.st=new Float64Array(96);
+  this.k=new Float64Array(32);this.q=new Float64Array(32);this.rng=new Int32Array(1);
+  this.string=new SilkString();
+  this.falloff=Math.exp(-1/(.022*sampleRate));
+  // Every number a voice uses exists from the start, so all pooled voices
+  // share one layout whatever they play first.
+  this.dead=true;this.end=false;this.lite=false;this.secondary=false;
+  this.patch=this.slot=this.key=this.parent=this.cabinet=null;this.sound=null;
+  this.part=this.age=this.serial=0;
+  this.energy=this.left=this.right=this.amp=this.rel=this.release=this.attack=0;
+  this.note=this.hz=this.fund=this.velocity=this.gain=this.hold=this.pan=this.blend=0;
+  this.w0=this.dw=this.f=this.bend=this.glide=this.startOffset=this.pressure=this.vibrato=this.throw=0;
+  this.brightness=this.motion=this.space=this.driveMix=this.spin=0;
+  this.time=this.beat=this.lfo=this.slow=this.wander=this.wanderTo=this.airLift=0;
+  this.fx=this.aura=this.wash=this.echo=this.dub=this.warmL=this.warmR=this.pole=0;
+  this.bpm=105;
+  legacyFields(this)
+ }
+ begin(n,patch,slot,hold,serial,from,liveKey,offset=0,secondary=false){
+  this.patch=patch;this.sound=silkPatch[patch.id]??null;this.slot=slot;this.part=n[4];this.serial=serial;
+  this.note=clip(n[2]+offset,12,108);this.key=liveKey;this.secondary=secondary;
+  this.hz=440*Math.pow(2,(this.note-69)/12);
+  this.fund=this.hz/sampleRate;
+  this.velocity=clip(n[3]/100,.01,1.27);
+  // Pivot dynamics at a normal playing velocity, preserving the default gain.
+  this.gain=this.velocity**1.66*patch.level*(this.velocity/.84)**(2*(slot[5]-.5));
+  this.driveMix=slot[6];this.warmL=this.warmR=0;this.pole=1-Math.exp(-TAU*9200/sampleRate);
+  this.hold=hold;this.age=0;this.dead=false;this.end=false;
+  this.amp=this.energy=this.left=this.right=0;this.rel=1;this.release=0;
+  const exp=n[5]&&typeof n[5]==='object'?n[5]:null;
+  this.vibrato=exp?.vib??1;
+  this.pressure=exp?.pressure??0;
+  this.bend=(exp?.bend??0)/1200;
+  this.glide=exp?.glide??(from?patch.glide??.038:0);
+  this.startOffset=from&&this.glide>0?clip(Math.log2(from/this.hz),-.75,.75):0;
+  this.throw=secondary?0:exp?.throw??0;
+  this.brightness=slot[0];this.motion=slot[1];this.space=slot[3];
+  this.attack=1/Math.max(1,sampleRate*patch.attack*2**(8*(slot[4]-.5)));
+  this.spin=wrap(serial*.381966+this.note*.1527);
+  this.rng[0]=Math.imul(serial*16807+this.note*7919+1|0,2654435761|0);
+  this.wander=this.wanderTo=2*this.spin-1;
+  this.fx=this.aura=this.wash=this.echo=this.dub=0;
+  if(this.sound){
+   this.st.fill(0);this.k.fill(0);this.q.fill(0);
+   // Golden-ratio phases: every note starts with a different interference.
+   for(let j=0;j<32;j++)this.ph[j]=wrap(this.spin+j*.6180339887);
+   this.sound.begin?.(this)
+  }else legacyBegin(this,patch,serial)
+ }
+ off(seconds){
+  if(this.dead||this.end&&seconds==null)return;
+  this.end=true;this.key=null;
+  const time=seconds??this.patch.release*(.25+1.6*this.slot[2]);
+  this.release=this.rel/Math.max(1,time*sampleRate)
+ }
+ // Once per span: smooth the panel's controls, then pitch, drift and sends.
+ modulate(p,frame,solo){
+  const t=this.time=this.age/sampleRate,s=this.slot,sound=this.sound;
+  const morph=this.part===0&&!solo?(p[0]-50)*.0045:0;
+  const sweep=solo?0:(p[4]-65)*.002;
+  const slew=this.age?silkSlew:1;
+  this.brightness+=(clip(s[0]+morph+sweep)-this.brightness)*slew;
+  this.motion+=(s[1]-this.motion)*slew;
+  this.driveMix+=(s[6]-this.driveMix)*slew;
+  if(this.parent)this.blend+=(2*this.parent[7]-this.blend)*slew;
+  this.space+=(s[3]-this.space)*slew;
+  this.beat=(frame/sampleRate)*(this.bpm/60);
+  this.lfo=sine(.158*t+this.spin);this.slow=sine(.087*t+.16+this.spin*.77);
+  if(!sound){legacyModulate(this,p,frame,solo);return}
+  const lift=this.airLift=this.pressure?this.pressure*clip(t*10)*clip((this.hold-this.age)/(.12*sampleRate)):0;
+  // Analog drift: a small fixed offset per note plus a slow random walk.
+  if((this.age&8191)===0){const r=this.rng[0]=Math.imul(1664525,this.rng[0])+1013904223|0;this.wanderTo=r*4.656612873e-10}
+  this.wander+=(this.wanderTo-this.wander)*wanderSlew;
+  let cents=(sound.drift??1.4)*(.45*(2*this.spin-1)+.55*this.wander);
+  if(sound.vibrato)cents+=sound.vibrato*(.35+.9*this.motion)*this.vibrato*clip((t-.18)*2.6)*sine((5.02+.34*this.spin+.12*this.wander)*t);
+  if(this.pressure)cents+=lift*(9*sine(2.1*t)+4*sine(7.37*t+this.spin))-32*this.pressure*clip((this.age-this.hold)/(.1*sampleRate));
+  let pitch=cents/1200;
+  if(this.startOffset){const slide=Math.max(0,1-t/Math.max(.00001,this.glide));pitch+=this.startOffset*slide*slide}
+  if(this.bend)pitch+=this.bend*Math.exp(-12*t);
+  const next=Math.min(.23,this.fund*2**pitch);
+  this.w0=this.age?this.f:next;this.dw=(next-this.w0)*spanStep;this.f=next;
+  // Sends. A throw opens the echoes as the note ends.
+  const fx=sound.fx??silkDry,x=this.space,thrown=this.throw*clip(1-(this.hold-this.age)/(.16*sampleRate));
+  this.fx=x*fx[0];this.aura=x*fx[1];this.wash=x*fx[2];this.echo=x*fx[3]+thrown*.8;this.dub=x*fx[4]+(fx[4]?thrown:0);
+  sound.shape(this);
+  if(!this.age)this.q.set(this.k)
+ }
+ // Render the next SPAN samples, before the envelopes and gain.
+ fill(p,frame,solo){
+  const L=this.L,R=this.R;
+  this.modulate(p,frame,solo);
+  L.fill(0);R.fill(0);
+  if(this.sound){this.sound.render(this,L,R);this.q.set(this.k)}
+  else legacyRender(this,L,R);
+  // Parallel saturation from the Drive control, rounded off above 9 kHz.
+  const d=this.driveMix;
+  if(d>1e-6){
+   let a=this.warmL,b=this.warmR;const c=this.pole;
+   for(let i=0;i<SPAN;i++){
+    const x=2.6*L[i]+.14,y=2.6*R[i]+.14;
+    a+=c*(.72*(x/Math.sqrt(1+x*x)-.13864)-a);b+=c*(.72*(y/Math.sqrt(1+y*y)-.13864)-b);
+    L[i]+=d*(a-L[i]);R[i]+=d*(b-R[i])
+   }
+   this.warmL=a;this.warmR=b
+  }
+ }
+ next(p,frame,solo){
+  if(!this.end&&this.age>=this.hold)this.off();
+  const i=this.age&15;
+  if(i===0)this.fill(p,frame,solo);
+  if(!this.end)this.amp=Math.min(1,this.amp+this.attack);
+  else{
+   this.rel=Math.max(0,this.rel-this.release);
+   if(this.rel<=0)this.dead=true
+  }
+  const value=this.blend*this.amp*(2-this.amp)*this.rel*this.rel*this.gain;
+  const l=this.left=this.L[i]*value,r=this.right=this.R[i]*value;
+  // Rank releases by their recent audio level, including quiet pad onsets
+  // and percussive sounds whose oscillators have already decayed.
+  this.energy=Math.max(this.energy*this.falloff,Math.abs(l)+Math.abs(r));
+  this.age++
+ }
+}
+
+// Atmospheres: pads, strings, choir, organ and bells.
+// Halo. Seven drifting saws open through a saturating ladder over a pure low
+// octave. A second, thinner stack an octave up fades in behind the bloom, so a
+// held chord keeps unfolding for several seconds.
+silkPatch.halo={
+ fx:[.62,.34,.55,.12,0],drift:2.4,
+ shape(v){
+  const t=v.time,b=v.brightness,m=v.motion,k=v.k;
+  const bloom=1-Math.exp(-1.15*t),late=1-Math.exp(-.45*t);
+  k[0]=7+17*m;k[1]=.94;k[2]=.5;
+  k[3]=10+20*m;k[4]=1;k[5]=(.05+.24*b)*late;
+  // Keep low notes open and stop high notes from turning brittle.
+  k[6]=Math.min(15500,(320+v.hz*1.8+(1500+11500*b*b)*bloom*(.5+.5*v.velocity))*2**(.5*m*v.slow+.3*m*v.lfo));
+  k[7]=.35+.55*m;k[8]=.8;
+  k[9]=.3;k[10]=0;
+  k[11]=.012+.05*b*late
+ },
+ render(v,L,R){
+  swarm(v,L,R,crowd(v,7),0,0,1);
+  swarm(v,L,R,crowd(v,5),8,3,2);
+  busA.fill(0);hissInto(v,busA,11);
+  for(let i=0;i<SPAN;i++){L[i]+=busA[i];R[i]-=busA[i]}
+  moog(v,L,R,0,6);
+  tone(v,L,R,14,9,1)
+ }
+};
+
+// Low end and leads: basses, acid, sync, brass and wind.
+
+// Keys and plucks.
+
+// The shared space for every Silk voice. Five stereo sends:
+//   hall     a large diffuse room whose delay lines drift, so tails shimmer
+//            instead of ringing on fixed tones
+//   shimmer  an octave above, regenerating into further octaves, fed to the hall
+//   chorus   four moving taps, two per side in opposite phase
+//   echo     ping-pong dotted eighths and eighths through a soft tape stage
+//   dub      long resonant repeats that darken as they return
+// Fixed cost whatever the number of notes. No memory allocation while running.
 class SilkSpace{
- constructor(bpm){
-  this.bpm=bpm;
-  this.echoL=new Float32Array(Math.round(sampleRate*45/bpm));
-  this.echoR=new Float32Array(Math.round(sampleRate*30/bpm));
-  this.dubL=new Float32Array(Math.round(sampleRate*45/bpm));
-  this.dubR=new Float32Array(Math.round(sampleRate*60/bpm));
+ constructor(bpm,lite=false){
+  this.bpm=bpm;this.lite=lite;
+  const buf=s=>new Float32Array(Math.max(8,Math.round(sampleRate*s)));
+  // Sends arrive in this array: a call with ten numbers would box each one.
+  this.input=new Float64Array(10);
+  this.echoL=buf(45/bpm);this.echoR=buf(30/bpm);this.dubL=buf(45/bpm);this.dubR=buf(60/bpm);
   this.dubFL=new Band();this.dubFR=new Band();
-  this.ensemble=new SilkEnsemble();
-  this.preL=new Float32Array(Math.round(sampleRate*.0197));
-  this.preR=new Float32Array(Math.round(sampleRate*.0241));
-  this.lines=[.0297,.0353,.0411,.0479,.0527,.0617,.0673,.0797].map(t=>new Float32Array(Math.round(sampleRate*t)));
-  this.z=new Float64Array(8);this.lp=new Float64Array(8);
-  this.indices=new Int32Array(8);
-  // Sends arrive in a typed array and the echo, dub and pre-delay heads wrap
-  // in place: a call with six number arguments would box them every sample.
-  this.input=new Float64Array(6);this.heads=new Int32Array(6);
+  this.preL=buf(.0113);this.preR=buf(.0137);
+  // Input diffusion: four all-pass stages per side.
+  this.ap=[.00313,.00731,.01493,.02617,.00353,.00811,.01677,.02971].map(buf);
+  this.apGain=Float64Array.from([.72,.7,.64,.6,.72,.7,.64,.6]);
+  // Eight unequal lines joined by an energy-preserving transform. Four of them
+  // are read at a moving point, which needs spare room before the write head.
+  this.room=[.0371,.0443,.0541,.0647,.0763,.0859,.0997,.1129].map(buf);
+  this.at=new Int32Array(8);this.apAt=new Int32Array(8);this.heads=new Int32Array(6);
+  this.z=new Float64Array(8);this.lp=new Float64Array(8);this.hp=new Float64Array(8);
+  this.wob=new Float64Array(4);this.wobStep=new Float64Array(4);
+  this.decay=Float64Array.from(this.room,d=>Math.pow(.001,d.length/(sampleRate*4.3)));
   this.lengths=Int32Array.from([this.echoL,this.echoR,this.dubL,this.dubR,this.preL,this.preR],d=>d.length);
-  this.air=1-Math.exp(-TAU*5350/sampleRate);
-  this.roll=1-Math.exp(-TAU*215/sampleRate);
-  this.decay=Float64Array.from(this.lines,d=>Math.pow(.001,d.length/(sampleRate*2.82)));
+  // Pitch shifter: two read heads cross-fade while they catch up on the writer.
+  this.span=Math.round(sampleRate*.163);
+  this.up=[new Float32Array(this.span+4),new Float32Array(this.span+4)];
+  // Chorus delay.
+  this.pool=Math.ceil(.036*sampleRate);this.choL=new Float32Array(this.pool);this.choR=new Float32Array(this.pool);
+  this.air=1-Math.exp(-TAU*8200/sampleRate);this.loopCut=1-Math.exp(-TAU*105/sampleRate);
+  this.roll=1-Math.exp(-TAU*170/sampleRate);this.tape=1-Math.exp(-TAU*4300/sampleRate);
+  this.sheen=1-Math.exp(-TAU*5200/sampleRate);
   this.reset()
  }
  reset(){
-  this.tick=this.left=this.right=this.eL=this.eR=this.hpL=this.hpR=0;
-  this.tailL=this.tailR=this.dL=this.dR=0;
+  this.tick=this.left=this.right=this.eL=this.eR=this.hpL=this.hpR=this.dL=this.dR=0;
+  this.upAt=this.choAt=0;this.upL=this.upR=this.sL=this.sR=this.cutL=this.cutR=0;
   this.dubFL.x=this.dubFL.y=this.dubFR.x=this.dubFR.y=0;
-  this.dubFL.tune(1150,2.1);this.dubFR.tune(1480,2.1);
-  this.ensemble.reset();this.echoL.fill(0);this.echoR.fill(0);this.dubL.fill(0);this.dubR.fill(0);
-  this.preL.fill(0);this.preR.fill(0);
-  this.z.fill(0);this.lp.fill(0);this.indices.fill(0);this.input.fill(0);this.heads.fill(0);
-  for(const d of this.lines)d.fill(0)
+  this.dubFL.tune(1150,1.7);this.dubFR.tune(1480,1.7);
+  for(const d of [this.echoL,this.echoR,this.dubL,this.dubR,this.preL,this.preR,this.choL,this.choR,
+   ...this.ap,...this.room,...this.up,this.at,this.apAt,this.heads,this.z,this.lp,this.hp,this.wob,this.wobStep,this.input])d.fill(0)
  }
  flush(){
   this.eL=tiny(this.eL);this.eR=tiny(this.eR);this.hpL=tiny(this.hpL);this.hpR=tiny(this.hpR);
-  this.tailL=tiny(this.tailL);this.tailR=tiny(this.tailR);
+  this.dL=tiny(this.dL);this.dR=tiny(this.dR);this.sL=tiny(this.sL);this.sR=tiny(this.sR);
+  this.upL=tiny(this.upL);this.upR=tiny(this.upR);this.cutL=tiny(this.cutL);this.cutR=tiny(this.cutR);
   const a=this.dubFL,b=this.dubFR;a.x=tiny(a.x);a.y=tiny(a.y);b.x=tiny(b.x);b.y=tiny(b.y);
-  const lp=this.lp;for(let n=0;n<8;n++)lp[n]=tiny(lp[n]);
-  this.ensemble.low=tiny(this.ensemble.low)
+  const lp=this.lp,hp=this.hp,z=this.z;for(let n=0;n<8;n++){lp[n]=tiny(lp[n]);hp[n]=tiny(hp[n]);z[n]=tiny(z[n])}
  }
- // A method of its own, called with the integer tick, so its numbers stay unboxed.
+ // Slow movement, updated every 64 samples: hall lines and dub filters.
  drift(i){
-  const t=i/sampleRate,sw=sine(t*.17),sw2=sine(t*.11+.31);
-  this.dubFL.tune(920+680*(.5+.5*sw),2.15);
-  this.dubFR.tune(1120+760*(.5+.5*sw2),2.15)
+  const t=i/sampleRate,w=this.wob,d=this.wobStep,deep=sampleRate*.00021;
+  for(let k=0;k<4;k++){
+   const to=deep*(1.15+sine(t*(.43+.117*k)+.27*k));
+   if(i===0)w[k]=to;d[k]=(to-w[k])/64
+  }
+  this.dubFL.tune(920+680*(.5+.5*sine(t*.17)),1.7);
+  this.dubFR.tune(1120+760*(.5+.5*sine(t*.11+.31)),1.7)
  }
  next(){
-  const s=this.input,l=s[0],r=s[1],u=s[2],v=s[3],du=s[4],dv=s[5];
-  const at=this.heads,i=this.tick++,a=at[0],b=at[1];
-  this.eL+=.37*(this.echoL[a]-this.eL);
-  this.eR+=.37*(this.echoR[b]-this.eR);
-  this.echoL[a]=v+.39*this.eR;this.echoR[b]=u+.34*this.eL;
-  // Resonant dub delay with slow stereo filter drift for Ott/Shpongle trails.
+  const s=this.input,at=this.heads,i=this.tick++;
   if((i&63)===0)this.drift(i);
-  const da=at[2],db=at[3];
-  const dlRaw=this.dubL[da],drRaw=this.dubR[db];
-  const dlF=this.dubFL.sample(dlRaw),drF=this.dubFR.sample(drRaw);
-  this.dL=dlF*.68+dlRaw*.22;this.dR=drF*.68+drRaw*.22;
-  this.dubL[da]=drive(dv+.44*this.dR);
-  this.dubR[db]=drive(du+.41*this.dL);
-  const c=at[4],d=at[5];
-  const p=this.preL[c],q=this.preR[d];
-  this.hpL+=this.roll*(l-this.hpL);this.hpR+=this.roll*(r-this.hpR);
-  const chorus=this.ensemble;
-  chorus.input=.5*(l+r-this.hpL-this.hpR);chorus.next(i);
-  this.preL[c]=l-this.hpL+.23*this.eL+.18*this.dL+.14*chorus.l;
-  this.preR[d]=r-this.hpR+.23*this.eR+.18*this.dR+.14*chorus.r;
-  const z=this.z,ix=this.indices,lp=this.lp,lines=this.lines;
-  for(let n=0;n<8;n++){
-   const buf=lines[n],x=buf[ix[n]];
-   lp[n]+=this.air*(x-lp[n]);z[n]=lp[n]*this.decay[n]
+  // Echo. Each side repeats into the other through a gentle tape stage.
+  const ea=at[0],eb=at[1];
+  this.eL+=this.tape*(this.echoL[ea]-this.eL);this.eR+=this.tape*(this.echoR[eb]-this.eR);
+  const el=this.eL,er=this.eR,fl=s[7]+.44*er,fr=s[6]+.40*el;
+  this.echoL[ea]=fl/Math.sqrt(1+.5*fl*fl);this.echoR[eb]=fr/Math.sqrt(1+.5*fr*fr);
+  // Dub.
+  const da=at[2],db=at[3],dl=this.dubL[da],dr=this.dubR[db];
+  this.dL=this.dubFL.sample(dl)*.7+dl*.2;this.dR=this.dubFR.sample(dr)*.7+dr*.2;
+  this.dubL[da]=drive(s[9]+.52*this.dR);this.dubR[db]=drive(s[8]+.49*this.dL);
+  // Chorus. The taps of the two sides move in opposite directions, so the
+  // image opens without the mono sum combing.
+  const n=this.pool,cl=this.choL,cr=this.choR,h=this.choAt,t=i/sampleRate;
+  cl[h]=s[4];cr[h]=s[5];
+  const u=sine(t*.513),q=sine(t*.831+.19),ms=sampleRate*.001;
+  let a1=h-ms*(7.1+2.3*u),a2=h-ms*(15.7-1.9*q),b1=h-ms*(8.3-2.3*u),b2=h-ms*(14.3+1.9*q);
+  if(a1<0)a1+=n;if(a2<0)a2+=n;if(b1<0)b1+=n;if(b2<0)b2+=n;
+  let j=a1|0,k=j+1===n?0:j+1;const c1=cl[j]+(a1-j)*(cl[k]-cl[j]);
+  j=a2|0;k=j+1===n?0:j+1;const c2=cr[j]+(a2-j)*(cr[k]-cr[j]);
+  j=b1|0;k=j+1===n?0:j+1;const c3=cr[j]+(b1-j)*(cr[k]-cr[j]);
+  j=b2|0;k=j+1===n?0:j+1;const c4=cl[j]+(b2-j)*(cl[k]-cl[j]);
+  this.choAt=h+1===n?0:h+1;
+  const wl=.8*c1+.55*c2,wr=.8*c3+.55*c4;
+  // Shimmer: read the last 163 ms at double speed through two raised-cosine
+  // windows, half a window apart, and regenerate through a soft top.
+  let pl=0,pr=0;
+  if(!this.lite){
+   const m=this.span,ul=this.up[0],ur=this.up[1],w=this.upAt;
+   const x=2*w>=m?2*w-m:2*w,y=x+(m>>1)>=m?x+(m>>1)-m:x+(m>>1);
+   // Distance from the write head gives the window phase of each reader.
+   let g=x-w;if(g<=0)g+=m;const e=.5-.5*sine(g/m+.25);
+   pl=e*ul[x]+(1-e)*ul[y];pr=e*ur[x]+(1-e)*ur[y];
+   this.upL+=this.sheen*(pl-this.upL);this.upR+=this.sheen*(pr-this.upR);
+   pl=this.upL;pr=this.upR;
+   this.cutL+=.035*(s[2]+.46*pr-this.cutL);this.cutR+=.035*(s[3]+.46*pl-this.cutR);
+   ul[w]=s[2]+.46*pr-this.cutL;ur[w]=s[3]+.46*pl-this.cutR;
+   this.upAt=w+1===m?0:w+1
   }
-  // Sum/difference butterfly, scaled by 1 / sqrt(8).
-  const h0=z[0]+z[1],h1=z[0]-z[1],h2=z[2]+z[3],h3=z[2]-z[3];
-  const h4=z[4]+z[5],h5=z[4]-z[5],h6=z[6]+z[7],h7=z[6]-z[7];
-  const g=.35355339059;
-  lines[0][ix[0]]=g*(h0+h2+h4+h6)+p;
-  lines[1][ix[1]]=g*(h1+h3+h5+h7)-q;
-  lines[2][ix[2]]=g*(h0-h2+h4-h6)-p;
-  lines[3][ix[3]]=g*(h1-h3+h5-h7)+q;
-  lines[4][ix[4]]=g*(h0+h2-h4-h6)+q;
-  lines[5][ix[5]]=g*(h1+h3-h5-h7)+p;
-  lines[6][ix[6]]=g*(h0-h2-h4+h6)-q;
-  lines[7][ix[7]]=g*(h1-h3-h5+h7)-p;
-  // Heads wrap without a branch of their own: a store that first runs after
-  // a long delay has no type feedback and would discard the compiled code.
-  for(let n=0;n<8;n++){const j=ix[n]+1;ix[n]=j===lines[n].length?0:j}
+  // Hall input: low cut, short pre-delay, then diffusion.
+  this.hpL+=this.roll*(s[0]-this.hpL);this.hpR+=this.roll*(s[1]-this.hpR);
+  const pa=at[4],pb=at[5];let p=this.preL[pa],r=this.preR[pb];
+  this.preL[pa]=s[0]-this.hpL+.22*el+.2*this.dL+.16*wl+1.7*pl;
+  this.preR[pb]=s[1]-this.hpR+.22*er+.2*this.dR+.16*wr+1.7*pr;
+  const early=p,earlyR=r,ap=this.ap,ai=this.apAt,ag=this.apGain;
+  for(let c=0;c<4;c++){
+   const d=ap[c],o=ai[c],g=ag[c],x=d[o],y=p-g*x;d[o]=y;p=x+g*y;ai[c]=o+1===d.length?0:o+1
+  }
+  for(let c=4;c<8;c++){
+   const d=ap[c],o=ai[c],g=ag[c],x=d[o],y=r-g*x;d[o]=y;r=x+g*y;ai[c]=o+1===d.length?0:o+1
+  }
+  const z=this.z,ix=this.at,lp=this.lp,hp=this.hp,room=this.room,wob=this.wob,ws=this.wobStep;
+  for(let c=0;c<8;c++){
+   const d=room[c],len=d.length;let o=ix[c],x;
+   if(c&1){
+    // Read a little after the oldest sample, at a point that moves.
+    const f=wob[c>>1]+=ws[c>>1],v=f|0;o+=v;if(o>=len)o-=len;
+    const o2=o+1===len?0:o+1;x=d[o]+(f-v)*(d[o2]-d[o])
+   }else x=d[o];
+   lp[c]+=this.air*(x-lp[c]);hp[c]+=this.loopCut*(lp[c]-hp[c]);
+   z[c]=(lp[c]-hp[c])*this.decay[c]
+  }
+  const h0=z[0]+z[1],h1=z[0]-z[1],h2=z[2]+z[3],h3=z[2]-z[3],h4=z[4]+z[5],h5=z[4]-z[5],h6=z[6]+z[7],h7=z[6]-z[7],g=.35355339059;
+  room[0][ix[0]]=g*(h0+h2+h4+h6)+p;room[1][ix[1]]=g*(h1+h3+h5+h7)-r;
+  room[2][ix[2]]=g*(h0-h2+h4-h6)-p;room[3][ix[3]]=g*(h1-h3+h5-h7)+r;
+  room[4][ix[4]]=g*(h0+h2-h4-h6)+r;room[5][ix[5]]=g*(h1+h3-h5-h7)+p;
+  room[6][ix[6]]=g*(h0-h2-h4+h6)-r;room[7][ix[7]]=g*(h1-h3-h5+h7)-p;
+  for(let c=0;c<8;c++){const o=ix[c]+1;ix[c]=o===room[c].length?0:o}
   const lengths=this.lengths;
-  for(let n=0;n<6;n++){const j=at[n]+1;at[n]=j===lengths[n]?0:j}
-  const wl=.174*(z[0]+z[2]-z[5]+z[6])+.15*p;
-  const wr=.174*(z[1]-z[3]+z[4]+z[7])+.15*q;
-  this.tailL+=.006*(wl-this.tailL);this.tailR+=.006*(wr-this.tailR);
-  this.left=wl-this.tailL+.5*this.eL+.48*this.dL+.32*chorus.l;
-  this.right=wr-this.tailR+.5*this.eR+.48*this.dR+.32*chorus.r
+  for(let c=0;c<6;c++){const o=at[c]+1;at[c]=o===lengths[c]?0:o}
+  this.left=.35*(z[0]+z[2]-z[5]+z[6])+.07*early+.25*p+.62*el+.5*this.dL+wl;
+  this.right=.35*(z[1]-z[3]+z[4]+z[7])+.07*earlyR+.25*r+.62*er+.5*this.dR+wr
  }
 }
 
@@ -2633,7 +2922,7 @@ class SilkRack{
  constructor(options,bpm){
   this.duration=options.duration;this.bpm=bpm||105;this.stage=options.mirage?new Mirage(this.bpm):null;
   this.solo=!!options.silkSolo;this.concert=!!options.concert;this.enabled=!this.concert;
-  this.fx=new SilkSpace(this.bpm);this.cabinet=new SilkCabinet();
+  this.lite=!!options.lite;this.fx=new SilkSpace(this.bpm,this.lite);this.cabinet=new SilkCabinet();
   this.voices=Array.from({length:32},()=>new SilkVoice());
   this.retiring=Array.from({length:32},()=>new SilkVoice());
   this.routes=Array(6).fill(-1);
@@ -2657,7 +2946,7 @@ class SilkRack{
   // and discards the code compiled for it. Rare paths, such as a legato glide,
   // would do that mid-performance, so make every fractional field a double
   // first, then bring each pooled voice and its filters to the final layout.
-  const first=this.voices[0],ints=['age','part','note','dropIndex','shStep','seed'];
+  const first=this.voices[0],ints=['age','part','serial','dropIndex','shStep','seed'];
   for(const k of Object.keys(first))if(typeof first[k]==='number'&&!ints.includes(k)){const x=first[k];first[k]=.5;first[k]=x}
   const wet=this.wet;this.wet=.5;this.wet=wet;
   for(let round=0;round<2;round++)for(const id of [this.index.sitara,this.index.cedar])
@@ -2759,14 +3048,14 @@ class SilkRack{
    retiring[i].off(.006);this.steals++
   }
   const v=this.voices[chosen];
-  v.bpm=this.bpm;
+  v.bpm=this.bpm;v.lite=this.lite;v.cabinet=this.cabinet;
   v.begin(n,patch,this.slots[id],hold,++this.serial,from,key,offset,secondary);
-  v.cabinet=this.cabinet;v.parent=parent;
+  v.parent=parent;
   v.blend=parent?parent[7]*2:1;
   v.gain*=gain;v.pan=this.solo&&!Number.isFinite(n[7])?0:silkPan[patch.id];
   if(this.stage&&Number.isFinite(n[5]?.pan))v.pan=n[5].pan;
   if(free)this.count++;
-  this.stopAt=this.tick+sampleRate*5;
+  this.stopAt=this.tick+sampleRate*7;
   return true
  }
  message(m){
@@ -2802,7 +3091,7 @@ class SilkRack{
   const now=this.tick++;
   if(!this.stage&&now>this.stopAt&&this.count===0){this.left=this.right=0;return}
   if((now&127)===0)this.guard();
-  let l=0,r=0,sl=0,sr=0,el=0,er=0,dl=0,dr=0,focusL=0,focusR=0;
+  let l=0,r=0,sl=0,sr=0,ul=0,ur=0,cl=0,cr=0,el=0,er=0,dl=0,dr=0,focusL=0,focusR=0;
   const solo=this.solo,voices=this.voices,gains=this.gains;
   // Lane gains once per sample rather than once per voice.
   if(!solo)for(let k=0,n=Math.min(16,mix.length);k<n;k++)gains[k]=mix[k]*(k===0?p[1]/75:k===2?p[2]/70:k===3?p[3]/80:1);
@@ -2816,12 +3105,14 @@ class SilkRack{
    const f=solo?1:gains[lane];
    const a=v.left*f*(1-v.pan),b=v.right*f*(1+v.pan);
    l+=a;r+=b;sl+=a*v.fx;sr+=b*v.fx;el+=a*v.echo;er+=b*v.echo;
+   if(v.aura){ul+=a*v.aura;ur+=b*v.aura}
+   if(v.wash){cl+=a*v.wash;cr+=b*v.wash}
    if(this.stage&&(v.patch.home===0||v.patch.home===5||v.patch.family==='Acid')){
     focusL+=a;focusR+=b
    }
    if(v.dub){dl+=a*v.dub;dr+=b*v.dub}
   }
-  if(this.count)this.stopAt=now+sampleRate*5;
+  if(this.count)this.stopAt=now+sampleRate*7;
   const send=solo?1:p[5]/55;
   const stage=this.stage;
   if(stage){
@@ -2832,7 +3123,7 @@ class SilkRack{
   // With the effect off and its return faded out, the space is skipped.
   if(this.effect||this.wet){
    const fx=this.fx,s=fx.input;
-   s[0]=sl;s[1]=sr;s[2]=el*send;s[3]=er*send;s[4]=dl*send;s[5]=dr*send;
+   s[0]=sl;s[1]=sr;s[2]=ul;s[3]=ur;s[4]=cl;s[5]=cr;s[6]=el*send;s[7]=er*send;s[8]=dl*send;s[9]=dr*send;
    fx.next();
    this.wet+=.002*((this.effect?1:0)-this.wet);
    l+=fx.left*this.wet;r+=fx.right*this.wet
@@ -3889,25 +4180,25 @@ const silkPairs={
  vesper:['halo',0,.83,.77],jet:['atlas',-12,.40,1.00]
 };
 const silkI=[
- {id:'ember',name:'Ember',family:'Lead',voice:'Gliding saw and pulse',ink:'#ffa86b',home:0,oct:4,gm:81,level:.35,attack:.009,release:.31,settings:[56,48,45,37],description:'A rounded singing lead. Connect the notes for a glide, then hold one to bring in vibrato.'},
- {id:'atlas',name:'Atlas',family:'Bass',voice:'Ladder bass',ink:'#f3c270',home:2,oct:2,gm:38,level:.276,attack:.004,release:.145,settings:[47,51,39,0],description:'A centered, weighty fundamental under a resonant sweep. Hit harder to open the filter.'},
- {id:'halo',name:'Halo',family:'Pad',voice:'Drifting ensemble',ink:'#91e2cc',home:4,oct:3,gm:89,level:.16,attack:.41,release:2.75,settings:[54,71,57,68],description:'Five drifting voices and an octave of soft light. Hold a chord as the stereo image unfolds.'},
- {id:'opal',name:'Opal',family:'Keys',voice:'FM tines',ink:'#9ccdfd',home:1,oct:3,gm:4,level:.155,attack:.0028,release:.58,settings:[54,39,51,38],description:'A felt-soft fundamental with a glassy tine and slow tremolo. Play gently for a darker tone.'},
- {id:'copper',name:'Copper',family:'Brass',voice:'Poly brass',ink:'#f59e8e',home:0,oct:3,gm:62,level:.265,attack:.056,release:.38,settings:[58,46,44,27],description:'Detuned saws bloom into a bright brass accent. Try open fifths or short syncopated chords.'},
- {id:'vesper',name:'Vesper',family:'Choir',voice:'Vowel ensemble',ink:'#c2a3ff',home:4,oct:3,gm:91,level:.228,attack:.32,release:2.3,settings:[42,64,59,65],description:'Sweep Brightness through oo, ah and ee. Motion lets the choir drift between vowels.'},
- {id:'jet',name:'Jet',family:'Bass',voice:'Talking bass',ink:'#c9e785',home:2,oct:2,gm:39,level:.349,attack:.004,release:.17,settings:[58,72,38,0],description:'A rubbery pulse with two sliding resonances. Motion locks the vowel sweep to a triplet pulse.'}
+ {id:'ember',name:'Ember',family:'Lead',voice:'Gliding saw and pulse',ink:'#ffa86b',home:0,oct:4,gm:81,level:0.338,attack:.009,release:.31,settings:[56,48,45,37],description:'A rounded singing lead. Connect the notes for a glide, then hold one to bring in vibrato.'},
+ {id:'atlas',name:'Atlas',family:'Bass',voice:'Ladder bass',ink:'#f3c270',home:2,oct:2,gm:38,level:0.276,attack:.004,release:.145,settings:[47,51,39,0],description:'A centered, weighty fundamental under a resonant sweep. Hit harder to open the filter.'},
+ {id:'halo',name:'Halo',family:'Pad',voice:'Drifting ensemble',ink:'#91e2cc',home:4,oct:3,gm:89,level:0.319,attack:.41,release:2.75,settings:[54,71,57,68],description:'Five drifting voices and an octave of soft light. Hold a chord as the stereo image unfolds.'},
+ {id:'opal',name:'Opal',family:'Keys',voice:'FM tines',ink:'#9ccdfd',home:1,oct:3,gm:4,level:0.148,attack:.0028,release:.58,settings:[54,39,51,38],description:'A felt-soft fundamental with a glassy tine and slow tremolo. Play gently for a darker tone.'},
+ {id:'copper',name:'Copper',family:'Brass',voice:'Poly brass',ink:'#f59e8e',home:0,oct:3,gm:62,level:0.256,attack:.056,release:.38,settings:[58,46,44,27],description:'Detuned saws bloom into a bright brass accent. Try open fifths or short syncopated chords.'},
+ {id:'vesper',name:'Vesper',family:'Choir',voice:'Vowel ensemble',ink:'#c2a3ff',home:4,oct:3,gm:91,level:0.208,attack:.32,release:2.3,settings:[42,64,59,65],description:'Sweep Brightness through oo, ah and ee. Motion lets the choir drift between vowels.'},
+ {id:'jet',name:'Jet',family:'Bass',voice:'Talking bass',ink:'#c9e785',home:2,oct:2,gm:39,level:0.349,attack:.004,release:.17,settings:[58,72,38,0],description:'A rubbery pulse with two sliding resonances. Motion locks the vowel sweep to a triplet pulse.'}
 ];
 
 // Silk 02. The phrase field reuses an existing audition pattern. No extra scores.
 const silkII=[
- {id:'nacre',name:'Nacre',family:'Pad',voice:'Vector glass',ink:'#80dbef',home:4,oct:3,gm:92,level:.19,attack:.37,release:3.12,settings:[52,76,54,69],phrase:'halo',description:'Four moving spectra. Push Motion past 75 for sweeping notches and a pulse locked to the beat.'},
- {id:'moire',name:'Moiré',family:'Strings',voice:'Bowed ensemble',ink:'#e7b7ee',home:4,oct:3,gm:50,level:.18,attack:.225,release:1.74,settings:[49,61,50,57],phrase:'vesper',description:'A soft bow catches before the string section opens up. Brightness draws out the upper strings.'},
- {id:'mistral',name:'Mistral',family:'Lead',voice:'Flute to reed',ink:'#adeddc',home:0,oct:4,gm:85,level:.245,attack:.032,release:.29,settings:[48,60,43,48],phrase:'ember',mono:true,description:'Breath noise gives way to a rounded reed. Overlap notes for a gentle slide and stay on one for vibrato.'},
- {id:'cedar',name:'Cedar',family:'Pluck',voice:'Resonant string',ink:'#f7bb79',home:5,oct:4,gm:46,level:.26,attack:.0024,release:.94,settings:[58,53,43,44],phrase:'pluck',description:'A plucked string with a resonant wooden body. Motion shifts the pick position. Brightness changes how long the upper harmonics ring.'},
- {id:'velour',name:'Velour',family:'Keys',voice:'Felt piano',ink:'#f3a89f',home:1,oct:3,gm:0,level:.23,attack:.004,release:.43,settings:[45,37,54,41],phrase:'opal',description:'A felt hammer strikes three beating strings. Low notes linger. Harder strikes reveal stretched upper partials.'},
- {id:'lumen',name:'Lumen',family:'Bell',voice:'Crystal bars',ink:'#ecd17f',home:3,oct:4,gm:10,level:.225,attack:.0025,release:1.15,settings:[46,38,54,52],phrase:'pluck',description:'Six independently decaying partials over a warm fundamental. Motion changes the beating of the paired bars.'},
- {id:'orbit',name:'Orbit',family:'Organ',voice:'Rotary wheels',ink:'#b6c6fc',home:1,oct:3,gm:17,level:.22,attack:.008,release:.145,settings:[54,43,35,30],phrase:'opal',description:'Drawbar harmonics with slow and fast rotating bands. Move Motion through the middle to accelerate the horn.'},
- {id:'caldera',name:'Caldera',family:'Bass',voice:'Saturated sub',ink:'#ff9d70',home:2,oct:2,gm:39,level:.31,attack:.0035,release:.28,settings:[55,45,42,0],phrase:'atlas',description:'Centered sub with a falling attack. Raise Motion and shorten Release for tight repeating bass.'}
+ {id:'nacre',name:'Nacre',family:'Pad',voice:'Vector glass',ink:'#80dbef',home:4,oct:3,gm:92,level:0.192,attack:.37,release:3.12,settings:[52,76,54,69],phrase:'halo',description:'Four moving spectra. Push Motion past 75 for sweeping notches and a pulse locked to the beat.'},
+ {id:'moire',name:'Moiré',family:'Strings',voice:'Bowed ensemble',ink:'#e7b7ee',home:4,oct:3,gm:50,level:0.172,attack:.225,release:1.74,settings:[49,61,50,57],phrase:'vesper',description:'A soft bow catches before the string section opens up. Brightness draws out the upper strings.'},
+ {id:'mistral',name:'Mistral',family:'Lead',voice:'Flute to reed',ink:'#adeddc',home:0,oct:4,gm:85,level:0.234,attack:.032,release:.29,settings:[48,60,43,48],phrase:'ember',mono:true,description:'Breath noise gives way to a rounded reed. Overlap notes for a gentle slide and stay on one for vibrato.'},
+ {id:'cedar',name:'Cedar',family:'Pluck',voice:'Resonant string',ink:'#f7bb79',home:5,oct:4,gm:46,level:0.257,attack:.0024,release:.94,settings:[58,53,43,44],phrase:'pluck',description:'A plucked string with a resonant wooden body. Motion shifts the pick position. Brightness changes how long the upper harmonics ring.'},
+ {id:'velour',name:'Velour',family:'Keys',voice:'Felt piano',ink:'#f3a89f',home:1,oct:3,gm:0,level:0.222,attack:.004,release:.43,settings:[45,37,54,41],phrase:'opal',description:'A felt hammer strikes three beating strings. Low notes linger. Harder strikes reveal stretched upper partials.'},
+ {id:'lumen',name:'Lumen',family:'Bell',voice:'Crystal bars',ink:'#ecd17f',home:3,oct:4,gm:10,level:0.22,attack:.0025,release:1.15,settings:[46,38,54,52],phrase:'pluck',description:'Six independently decaying partials over a warm fundamental. Motion changes the beating of the paired bars.'},
+ {id:'orbit',name:'Orbit',family:'Organ',voice:'Rotary wheels',ink:'#b6c6fc',home:1,oct:3,gm:17,level:0.217,attack:.008,release:.145,settings:[54,43,35,30],phrase:'opal',description:'Drawbar harmonics with slow and fast rotating bands. Move Motion through the middle to accelerate the horn.'},
+ {id:'caldera',name:'Caldera',family:'Bass',voice:'Saturated sub',ink:'#ff9d70',home:2,oct:2,gm:39,level:0.31,attack:.0035,release:.28,settings:[55,45,42,0],phrase:'atlas',description:'Centered sub with a falling attack. Raise Motion and shorten Release for tight repeating bass.'}
 ];
 
 Object.assign(silkPairs,{
@@ -3918,16 +4209,16 @@ Object.assign(silkPairs,{
 
 // Silk 03 · Astral. Psytrance and psybient voices with tempo-synced motion and dub space.
 const silkIII=[
- {id:'mycelium',name:'Mycelium',family:'Acid',voice:'Acid ladder',ink:'#b8f26a',home:3,oct:3,gm:81,level:.25,attack:.003,release:.22,mono:true,settings:[52,58,36,44],phrase:'mycelium',astral:true,description:'High-resonance acid ladder with velocity accent and slide. Push Motion into liquid Goa squelch.'},
- {id:'tachyon',name:'Tachyon',family:'Lead',voice:'Sync FM chatter',ink:'#ff70d9',home:0,oct:4,gm:82,level:.23,attack:.005,release:.24,mono:true,settings:[56,54,34,48],phrase:'tachyon',astral:true,description:'Hard-sync and feedback FM with tempo-locked stepped modulation. Morphs from Goa lead to forest chatter.'},
- {id:'helix',name:'Helix',family:'Arp',voice:'Folded FM pluck',ink:'#66e8ff',home:3,oct:4,gm:98,level:.24,attack:.002,release:.36,settings:[55,52,42,56],phrase:'helix',astral:true,description:'Short metallic pluck. Motion deepens the pitch dive and moves the attack across the stereo field.'},
- {id:'sitara',name:'Sitara',family:'Pluck',voice:'Buzzing bridge',ink:'#ffcf6e',home:5,oct:4,gm:104,level:.273,attack:.0022,release:1.05,settings:[58,56,52,48],phrase:'sitara',astral:true,description:'Brightness sets when the string buzzes against the bridge. Motion brings out the octave and twelfth.'},
- {id:'terrarium',name:'Terrarium',family:'Keys',voice:'Resonant dub chord',ink:'#5ce6b8',home:1,oct:3,gm:5,level:.23,attack:.004,release:.38,settings:[50,54,40,62],phrase:'terrarium',astral:true,description:'Play short chords for resonant echoes. Motion sweeps the pulse width in time with the beat.'},
+ {id:'mycelium',name:'Mycelium',family:'Acid',voice:'Acid ladder',ink:'#b8f26a',home:3,oct:3,gm:81,level:0.236,attack:.003,release:.22,mono:true,settings:[52,58,36,44],phrase:'mycelium',astral:true,description:'High-resonance acid ladder with velocity accent and slide. Push Motion into liquid Goa squelch.'},
+ {id:'tachyon',name:'Tachyon',family:'Lead',voice:'Sync FM chatter',ink:'#ff70d9',home:0,oct:4,gm:82,level:0.217,attack:.005,release:.24,mono:true,settings:[56,54,34,48],phrase:'tachyon',astral:true,description:'Hard-sync and feedback FM with tempo-locked stepped modulation. Morphs from Goa lead to forest chatter.'},
+ {id:'helix',name:'Helix',family:'Arp',voice:'Folded FM pluck',ink:'#66e8ff',home:3,oct:4,gm:98,level:0.229,attack:.002,release:.36,settings:[55,52,42,56],phrase:'helix',astral:true,description:'Short metallic pluck. Motion deepens the pitch dive and moves the attack across the stereo field.'},
+ {id:'sitara',name:'Sitara',family:'Pluck',voice:'Buzzing bridge',ink:'#ffcf6e',home:5,oct:4,gm:104,level:0.279,attack:.0022,release:1.05,settings:[58,56,52,48],phrase:'sitara',astral:true,description:'Brightness sets when the string buzzes against the bridge. Motion brings out the octave and twelfth.'},
+ {id:'terrarium',name:'Terrarium',family:'Keys',voice:'Resonant dub chord',ink:'#5ce6b8',home:1,oct:3,gm:5,level:0.217,attack:.004,release:.38,settings:[50,54,40,62],phrase:'terrarium',astral:true,description:'Play short chords for resonant echoes. Motion sweeps the pulse width in time with the beat.'},
 ];
 const silkIV=[
- {id:'spring',name:'Spring',family:'Pluck',voice:'Water cavities',ink:'#70e4e4',home:5,oct:4,gm:98,level:.26,attack:.0017,release:.61,settings:[58,64,46,53],phrase:'spring',acoustic:true,description:'Each drop rises into pitch. Hold a note and raise Motion for a stream of smaller drops. Brightness emphasizes their splash.'},
- {id:'sirocco',name:'Sirocco',family:'Pad',voice:'Wind pipes',ink:'#c7dc98',home:4,oct:3,gm:76,level:.22,attack:.23,release:1.83,settings:[47,71,55,66],phrase:'sirocco',acoustic:true,description:'Noise whistles across two tuned openings. Motion drives gusts and eddies. Brightness brings out the upper pipe.'},
- {id:'pewter',name:'Pewter',family:'Bell',voice:'Rolling metal',ink:'#eab896',home:3,oct:4,gm:14,level:.21,attack:.0018,release:.8,settings:[57,60,49,36],phrase:'pewter',acoustic:true,description:'A hollow shell rolls to a stop. Set Motion to zero for a single strike or turn it up for a tumbling fill. Brightness hardens the contact.'}
+ {id:'spring',name:'Spring',family:'Pluck',voice:'Water cavities',ink:'#70e4e4',home:5,oct:4,gm:98,level:0.245,attack:.0017,release:.61,settings:[58,64,46,53],phrase:'spring',acoustic:true,description:'Each drop rises into pitch. Hold a note and raise Motion for a stream of smaller drops. Brightness emphasizes their splash.'},
+ {id:'sirocco',name:'Sirocco',family:'Pad',voice:'Wind pipes',ink:'#c7dc98',home:4,oct:3,gm:76,level:0.208,attack:.23,release:1.83,settings:[47,71,55,66],phrase:'sirocco',acoustic:true,description:'Noise whistles across two tuned openings. Motion drives gusts and eddies. Brightness brings out the upper pipe.'},
+ {id:'pewter',name:'Pewter',family:'Bell',voice:'Rolling metal',ink:'#eab896',home:3,oct:4,gm:14,level:0.21,attack:.0018,release:.8,settings:[57,60,49,36],phrase:'pewter',acoustic:true,description:'A hollow shell rolls to a stop. Set Motion to zero for a single strike or turn it up for a tumbling fill. Brightness hardens the contact.'}
 ];
 const silkPages=[silkI,silkII,silkIII,silkIV];
 const silkBank=silkPages.flat();
@@ -3984,7 +4275,8 @@ function silkPhrase(id,mode,settings){
  if(mode==='compare'){
   const root=p.family==='Bass'?38:p.home===4||p.home===1?60:69;
   for(const [t,d,n,v] of [[0,3,0,89],[3,1,2,68],[4,4,4,91],[9,1,7,69],[10,3,9,94],[13,1,7,77],[14,2,4,76],[16,4,2,85],[21,2,-3,74],[23,3,-1,78],[26,6,0,86]])add(t,d,root+n,v);
-  duration=13+1/3
+  // The last note ends near 4.8 s. The rest is room for the hall to fall silent.
+  duration=16+2/3
  }else if(mode==='touch'){
   for(let i=0;i<6;i++)add(i*12,7,p.family==='Bass'?38:p.oct===3?60:69,20+i*20);
   duration=21

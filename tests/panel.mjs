@@ -300,7 +300,7 @@ assert.equal(voiceSolo.getAttribute('aria-pressed'),'false');
 ids.pdDone.click();assert(!ids.pd.open);
 const wave=Buffer.from(await api.render('halo','compare'));
 assert.equal(wave.toString('utf8',0,4),'RIFF');
-assert.equal(wave.length,44+8*48000*6);
+assert.equal(wave.length,44+10*48000*6);
 assert.equal(wave.readUInt16LE(34),24);
 assert.equal(wave.readUInt16LE(22),2);
 assert.equal(wave.readUInt32LE(24),48000);

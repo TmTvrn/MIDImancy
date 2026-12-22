@@ -42,7 +42,8 @@ function silkPhrase(id,mode,settings){
  if(mode==='compare'){
   const root=p.family==='Bass'?38:p.home===4||p.home===1?60:69;
   for(const [t,d,n,v] of [[0,3,0,89],[3,1,2,68],[4,4,4,91],[9,1,7,69],[10,3,9,94],[13,1,7,77],[14,2,4,76],[16,4,2,85],[21,2,-3,74],[23,3,-1,78],[26,6,0,86]])add(t,d,root+n,v);
-  duration=13+1/3
+  // The last note ends near 4.8 s. The rest is room for the hall to fall silent.
+  duration=16+2/3
  }else if(mode==='touch'){
   for(let i=0;i<6;i++)add(i*12,7,p.family==='Bass'?38:p.oct===3?60:69,20+i*20);
   duration=21

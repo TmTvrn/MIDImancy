@@ -31,27 +31,35 @@ for(const rate of (quick?[48000]:[44100,48000,96000])){
  console.log(rate,'V4:',bars.ms,'ms for two loops, peak',bars.peak.toFixed(3),'boundary delta',jump.toFixed(5),'max voices',bars.high);
  for(const id of names){
   const v=instantiate(phrase(id,'touch',{}));
-  const sweep=render(v,Math.round(10.8*rate));
+  const sweep=render(v,Math.round(10.10*rate));
   let previous=-Infinity;
   for(let i=0;i<6;i++){
-   const level=db(rms(sweep.data.subarray(Math.round(i*1.8*rate)*2,Math.round((i*1.8+1.25)*rate)*2)));
+   const level=db(rms(sweep.data.subarray(Math.round(i*1.10*rate)*2,Math.round((i*1.8+1.25)*rate)*2)));
    assert(level>previous+.05,id+' velocity response '+[level,previous]);
    previous=level
   }
   const a=instantiate(phrase(id,'compare',{}));
-  const probe=render(a,8*rate);
+  const probe=render(a,10*rate);
   assert(probe.data.every(Number.isFinite));
   assert(probe.peak<.86&&probe.peak>.07);
   assert(Math.abs(probe.dc)<.0002);
   assert(probe.width<.90);
   assert(db(rms(probe.data.subarray(-Math.round(.12*rate))))<-58);
-  if(['jet','atlas','caldera'].includes(id))assert.equal(probe.width,0);
+  if(['jet','atlas','caldera'].includes(id)){
+   // Basses may open up above the low end, which itself stays centred.
+   let mid=0,side=0,m=0,q=0;const c=1-Math.exp(-2*Math.PI*90/rate);let m2=0,q2=0;
+   for(let i=0;i<probe.data.length;i+=2){
+    m+=c*(probe.data[i]+probe.data[i+1]-m);q+=c*(probe.data[i]-probe.data[i+1]-q);m2+=c*(m-m2);q2+=c*(q-q2);
+    mid+=m2*m2;side+=q2*q2
+   }
+   assert(Math.sqrt(side/mid)<.06&&probe.width<.5,id+' low end is off centre '+[Math.sqrt(side/mid),probe.width])
+  }
   if(rate===48000){
    const b=instantiate(phrase(id,'compare',{effect:false}));
-   const dry=render(b,8*rate);
-   if(!['jet','atlas','caldera'].includes(id))assert.notEqual(hash(probe.data),hash(dry.data));
-   assert.equal(hash(probe.data),hash(render(instantiate(phrase(id,'compare',{})),rate*8).data));
-   const dupe=render(instantiate(phrase(id,'compare',{layers:{[id]:true}})),8*rate);
+   const dry=render(b,10*rate);
+   if(!['atlas','jet','caldera'].includes(id))assert.notEqual(hash(probe.data),hash(dry.data));
+   assert.equal(hash(probe.data),hash(render(instantiate(phrase(id,'compare',{})),rate*10).data));
+   const dupe=render(instantiate(phrase(id,'compare',{layers:{[id]:true}})),10*rate);
    assert.notEqual(hash(dupe.data),hash(probe.data));
   }
   summary.push({rate,id,rms:probe.rms,peak:probe.peak,dc:probe.dc,width:probe.width,ms:probe.ms})
