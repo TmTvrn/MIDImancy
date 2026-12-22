@@ -28,6 +28,8 @@ const swarmShape=Array.from({length:10},(_,n)=>{
  for(let j=0;j<n;j++)s[3*j+2]/=Math.sqrt(power);
  return s
 });
+// Bend a control so that the setting from acts as to. Zero and one stay put.
+function bow(x,from,to){return x+(to-from)*x*(1-x)/(from*(1-from))}
 // Fewer unison voices on slow devices. The layouts keep the same loudness.
 function crowd(v,n){return v.lite?(n>5?4:n>2?3:n):n}
 // Unison saws. k[c] detune in cents at the outer pair, k[c+1] width 0-1, k[c+2] level.

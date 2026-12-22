@@ -27,32 +27,11 @@ function drive(x){
  const a=x*x;
  return x*(27+a)/(27+9*a)
 }
-function fold(x){
- // Smooth trigonometric wavefolder for organic Buchla/jawari overtones.
- return sine(x*.25)
-}
 function ramp(p,w){
  let v=2*p-1;
  if(p<w){const d=p/w-1;v+=d*d}
  else if(p>1-w){const d=(p-1)/w+1;v-=d*d}
  return v
-}
-function pulse(p,w,pw){return ramp(p,w)-ramp(wrap(p+pw),w)+2*pw-1}
-// Four trapezoidal low-pass stages. The feedback contribution of the current
-// sample is solved before updating the four integrators. Drive precedes the loop.
-function ladder(v,input){
- const g=v.g,b=1-g;
- const history=b*(v.z4+g*(v.z3+g*(v.z2+g*v.z1)));
- let u=(input-v.res*history)*v.norm;
- let d=g*(u-v.z1);u=v.z1+d;v.z1=u+d;
- d=g*(u-v.z2);u=v.z2+d;v.z2=u+d;
- d=g*(u-v.z3);u=v.z3+d;v.z3=u+d;
- d=g*(u-v.z4);u=v.z4+d;v.z4=u+d;
- return u
-}
-function setLadder(v,hz,res){
- const x=Math.tan(Math.PI*clip(hz/sampleRate,.0008,.24));
- v.g=x/(1+x);v.res=res;v.norm=1/(1+res*v.g**4)
 }
 // State-variable resonators with constant peak gain and LP and BP outputs.
 class Band {

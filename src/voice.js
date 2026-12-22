@@ -14,7 +14,7 @@ class SilkVoice{
   this.L=new Float64Array(SPAN);this.R=new Float64Array(SPAN);
   this.ph=new Float64Array(32);this.st=new Float64Array(256);
   this.k=new Float64Array(32);this.q=new Float64Array(32);this.rng=new Int32Array(1);
-  this.string=new SilkString();this.course=new SilkCourse();
+  this.course=new SilkCourse();
   this.falloff=Math.exp(-1/(.022*sampleRate));
   // Every number a voice uses exists from the start, so all pooled voices
   // share one layout whatever they play first.
@@ -28,10 +28,9 @@ class SilkVoice{
   this.time=this.beat=this.lfo=this.slow=this.wander=this.wanderTo=this.airLift=0;
   this.fx=this.aura=this.wash=this.echo=this.dub=this.warmL=this.warmR=this.pole=0;
   this.bpm=105;
-  legacyFields(this)
  }
  begin(n,patch,slot,hold,serial,from,liveKey,offset=0,secondary=false){
-  this.patch=patch;this.sound=silkPatch[patch.id]??null;this.organ=patch.id==='orbit';this.slot=slot;this.part=n[4];this.serial=serial;
+  this.patch=patch;this.sound=silkPatch[patch.id];this.organ=patch.id==='orbit';this.slot=slot;this.part=n[4];this.serial=serial;
   this.note=clip(n[2]+offset,12,108);this.key=liveKey;this.secondary=secondary;
   this.hz=440*Math.pow(2,(this.note-69)/12);
   this.fund=this.hz/sampleRate;
@@ -54,12 +53,10 @@ class SilkVoice{
   this.rng[0]=Math.imul(serial*16807+this.note*7919+1|0,2654435761|0);
   this.wander=this.wanderTo=2*this.spin-1;
   this.fx=this.aura=this.wash=this.echo=this.dub=0;
-  if(this.sound){
-   this.st.fill(0);this.k.fill(0);this.q.fill(0);
-   // Golden-ratio phases: every note starts with a different interference.
-   for(let j=0;j<32;j++)this.ph[j]=wrap(this.spin+j*.6180339887);
-   this.sound.begin?.(this)
-  }else legacyBegin(this,patch,serial)
+  this.st.fill(0);this.k.fill(0);this.q.fill(0);
+  // Golden-ratio phases: every note starts with a different interference.
+  for(let j=0;j<32;j++)this.ph[j]=wrap(this.spin+j*.6180339887);
+  this.sound.begin?.(this)
  }
  off(seconds){
   if(this.dead||this.end&&seconds==null)return;
@@ -80,7 +77,6 @@ class SilkVoice{
   this.space+=(s[3]-this.space)*slew;
   this.beat=(frame/sampleRate)*(this.bpm/60);
   this.lfo=sine(.158*t+this.spin);this.slow=sine(.087*t+.16+this.spin*.77);
-  if(!sound){legacyModulate(this,p,frame,solo);return}
   const lift=this.airLift=this.pressure?this.pressure*clip(t*10)*clip((this.hold-this.age)/(.12*sampleRate)):0;
   // Analog drift: a small fixed offset per note plus a slow random walk.
   if((this.age&8191)===0){const r=this.rng[0]=Math.imul(1664525,this.rng[0])+1013904223|0;this.wanderTo=r*4.656612873e-10}
@@ -104,8 +100,7 @@ class SilkVoice{
   const L=this.L,R=this.R;
   this.modulate(p,frame,solo);
   L.fill(0);R.fill(0);
-  if(this.sound){this.sound.render(this,L,R);this.q.set(this.k)}
-  else legacyRender(this,L,R);
+  this.sound.render(this,L,R);this.q.set(this.k);
   // Parallel saturation from the Drive control, rounded off above 9 kHz.
   const d=this.driveMix;
   if(d>1e-6){

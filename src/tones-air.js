@@ -231,7 +231,7 @@ silkPatch.vesper={
 silkPatch.moire={
  fx:[.6,.1,.2,.1,0],drift:1.2,
  shape(v){
-  const t=v.time,b=v.brightness,m=v.motion,k=v.k,vel=v.velocity;
+  const t=v.time,b=bow(v.brightness,.49,.58),m=bow(v.motion,.61,.53),k=v.k,vel=v.velocity;
   const bite=Math.exp(-t*(7+7*vel)),open=1-Math.exp(-1.9*t),slow=1-Math.exp(-.45*t);
   k[0]=Math.min(17000,(420+1.5*v.hz+(700+11500*b*b+3000*b)*(.2+.95*vel*vel)*(.4+.6*clip(2*m))*(.55*open+.35*slow+1.1*bite*vel))*2**(.3*m*v.slow));k[1]=.62;
   // Low Motion bows over the fingerboard: darker and stiller.
@@ -244,7 +244,7 @@ silkPatch.moire={
   const silver=.25+2.2*b*b;setBand(4,6800,7700,.9,silver,silver)
  },
  desk(v,n,from,width){
-  const t=v.time,m=v.motion,still=clip(.12+1.6*m),tremble=clip((m-.55)*2.2);
+  const t=v.time,m=bow(v.motion,.61,.53),still=clip(.12+1.6*m),tremble=clip((m-.55)*2.2);
   for(let j=0;j<n;j++){
    const a=from+j,u=wrap(a*.618034+v.spin*.7),wake=clip((t-.12-.3*u)*2.2);
    playCents[j]=width*swarmShape[n][3*j]
@@ -257,7 +257,7 @@ silkPatch.moire={
   }
  },
  render(v,L,R){
-  const A=busA,B=busB,b=v.brightness,p=silkPatch.moire;A.fill(0);B.fill(0);
+  const A=busA,B=busB,b=bow(v.brightness,.49,.58),p=silkPatch.moire;A.fill(0);B.fill(0);
   const n=crowd(v,7),even=2**(-Math.max(0,v.note-60)/42);p.desk(v,n,0,6);players(v,A,B,n,0,0,1,.5*even);
   p.desk(v,2,7,2);players(v,A,B,2,7,14,.5,.3*clip((v.note-42)/14));
   p.desk(v,2,9,2.5);if(!v.lite)players(v,A,B,2,9,18,2,even*(.04+.28*b)*(1-Math.exp(-1.1*v.time)));
@@ -273,6 +273,10 @@ silkPatch.moire={
 // the note and its overtones. Two of them wander and whistle when a gust
 // arrives. A bottle tone underneath keeps chords clear.
 const windScale=9000*sampleRate/48000;
+// Two time scales of pressure, updated once per span and scaled for the same
+// average strength at every sample rate.
+const gustPole=Math.exp(-SPAN/(.37*sampleRate)),eddyPole=Math.exp(-SPAN/(.041*sampleRate));
+const gustGain=Math.sqrt(3*(1-gustPole*gustPole)),eddyGain=Math.sqrt(3*(1-eddyPole*eddyPole));
 const windOver=Float64Array.from([3,4,5,6,8,6,5,4]);
 function windStep(v,s){
  const z=v.st;
@@ -318,6 +322,29 @@ silkPatch.sirocco={
  }
 };
 
+// One rotating cabinet for all organ keys. Integrate the exponential approach
+// to the speed target analytically, including time between successive chords.
+class SilkCabinet{
+ constructor(){this.reset()}
+ reset(){
+  this.time=-1;this.hornPhase=0;this.drumPhase=.32;
+  this.hornRate=.68;this.drumRate=.51;this.high=this.low=0
+ }
+ step(frame,motion){
+  if(frame===this.time)return;
+  const dt=this.time<0?0:(frame-this.time)/sampleRate;
+  this.time=frame;
+  const fast=clip((bow(motion,.43,.62)-.46)/.28);
+  const horn=.68+5.28*fast,drum=.51+4.15*fast;
+  const ht=horn>this.hornRate?.64:1.3,lt=drum>this.drumRate?1.8:2.85;
+  const dh=(horn-this.hornRate)*(1-Math.exp(-dt/ht));
+  const dl=(drum-this.drumRate)*(1-Math.exp(-dt/lt));
+  this.hornPhase=wrap(this.hornPhase+horn*dt-ht*dh);
+  this.drumPhase=wrap(this.drumPhase+drum*dt-lt*dl);
+  this.hornRate+=dh;this.drumRate+=dl;
+  this.high=sine(this.hornPhase);this.low=sine(this.drumPhase)
+ }
+}
 // Orbit. Nine tone wheels with contact click and percussion, through a tube
 // stage into a crossover. The horn is heard by two microphones: its distance to
 // each changes pitch, level and tone. The drum below turns at its own speed.
@@ -328,7 +355,7 @@ silkPatch.orbit={
  fx:[.34,0,.12,.16,0],drift:.2,
  begin(v){v.st.fill(0)},
  shape(v){
-  const t=v.time,b=v.brightness,m=v.motion,k=v.k,vel=v.velocity,c=v.cabinet;
+  const t=v.time,b=bow(v.brightness,.54,.58),m=bow(v.motion,.43,.62),k=v.k,vel=v.velocity,c=v.cabinet;
   const strike=(.75*vel*Math.exp(-5.5*t)+.1*Math.exp(-1.4*t))*(1-.35*b);
   for(let j=0;j<9;j++)k[j]=wheelMild[j]+(wheelFull[j]-wheelMild[j])*b+(j===4?strike:j===3?.25*strike:0);
   // Harder playing and brighter registration push the tubes.

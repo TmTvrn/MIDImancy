@@ -1,10 +1,10 @@
 // Per-lane balance calibrated with the V4 performance. Solo trims are
 // measured on a shared phrase. Concert events can carry a separate trim.
 const silkPan={spring:.18,sirocco:0,pewter:-.16,nacre:0,moire:.04,cedar:.27,orbit:-.2,mistral:-.045,lumen:.22,caldera:0,velour:-.22,ember:-.035,atlas:0,halo:0,opal:-.275,copper:.16,vesper:-.08,jet:0,mycelium:-.14,tachyon:.06,helix:.24,sitara:.26,terrarium:-.24};
-const silkTrim={spring:.98,sirocco:.944,pewter:1,nacre:.708,moire:.977,cedar:1.303,orbit:.813,mistral:.758,lumen:.871,caldera:.501,velour:.891,ember:.952,atlas:.878,halo:1.07,opal:1.173,copper:.919,vesper:1.005,jet:1.0,mycelium:1.354,tachyon:.88,helix:1.113,sitara:1.51,terrarium:1.17};
-const laneTrim={spring:.65,sirocco:.52,pewter:.51,nacre:0.457,moire:0.55,cedar:0.684,orbit:0.457,mistral:.803,lumen:0.589,caldera:0.437,velour:0.398,ember:1,atlas:.81,halo:.63,opal:.49,copper:.97,vesper:.64,jet:.93,mycelium:0.54,tachyon:.96,helix:0.58,sitara:0.64,terrarium:0.46};
+const silkTrim={spring:0.936,sirocco:1.0,pewter:1.161,nacre:0.661,moire:1.084,cedar:1.161,orbit:0.75,mistral:0.776,lumen:0.923,caldera:0.49,velour:0.861,ember:1.008,atlas:0.878,halo:1.01,opal:1.082,copper:0.973,vesper:0.917,jet:0.989,mycelium:1.323,tachyon:0.932,helix:1.249,sitara:1.51,terrarium:1.268};
+const laneTrim={spring:0.607,sirocco:0.577,pewter:0.712,nacre:0.426,moire:0.624,cedar:0.75,orbit:0.407,mistral:0.716,lumen:0.7,caldera:0.437,velour:0.38,ember:1.04,atlas:0.868,halo:0.595,opal:0.513,copper:0.993,vesper:0.551,jet:0.898,mycelium:0.534,tachyon:0.927,helix:0.651,sitara:0.564,terrarium:0.487};
 // Keys and plucks need different gains when installed in the lead socket.
-const leadTrim={opal:1.03,cedar:1.17};
+const leadTrim={opal:1.1,cedar:1.31};
 // The seven workstation lanes and the keyboard use one shared voice pool.
 // A stolen note moves to a fade slot of its own so that the steal does not
 // click. There are as many fade slots as voices: a full chord can be stolen.
@@ -35,16 +35,10 @@ class SilkRack{
   const shape={vib:.6,pressure:.4,bend:-30.5,glide:.04,throw:.3},solo=this.solo;
   // A number field that turns fractional changes the layout of every voice
   // and discards the code compiled for it. Rare paths, such as a legato glide,
-  // would do that mid-performance, so make every fractional field a double
-  // first, then bring each pooled voice and its filters to the final layout.
-  const first=this.voices[0],ints=['age','part','serial','dropIndex','shStep','seed'];
+  // would do that mid-performance, so make every fractional field a double.
+  const first=this.voices[0],ints=['age','part','serial'];
   for(const k of Object.keys(first))if(typeof first[k]==='number'&&!ints.includes(k)){const x=first[k];first[k]=.5;first[k]=x}
   const wet=this.wet;this.wet=.5;this.wet=wet;
-  for(let round=0;round<2;round++)for(const id of [this.index.sitara,this.index.cedar])
-   for(let k=0;k<64;k++){
-    const v=k<32?this.voices[k]:this.retiring[k-32];
-    v.begin([0,0,60,80,0,null],silkBank[id],this.slots[id],1.5,1,0,null);v.next(ps[1],0,false);v.dead=true
-   }
   this.solo=false;
   for(let pass=0;pass<2;pass++){
    for(let id=0;id<silkBank.length;id++)

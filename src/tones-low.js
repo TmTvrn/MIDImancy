@@ -105,7 +105,7 @@ silkPatch.atlas={
  fx:[.07,0,.10,.03,0],drift:.8,
  begin(v){const p=v.ph;p[0]=p[1]=.5;p[2]=p[3]=0},
  shape(v){
-  const t=v.time,b=v.brightness,m=v.motion,k=v.k,vel=v.velocity;
+  const t=v.time,b=v.brightness,m=bow(v.motion,.51,.46),k=v.k,vel=v.velocity;
   const snap=Math.exp(-48*t),env=Math.exp(-(13-11.6*m)*t),late=1-Math.exp(-3*t);
   const growl=m*late*(.62*sine(v.ph[3])+.35*sine(v.beat*.5+.1)+.2*v.lfo);
   const hit=vel*Math.sqrt(vel);
@@ -190,7 +190,7 @@ silkPatch.caldera={
  fx:[.05,0,.06,0,0],drift:0,
  begin(v){v.ph.fill(0);for(let j=0;j<6;j++)v.ph[4+j]=wrap(.5+j*.381966);v.rng[0]=v.note*7919+13},
  shape(v){
-  const t=v.time,b=v.brightness,m=v.motion,k=v.k,vel=v.velocity,hit=vel*Math.sqrt(vel);
+  const t=v.time,b=v.brightness,m=bow(v.motion,.45,.50),k=v.k,vel=v.velocity,hit=vel*Math.sqrt(vel);
   lean(v,2**((.12+2.5*m)*(.6+.4*vel)*Math.exp(-(26+52*m)*t)+.5*m*Math.exp(-190*t)));
   const env=Math.exp(-(8+6*m)*t),slow=Math.exp(-1.6*t),breathe=2**(m*(.85*v.lfo+.55*sine(.31*t+.1))+.2*v.slow);
   k[0]=.72;k[1]=0;
@@ -264,10 +264,10 @@ silkPatch.mycelium={
 // saws open around them, over an octave below. All of it sings through one
 // ladder; an unfiltered edge of the stack returns above 5 kHz.
 silkPatch.ember={
- fx:[.34,.07,.22,.42,0],drift:1.8,vibrato:15,
+ fx:[.39,.08,.25,.48,0],drift:1.8,vibrato:15,
  begin(v){v.ph[0]=.5;v.ph[1]=.5;v.ph[2]=0;v.ph[3]=.5},
  shape(v){
-  const t=v.time,b=v.brightness,m=v.motion,k=v.k,vel=v.velocity,hit=vel*Math.sqrt(vel);
+  const t=v.time,b=bow(v.brightness,.56,.62),m=v.motion,k=v.k,vel=v.velocity,hit=vel*Math.sqrt(vel);
   if(t<.25&&!v.startOffset)lean(v,2**(-.055*vel*Math.exp(-34*t)));
   const env=Math.exp(-4.2*t),spit=Math.exp(-42*t),sing=1-Math.exp(-1.5*t);
   const sung=clip((t-.25)*2)*sine((5.02+.34*v.spin)*t);
@@ -306,7 +306,7 @@ silkPatch.tachyon={
  fx:[.14,.04,.14,.24,.40],drift:1.4,vibrato:7,
  begin(v){const p=v.ph;p[0]=p[1]=p[2]=p[3]=0;p[4]=.25;v.st[40]=v.st[41]=v.st[42]=.5;v.st[43]=1},
  shape(v){
-  const t=v.time,b=v.brightness,m=v.motion,k=v.k,z=v.st,vel=v.velocity,hit=vel*Math.sqrt(vel);
+  const t=v.time,b=bow(v.brightness,.56,.60),m=v.motion,k=v.k,z=v.st,vel=v.velocity,hit=vel*Math.sqrt(vel);
   const step=Math.floor(v.beat*4),slew=v.age?.09:1;
   z[40]+=(stepValue(step,0)-z[40])*slew;z[41]+=(stepValue(step,1)-z[41])*slew;z[42]+=(stepValue(step,2)-z[42])*slew;
   z[43]+=((stepValue(step,3)<.62*clip(2*m-.7)?.34:1)-z[43])*slew;
@@ -353,9 +353,9 @@ silkPatch.tachyon={
 // second enters behind it and swells for seconds. Each has its own ladder, and
 // both scoop up into the note. Hard notes tear at the top.
 silkPatch.copper={
- fx:[.62,.05,.42,.10,0],drift:3,vibrato:4,
+ fx:[1.05,.09,.71,.17,0],drift:3,vibrato:4,
  shape(v){
-  const t=v.time,b=v.brightness,m=v.motion,k=v.k,vel=v.velocity,hit=vel*Math.sqrt(vel);
+  const t=v.time,b=bow(v.brightness,.58,.62),m=bow(v.motion,.46,.52),k=v.k,vel=v.velocity,hit=vel*Math.sqrt(vel);
   if(t<.6)lean(v,2**(-(.05+.07*vel)*Math.exp(-15*t)));
   const lip=1-Math.exp(-(16+22*vel)*t),fall=Math.exp(-2.6*t),swell=1-Math.exp(-(.45+.9*vel)*t);
   const surge=.5+.5*sine(.19*t+v.spin-.25);
@@ -404,7 +404,7 @@ const pipeSpectra=[
 const pipeWaves=makeWaves(pipeSpectra);
 const pipeWavesFar=makeWaves(pipeSpectra.map(f=>h=>[f(h),h===1?.03:h===2?.09:h===3?.02:.11*Math.sin(2.4*h+1)]));
 silkPatch.mistral={
- fx:[.52,.12,.08,.26,0],drift:2.2,
+ fx:[.58,.14,.09,.29,0],drift:2.2,
  begin(v){v.ph[0]=0;v.st[50]=v.st[51]=0},
  shape(v){
   const t=v.time,b=v.brightness,m=v.motion,k=v.k,vel=v.velocity,ph=v.ph,lift=v.airLift;
