@@ -35,7 +35,7 @@ function voiceSpeed(){
  return sum===Infinity?0:best
 }
 function slowDevice(fresh=false){
- if(silkSlow===null||fresh)silkSlow=typeof performance!=='undefined'&&voiceSpeed()>7.5;
+ if(silkSlow===null||fresh)silkSlow=typeof performance!=='undefined'&&voiceSpeed()>5.5;
  return silkSlow
 }
 function silkOptions(notes,bpm,duration,silk,oneShot=true){

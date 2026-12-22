@@ -34,7 +34,7 @@ From the repository root or the extracted project folder, run `node Scores/Tide-
 
 Andy Farnell’s [Designing Sound](https://mitpress.mit.edu/9780262014410/designing-sound/) and the [MIT Press companion collection](https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/8375/designing_sound.zip/index.html) informed the approach to modeling contact, resonance and environmental motion. The specific studies were [rolling tin can](https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/8375/designing_sound.zip/practical08.html), [bubbles](https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/8375/designing_sound.zip/practical12.html) and [wind](https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/8375/designing_sound.zip/practical18.html). Steven shared the recommendation from [木頭](https://x.com/tmutoo).
 
-The JavaScript in [acoustics.js](src/acoustics.js) and the related [voice changes](src/voice.js) were implemented independently for MIDImancy. No Pure Data source, patch files or audio from the collection are included.
+The Spring, Sirocco and Pewter models in [tones-keys.js](src/tones-keys.js) and [tones-air.js](src/tones-air.js) were implemented independently for MIDImancy. No Pure Data source, patch files or audio from the collection are included.
 
 ## Night Garden
 

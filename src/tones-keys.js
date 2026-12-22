@@ -5,14 +5,20 @@
 const modeTurn=new Float64Array(2);
 function modal(v,L,R,s,n,c){
  const z=v.st,g0=v.q[c],dg=(v.k[c]-g0)*spanStep,mid=v.w0+8*v.dw;
- for(let j=0;j<n;j++){
-  const o=s+6*j,w=mid*z[o+2],d=z[o+3];
-  if(w>.46||d===0)continue;
-  sincos(w,modeTurn,0);
-  const rs=d*modeTurn[0],rc=d*modeTurn[1],a=z[o+4],b=z[o+5];
-  let x=z[o],y=z[o+1],g=g0;
-  for(let i=0;i<SPAN;i++){const t=x*rc-y*rs;y=x*rs+y*rc;x=t;g+=dg;L[i]+=g*a*y;R[i]+=g*b*y}
-  z[o]=x;z[o+1]=y
+ for(let j=0;j<n;j+=2){
+  const o=s+6*j,p=o+6,w=mid*z[o+2],w2=j+1<n?mid*z[p+2]:1;
+  let d=w>.46?0:z[o+3],e=w2>.46?0:z[p+3];
+  if(d===0&&e===0)continue;
+  sincos(w,modeTurn,0);const rs=d*modeTurn[0],rc=d*modeTurn[1];
+  sincos(w2,modeTurn,0);const us=e*modeTurn[0],uc=e*modeTurn[1];
+  const a=d?z[o+4]:0,b=d?z[o+5]:0,a2=e?z[p+4]:0,b2=e?z[p+5]:0;
+  let x=d?z[o]:0,y=d?z[o+1]:0,X=e?z[p]:0,Y=e?z[p+1]:0,g=g0;
+  for(let i=0;i<SPAN;i++){
+   const t=x*rc-y*rs,T=X*uc-Y*us;y=x*rs+y*rc;x=t;Y=X*us+Y*uc;X=T;g+=dg;
+   L[i]+=g*(a*y+a2*Y);R[i]+=g*(b*y+b2*Y)
+  }
+  if(d){z[o]=x;z[o+1]=y}
+  if(e){z[p]=X;z[p+1]=Y}
  }
 }
 // Fill one mode. t60 is in seconds; pan runs from -1 to 1.

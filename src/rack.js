@@ -1,10 +1,10 @@
 // Per-lane balance calibrated with the V4 performance. Solo trims are
-// measured on a shared phrase. Concert events can carry a separate trim.
+// measured on a shared phrase, so changing one means running tests/levels.mjs. Concert events can carry a separate trim.
 const silkPan={spring:.18,sirocco:0,pewter:-.16,nacre:0,moire:.04,cedar:.27,orbit:-.2,mistral:-.045,lumen:.22,caldera:0,velour:-.22,ember:-.035,atlas:0,halo:0,opal:-.275,copper:.16,vesper:-.08,jet:0,mycelium:-.14,tachyon:.06,helix:.24,sitara:.26,terrarium:-.24};
-const silkTrim={spring:0.936,sirocco:1.0,pewter:1.161,nacre:0.661,moire:1.084,cedar:1.161,orbit:0.75,mistral:0.776,lumen:0.923,caldera:0.49,velour:0.861,ember:1.008,atlas:0.878,halo:1.01,opal:1.082,copper:0.973,vesper:0.917,jet:0.989,mycelium:1.323,tachyon:0.932,helix:1.249,sitara:1.51,terrarium:1.268};
-const laneTrim={spring:0.607,sirocco:0.577,pewter:0.712,nacre:0.426,moire:0.624,cedar:0.75,orbit:0.407,mistral:0.716,lumen:0.7,caldera:0.437,velour:0.38,ember:1.04,atlas:0.868,halo:0.595,opal:0.513,copper:0.993,vesper:0.551,jet:0.898,mycelium:0.534,tachyon:0.927,helix:0.651,sitara:0.564,terrarium:0.487};
+const silkTrim={spring:.98,sirocco:.944,pewter:1,nacre:.708,moire:.977,cedar:1.303,orbit:.813,mistral:.758,lumen:.871,caldera:.501,velour:.891,ember:.952,atlas:.878,halo:1.07,opal:1.173,copper:.919,vesper:1.005,jet:1.0,mycelium:1.354,tachyon:.88,helix:1.113,sitara:1.51,terrarium:1.17};
+const laneTrim={spring:0.607,sirocco:0.577,pewter:0.72,nacre:0.426,moire:0.624,cedar:0.75,orbit:0.407,mistral:0.716,lumen:0.708,caldera:0.442,velour:0.38,ember:1.03,atlas:0.868,halo:0.595,opal:0.513,copper:0.993,vesper:0.551,jet:0.898,mycelium:0.534,tachyon:0.927,helix:0.651,sitara:0.564,terrarium:0.481};
 // Keys and plucks need different gains when installed in the lead socket.
-const leadTrim={opal:1.1,cedar:1.31};
+const leadTrim={opal:1.1,cedar:1.33};
 // The seven workstation lanes and the keyboard use one shared voice pool.
 // A stolen note moves to a fade slot of its own so that the steal does not
 // click. There are as many fade slots as voices: a full chord can be stolen.
@@ -133,7 +133,7 @@ class SilkRack{
    retiring[i].off(.006);this.steals++
   }
   const v=this.voices[chosen];
-  v.bpm=this.bpm;v.lite=this.lite;v.cabinet=this.cabinet;
+  v.bpm=this.bpm;v.lite=this.lite||secondary;v.cabinet=this.cabinet;
   v.begin(n,patch,this.slots[id],hold,++this.serial,from,key,offset,secondary);
   v.parent=parent;
   v.blend=parent?parent[7]*2:1;
@@ -183,12 +183,14 @@ class SilkRack{
   for(let k=0,n=this.fading?64:32;k<n;k++){
    const v=k<32?voices[k]:this.retiring[k-32];
    if(v.dead)continue;
-   if(v.organ)this.cabinet.step(now,v.slot[1]);
-   v.next(p,now,solo);
-   if(v.dead){if(k<32)this.count--;else this.fading--}
-   const lane=v.part;
-   const f=solo?1:gains[lane];
-   const a=v.left*f*(1-v.pan),b=v.right*f*(1+v.pan);
+   const i=v.age&(SPAN-1);
+   if(i===0){
+    if(v.organ)this.cabinet.step(now,v.slot[1]);
+    v.fill(p,now,solo);
+    if(v.dead){if(k<32)this.count--;else this.fading--;continue}
+   }
+   v.age++;
+   const f=solo?1:gains[v.part],a=v.L[i]*f,b=v.R[i]*f;
    l+=a;r+=b;sl+=a*v.fx;sr+=b*v.fx;el+=a*v.echo;er+=b*v.echo;
    if(v.aura){ul+=a*v.aura;ur+=b*v.aura}
    if(v.wash){cl+=a*v.wash;cr+=b*v.wash}

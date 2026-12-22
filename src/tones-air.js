@@ -12,17 +12,14 @@ function setBand(j,l,r,q,gl,gr){bandL[j]=l;bandR[j]=r;bandQ[j]=q;bandGL[j]=gl;ba
 function resonate(v,XL,XR,L,R,s,n){
  const z=v.st,top=.4*sampleRate;
  for(let j=0;j<n;j++){
-  const o=s+6*j,k=1/bandQ[j];
-  for(let ch=0;ch<2;ch++){
-   const X=ch?XR:XL,Y=ch?R:L,e=o+3*ch,hz=ch?bandR[j]:bandL[j],to=hz<top?k*(ch?bandGR[j]:bandGL[j]):0;
-   let a=z[e],b=z[e+1],g=z[e+2];
-   const dg=(to-g)*spanStep,w=Math.tan(Math.PI*Math.min(.4,Math.max(.0004,hz/sampleRate))),n0=1/(1+w*(w+k)),n1=w*n0;
-   for(let i=0;i<SPAN;i++){
-    const m=n0*a+n1*(X[i]-b),l=b+w*m;
-    a=2*m-a;b=2*l-b;g+=dg;Y[i]+=g*m
-   }
-   z[e]=a;z[e+1]=b;z[e+2]=to
+  const o=s+6*j,k=1/bandQ[j],hl=bandL[j],hr=bandR[j],tl=hl<top?k*bandGL[j]:0,tr=hr<top?k*bandGR[j]:0;
+  let a=z[o],b=z[o+1],g=z[o+2],c=z[o+3],d=z[o+4],h=z[o+5];
+  const w=slope(hl),u=slope(hr),n0=1/(1+w*(w+k)),n1=w*n0,m0=1/(1+u*(u+k)),m1=u*m0,dg=(tl-g)*spanStep,dh=(tr-h)*spanStep;
+  for(let i=0;i<SPAN;i++){
+   const m=n0*a+n1*(XL[i]-b),q=m0*c+m1*(XR[i]-d),l=b+w*m,r=d+u*q;
+   a=2*m-a;b=2*l-b;c=2*q-c;d=2*r-d;g+=dg;h+=dh;L[i]+=g*m;R[i]+=h*q
   }
+  z[o]=a;z[o+1]=b;z[o+2]=tl;z[o+3]=c;z[o+4]=d;z[o+5]=tr
  }
 }
 // A group of separate players. Everyone has a seat, a pitch in cents and a
@@ -210,8 +207,8 @@ silkPatch.vesper={
    playCents[j]=width*swarmShape[n][3*j]
     +(4+17*m)*v.vibrato*wake*sine((4.75+.95*u)*t+u)
     +(1.5+7*m)*sine((.13+.09*u)*t+a*.37)
-    -26*Math.exp(-(7+5*u)*t);
-   playGain[j]=(1-Math.exp(-t*(26-17*u)))*(1+(.08+.2*m)*sine((.21+.17*u)*t+a*.29))
+    -(t<1.6?26*Math.exp(-(7+5*u)*t):0);
+   playGain[j]=(t<1.6?1-Math.exp(-t*(26-17*u)):1)*(1+(.08+.2*m)*sine((.21+.17*u)*t+a*.29))
   }
  },
  render(v,L,R){
@@ -250,10 +247,10 @@ silkPatch.moire={
    playCents[j]=width*swarmShape[n][3*j]
     +still*15*v.vibrato*wake*(1+.35*sine(.31*t+u))*sine((5.1+1.1*u)*t+u)
     +(2.4+5*m)*sine((.17+.11*u)*t+a*.37)
-    -14*Math.exp(-(11+8*u)*t);
+    -(t<1.2?14*Math.exp(-(11+8*u)*t):0);
    // Unmeasured tremolo: each hand turns the bow at its own speed.
-   const turnBow=sine((5.3+1.5*u)*t+a*.23),stroke=1-tremble*(1-Math.sqrt(Math.abs(turnBow)))*.95;
-   playGain[j]=(1-Math.exp(-t*(34-22*u)))*stroke*(1+(.07+.16*m)*sine((.27+.2*u)*t+a*.31))
+   const stroke=tremble?1-tremble*(1-Math.sqrt(Math.abs(sine((5.3+1.5*u)*t+a*.23))))*.95:1;
+   playGain[j]=(t<1.2?1-Math.exp(-t*(34-22*u)):1)*stroke*(1+(.07+.16*m)*sine((.27+.2*u)*t+a*.31))
   }
  },
  render(v,L,R){

@@ -30,7 +30,8 @@ const swarmShape=Array.from({length:10},(_,n)=>{
 });
 // Bend a control so that the setting from acts as to. Zero and one stay put.
 function bow(x,from,to){return x+(to-from)*x*(1-x)/(from*(1-from))}
-// Fewer unison voices on slow devices. The layouts keep the same loudness.
+// Fewer unison voices on slow devices and in layer partners, which play behind
+// another instrument. The layouts keep the same loudness.
 function crowd(v,n){return v.lite?(n>5?4:n>2?3:n):n}
 // Unison saws. k[c] detune in cents at the outer pair, k[c+1] width 0-1, k[c+2] level.
 // p0 is the first of n phases. ratio transposes the stack.
@@ -73,7 +74,8 @@ function swarmPulse(v,L,R,n,p0,c,ratio){
 }
 // Morphing wavetables. Each frame is a function of the harmonic number that
 // returns an amplitude, or [amplitude, phase in turns]. Every frame is stored
-// band-limited at nine harmonic limits and matched in power.
+// band-limited at nine harmonic limits and matched in power. The frames are
+// interleaved, so the four values one read needs sit close together in memory.
 const WAVE=1024;
 function makeWaves(frames){
  const count=frames.length,limits=[1,2,4,8,16,32,64,128,256];
@@ -88,7 +90,7 @@ function makeWaves(frames){
     for(let i=0;i<WAVE;i++){x[i]+=a*s;const t=s*dc+c*ds;c=c*dc-s*ds;s=t}
    }
    const norm=1/Math.sqrt(full*.5);
-   for(let i=0;i<=WAVE;i++)out[m*(WAVE+1)+i]=x[i%WAVE]*norm
+   for(let i=0;i<=WAVE;i++)out[i*count+m]=x[i%WAVE]*norm
   });
   return out
  });
@@ -99,7 +101,7 @@ function makeWaves(frames){
 function swarmWave(v,L,R,n,p0,c,waves,ratio){
  const S=swarmShape[n],ph=v.ph,cents=v.k[c]*centRatio,width=v.k[c+1];
  const g0=v.q[c+2],dg=(v.k[c+2]-g0)*spanStep;
- const last=waves.count-1,m0=v.q[c+3]*last,dm=(v.k[c+3]*last-m0)*spanStep,z0=v.q[c+4],dz=(v.k[c+4]-z0)*spanStep;
+ const count=waves.count,last=count-1,m0=v.q[c+3]*last,dm=(v.k[c+3]*last-m0)*spanStep,z0=v.q[c+4],dz=(v.k[c+4]-z0)*spanStep;
  for(let j=0;j<n;j++){
   const r=ratio*(1+cents*S[3*j]),pan=width*S[3*j+1];
   const a=S[3*j+2]*Math.sqrt(1-pan),b=S[3*j+2]*Math.sqrt(1+pan),d=v.dw*r;
@@ -111,10 +113,10 @@ function swarmWave(v,L,R,n,p0,c,waves,ratio){
   for(let i=0;i<SPAN;i++){
    w+=d;p+=w;if(p>=1)p-=1;m+=dm;z+=dz;
    const u=(p+z*p*(1-p))*WAVE,x=u|0,f=u-x;
-   let e=m|0;if(e>=last)e=last-1;if(e<0)e=0;
-   const h=m-e,o=e*(WAVE+1)+x,o2=o+WAVE+1;
-   const y0=T[o]+f*(T[o+1]-T[o]),y1=T[o2]+f*(T[o2+1]-T[o2]);
-   g+=dg;const y=g*(y0+h*(y1-y0));L[i]+=a*y;R[i]+=b*y
+   let e=m|0;if(e>=last)e=last-1;
+   const h=m-e,o=x*count+e,o2=o+count,t=T[o],t2=T[o2];
+   const y0=t+h*(T[o+1]-t),y1=t2+h*(T[o2+1]-t2);
+   g+=dg;const y=g*(y0+f*(y1-y0));L[i]+=a*y;R[i]+=b*y
   }
   ph[p0+j]=p
  }
@@ -137,46 +139,46 @@ function hissInto(v,X,c){
  for(let i=0;i<SPAN;i++){s=Math.imul(1664525,s)+1013904223|0;g+=dg;X[i]+=g*s*4.656612873e-10}
  v.rng[0]=s
 }
-function cutoff(hz){const x=Math.tan(Math.PI*Math.min(.42,Math.max(.0004,hz/sampleRate)));return x/(1+x)}
+// Filter coefficient for a frequency: tan(pi f), by a ratio within 0.03 percent.
+function slope(hz){const x=Math.PI*Math.min(.42,Math.max(.0004,hz/sampleRate)),y=x*x;return x*(105-10*y)/(105-y*(45-y))}
+function cutoff(hz){const x=slope(hz);return x/(1+x)}
 // Four-pole ladder with a saturating input stage, in stereo. The loop is solved
 // before each update, so it stays in tune at high cutoffs, and the saturation
 // bounds self-oscillation. k[c] Hz, k[c+1] resonance 0-4, k[c+2] input drive.
-// Uses eight states from s.
+// Uses eight states from s. All filters here run both sides in one pass, which
+// shares the coefficients and lets the processor overlap the two recursions.
 function moog(v,L,R,s,c){
  const z=v.st,k=v.k,q=v.q;
- const g0=cutoff(q[c]),dg=(cutoff(k[c])-g0)*spanStep,r0=q[c+1],dr=(k[c+1]-r0)*spanStep,d0=q[c+2],dd=(k[c+2]-d0)*spanStep;
- for(let ch=0;ch<2;ch++){
-  const X=ch?R:L,o=s+4*ch;
-  let z1=z[o],z2=z[o+1],z3=z[o+2],z4=z[o+3],g=g0,r=r0,dv=d0;
-  for(let i=0;i<SPAN;i++){
-   g+=dg;r+=dr;dv+=dd;
-   const b=1-g,g2=g*g;
-   let u=(dv*X[i]-r*b*(z4+g*(z3+g*(z2+g*z1))))/(1+r*g2*g2);
-   u=u/Math.sqrt(1+u*u);
-   let e=g*(u-z1);u=z1+e;z1=u+e;
-   e=g*(u-z2);u=z2+e;z2=u+e;
-   e=g*(u-z3);u=z3+e;z3=u+e;
-   e=g*(u-z4);u=z4+e;z4=u+e;
-   X[i]=u*(1+.5*r)
-  }
-  z[o]=z1;z[o+1]=z2;z[o+2]=z3;z[o+3]=z4
+ let g=cutoff(q[c]),r=q[c+1],d=q[c+2];
+ const dg=(cutoff(k[c])-g)*spanStep,dr=(k[c+1]-r)*spanStep,dd=(k[c+2]-d)*spanStep;
+ let a1=z[s],a2=z[s+1],a3=z[s+2],a4=z[s+3],b1=z[s+4],b2=z[s+5],b3=z[s+6],b4=z[s+7];
+ for(let i=0;i<SPAN;i++){
+  g+=dg;r+=dr;d+=dd;
+  const rb=r*(1-g),g2=g*g,n=1/(1+r*g2*g2),m=1+.5*r;
+  let u=(d*L[i]-rb*(a4+g*(a3+g*(a2+g*a1))))*n,w=(d*R[i]-rb*(b4+g*(b3+g*(b2+g*b1))))*n;
+  u/=Math.sqrt(1+u*u);w/=Math.sqrt(1+w*w);
+  let e=g*(u-a1),f=g*(w-b1);u=a1+e;w=b1+f;a1=u+e;b1=w+f;
+  e=g*(u-a2);f=g*(w-b2);u=a2+e;w=b2+f;a2=u+e;b2=w+f;
+  e=g*(u-a3);f=g*(w-b3);u=a3+e;w=b3+f;a3=u+e;b3=w+f;
+  e=g*(u-a4);f=g*(w-b4);u=a4+e;w=b4+f;a4=u+e;b4=w+f;
+  L[i]=u*m;R[i]=w*m
  }
+ z[s]=a1;z[s+1]=a2;z[s+2]=a3;z[s+3]=a4;z[s+4]=b1;z[s+5]=b2;z[s+6]=b3;z[s+7]=b4
 }
 // Two-pole state-variable filter in stereo. k[c] Hz, k[c+1] Q.
 // mode 0 low-pass, 1 band-pass with unity peak, 2 high-pass. Uses four states.
 function svf(v,L,R,s,c,mode){
- const z=v.st,tan=hz=>Math.tan(Math.PI*Math.min(.42,Math.max(.0004,hz/sampleRate)));
- const g0=tan(v.q[c]),dg=(tan(v.k[c])-g0)*spanStep,k0=1/v.q[c+1],dk=(1/v.k[c+1]-k0)*spanStep;
- for(let ch=0;ch<2;ch++){
-  const X=ch?R:L,o=s+2*ch;let a=z[o],b=z[o+1],g=g0,k=k0;
-  for(let i=0;i<SPAN;i++){
-   g+=dg;k+=dk;
-   const x=X[i],n=1/(1+g*(g+k)),hp=(x-(g+k)*a-b)*n,bp=g*hp+a,lp=g*bp+b;
-   a=g*hp+bp;b=g*bp+lp;
-   X[i]=mode===0?lp:mode===1?k*bp:hp
-  }
-  z[o]=a;z[o+1]=b
+ const z=v.st;let g=slope(v.q[c]),k=1/v.q[c+1];
+ const dg=(slope(v.k[c])-g)*spanStep,dk=(1/v.k[c+1]-k)*spanStep;
+ let a=z[s],b=z[s+1],e=z[s+2],f=z[s+3];
+ for(let i=0;i<SPAN;i++){
+  g+=dg;k+=dk;
+  const t=g+k,n=1/(1+g*t),h=(L[i]-t*a-b)*n,H=(R[i]-t*e-f)*n;
+  const p=g*h+a,P=g*H+e,l=g*p+b,M=g*P+f;
+  a=g*h+p;e=g*H+P;b=g*p+l;f=g*P+M;
+  if(mode===1){L[i]=k*p;R[i]=k*P}else if(mode===0){L[i]=l;R[i]=M}else{L[i]=h;R[i]=H}
  }
+ z[s]=a;z[s+1]=b;z[s+2]=e;z[s+3]=f
 }
 // Mix one pair into another with a gliding level k[c].
 function pour(v,A,B,L,R,c){
@@ -186,9 +188,9 @@ function pour(v,A,B,L,R,c){
 // A tilted, biased saturation in place. The bias adds even harmonics; its
 // constant part is removed. k[c] drive in, output compensated by its slope.
 function warmth(v,L,R,c,bias){
- let d=v.q[c];const dd=(v.k[c]-d)*spanStep,off=soft(bias),slope=(1+bias*bias)**1.5;
+ let d=v.q[c];const dd=(v.k[c]-d)*spanStep,off=soft(bias),norm=(1+bias*bias)**1.5;
  for(let i=0;i<SPAN;i++){
-  d+=dd;const n=slope/(.35+.65*d);
+  d+=dd;const n=norm/(.35+.65*d);
   const a=d*L[i]+bias,b=d*R[i]+bias;
   L[i]=n*(a/Math.sqrt(1+a*a)-off);R[i]=n*(b/Math.sqrt(1+b*b)-off)
  }

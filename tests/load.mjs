@@ -4,6 +4,7 @@
 // blocks of 128 frames.
 //   node tests/load.mjs                 table and budget assertions
 //   node tests/load.mjs --json          one JSON object, for the capture harness
+//   node tests/load.mjs --bank "Moon Pool,Canopy"    only these
 //   node tests/load.mjs --bank "Moon Pool" --alloc   also sample allocation
 //   node tests/load.mjs --save          keep one V4 loop per bank in renders/load/
 //   node tests/load.mjs --null          compare against the kept renders
@@ -73,7 +74,7 @@ if(!isMainThread){parentPort.postMessage(await profile(workerData));process.exit
 const arg=k=>{const i=process.argv.indexOf(k);return i<0?null:process.argv[i+1]};
 const flag=k=>process.argv.includes(k);
 const json=flag('--json'),only=arg('--bank');
-const list=only?[only]:banks;
+const list=only?only.split(","):banks;
 
 // One V4 loop per bank at 48 kHz, as float32 stereo. --save keeps a reference,
 // --null reports the difference from it: maximum and RMS residual in dBFS.
@@ -126,30 +127,46 @@ function steals(){
   Voice.prototype.begin=function(...a){
    if(!this.dead){
     const lane=this.part,p=proc.p,mix=proc.mix,f=proc.silk.solo?1:mix[lane]*(lane===0?p[1]/75:lane===2?p[2]/70:lane===3?p[3]/80:1);
-    log.cuts++;log.jump=Math.max(log.jump,Math.abs(this.left*f*(1-this.pan)),Math.abs(this.right*f*(1+this.pan)))
+    log.cuts++;log.jump=Math.max(log.jump,Math.abs(this.left*f),Math.abs(this.right*f))
    }
    return begin.apply(this,a)
   };
   log.restore=()=>Voice.prototype.begin=begin;
   return log
  };
- const step=(data,from=0)=>{let s=0;for(let i=from+2;i<data.length;i++)s=Math.max(s,Math.abs(data[i]-data[i-2]));return s};
  const moon=instantiate(bankOptions(readBank('Moon Pool')));
  const a=watch(moon);
  render(moon,rate);
  [52,55,59,62,64,67,71,74].forEach((pitch,key)=>send(moon,{on:{pitch,id:'nacre',velocity:84,key}}));
  render(moon,loopFrames);a.restore();
- // Dark glass pads only: band-limited tables and a slow attack leave a small
- // step from one sample to the next, so a click from a steal would stand out.
- const pads=instantiate(options([],100,32,{settings:{nacre:[0,20,50,40,50,50,0,50]}},false));
- const b=watch(pads);
- for(let j=0;j<32;j++){send(pads,{on:{pitch:36+j,id:'nacre',velocity:80,key:j}});render(pads,128)}
- const before=render(pads,rate).data;
- for(let j=0;j<16;j++)send(pads,{on:{pitch:69+j,id:'nacre',velocity:80,key:100+j}});
- const after=render(pads,4096).data;b.restore();
- const joined=new Float32Array(after.length+2);joined.set(before.subarray(-2));joined.set(after,2);
- return {bank:{steals:moon.silk.steals,cuts:a.cuts,worstCut:ms(a.jump)},
-  pads:{steals:pads.silk.steals,cuts:b.cuts,worstCut:ms(b.jump),stepBefore:+step(before).toFixed(4),stepAfter:+step(joined).toFixed(4)}}
+ // Pads only. Follow each voice's own output, sample by sample, and compare its
+ // largest step while it fades out with its largest step in the 20 ms before the
+ // steal. One lost voice is far too quiet to find in the mix of 32. The same
+ // steals with an instant fade show that the measure notices a real click.
+ const fades=instant=>{
+  const pads=instantiate(options([],100,32,{effect:false,settings:{halo:[20,20,50,0,50,50,0,50]}},false)),rack=pads.silk;
+  const Voice=rack.voices[0].constructor,off=Voice.prototype.off,seen=new Map(),b=watch(pads);
+  if(instant)Voice.prototype.off=function(s){off.call(this,s===.006?1e-6:s)};
+  for(let j=0;j<32;j++){send(pads,{on:{pitch:36+j,id:'halo',velocity:80,key:j}});render(pads,128)}
+  render(pads,rate);
+  const plain=rack.render;let follow=null;
+  rack.render=function(p,mix){
+   plain.call(this,p,mix);
+   for(const v of follow??this.voices){
+    const x=v.dead?0:v.L[v.age-1&15],e=seen.get(v)??{last:x,step:0,fade:0};
+    if(follow)e.fade=Math.max(e.fade,Math.abs(x-e.last));else e.step=Math.max(e.step,Math.abs(x-e.last));
+    e.last=x;seen.set(v,e)
+   }
+  };
+  render(pads,960);
+  for(let j=0;j<16;j++)send(pads,{on:{pitch:69+j,id:'halo',velocity:80,key:100+j}});
+  follow=rack.retiring.filter(v=>seen.has(v));render(pads,512);
+  b.restore();Voice.prototype.off=off;
+  const rise=follow.map(v=>seen.get(v).fade/seen.get(v).step);
+  return {steals:rack.steals,cuts:b.cuts,followed:follow.length,rise:+Math.max(...rise).toFixed(2)}
+ };
+ const pads=fades(false);
+ return {bank:{steals:moon.silk.steals,cuts:a.cuts,worstCut:ms(a.jump)},pads,clicked:fades(true)}
 }
 const steal=steals();
 
@@ -191,7 +208,8 @@ if(!flag('--report')){
  }
  assert(steal.bank.steals>0&&steal.pads.steals===16);
  assert.equal(steal.bank.cuts+steal.pads.cuts,0,'A stolen voice was cut instead of faded');
- assert(steal.pads.stepAfter<.05,'Steal step '+steal.pads.stepAfter);
+ assert(steal.pads.followed===16&&steal.pads.rise<1.5,'A stolen voice steps '+steal.pads.rise+' times its usual size');
+ assert(steal.clicked.rise>2*steal.pads.rise,'The click measure misses a cut voice');
  assert(guard.faults===1&&guard.recovered,'Non-finite output was not recovered');
  assert.equal(guard.subnormal,0,'Subnormal filter state')
 }

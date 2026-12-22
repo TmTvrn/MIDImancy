@@ -4,12 +4,12 @@
 // the curve itself. k[c] drive, compensated as in warmth. bias adds even
 // harmonics. Four states from s.
 function scorch(v,L,R,s,c,bias){
- const z=v.st,d0=v.q[c],dd=(v.k[c]-d0)*spanStep,off=soft(bias),slope=(1+bias*bias)**1.5;
+ const z=v.st,d0=v.q[c],dd=(v.k[c]-d0)*spanStep,off=soft(bias),norm=(1+bias*bias)**1.5;
  for(let ch=0;ch<2;ch++){
   const X=ch?R:L,o=s+2*ch;let x1=z[o],r1=z[o+1],d=d0;
   for(let i=0;i<SPAN;i++){
    d+=dd;const x=d*X[i]+bias,r=Math.sqrt(1+x*x);
-   X[i]=slope/(.35+.65*d)*((x+x1)/(r+r1)-off);x1=x;r1=r
+   X[i]=norm/(.35+.65*d)*((x+x1)/(r+r1)-off);x1=x;r1=r
   }
   z[o]=x1;z[o+1]=r1
  }
@@ -38,24 +38,21 @@ function copyPair(A,B,C,D){for(let i=0;i<SPAN;i++){C[i]=A[i];D[i]=B[i]}}
 // the filter's own saturation inside the loop. Otherwise as moog.
 function splitLadder(v,L,R,s,c){
  const z=v.st,k=v.k,q=v.q;
- const r0=q[c+1],dr=(k[c+1]-r0)*spanStep,d0=q[c+2],dd=(k[c+2]-d0)*spanStep;
- for(let ch=0;ch<2;ch++){
-  const X=ch?R:L,o=s+4*ch,sign=ch?.5:-.5;
-  const g0=cutoff(q[c]*2**(sign*q[c+3])),dg=(cutoff(k[c]*2**(sign*k[c+3]))-g0)*spanStep;
-  let z1=z[o],z2=z[o+1],z3=z[o+2],z4=z[o+3],g=g0,r=r0,dv=d0;
-  for(let i=0;i<SPAN;i++){
-   g+=dg;r+=dr;dv+=dd;
-   const b=1-g,g2=g*g;
-   let u=(dv*X[i]-r*b*(z4+g*(z3+g*(z2+g*z1))))/(1+r*g2*g2);
-   u=u/Math.sqrt(1+u*u);
-   let e=g*(u-z1);u=z1+e;z1=u+e;
-   e=g*(u-z2);u=z2+e;z2=u+e;
-   e=g*(u-z3);u=z3+e;z3=u+e;
-   e=g*(u-z4);u=z4+e;z4=u+e;
-   X[i]=u*(1+.5*r)
-  }
-  z[o]=z1;z[o+1]=z2;z[o+2]=z3;z[o+3]=z4
+ let g=cutoff(q[c]*2**(-.5*q[c+3])),h=cutoff(q[c]*2**(.5*q[c+3])),r=q[c+1],d=q[c+2];
+ const dg=(cutoff(k[c]*2**(-.5*k[c+3]))-g)*spanStep,dh=(cutoff(k[c]*2**(.5*k[c+3]))-h)*spanStep,dr=(k[c+1]-r)*spanStep,dd=(k[c+2]-d)*spanStep;
+ let a1=z[s],a2=z[s+1],a3=z[s+2],a4=z[s+3],b1=z[s+4],b2=z[s+5],b3=z[s+6],b4=z[s+7];
+ for(let i=0;i<SPAN;i++){
+  g+=dg;h+=dh;r+=dr;d+=dd;
+  const g2=g*g,h2=h*h,m=1+.5*r;
+  let u=(d*L[i]-r*(1-g)*(a4+g*(a3+g*(a2+g*a1))))/(1+r*g2*g2),w=(d*R[i]-r*(1-h)*(b4+h*(b3+h*(b2+h*b1))))/(1+r*h2*h2);
+  u/=Math.sqrt(1+u*u);w/=Math.sqrt(1+w*w);
+  let e=g*(u-a1),f=h*(w-b1);u=a1+e;w=b1+f;a1=u+e;b1=w+f;
+  e=g*(u-a2);f=h*(w-b2);u=a2+e;w=b2+f;a2=u+e;b2=w+f;
+  e=g*(u-a3);f=h*(w-b3);u=a3+e;w=b3+f;a3=u+e;b3=w+f;
+  e=g*(u-a4);f=h*(w-b4);u=a4+e;w=b4+f;a4=u+e;b4=w+f;
+  L[i]=u*m;R[i]=w*m
  }
+ z[s]=a1;z[s+1]=a2;z[s+2]=a3;z[s+3]=a4;z[s+4]=b1;z[s+5]=b2;z[s+6]=b3;z[s+7]=b4
 }
 // Hard-synced saw into one side. Phases p0 (master) and p0+1 (slave), slave
 // ratio k[c], level k[c+1], master transposed by scale. Every step, whether a

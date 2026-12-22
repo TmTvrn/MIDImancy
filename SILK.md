@@ -8,11 +8,11 @@ Choose **04 · Acoustics**. Turn off the effects and hold D4 for two seconds. Co
 
 | Instrument | What makes the sound | What to listen for |
 | --- | --- | --- |
-| Spring | A pitched cavity starts slightly flat and settles upward. Four smaller oscillators mimic drops of different sizes. | Motion changes the rate and strength of new drops. Release the key to stop new arrivals while the last drops ring out. |
-| Sirocco | Slow pressure changes and faster turbulence drive two filtered noise bands around a pitched tone. | Motion raises the gust depth. Hold an open fifth to hear the pipes swell independently. |
-| Pewter | Impacts add energy to six ringing modes at different positions on a shell. The impacts slow down and get softer. | Motion at zero gives one strike. Turn it up and hold the note to hear a roll. |
+| Spring | A round drop rises into pitch over a soft wooden body. Smaller drops scatter around it on notes of the same harmonic series. | Motion changes the rate and strength of new drops. Release the key to stop new arrivals while the last drops ring out. |
+| Sirocco | Separate turbulence on the left and right excites narrow openings tuned to the note and its overtones. A bottle tone keeps chords clear. | Hold an open fifth. Motion raises the gusts. Brightness brings out two wandering whistles. |
+| Pewter | A tuned steel pan. Root, octave and twelfth ring clearly and the rest of the shell answers a moment later. Each blow lands in a new place. | Motion at zero gives one strike. Turn it up and hold the note to hear a roll that slows and softens. |
 
-Mistral now shares Sirocco’s pressure model. Cedar feeds a brief pick scrape through its soundboard resonance. Lumen uses velocity and brightness to set mallet hardness and adds the sound of contact. These are tuned musical approximations. The oscillators and resonators use no recordings. See [design references](CREDITS.md#procedural-acoustics).
+These are tuned musical approximations. The oscillators and resonators use no recordings. See [design references](CREDITS.md#procedural-acoustics).
 
 ## The Listening Tree
 
@@ -30,20 +30,38 @@ Run `node tests/tree.mjs Listening-Tree-V2.wav` from the repository root to rend
 
 | Instrument | Character | What to play with |
 | --- | --- | --- |
-| Nacre | Four harmonic spectra fade into one another over a held note. | Turn on Lumen for a crystal attack. Keep Layer level near 30 for a softer entrance. |
-| Moiré | A bowed ensemble with a short burst of friction and two body resonances | Shorten Attack to bring out the bow. Increase Motion for wider beating between players. |
-| Mistral | Breath and reed with delayed vibrato | Overlap notes to glide. Lower Motion to hold a straighter pitch. |
-| Cedar | A displaced string recirculates through a damped bridge and three body resonances. | Motion varies the pick position on new notes. Brightness lets upper partials ring longer. |
-| Velour | A felt hammer and three slightly detuned strings | Play quiet chords, then accent a single high note to bring out the hammer. |
-| Lumen | Six crystal modes decay at different speeds. | Use Motion to separate the beating tones. Lower Brightness for a rounder strike. |
-| Orbit | Drawbar organ through one shared rotary cabinet | Hold a chord and raise Motion from 40 to 80. The horn reaches speed before the drum. |
-| Caldera | A centered, saturated sub with a short pitch descent | Set Motion low for a steady bass, then raise it for a harder attack. |
+| Nacre | Voices travel through eight drawn spectra while single high partials light up on either side. | Hold a chord and sweep Brightness. Push Motion past 75 for moving notches and a pulse on the beat. |
+| Moiré | Seven string players, celli below and violins above, in a fixed wooden body | Play harder for more bow. Motion goes from still, through vibrato, to tremolo. |
+| Mistral | Breath drives a pipe that turns from wooden flute to double reed. | Overlap notes to glide. Raise Brightness for more reed and lower Motion for a straighter pitch. |
+| Cedar | Two strings per note over a wooden soundboard, with a harp-like octave that blooms after the pluck | Motion varies the pick position on new notes. Brightness lets upper partials ring longer. |
+| Velour | A felt piano heard from inside. Pairs of stretched strings beat across the image. | Play quiet chords, then accent a single high note to bring out the hammer and the ringing strings. |
+| Lumen | Fourteen crystal modes that beat across the stereo field | Play softly for a music box and hard for a full bell. Motion widens the beating. |
+| Orbit | Nine tone wheels, a tube stage and one shared rotary cabinet heard by two microphones | Hold a chord and raise Motion from 20 to 80. The horn reaches speed before the drum. Play harder for growl. |
+| Caldera | A pure sub that drops into its note, with grit and a torn stereo layer on top | Set Motion low for a steady bass, then raise it for a longer fall. |
 
-## Choosing between related sounds
+## Originals
 
-**Originals** has seven instruments. Ember glides between notes and Copper blooms faster under a hard strike. Atlas keeps a steady bass fundamental under a filter sweep. Jet moves two vowel resonances in triplets. For a pad, choose Halo for detuned oscillators or Vesper for vowel motion. Opal puts a bright FM tine on a soft electric piano tone.
+| Instrument | Character | What to play with |
+| --- | --- | --- |
+| Ember | A saw and pulse in the centre with seven detuned saws around them | Connect notes to glide, then hold one until the vibrato arrives. |
+| Atlas | Saw, square and sub through a saturating ladder. Wide only above the low end. | Low Motion is a tight pluck. High Motion lets the octave below growl through the filter. |
+| Halo | A bright edge opens into seven drifting saws over a low octave. | Hold a chord for eight seconds. An upper octave rises late while the two sides sweep apart. |
+| Opal | An electric piano with a struck tine and a pickup that barks on hard notes | Play softly, then dig in. Motion adds a panning tremolo. |
+| Copper | Two brass sections that scoop into each note and swell for seconds | Play a wide chord hard and hold it. |
+| Vesper | Ten singers with their own entry, vibrato and drift | Sweep Brightness through oo, ah and ee. Motion lets the two halves of the choir drift between vowels. |
+| Jet | Detuned saws through three moving formants over a clean sub | Motion locks the vowel sweep to a triplet pulse. |
 
-**Astral** has five instruments. Mycelium responds to accents and slides. Tachyon breaks up a hard-sync lead with stepped FM. Terrarium sweeps pulse width in time with the beat. Helix folds an FM attack into a short pluck. Sitara plucks closer to the bridge than Cedar. Hard strikes make the string buzz against the bridge and excite two narrow resonances. Brightness changes how long the string grazes the bridge.
+## Astral
+
+| Instrument | Character | What to play with |
+| --- | --- | --- |
+| Mycelium | A ladder on the edge of whistling, its two sides tuned slightly apart, then distortion | Hit hard for accents and overlap notes to slide. |
+| Tachyon | A separate hard-sync sweep on each side around an FM core | Raise Motion to clock the sweep, vowels and gate to sixteenth notes. |
+| Helix | Seven wavetable voices that snap from bright to hollow around an FM strike | Motion deepens the pitch dive and pans the tail. |
+| Sitara | A curved bridge that buzzes harder as the string swings, and seven strings that answer in sympathy | Brightness sets how much the string grazes the bridge. |
+| Terrarium | A dub chord squeezed through a moving resonant band and driven | Play short chords and let the echoes work. |
+
+## Older banks
 
 **Older banks and sessions** load with the following substitutions. When two saved voices share one replacement, an assigned voice takes priority over an unassigned selection. They now share one set of controls and one layer partner. Expect differences in timbre and balance.
 
@@ -66,7 +84,9 @@ Run `node tests/tree.mjs Listening-Tree-V2.wav` from the repository root to rend
 
 ## Real-time behavior
 
-The Silk engine warms itself up when it starts, so the first notes play without dropouts. Voices render without allocating memory, and filters and reverbs stay out of subnormal numbers during silence. When all 32 voices are busy, a stolen voice fades out over 6 ms instead of cutting off. `node tests/load.mjs` measures each bank's block times, forces voice steals and checks the guards.
+The Silk engine warms itself up when it starts, so the first notes play without dropouts. Voices render in stereo blocks of 16 samples without allocating memory, and filters and reverbs stay out of subnormal numbers during silence. When all 32 voices are busy, a stolen voice fades out over 6 ms instead of cutting off.
+
+The first time you press a key or Play, the page times a short passage. A slow device gets fewer unison voices and no shimmer. WAV export always uses the full engine. `node tests/load.mjs` measures each bank's block times against the speed of the machine, forces voice steals and checks the guards.
 
 ## Settings files
 
@@ -75,6 +95,21 @@ Load a JSON file from Banks. Resonance is the standard second ensemble. Moon Poo
 ## Development
 
 Run `python3 build.py` after editing src. The build combines the MIDI editor and Flight arrangement in flight.base with the component sources. Open the resulting MIDImancy.html with the #silk fragment to start on the instrument page.
+
+| File | What it holds |
+| --- | --- |
+| src/voicing.js | Unison saws, pulses and wavetables, filters and saturation shared by every instrument |
+| src/voice.js | One voice: pitch, envelopes, drift, sends and Drive. The comment at the top describes a patch. |
+| src/tones-keys.js | Opal, Velour, Terrarium, Helix, Cedar, Sitara and Spring |
+| src/tones-air.js | Halo, Nacre, Vesper, Moiré, Sirocco, Orbit, Lumen and Pewter |
+| src/tones-low.js | Atlas, Jet, Caldera, Mycelium, Ember, Tachyon, Copper and Mistral |
+| src/space.js | The shared hall, shimmer, chorus, echo and dub delay |
+
+Three tools help when you change a sound. Each accepts a list of instrument IDs.
+
+- `node tests/timbre.mjs --id halo,atlas --save mine` measures level, tone, width and movement, and keeps the audio in renders/timbre.
+- `node tests/picture.mjs out.png before,mine halo atlas` draws saved renders side by side. Up is pitch and orange is wide.
+- `node tests/levels.mjs --write --id halo` matches the shared phrase to −20 LUFS. Add `--mix old.html` to match an earlier build's place in the mix.
 
 The JavaScript API is available as window.midimancy.silk. Its set method accepts an instrument ID and either four or eight values in the range 0 through 100. Four values leave the second row alone. The full order is Brightness, Motion, Release, Space, Attack, Dynamics, Drive and Layer level. Use capture and recall for versioned JSON.
 

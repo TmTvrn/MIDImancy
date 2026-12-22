@@ -15,7 +15,7 @@ class SilkVoice{
   this.ph=new Float64Array(32);this.st=new Float64Array(256);
   this.k=new Float64Array(32);this.q=new Float64Array(32);this.rng=new Int32Array(1);
   this.course=new SilkCourse();
-  this.falloff=Math.exp(-1/(.022*sampleRate));
+  this.falloff=Math.exp(-SPAN/(.022*sampleRate));
   // Every number a voice uses exists from the start, so all pooled voices
   // share one layout whatever they play first.
   this.dead=true;this.end=false;this.lite=false;this.secondary=false;this.organ=false;
@@ -95,8 +95,11 @@ class SilkVoice{
   sound.shape(this);
   if(!this.age)this.q.set(this.k)
  }
- // Render the next SPAN samples, before the envelopes and gain.
+ // Render the next SPAN samples with envelopes, gain and pan. A voice whose
+ // release ended in the previous span is freed here. A note's written end is
+ // exact; a key released by hand takes effect at the next span.
  fill(p,frame,solo){
+  if(this.rel<=0){this.dead=true;return}
   const L=this.L,R=this.R;
   this.modulate(p,frame,solo);
   L.fill(0);R.fill(0);
@@ -112,21 +115,28 @@ class SilkVoice{
    }
    this.warmL=a;this.warmR=b
   }
- }
- next(p,frame,solo){
-  if(!this.end&&this.age>=this.hold)this.off();
-  const i=this.age&15;
-  if(i===0)this.fill(p,frame,solo);
-  if(!this.end)this.amp=Math.min(1,this.amp+this.attack);
-  else{
-   this.rel=Math.max(0,this.rel-this.release);
-   if(this.rel<=0)this.dead=true
+  const l=this.blend*this.gain*(1-this.pan),r=this.blend*this.gain*(1+this.pan),rise=this.attack;
+  let amp=this.amp,rel=this.rel,peak=this.energy*this.falloff,i=0;
+  for(;i<SPAN&&!this.end;i++){
+   if(this.age+i>=this.hold){this.off();break}
+   amp=Math.min(1,amp+rise);
+   const g=amp*(2-amp)*rel*rel,x=L[i]*=l*g,y=R[i]*=r*g;
+   const now=Math.abs(x)+Math.abs(y);if(now>peak)peak=now
   }
-  const value=this.blend*this.amp*(2-this.amp)*this.rel*this.rel*this.gain;
-  const l=this.left=this.L[i]*value,r=this.right=this.R[i]*value;
-  // Rank releases by their recent audio level, including quiet pad onsets
-  // and percussive sounds whose oscillators have already decayed.
-  this.energy=Math.max(this.energy*this.falloff,Math.abs(l)+Math.abs(r));
-  this.age++
+  const drop=this.release,shape=amp*(2-amp);
+  for(;i<SPAN;i++){
+   rel=Math.max(0,rel-drop);
+   const g=shape*rel*rel,x=L[i]*=l*g,y=R[i]*=r*g;
+   const now=Math.abs(x)+Math.abs(y);if(now>peak)peak=now
+  }
+  // Releases are ranked by this recent level when a voice must be stolen.
+  this.amp=amp;this.rel=rel;this.energy=peak;this.left=L[SPAN-1];this.right=R[SPAN-1]
+ }
+ // One sample at a time into left and right, for scores that drive a single voice.
+ next(p,frame,solo){
+  const i=this.age&(SPAN-1);
+  if(i===0)this.fill(p,frame,solo);
+  if(this.dead){this.left=this.right=0;return}
+  this.left=this.L[i];this.right=this.R[i];this.age++
  }
 }

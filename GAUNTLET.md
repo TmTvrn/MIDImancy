@@ -105,7 +105,7 @@ Run 3–4 builder tracks per round. Each builder gets its own git worktree. It m
 | Track | Owns |
 | --- | --- |
 | A · Interchange (MIDI round trip and the Spectrum handoff) | flight.base (markup and logic), test.mjs, session-test.mjs, handoff-test.mjs, cartridge-test.mjs, museum-test.mjs, spectrum/trace.py, new tests/interchange.mjs, tests/fixtures/midi/ |
-| B · Sound | src/rack.js, osc.js, spectra.js, acoustics.js, voice.js, chorus.js, space.js, orbit-space.js, bank.js, Banks/*.json, tests/dsp.mjs, tuning.mjs, balance.mjs, resonance.mjs, controls.mjs, acoustics.mjs, astral.mjs, contrast.mjs, new tests/load.mjs |
+| B · Sound | src/rack.js, osc.js, voicing.js, voice.js, tones-*.js, space.js, orbit-space.js, bank.js, Banks/*.json, tests/dsp.mjs, tuning.mjs, balance.mjs, resonance.mjs, controls.mjs, acoustics.mjs, astral.mjs, contrast.mjs, new tests/load.mjs |
 | C · Sampling | new src/sampler.js, sfz.js, sf2.js, library.js, library.html, library.css, tests/sampler.mjs, tests/fixtures/samples/ |
 | D · Panels and devices | src/studio.css (the main screen's stylesheet, moved out of flight.base in Phase 0), src/panel.js, panel.html, panel.css, presets.js, tests/panel.mjs |
 | Coordinator | build.py, MIDImancy.html, src/qa.js, tests/engine.mjs, tests/gate.sh, tests/gauntlet/, .github/workflows/pages.yml, .gitignore, every Markdown file, Studio/ |

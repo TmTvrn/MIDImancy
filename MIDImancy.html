@@ -960,15 +960,15 @@ function createLoom(sampleRate,AudioWorkletProcessor,registerProcessor){
 // A layer never spawns a third voice. Bass layers stay centered.
 const silkPairs={
  ember:['copper',-12,.57,0.932],atlas:['jet',12,.46,0.941],
- halo:['opal',0,.54,0.939],opal:['halo',0,.58,0.85],
+ halo:['opal',0,.54,0.939],opal:['halo',0,.58,0.821],
  copper:['opal',0,.60,0.922],
- vesper:['halo',0,.83,0.633],jet:['atlas',-12,.40,0.813]
+ vesper:['halo',0,.83,0.591],jet:['atlas',-12,.40,0.804]
 };
 const silkI=[
  {id:'ember',name:'Ember',family:'Lead',voice:'Soaring unison saws',ink:'#ffa86b',home:0,oct:4,gm:81,level:0.202,attack:.006,release:.31,glide:.075,settings:[56,48,45,37],description:'A saw and pulse in the centre with seven detuned saws around them. Connect the notes to glide, then hold one until the vibrato arrives.'},
  {id:'atlas',name:'Atlas',family:'Bass',voice:'Three-oscillator bass',ink:'#f3c270',home:2,oct:2,gm:38,level:0.374,attack:.003,release:.16,glide:.045,settings:[47,51,39,0],description:'Saw, square and sub through a saturating ladder. Keep Motion low for a tight pluck. Raise it for a long growl.'},
  {id:'halo',name:'Halo',family:'Pad',voice:'Drifting ensemble',ink:'#91e2cc',home:4,oct:3,gm:89,level:0.354,attack:.1,release:2.75,settings:[54,71,57,68],description:'A bright edge opens into seven drifting saws over a low octave. Hold a chord for eight seconds. An upper octave rises late while the two sides sweep apart.'},
- {id:'opal',name:'Opal',family:'Keys',voice:'FM tines',ink:'#9ccdfd',home:1,oct:3,gm:4,level:0.248,attack:.0028,release:.58,settings:[54,39,51,38],description:'A felt-soft fundamental with a glassy tine and slow tremolo. Play gently for a darker tone.'},
+ {id:'opal',name:'Opal',family:'Keys',voice:'FM tines',ink:'#9ccdfd',home:1,oct:3,gm:4,level:0.248,attack:.0028,release:.58,settings:[54,39,51,38],description:'An electric piano with a glassy tine. Play gently for a round, dark tone and hard for bark. Motion adds a tremolo that pans.'},
  {id:'copper',name:'Copper',family:'Brass',voice:'Film-score brass',ink:'#f59e8e',home:0,oct:3,gm:62,level:0.233,attack:.03,release:.55,settings:[58,46,44,27],description:'Two brass sections scoop into each note and swell for seconds. Play a wide chord hard and hold it.'},
  {id:'vesper',name:'Vesper',family:'Choir',voice:'Cathedral choir',ink:'#c2a3ff',home:4,oct:3,gm:91,level:0.291,attack:.15,release:2.3,settings:[42,64,59,65],description:'Ten singers enter one by one, each with their own vibrato. Sweep Brightness through oo, ah and ee. Motion lets the two halves of the choir drift between vowels.'},
  {id:'jet',name:'Jet',family:'Bass',voice:'Talking bass',ink:'#c9e785',home:2,oct:2,gm:39,level:0.319,attack:.003,release:.17,settings:[58,72,38,0],description:'Detuned saws speak through three moving formants over a clean sub. Motion locks the vowel sweep to a triplet pulse.'}
@@ -979,39 +979,39 @@ const silkII=[
  {id:'nacre',name:'Nacre',family:'Pad',voice:'Wavetable glass',ink:'#80dbef',home:4,oct:3,gm:92,level:0.25,attack:.055,release:3.12,settings:[52,76,54,69],phrase:'halo',description:'Voices travel through eight glass spectra while high partials light up at random on each side. Push Motion past 75 for sweeping notches and a pulse locked to the beat.'},
  {id:'moire',name:'Moiré',family:'Strings',voice:'Cinematic strings',ink:'#e7b7ee',home:4,oct:3,gm:50,level:0.33,attack:.085,release:1.74,settings:[49,61,50,57],phrase:'vesper',description:'Seven players with celli below and violins above. Play harder for more bow. Motion adds vibrato, then breaks into tremolo above 55. Brightness brings in the violins.'},
  {id:'mistral',name:'Mistral',family:'Lead',voice:'Flute to duduk',ink:'#adeddc',home:0,oct:4,gm:85,level:0.254,attack:.018,release:.315,glide:.09,settings:[48,60,43,48],phrase:'ember',mono:true,description:'Breath bends pitch, level and tone together. Overlap notes to slide. Raise Brightness to turn the wooden flute into a double reed.'},
- {id:'cedar',name:'Cedar',family:'Pluck',voice:'Resonant string',ink:'#f7bb79',home:5,oct:4,gm:46,level:0.254,attack:.0024,release:.94,settings:[58,53,43,44],phrase:'pluck',description:'A plucked string with a resonant wooden body. Motion shifts the pick position. Brightness changes how long the upper harmonics ring.'},
- {id:'velour',name:'Velour',family:'Keys',voice:'Felt piano',ink:'#f3a89f',home:1,oct:3,gm:0,level:0.289,attack:.004,release:.43,settings:[45,37,54,41],phrase:'opal',description:'A felt hammer strikes three beating strings. Low notes linger. Harder strikes reveal stretched upper partials.'},
+ {id:'cedar',name:'Cedar',family:'Pluck',voice:'Resonant string',ink:'#f7bb79',home:5,oct:4,gm:46,level:0.254,attack:.0024,release:.94,settings:[58,53,43,44],phrase:'pluck',description:'Two plucked strings over a wooden body, with a harp-like octave that blooms after the pluck. Motion shifts the pick position. Brightness changes how long the upper harmonics ring.'},
+ {id:'velour',name:'Velour',family:'Keys',voice:'Felt piano',ink:'#f3a89f',home:1,oct:3,gm:0,level:0.289,attack:.004,release:.43,settings:[45,37,54,41],phrase:'opal',description:'A felt piano heard from inside. Pairs of strings beat across the image and others ring on in sympathy. Harder strikes bring out the hammer.'},
  {id:'lumen',name:'Lumen',family:'Bell',voice:'Crystal bell',ink:'#ecd17f',home:3,oct:4,gm:10,level:0.173,attack:.0025,release:1.15,settings:[46,38,54,52],phrase:'pluck',description:'Fourteen crystal modes that beat across the stereo field. Play softly for a music box and hard for a full bell. Raise Motion to widen the beating.'},
  {id:'orbit',name:'Orbit',family:'Organ',voice:'Rotary wheels',ink:'#b6c6fc',home:1,oct:3,gm:17,level:0.177,attack:.005,release:.145,settings:[54,43,35,30],phrase:'opal',description:'Nine tone wheels through a tube amplifier and a rotating speaker. Move Motion through the middle to speed up the horn. Play harder for growl.'},
- {id:'caldera',name:'Caldera',family:'Bass',voice:'Falling sub',ink:'#ff9d70',home:2,oct:2,gm:39,level:0.311,attack:.0035,release:.28,settings:[55,45,42,0],phrase:'atlas',description:'A pure sub that drops into its note, with grit on top. Motion sets how far and how fast it falls. Shorten Release for tight repeats.'}
+ {id:'caldera',name:'Caldera',family:'Bass',voice:'Falling sub',ink:'#ff9d70',home:2,oct:2,gm:39,level:0.307,attack:.0035,release:.28,settings:[55,45,42,0],phrase:'atlas',description:'A pure sub that drops into its note, with grit on top. Motion sets how far and how fast it falls. Shorten Release for tight repeats.'}
 ];
 
 Object.assign(silkPairs,{
- nacre:['lumen',0,.49,0.9],moire:['nacre',0,.60,0.921],mistral:['velour',-12,.42,0.939],
- cedar:['lumen',12,.26,1.05],velour:['moire',0,.54,0.828],lumen:['nacre',-12,.56,0.849],
- orbit:['velour',0,.52,0.85],caldera:['atlas',12,.36,0.907]
+ nacre:['lumen',0,.49,0.9],moire:['nacre',0,.60,0.89],mistral:['velour',-12,.42,0.939],
+ cedar:['lumen',12,.26,1.05],velour:['moire',0,.54,0.828],lumen:['nacre',-12,.56,0.83],
+ orbit:['velour',0,.52,0.85],caldera:['atlas',12,.36,0.897]
 });
 
 // Silk 03 · Astral. Psytrance and psybient voices with tempo-synced motion and dub space.
 const silkIII=[
  {id:'mycelium',name:'Mycelium',family:'Acid',voice:'Screaming acid ladder',ink:'#b8f26a',home:3,oct:3,gm:81,level:0.247,attack:.003,release:.22,mono:true,glide:.06,settings:[52,58,36,44],phrase:'mycelium',astral:true,description:'A ladder filter on the edge of whistling, then distortion. Hit hard for accents and overlap notes to slide. Raise Motion for a long liquid squelch.'},
  {id:'tachyon',name:'Tachyon',family:'Lead',voice:'Stereo hard sync',ink:'#ff70d9',home:0,oct:4,gm:82,level:0.369,attack:.004,release:.24,mono:true,glide:.05,settings:[56,54,34,48],phrase:'tachyon',astral:true,description:'Two sync sweeps pull apart around an FM core. Raise Motion to clock the vowels and gate to sixteenth notes.'},
- {id:'helix',name:'Helix',family:'Arp',voice:'Folded FM pluck',ink:'#66e8ff',home:3,oct:4,gm:98,level:0.254,attack:.002,release:.36,settings:[55,52,42,56],phrase:'helix',astral:true,description:'Short metallic pluck. Motion deepens the pitch dive and moves the attack across the stereo field.'},
- {id:'sitara',name:'Sitara',family:'Pluck',voice:'Buzzing bridge',ink:'#ffcf6e',home:5,oct:4,gm:104,level:0.246,attack:.0022,release:1.05,settings:[58,56,52,48],phrase:'sitara',astral:true,description:'Brightness sets when the string buzzes against the bridge. Motion brings out the octave and twelfth.'},
- {id:'terrarium',name:'Terrarium',family:'Keys',voice:'Resonant dub chord',ink:'#5ce6b8',home:1,oct:3,gm:5,level:0.303,attack:.004,release:.38,settings:[50,54,40,62],phrase:'terrarium',astral:true,description:'Play short chords for resonant echoes. Motion sweeps the pulse width in time with the beat.'},
+ {id:'helix',name:'Helix',family:'Arp',voice:'Snapping digital pluck',ink:'#66e8ff',home:3,oct:4,gm:98,level:0.254,attack:.002,release:.36,settings:[55,52,42,56],phrase:'helix',astral:true,description:'Seven voices snap from bright to hollow around a bell-like strike. Motion deepens the pitch dive and moves the tail across the stereo field.'},
+ {id:'sitara',name:'Sitara',family:'Pluck',voice:'Buzzing bridge',ink:'#ffcf6e',home:5,oct:4,gm:104,level:0.246,attack:.0022,release:1.05,settings:[58,56,52,48],phrase:'sitara',astral:true,description:'A string that grazes its curved bridge and climbs through its harmonics as it rings. Seven more answer in sympathy. Brightness sets the buzz.'},
+ {id:'terrarium',name:'Terrarium',family:'Keys',voice:'Resonant dub chord',ink:'#5ce6b8',home:1,oct:3,gm:5,level:0.307,attack:.004,release:.38,settings:[50,54,40,62],phrase:'terrarium',astral:true,description:'Detuned saws squeezed through a moving resonant band and driven hard. Play short chords and let the echoes work.'},
 ];
 const silkIV=[
- {id:'spring',name:'Spring',family:'Pluck',voice:'Water cavities',ink:'#70e4e4',home:5,oct:4,gm:98,level:0.187,attack:.0017,release:.61,settings:[58,64,46,53],phrase:'spring',acoustic:true,description:'Each drop rises into pitch. Hold a note and raise Motion for a stream of smaller drops. Brightness emphasizes their splash.'},
+ {id:'spring',name:'Spring',family:'Pluck',voice:'Tuned water',ink:'#70e4e4',home:5,oct:4,gm:98,level:0.187,attack:.0017,release:.61,settings:[58,64,46,53],phrase:'spring',acoustic:true,description:'A tuned drop over a soft wooden body. Hold a note and raise Motion to scatter smaller drops around it. Brightness emphasizes their splash.'},
  {id:'sirocco',name:'Sirocco',family:'Pad',voice:'Singing wind',ink:'#c7dc98',home:4,oct:3,gm:76,level:0.259,attack:.12,release:1.83,settings:[47,71,55,66],phrase:'sirocco',acoustic:true,description:'Separate gusts on each side sing through openings tuned to your chord. Hold an open fifth. Motion drives the gusts and Brightness brings out the whistling overtones.'},
  {id:'pewter',name:'Pewter',family:'Bell',voice:'Steel pan',ink:'#eab896',home:3,oct:4,gm:14,level:0.183,attack:.0018,release:.8,settings:[57,60,49,36],phrase:'pewter',acoustic:true,description:'A warm tuned steel pan with a shimmer that blooms after the strike. Set Motion to zero for a single strike. Turn it up and hold a note for a roll that slows and softens.'}
 ];
 const silkPages=[silkI,silkII,silkIII,silkIV];
 const silkBank=silkPages.flat();
 Object.assign(silkPairs,{
- mycelium:['helix',12,.38,0.879],tachyon:['mycelium',-12,.44,0.921],
- helix:['sitara',0,.48,0.87],sitara:['nacre',-12,.52,0.85],
- terrarium:['nacre',0,.50,0.652],
- spring:['opal',-12,.4,0.848],sirocco:['moire',0,.49,0.953],pewter:['cedar',0,.53,1.26]
+ mycelium:['helix',12,.38,0.889],tachyon:['mycelium',-12,.44,0.921],
+ helix:['sitara',0,.48,0.87],sitara:['nacre',-12,.52,0.793],
+ terrarium:['nacre',0,.50,0.723],
+ spring:['opal',-12,.4,0.848],sirocco:['moire',0,.49,1.01],pewter:['cedar',0,.53,1.27]
 });
 
 // Attack, velocity sensitivity, parallel saturation and paired voice level.
@@ -1099,7 +1099,8 @@ const swarmShape=Array.from({length:10},(_,n)=>{
 });
 // Bend a control so that the setting from acts as to. Zero and one stay put.
 function bow(x,from,to){return x+(to-from)*x*(1-x)/(from*(1-from))}
-// Fewer unison voices on slow devices. The layouts keep the same loudness.
+// Fewer unison voices on slow devices and in layer partners, which play behind
+// another instrument. The layouts keep the same loudness.
 function crowd(v,n){return v.lite?(n>5?4:n>2?3:n):n}
 // Unison saws. k[c] detune in cents at the outer pair, k[c+1] width 0-1, k[c+2] level.
 // p0 is the first of n phases. ratio transposes the stack.
@@ -1142,7 +1143,8 @@ function swarmPulse(v,L,R,n,p0,c,ratio){
 }
 // Morphing wavetables. Each frame is a function of the harmonic number that
 // returns an amplitude, or [amplitude, phase in turns]. Every frame is stored
-// band-limited at nine harmonic limits and matched in power.
+// band-limited at nine harmonic limits and matched in power. The frames are
+// interleaved, so the four values one read needs sit close together in memory.
 const WAVE=1024;
 function makeWaves(frames){
  const count=frames.length,limits=[1,2,4,8,16,32,64,128,256];
@@ -1157,7 +1159,7 @@ function makeWaves(frames){
     for(let i=0;i<WAVE;i++){x[i]+=a*s;const t=s*dc+c*ds;c=c*dc-s*ds;s=t}
    }
    const norm=1/Math.sqrt(full*.5);
-   for(let i=0;i<=WAVE;i++)out[m*(WAVE+1)+i]=x[i%WAVE]*norm
+   for(let i=0;i<=WAVE;i++)out[i*count+m]=x[i%WAVE]*norm
   });
   return out
  });
@@ -1168,7 +1170,7 @@ function makeWaves(frames){
 function swarmWave(v,L,R,n,p0,c,waves,ratio){
  const S=swarmShape[n],ph=v.ph,cents=v.k[c]*centRatio,width=v.k[c+1];
  const g0=v.q[c+2],dg=(v.k[c+2]-g0)*spanStep;
- const last=waves.count-1,m0=v.q[c+3]*last,dm=(v.k[c+3]*last-m0)*spanStep,z0=v.q[c+4],dz=(v.k[c+4]-z0)*spanStep;
+ const count=waves.count,last=count-1,m0=v.q[c+3]*last,dm=(v.k[c+3]*last-m0)*spanStep,z0=v.q[c+4],dz=(v.k[c+4]-z0)*spanStep;
  for(let j=0;j<n;j++){
   const r=ratio*(1+cents*S[3*j]),pan=width*S[3*j+1];
   const a=S[3*j+2]*Math.sqrt(1-pan),b=S[3*j+2]*Math.sqrt(1+pan),d=v.dw*r;
@@ -1180,10 +1182,10 @@ function swarmWave(v,L,R,n,p0,c,waves,ratio){
   for(let i=0;i<SPAN;i++){
    w+=d;p+=w;if(p>=1)p-=1;m+=dm;z+=dz;
    const u=(p+z*p*(1-p))*WAVE,x=u|0,f=u-x;
-   let e=m|0;if(e>=last)e=last-1;if(e<0)e=0;
-   const h=m-e,o=e*(WAVE+1)+x,o2=o+WAVE+1;
-   const y0=T[o]+f*(T[o+1]-T[o]),y1=T[o2]+f*(T[o2+1]-T[o2]);
-   g+=dg;const y=g*(y0+h*(y1-y0));L[i]+=a*y;R[i]+=b*y
+   let e=m|0;if(e>=last)e=last-1;
+   const h=m-e,o=x*count+e,o2=o+count,t=T[o],t2=T[o2];
+   const y0=t+h*(T[o+1]-t),y1=t2+h*(T[o2+1]-t2);
+   g+=dg;const y=g*(y0+f*(y1-y0));L[i]+=a*y;R[i]+=b*y
   }
   ph[p0+j]=p
  }
@@ -1206,46 +1208,46 @@ function hissInto(v,X,c){
  for(let i=0;i<SPAN;i++){s=Math.imul(1664525,s)+1013904223|0;g+=dg;X[i]+=g*s*4.656612873e-10}
  v.rng[0]=s
 }
-function cutoff(hz){const x=Math.tan(Math.PI*Math.min(.42,Math.max(.0004,hz/sampleRate)));return x/(1+x)}
+// Filter coefficient for a frequency: tan(pi f), by a ratio within 0.03 percent.
+function slope(hz){const x=Math.PI*Math.min(.42,Math.max(.0004,hz/sampleRate)),y=x*x;return x*(105-10*y)/(105-y*(45-y))}
+function cutoff(hz){const x=slope(hz);return x/(1+x)}
 // Four-pole ladder with a saturating input stage, in stereo. The loop is solved
 // before each update, so it stays in tune at high cutoffs, and the saturation
 // bounds self-oscillation. k[c] Hz, k[c+1] resonance 0-4, k[c+2] input drive.
-// Uses eight states from s.
+// Uses eight states from s. All filters here run both sides in one pass, which
+// shares the coefficients and lets the processor overlap the two recursions.
 function moog(v,L,R,s,c){
  const z=v.st,k=v.k,q=v.q;
- const g0=cutoff(q[c]),dg=(cutoff(k[c])-g0)*spanStep,r0=q[c+1],dr=(k[c+1]-r0)*spanStep,d0=q[c+2],dd=(k[c+2]-d0)*spanStep;
- for(let ch=0;ch<2;ch++){
-  const X=ch?R:L,o=s+4*ch;
-  let z1=z[o],z2=z[o+1],z3=z[o+2],z4=z[o+3],g=g0,r=r0,dv=d0;
-  for(let i=0;i<SPAN;i++){
-   g+=dg;r+=dr;dv+=dd;
-   const b=1-g,g2=g*g;
-   let u=(dv*X[i]-r*b*(z4+g*(z3+g*(z2+g*z1))))/(1+r*g2*g2);
-   u=u/Math.sqrt(1+u*u);
-   let e=g*(u-z1);u=z1+e;z1=u+e;
-   e=g*(u-z2);u=z2+e;z2=u+e;
-   e=g*(u-z3);u=z3+e;z3=u+e;
-   e=g*(u-z4);u=z4+e;z4=u+e;
-   X[i]=u*(1+.5*r)
-  }
-  z[o]=z1;z[o+1]=z2;z[o+2]=z3;z[o+3]=z4
+ let g=cutoff(q[c]),r=q[c+1],d=q[c+2];
+ const dg=(cutoff(k[c])-g)*spanStep,dr=(k[c+1]-r)*spanStep,dd=(k[c+2]-d)*spanStep;
+ let a1=z[s],a2=z[s+1],a3=z[s+2],a4=z[s+3],b1=z[s+4],b2=z[s+5],b3=z[s+6],b4=z[s+7];
+ for(let i=0;i<SPAN;i++){
+  g+=dg;r+=dr;d+=dd;
+  const rb=r*(1-g),g2=g*g,n=1/(1+r*g2*g2),m=1+.5*r;
+  let u=(d*L[i]-rb*(a4+g*(a3+g*(a2+g*a1))))*n,w=(d*R[i]-rb*(b4+g*(b3+g*(b2+g*b1))))*n;
+  u/=Math.sqrt(1+u*u);w/=Math.sqrt(1+w*w);
+  let e=g*(u-a1),f=g*(w-b1);u=a1+e;w=b1+f;a1=u+e;b1=w+f;
+  e=g*(u-a2);f=g*(w-b2);u=a2+e;w=b2+f;a2=u+e;b2=w+f;
+  e=g*(u-a3);f=g*(w-b3);u=a3+e;w=b3+f;a3=u+e;b3=w+f;
+  e=g*(u-a4);f=g*(w-b4);u=a4+e;w=b4+f;a4=u+e;b4=w+f;
+  L[i]=u*m;R[i]=w*m
  }
+ z[s]=a1;z[s+1]=a2;z[s+2]=a3;z[s+3]=a4;z[s+4]=b1;z[s+5]=b2;z[s+6]=b3;z[s+7]=b4
 }
 // Two-pole state-variable filter in stereo. k[c] Hz, k[c+1] Q.
 // mode 0 low-pass, 1 band-pass with unity peak, 2 high-pass. Uses four states.
 function svf(v,L,R,s,c,mode){
- const z=v.st,tan=hz=>Math.tan(Math.PI*Math.min(.42,Math.max(.0004,hz/sampleRate)));
- const g0=tan(v.q[c]),dg=(tan(v.k[c])-g0)*spanStep,k0=1/v.q[c+1],dk=(1/v.k[c+1]-k0)*spanStep;
- for(let ch=0;ch<2;ch++){
-  const X=ch?R:L,o=s+2*ch;let a=z[o],b=z[o+1],g=g0,k=k0;
-  for(let i=0;i<SPAN;i++){
-   g+=dg;k+=dk;
-   const x=X[i],n=1/(1+g*(g+k)),hp=(x-(g+k)*a-b)*n,bp=g*hp+a,lp=g*bp+b;
-   a=g*hp+bp;b=g*bp+lp;
-   X[i]=mode===0?lp:mode===1?k*bp:hp
-  }
-  z[o]=a;z[o+1]=b
+ const z=v.st;let g=slope(v.q[c]),k=1/v.q[c+1];
+ const dg=(slope(v.k[c])-g)*spanStep,dk=(1/v.k[c+1]-k)*spanStep;
+ let a=z[s],b=z[s+1],e=z[s+2],f=z[s+3];
+ for(let i=0;i<SPAN;i++){
+  g+=dg;k+=dk;
+  const t=g+k,n=1/(1+g*t),h=(L[i]-t*a-b)*n,H=(R[i]-t*e-f)*n;
+  const p=g*h+a,P=g*H+e,l=g*p+b,M=g*P+f;
+  a=g*h+p;e=g*H+P;b=g*p+l;f=g*P+M;
+  if(mode===1){L[i]=k*p;R[i]=k*P}else if(mode===0){L[i]=l;R[i]=M}else{L[i]=h;R[i]=H}
  }
+ z[s]=a;z[s+1]=b;z[s+2]=e;z[s+3]=f
 }
 // Mix one pair into another with a gliding level k[c].
 function pour(v,A,B,L,R,c){
@@ -1255,9 +1257,9 @@ function pour(v,A,B,L,R,c){
 // A tilted, biased saturation in place. The bias adds even harmonics; its
 // constant part is removed. k[c] drive in, output compensated by its slope.
 function warmth(v,L,R,c,bias){
- let d=v.q[c];const dd=(v.k[c]-d)*spanStep,off=soft(bias),slope=(1+bias*bias)**1.5;
+ let d=v.q[c];const dd=(v.k[c]-d)*spanStep,off=soft(bias),norm=(1+bias*bias)**1.5;
  for(let i=0;i<SPAN;i++){
-  d+=dd;const n=slope/(.35+.65*d);
+  d+=dd;const n=norm/(.35+.65*d);
   const a=d*L[i]+bias,b=d*R[i]+bias;
   L[i]=n*(a/Math.sqrt(1+a*a)-off);R[i]=n*(b/Math.sqrt(1+b*b)-off)
  }
@@ -1280,7 +1282,7 @@ class SilkVoice{
   this.ph=new Float64Array(32);this.st=new Float64Array(256);
   this.k=new Float64Array(32);this.q=new Float64Array(32);this.rng=new Int32Array(1);
   this.course=new SilkCourse();
-  this.falloff=Math.exp(-1/(.022*sampleRate));
+  this.falloff=Math.exp(-SPAN/(.022*sampleRate));
   // Every number a voice uses exists from the start, so all pooled voices
   // share one layout whatever they play first.
   this.dead=true;this.end=false;this.lite=false;this.secondary=false;this.organ=false;
@@ -1360,8 +1362,11 @@ class SilkVoice{
   sound.shape(this);
   if(!this.age)this.q.set(this.k)
  }
- // Render the next SPAN samples, before the envelopes and gain.
+ // Render the next SPAN samples with envelopes, gain and pan. A voice whose
+ // release ended in the previous span is freed here. A note's written end is
+ // exact; a key released by hand takes effect at the next span.
  fill(p,frame,solo){
+  if(this.rel<=0){this.dead=true;return}
   const L=this.L,R=this.R;
   this.modulate(p,frame,solo);
   L.fill(0);R.fill(0);
@@ -1377,22 +1382,29 @@ class SilkVoice{
    }
    this.warmL=a;this.warmR=b
   }
- }
- next(p,frame,solo){
-  if(!this.end&&this.age>=this.hold)this.off();
-  const i=this.age&15;
-  if(i===0)this.fill(p,frame,solo);
-  if(!this.end)this.amp=Math.min(1,this.amp+this.attack);
-  else{
-   this.rel=Math.max(0,this.rel-this.release);
-   if(this.rel<=0)this.dead=true
+  const l=this.blend*this.gain*(1-this.pan),r=this.blend*this.gain*(1+this.pan),rise=this.attack;
+  let amp=this.amp,rel=this.rel,peak=this.energy*this.falloff,i=0;
+  for(;i<SPAN&&!this.end;i++){
+   if(this.age+i>=this.hold){this.off();break}
+   amp=Math.min(1,amp+rise);
+   const g=amp*(2-amp)*rel*rel,x=L[i]*=l*g,y=R[i]*=r*g;
+   const now=Math.abs(x)+Math.abs(y);if(now>peak)peak=now
   }
-  const value=this.blend*this.amp*(2-this.amp)*this.rel*this.rel*this.gain;
-  const l=this.left=this.L[i]*value,r=this.right=this.R[i]*value;
-  // Rank releases by their recent audio level, including quiet pad onsets
-  // and percussive sounds whose oscillators have already decayed.
-  this.energy=Math.max(this.energy*this.falloff,Math.abs(l)+Math.abs(r));
-  this.age++
+  const drop=this.release,shape=amp*(2-amp);
+  for(;i<SPAN;i++){
+   rel=Math.max(0,rel-drop);
+   const g=shape*rel*rel,x=L[i]*=l*g,y=R[i]*=r*g;
+   const now=Math.abs(x)+Math.abs(y);if(now>peak)peak=now
+  }
+  // Releases are ranked by this recent level when a voice must be stolen.
+  this.amp=amp;this.rel=rel;this.energy=peak;this.left=L[SPAN-1];this.right=R[SPAN-1]
+ }
+ // One sample at a time into left and right, for scores that drive a single voice.
+ next(p,frame,solo){
+  const i=this.age&(SPAN-1);
+  if(i===0)this.fill(p,frame,solo);
+  if(this.dead){this.left=this.right=0;return}
+  this.left=this.L[i];this.right=this.R[i];this.age++
  }
 }
 
@@ -1403,14 +1415,20 @@ class SilkVoice{
 const modeTurn=new Float64Array(2);
 function modal(v,L,R,s,n,c){
  const z=v.st,g0=v.q[c],dg=(v.k[c]-g0)*spanStep,mid=v.w0+8*v.dw;
- for(let j=0;j<n;j++){
-  const o=s+6*j,w=mid*z[o+2],d=z[o+3];
-  if(w>.46||d===0)continue;
-  sincos(w,modeTurn,0);
-  const rs=d*modeTurn[0],rc=d*modeTurn[1],a=z[o+4],b=z[o+5];
-  let x=z[o],y=z[o+1],g=g0;
-  for(let i=0;i<SPAN;i++){const t=x*rc-y*rs;y=x*rs+y*rc;x=t;g+=dg;L[i]+=g*a*y;R[i]+=g*b*y}
-  z[o]=x;z[o+1]=y
+ for(let j=0;j<n;j+=2){
+  const o=s+6*j,p=o+6,w=mid*z[o+2],w2=j+1<n?mid*z[p+2]:1;
+  let d=w>.46?0:z[o+3],e=w2>.46?0:z[p+3];
+  if(d===0&&e===0)continue;
+  sincos(w,modeTurn,0);const rs=d*modeTurn[0],rc=d*modeTurn[1];
+  sincos(w2,modeTurn,0);const us=e*modeTurn[0],uc=e*modeTurn[1];
+  const a=d?z[o+4]:0,b=d?z[o+5]:0,a2=e?z[p+4]:0,b2=e?z[p+5]:0;
+  let x=d?z[o]:0,y=d?z[o+1]:0,X=e?z[p]:0,Y=e?z[p+1]:0,g=g0;
+  for(let i=0;i<SPAN;i++){
+   const t=x*rc-y*rs,T=X*uc-Y*us;y=x*rs+y*rc;x=t;Y=X*us+Y*uc;X=T;g+=dg;
+   L[i]+=g*(a*y+a2*Y);R[i]+=g*(b*y+b2*Y)
+  }
+  if(d){z[o]=x;z[o+1]=y}
+  if(e){z[p]=X;z[p+1]=Y}
  }
 }
 // Fill one mode. t60 is in seconds; pan runs from -1 to 1.
@@ -1737,17 +1755,14 @@ function setBand(j,l,r,q,gl,gr){bandL[j]=l;bandR[j]=r;bandQ[j]=q;bandGL[j]=gl;ba
 function resonate(v,XL,XR,L,R,s,n){
  const z=v.st,top=.4*sampleRate;
  for(let j=0;j<n;j++){
-  const o=s+6*j,k=1/bandQ[j];
-  for(let ch=0;ch<2;ch++){
-   const X=ch?XR:XL,Y=ch?R:L,e=o+3*ch,hz=ch?bandR[j]:bandL[j],to=hz<top?k*(ch?bandGR[j]:bandGL[j]):0;
-   let a=z[e],b=z[e+1],g=z[e+2];
-   const dg=(to-g)*spanStep,w=Math.tan(Math.PI*Math.min(.4,Math.max(.0004,hz/sampleRate))),n0=1/(1+w*(w+k)),n1=w*n0;
-   for(let i=0;i<SPAN;i++){
-    const m=n0*a+n1*(X[i]-b),l=b+w*m;
-    a=2*m-a;b=2*l-b;g+=dg;Y[i]+=g*m
-   }
-   z[e]=a;z[e+1]=b;z[e+2]=to
+  const o=s+6*j,k=1/bandQ[j],hl=bandL[j],hr=bandR[j],tl=hl<top?k*bandGL[j]:0,tr=hr<top?k*bandGR[j]:0;
+  let a=z[o],b=z[o+1],g=z[o+2],c=z[o+3],d=z[o+4],h=z[o+5];
+  const w=slope(hl),u=slope(hr),n0=1/(1+w*(w+k)),n1=w*n0,m0=1/(1+u*(u+k)),m1=u*m0,dg=(tl-g)*spanStep,dh=(tr-h)*spanStep;
+  for(let i=0;i<SPAN;i++){
+   const m=n0*a+n1*(XL[i]-b),q=m0*c+m1*(XR[i]-d),l=b+w*m,r=d+u*q;
+   a=2*m-a;b=2*l-b;c=2*q-c;d=2*r-d;g+=dg;h+=dh;L[i]+=g*m;R[i]+=h*q
   }
+  z[o]=a;z[o+1]=b;z[o+2]=tl;z[o+3]=c;z[o+4]=d;z[o+5]=tr
  }
 }
 // A group of separate players. Everyone has a seat, a pitch in cents and a
@@ -1935,8 +1950,8 @@ silkPatch.vesper={
    playCents[j]=width*swarmShape[n][3*j]
     +(4+17*m)*v.vibrato*wake*sine((4.75+.95*u)*t+u)
     +(1.5+7*m)*sine((.13+.09*u)*t+a*.37)
-    -26*Math.exp(-(7+5*u)*t);
-   playGain[j]=(1-Math.exp(-t*(26-17*u)))*(1+(.08+.2*m)*sine((.21+.17*u)*t+a*.29))
+    -(t<1.6?26*Math.exp(-(7+5*u)*t):0);
+   playGain[j]=(t<1.6?1-Math.exp(-t*(26-17*u)):1)*(1+(.08+.2*m)*sine((.21+.17*u)*t+a*.29))
   }
  },
  render(v,L,R){
@@ -1975,10 +1990,10 @@ silkPatch.moire={
    playCents[j]=width*swarmShape[n][3*j]
     +still*15*v.vibrato*wake*(1+.35*sine(.31*t+u))*sine((5.1+1.1*u)*t+u)
     +(2.4+5*m)*sine((.17+.11*u)*t+a*.37)
-    -14*Math.exp(-(11+8*u)*t);
+    -(t<1.2?14*Math.exp(-(11+8*u)*t):0);
    // Unmeasured tremolo: each hand turns the bow at its own speed.
-   const turnBow=sine((5.3+1.5*u)*t+a*.23),stroke=1-tremble*(1-Math.sqrt(Math.abs(turnBow)))*.95;
-   playGain[j]=(1-Math.exp(-t*(34-22*u)))*stroke*(1+(.07+.16*m)*sine((.27+.2*u)*t+a*.31))
+   const stroke=tremble?1-tremble*(1-Math.sqrt(Math.abs(sine((5.3+1.5*u)*t+a*.23))))*.95:1;
+   playGain[j]=(t<1.2?1-Math.exp(-t*(34-22*u)):1)*stroke*(1+(.07+.16*m)*sine((.27+.2*u)*t+a*.31))
   }
  },
  render(v,L,R){
@@ -2226,12 +2241,12 @@ silkPatch.pewter={
 // the curve itself. k[c] drive, compensated as in warmth. bias adds even
 // harmonics. Four states from s.
 function scorch(v,L,R,s,c,bias){
- const z=v.st,d0=v.q[c],dd=(v.k[c]-d0)*spanStep,off=soft(bias),slope=(1+bias*bias)**1.5;
+ const z=v.st,d0=v.q[c],dd=(v.k[c]-d0)*spanStep,off=soft(bias),norm=(1+bias*bias)**1.5;
  for(let ch=0;ch<2;ch++){
   const X=ch?R:L,o=s+2*ch;let x1=z[o],r1=z[o+1],d=d0;
   for(let i=0;i<SPAN;i++){
    d+=dd;const x=d*X[i]+bias,r=Math.sqrt(1+x*x);
-   X[i]=slope/(.35+.65*d)*((x+x1)/(r+r1)-off);x1=x;r1=r
+   X[i]=norm/(.35+.65*d)*((x+x1)/(r+r1)-off);x1=x;r1=r
   }
   z[o]=x1;z[o+1]=r1
  }
@@ -2260,24 +2275,21 @@ function copyPair(A,B,C,D){for(let i=0;i<SPAN;i++){C[i]=A[i];D[i]=B[i]}}
 // the filter's own saturation inside the loop. Otherwise as moog.
 function splitLadder(v,L,R,s,c){
  const z=v.st,k=v.k,q=v.q;
- const r0=q[c+1],dr=(k[c+1]-r0)*spanStep,d0=q[c+2],dd=(k[c+2]-d0)*spanStep;
- for(let ch=0;ch<2;ch++){
-  const X=ch?R:L,o=s+4*ch,sign=ch?.5:-.5;
-  const g0=cutoff(q[c]*2**(sign*q[c+3])),dg=(cutoff(k[c]*2**(sign*k[c+3]))-g0)*spanStep;
-  let z1=z[o],z2=z[o+1],z3=z[o+2],z4=z[o+3],g=g0,r=r0,dv=d0;
-  for(let i=0;i<SPAN;i++){
-   g+=dg;r+=dr;dv+=dd;
-   const b=1-g,g2=g*g;
-   let u=(dv*X[i]-r*b*(z4+g*(z3+g*(z2+g*z1))))/(1+r*g2*g2);
-   u=u/Math.sqrt(1+u*u);
-   let e=g*(u-z1);u=z1+e;z1=u+e;
-   e=g*(u-z2);u=z2+e;z2=u+e;
-   e=g*(u-z3);u=z3+e;z3=u+e;
-   e=g*(u-z4);u=z4+e;z4=u+e;
-   X[i]=u*(1+.5*r)
-  }
-  z[o]=z1;z[o+1]=z2;z[o+2]=z3;z[o+3]=z4
+ let g=cutoff(q[c]*2**(-.5*q[c+3])),h=cutoff(q[c]*2**(.5*q[c+3])),r=q[c+1],d=q[c+2];
+ const dg=(cutoff(k[c]*2**(-.5*k[c+3]))-g)*spanStep,dh=(cutoff(k[c]*2**(.5*k[c+3]))-h)*spanStep,dr=(k[c+1]-r)*spanStep,dd=(k[c+2]-d)*spanStep;
+ let a1=z[s],a2=z[s+1],a3=z[s+2],a4=z[s+3],b1=z[s+4],b2=z[s+5],b3=z[s+6],b4=z[s+7];
+ for(let i=0;i<SPAN;i++){
+  g+=dg;h+=dh;r+=dr;d+=dd;
+  const g2=g*g,h2=h*h,m=1+.5*r;
+  let u=(d*L[i]-r*(1-g)*(a4+g*(a3+g*(a2+g*a1))))/(1+r*g2*g2),w=(d*R[i]-r*(1-h)*(b4+h*(b3+h*(b2+h*b1))))/(1+r*h2*h2);
+  u/=Math.sqrt(1+u*u);w/=Math.sqrt(1+w*w);
+  let e=g*(u-a1),f=h*(w-b1);u=a1+e;w=b1+f;a1=u+e;b1=w+f;
+  e=g*(u-a2);f=h*(w-b2);u=a2+e;w=b2+f;a2=u+e;b2=w+f;
+  e=g*(u-a3);f=h*(w-b3);u=a3+e;w=b3+f;a3=u+e;b3=w+f;
+  e=g*(u-a4);f=h*(w-b4);u=a4+e;w=b4+f;a4=u+e;b4=w+f;
+  L[i]=u*m;R[i]=w*m
  }
+ z[s]=a1;z[s+1]=a2;z[s+2]=a3;z[s+3]=a4;z[s+4]=b1;z[s+5]=b2;z[s+6]=b3;z[s+7]=b4
 }
 // Hard-synced saw into one side. Phases p0 (master) and p0+1 (slave), slave
 // ratio k[c], level k[c+1], master transposed by scale. Every step, whether a
@@ -3358,12 +3370,12 @@ class Sampler{
 }
 
 // Per-lane balance calibrated with the V4 performance. Solo trims are
-// measured on a shared phrase. Concert events can carry a separate trim.
+// measured on a shared phrase, so changing one means running tests/levels.mjs. Concert events can carry a separate trim.
 const silkPan={spring:.18,sirocco:0,pewter:-.16,nacre:0,moire:.04,cedar:.27,orbit:-.2,mistral:-.045,lumen:.22,caldera:0,velour:-.22,ember:-.035,atlas:0,halo:0,opal:-.275,copper:.16,vesper:-.08,jet:0,mycelium:-.14,tachyon:.06,helix:.24,sitara:.26,terrarium:-.24};
-const silkTrim={spring:0.936,sirocco:1.0,pewter:1.161,nacre:0.661,moire:1.084,cedar:1.161,orbit:0.75,mistral:0.776,lumen:0.923,caldera:0.49,velour:0.861,ember:1.008,atlas:0.878,halo:1.01,opal:1.082,copper:0.973,vesper:0.917,jet:0.989,mycelium:1.323,tachyon:0.932,helix:1.249,sitara:1.51,terrarium:1.268};
-const laneTrim={spring:0.607,sirocco:0.577,pewter:0.712,nacre:0.426,moire:0.624,cedar:0.75,orbit:0.407,mistral:0.716,lumen:0.7,caldera:0.437,velour:0.38,ember:1.04,atlas:0.868,halo:0.595,opal:0.513,copper:0.993,vesper:0.551,jet:0.898,mycelium:0.534,tachyon:0.927,helix:0.651,sitara:0.564,terrarium:0.487};
+const silkTrim={spring:.98,sirocco:.944,pewter:1,nacre:.708,moire:.977,cedar:1.303,orbit:.813,mistral:.758,lumen:.871,caldera:.501,velour:.891,ember:.952,atlas:.878,halo:1.07,opal:1.173,copper:.919,vesper:1.005,jet:1.0,mycelium:1.354,tachyon:.88,helix:1.113,sitara:1.51,terrarium:1.17};
+const laneTrim={spring:0.607,sirocco:0.577,pewter:0.72,nacre:0.426,moire:0.624,cedar:0.75,orbit:0.407,mistral:0.716,lumen:0.708,caldera:0.442,velour:0.38,ember:1.03,atlas:0.868,halo:0.595,opal:0.513,copper:0.993,vesper:0.551,jet:0.898,mycelium:0.534,tachyon:0.927,helix:0.651,sitara:0.564,terrarium:0.481};
 // Keys and plucks need different gains when installed in the lead socket.
-const leadTrim={opal:1.1,cedar:1.31};
+const leadTrim={opal:1.1,cedar:1.33};
 // The seven workstation lanes and the keyboard use one shared voice pool.
 // A stolen note moves to a fade slot of its own so that the steal does not
 // click. There are as many fade slots as voices: a full chord can be stolen.
@@ -3492,7 +3504,7 @@ class SilkRack{
    retiring[i].off(.006);this.steals++
   }
   const v=this.voices[chosen];
-  v.bpm=this.bpm;v.lite=this.lite;v.cabinet=this.cabinet;
+  v.bpm=this.bpm;v.lite=this.lite||secondary;v.cabinet=this.cabinet;
   v.begin(n,patch,this.slots[id],hold,++this.serial,from,key,offset,secondary);
   v.parent=parent;
   v.blend=parent?parent[7]*2:1;
@@ -3542,12 +3554,14 @@ class SilkRack{
   for(let k=0,n=this.fading?64:32;k<n;k++){
    const v=k<32?voices[k]:this.retiring[k-32];
    if(v.dead)continue;
-   if(v.organ)this.cabinet.step(now,v.slot[1]);
-   v.next(p,now,solo);
-   if(v.dead){if(k<32)this.count--;else this.fading--}
-   const lane=v.part;
-   const f=solo?1:gains[lane];
-   const a=v.left*f*(1-v.pan),b=v.right*f*(1+v.pan);
+   const i=v.age&(SPAN-1);
+   if(i===0){
+    if(v.organ)this.cabinet.step(now,v.slot[1]);
+    v.fill(p,now,solo);
+    if(v.dead){if(k<32)this.count--;else this.fading--;continue}
+   }
+   v.age++;
+   const f=solo?1:gains[v.part],a=v.L[i]*f,b=v.R[i]*f;
    l+=a;r+=b;sl+=a*v.fx;sr+=b*v.fx;el+=a*v.echo;er+=b*v.echo;
    if(v.aura){ul+=a*v.aura;ur+=b*v.aura}
    if(v.wash){cl+=a*v.wash;cr+=b*v.wash}
@@ -4619,15 +4633,15 @@ let preview=null,frozen=null;
 // A layer never spawns a third voice. Bass layers stay centered.
 const silkPairs={
  ember:['copper',-12,.57,0.932],atlas:['jet',12,.46,0.941],
- halo:['opal',0,.54,0.939],opal:['halo',0,.58,0.85],
+ halo:['opal',0,.54,0.939],opal:['halo',0,.58,0.821],
  copper:['opal',0,.60,0.922],
- vesper:['halo',0,.83,0.633],jet:['atlas',-12,.40,0.813]
+ vesper:['halo',0,.83,0.591],jet:['atlas',-12,.40,0.804]
 };
 const silkI=[
  {id:'ember',name:'Ember',family:'Lead',voice:'Soaring unison saws',ink:'#ffa86b',home:0,oct:4,gm:81,level:0.202,attack:.006,release:.31,glide:.075,settings:[56,48,45,37],description:'A saw and pulse in the centre with seven detuned saws around them. Connect the notes to glide, then hold one until the vibrato arrives.'},
  {id:'atlas',name:'Atlas',family:'Bass',voice:'Three-oscillator bass',ink:'#f3c270',home:2,oct:2,gm:38,level:0.374,attack:.003,release:.16,glide:.045,settings:[47,51,39,0],description:'Saw, square and sub through a saturating ladder. Keep Motion low for a tight pluck. Raise it for a long growl.'},
  {id:'halo',name:'Halo',family:'Pad',voice:'Drifting ensemble',ink:'#91e2cc',home:4,oct:3,gm:89,level:0.354,attack:.1,release:2.75,settings:[54,71,57,68],description:'A bright edge opens into seven drifting saws over a low octave. Hold a chord for eight seconds. An upper octave rises late while the two sides sweep apart.'},
- {id:'opal',name:'Opal',family:'Keys',voice:'FM tines',ink:'#9ccdfd',home:1,oct:3,gm:4,level:0.248,attack:.0028,release:.58,settings:[54,39,51,38],description:'A felt-soft fundamental with a glassy tine and slow tremolo. Play gently for a darker tone.'},
+ {id:'opal',name:'Opal',family:'Keys',voice:'FM tines',ink:'#9ccdfd',home:1,oct:3,gm:4,level:0.248,attack:.0028,release:.58,settings:[54,39,51,38],description:'An electric piano with a glassy tine. Play gently for a round, dark tone and hard for bark. Motion adds a tremolo that pans.'},
  {id:'copper',name:'Copper',family:'Brass',voice:'Film-score brass',ink:'#f59e8e',home:0,oct:3,gm:62,level:0.233,attack:.03,release:.55,settings:[58,46,44,27],description:'Two brass sections scoop into each note and swell for seconds. Play a wide chord hard and hold it.'},
  {id:'vesper',name:'Vesper',family:'Choir',voice:'Cathedral choir',ink:'#c2a3ff',home:4,oct:3,gm:91,level:0.291,attack:.15,release:2.3,settings:[42,64,59,65],description:'Ten singers enter one by one, each with their own vibrato. Sweep Brightness through oo, ah and ee. Motion lets the two halves of the choir drift between vowels.'},
  {id:'jet',name:'Jet',family:'Bass',voice:'Talking bass',ink:'#c9e785',home:2,oct:2,gm:39,level:0.319,attack:.003,release:.17,settings:[58,72,38,0],description:'Detuned saws speak through three moving formants over a clean sub. Motion locks the vowel sweep to a triplet pulse.'}
@@ -4638,39 +4652,39 @@ const silkII=[
  {id:'nacre',name:'Nacre',family:'Pad',voice:'Wavetable glass',ink:'#80dbef',home:4,oct:3,gm:92,level:0.25,attack:.055,release:3.12,settings:[52,76,54,69],phrase:'halo',description:'Voices travel through eight glass spectra while high partials light up at random on each side. Push Motion past 75 for sweeping notches and a pulse locked to the beat.'},
  {id:'moire',name:'Moiré',family:'Strings',voice:'Cinematic strings',ink:'#e7b7ee',home:4,oct:3,gm:50,level:0.33,attack:.085,release:1.74,settings:[49,61,50,57],phrase:'vesper',description:'Seven players with celli below and violins above. Play harder for more bow. Motion adds vibrato, then breaks into tremolo above 55. Brightness brings in the violins.'},
  {id:'mistral',name:'Mistral',family:'Lead',voice:'Flute to duduk',ink:'#adeddc',home:0,oct:4,gm:85,level:0.254,attack:.018,release:.315,glide:.09,settings:[48,60,43,48],phrase:'ember',mono:true,description:'Breath bends pitch, level and tone together. Overlap notes to slide. Raise Brightness to turn the wooden flute into a double reed.'},
- {id:'cedar',name:'Cedar',family:'Pluck',voice:'Resonant string',ink:'#f7bb79',home:5,oct:4,gm:46,level:0.254,attack:.0024,release:.94,settings:[58,53,43,44],phrase:'pluck',description:'A plucked string with a resonant wooden body. Motion shifts the pick position. Brightness changes how long the upper harmonics ring.'},
- {id:'velour',name:'Velour',family:'Keys',voice:'Felt piano',ink:'#f3a89f',home:1,oct:3,gm:0,level:0.289,attack:.004,release:.43,settings:[45,37,54,41],phrase:'opal',description:'A felt hammer strikes three beating strings. Low notes linger. Harder strikes reveal stretched upper partials.'},
+ {id:'cedar',name:'Cedar',family:'Pluck',voice:'Resonant string',ink:'#f7bb79',home:5,oct:4,gm:46,level:0.254,attack:.0024,release:.94,settings:[58,53,43,44],phrase:'pluck',description:'Two plucked strings over a wooden body, with a harp-like octave that blooms after the pluck. Motion shifts the pick position. Brightness changes how long the upper harmonics ring.'},
+ {id:'velour',name:'Velour',family:'Keys',voice:'Felt piano',ink:'#f3a89f',home:1,oct:3,gm:0,level:0.289,attack:.004,release:.43,settings:[45,37,54,41],phrase:'opal',description:'A felt piano heard from inside. Pairs of strings beat across the image and others ring on in sympathy. Harder strikes bring out the hammer.'},
  {id:'lumen',name:'Lumen',family:'Bell',voice:'Crystal bell',ink:'#ecd17f',home:3,oct:4,gm:10,level:0.173,attack:.0025,release:1.15,settings:[46,38,54,52],phrase:'pluck',description:'Fourteen crystal modes that beat across the stereo field. Play softly for a music box and hard for a full bell. Raise Motion to widen the beating.'},
  {id:'orbit',name:'Orbit',family:'Organ',voice:'Rotary wheels',ink:'#b6c6fc',home:1,oct:3,gm:17,level:0.177,attack:.005,release:.145,settings:[54,43,35,30],phrase:'opal',description:'Nine tone wheels through a tube amplifier and a rotating speaker. Move Motion through the middle to speed up the horn. Play harder for growl.'},
- {id:'caldera',name:'Caldera',family:'Bass',voice:'Falling sub',ink:'#ff9d70',home:2,oct:2,gm:39,level:0.311,attack:.0035,release:.28,settings:[55,45,42,0],phrase:'atlas',description:'A pure sub that drops into its note, with grit on top. Motion sets how far and how fast it falls. Shorten Release for tight repeats.'}
+ {id:'caldera',name:'Caldera',family:'Bass',voice:'Falling sub',ink:'#ff9d70',home:2,oct:2,gm:39,level:0.307,attack:.0035,release:.28,settings:[55,45,42,0],phrase:'atlas',description:'A pure sub that drops into its note, with grit on top. Motion sets how far and how fast it falls. Shorten Release for tight repeats.'}
 ];
 
 Object.assign(silkPairs,{
- nacre:['lumen',0,.49,0.9],moire:['nacre',0,.60,0.921],mistral:['velour',-12,.42,0.939],
- cedar:['lumen',12,.26,1.05],velour:['moire',0,.54,0.828],lumen:['nacre',-12,.56,0.849],
- orbit:['velour',0,.52,0.85],caldera:['atlas',12,.36,0.907]
+ nacre:['lumen',0,.49,0.9],moire:['nacre',0,.60,0.89],mistral:['velour',-12,.42,0.939],
+ cedar:['lumen',12,.26,1.05],velour:['moire',0,.54,0.828],lumen:['nacre',-12,.56,0.83],
+ orbit:['velour',0,.52,0.85],caldera:['atlas',12,.36,0.897]
 });
 
 // Silk 03 · Astral. Psytrance and psybient voices with tempo-synced motion and dub space.
 const silkIII=[
  {id:'mycelium',name:'Mycelium',family:'Acid',voice:'Screaming acid ladder',ink:'#b8f26a',home:3,oct:3,gm:81,level:0.247,attack:.003,release:.22,mono:true,glide:.06,settings:[52,58,36,44],phrase:'mycelium',astral:true,description:'A ladder filter on the edge of whistling, then distortion. Hit hard for accents and overlap notes to slide. Raise Motion for a long liquid squelch.'},
  {id:'tachyon',name:'Tachyon',family:'Lead',voice:'Stereo hard sync',ink:'#ff70d9',home:0,oct:4,gm:82,level:0.369,attack:.004,release:.24,mono:true,glide:.05,settings:[56,54,34,48],phrase:'tachyon',astral:true,description:'Two sync sweeps pull apart around an FM core. Raise Motion to clock the vowels and gate to sixteenth notes.'},
- {id:'helix',name:'Helix',family:'Arp',voice:'Folded FM pluck',ink:'#66e8ff',home:3,oct:4,gm:98,level:0.254,attack:.002,release:.36,settings:[55,52,42,56],phrase:'helix',astral:true,description:'Short metallic pluck. Motion deepens the pitch dive and moves the attack across the stereo field.'},
- {id:'sitara',name:'Sitara',family:'Pluck',voice:'Buzzing bridge',ink:'#ffcf6e',home:5,oct:4,gm:104,level:0.246,attack:.0022,release:1.05,settings:[58,56,52,48],phrase:'sitara',astral:true,description:'Brightness sets when the string buzzes against the bridge. Motion brings out the octave and twelfth.'},
- {id:'terrarium',name:'Terrarium',family:'Keys',voice:'Resonant dub chord',ink:'#5ce6b8',home:1,oct:3,gm:5,level:0.303,attack:.004,release:.38,settings:[50,54,40,62],phrase:'terrarium',astral:true,description:'Play short chords for resonant echoes. Motion sweeps the pulse width in time with the beat.'},
+ {id:'helix',name:'Helix',family:'Arp',voice:'Snapping digital pluck',ink:'#66e8ff',home:3,oct:4,gm:98,level:0.254,attack:.002,release:.36,settings:[55,52,42,56],phrase:'helix',astral:true,description:'Seven voices snap from bright to hollow around a bell-like strike. Motion deepens the pitch dive and moves the tail across the stereo field.'},
+ {id:'sitara',name:'Sitara',family:'Pluck',voice:'Buzzing bridge',ink:'#ffcf6e',home:5,oct:4,gm:104,level:0.246,attack:.0022,release:1.05,settings:[58,56,52,48],phrase:'sitara',astral:true,description:'A string that grazes its curved bridge and climbs through its harmonics as it rings. Seven more answer in sympathy. Brightness sets the buzz.'},
+ {id:'terrarium',name:'Terrarium',family:'Keys',voice:'Resonant dub chord',ink:'#5ce6b8',home:1,oct:3,gm:5,level:0.307,attack:.004,release:.38,settings:[50,54,40,62],phrase:'terrarium',astral:true,description:'Detuned saws squeezed through a moving resonant band and driven hard. Play short chords and let the echoes work.'},
 ];
 const silkIV=[
- {id:'spring',name:'Spring',family:'Pluck',voice:'Water cavities',ink:'#70e4e4',home:5,oct:4,gm:98,level:0.187,attack:.0017,release:.61,settings:[58,64,46,53],phrase:'spring',acoustic:true,description:'Each drop rises into pitch. Hold a note and raise Motion for a stream of smaller drops. Brightness emphasizes their splash.'},
+ {id:'spring',name:'Spring',family:'Pluck',voice:'Tuned water',ink:'#70e4e4',home:5,oct:4,gm:98,level:0.187,attack:.0017,release:.61,settings:[58,64,46,53],phrase:'spring',acoustic:true,description:'A tuned drop over a soft wooden body. Hold a note and raise Motion to scatter smaller drops around it. Brightness emphasizes their splash.'},
  {id:'sirocco',name:'Sirocco',family:'Pad',voice:'Singing wind',ink:'#c7dc98',home:4,oct:3,gm:76,level:0.259,attack:.12,release:1.83,settings:[47,71,55,66],phrase:'sirocco',acoustic:true,description:'Separate gusts on each side sing through openings tuned to your chord. Hold an open fifth. Motion drives the gusts and Brightness brings out the whistling overtones.'},
  {id:'pewter',name:'Pewter',family:'Bell',voice:'Steel pan',ink:'#eab896',home:3,oct:4,gm:14,level:0.183,attack:.0018,release:.8,settings:[57,60,49,36],phrase:'pewter',acoustic:true,description:'A warm tuned steel pan with a shimmer that blooms after the strike. Set Motion to zero for a single strike. Turn it up and hold a note for a roll that slows and softens.'}
 ];
 const silkPages=[silkI,silkII,silkIII,silkIV];
 const silkBank=silkPages.flat();
 Object.assign(silkPairs,{
- mycelium:['helix',12,.38,0.879],tachyon:['mycelium',-12,.44,0.921],
- helix:['sitara',0,.48,0.87],sitara:['nacre',-12,.52,0.85],
- terrarium:['nacre',0,.50,0.652],
- spring:['opal',-12,.4,0.848],sirocco:['moire',0,.49,0.953],pewter:['cedar',0,.53,1.26]
+ mycelium:['helix',12,.38,0.889],tachyon:['mycelium',-12,.44,0.921],
+ helix:['sitara',0,.48,0.87],sitara:['nacre',-12,.52,0.793],
+ terrarium:['nacre',0,.50,0.723],
+ spring:['opal',-12,.4,0.848],sirocco:['moire',0,.49,1.01],pewter:['cedar',0,.53,1.27]
 });
 
 // Attack, velocity sensitivity, parallel saturation and paired voice level.
@@ -4712,7 +4726,7 @@ function voiceSpeed(){
  return sum===Infinity?0:best
 }
 function slowDevice(fresh=false){
- if(silkSlow===null||fresh)silkSlow=typeof performance!=='undefined'&&voiceSpeed()>7.5;
+ if(silkSlow===null||fresh)silkSlow=typeof performance!=='undefined'&&voiceSpeed()>5.5;
  return silkSlow
 }
 function silkOptions(notes,bpm,duration,silk,oneShot=true){
