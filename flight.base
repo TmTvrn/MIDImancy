@@ -430,7 +430,7 @@ async function toggle(){
  if(!node){
  ctx=new AudioContext();await ctx.resume();let url=URL.createObjectURL(new Blob([$('engine').textContent],{type:'text/javascript'}));
  await ctx.audioWorklet.addModule(url);URL.revokeObjectURL(url);
- node=new AudioWorkletNode(ctx,'loom',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions:mainOptions()});
+ node=new AudioWorkletNode(ctx,'loom',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions:{...mainOptions(),lite:slowDevice()}});
  node.port.onmessage=e=>{if(playing)paint(...e.data)};node.connect(ctx.destination)
  }
  if(playing){await ctx.suspend();playing=false;paint(beat,p,0,0)}else{await ctx.resume();playing=true}

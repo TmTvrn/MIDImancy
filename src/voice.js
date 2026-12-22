@@ -12,9 +12,9 @@ const silkDry=[1,0,0,.21,0];
 class SilkVoice{
  constructor(){
   this.L=new Float64Array(SPAN);this.R=new Float64Array(SPAN);
-  this.ph=new Float64Array(32);this.st=new Float64Array(96);
+  this.ph=new Float64Array(32);this.st=new Float64Array(256);
   this.k=new Float64Array(32);this.q=new Float64Array(32);this.rng=new Int32Array(1);
-  this.string=new SilkString();
+  this.string=new SilkString();this.course=new SilkCourse();
   this.falloff=Math.exp(-1/(.022*sampleRate));
   // Every number a voice uses exists from the start, so all pooled voices
   // share one layout whatever they play first.

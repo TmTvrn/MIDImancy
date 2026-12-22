@@ -223,7 +223,7 @@ async function silkWave(options,progress,rate=48000){
   const c=context,volume=c.createGain();
   let sound;
   if(worklet){
-   sound=new AudioWorkletNode(c,'loom',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions:options});
+   sound=new AudioWorkletNode(c,'loom',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions:{...options,lite:slowDevice()}});
    sound.port.onmessage=e=>ondata?.(e.data);
    sound.onprocessorerror=()=>{stop();now('Audio processor stopped. Reopen the bank to retry.')}
   }else{

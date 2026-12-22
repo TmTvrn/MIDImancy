@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 const quick=process.argv.includes('--quick');
+// --half 1 and --half 2 split the instruments, so two processes can share the work.
+const half=+(process.argv[process.argv.indexOf('--half')+1]||0)*(process.argv.includes('--half')?1:0);
 const routes=[null,'opal','atlas','copper','halo','cedar'];
 const db=x=>20*Math.log10(Math.max(1e-12,x));
 const rms=x=>Math.sqrt(x.reduce((s,a)=>s+a*a,0)/x.length);
@@ -12,7 +14,7 @@ const summary=[];
 for(const rate of (quick?[48000]:[44100,48000,96000])){
  const {instantiate,opts,ui}=make(rate);
  const {phrase,bank,options}=new Function(ui.slice(0,ui.indexOf('function send'))+';return {phrase:silkPhrase,bank:silkBank,options:silkOptions}')();
- const names=bank.map(v=>v.id);
+ const names=bank.map(v=>v.id).filter((_,i)=>!half||i%2===half-1);
  const classic=instantiate();
  const base=fs.existsSync('flight.base')?make(rate,'flight.base').instantiate():null;
  const dryFrames=Math.round((quick?2:60*32/105)*rate);
@@ -92,4 +94,4 @@ for(const rate of (quick?[48000]:[44100,48000,96000])){
  console.log('PASS',rate)
 }
 fs.mkdirSync('renders',{recursive:true});
-fs.writeFileSync('renders/dsp.json',JSON.stringify(summary,null,2));
+fs.writeFileSync('renders/dsp'+(half||'')+'.json',JSON.stringify(summary,null,2));

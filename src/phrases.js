@@ -21,6 +21,23 @@ const astralScenes=[
  [20,'Afterimage','Nacre · Mistral']
 ];
 const silkDefaults=[50,75,70,80,65,55];
+// Devices that cannot render a full chord in time play fewer unison voices and
+// skip the shimmer. A few milliseconds of typical voice arithmetic decide it
+// the first time audio starts. WAV exports always use the full engine.
+let silkSlow=null;
+function voiceSpeed(){
+ let best=Infinity,sum=0;
+ for(let r=0;r<5;r++){
+  const t=performance.now();let a=.1,b=0,c=0,p=0;
+  for(let i=0;i<120000;i++){p+=.0071;if(p>=1)p-=1;let u=(2*p-1-1.2*c)*.8;u/=Math.sqrt(1+u*u);a+=.2*(u-a);b+=.2*(a-b);c+=.2*(b-c)}
+  sum+=c;best=Math.min(best,performance.now()-t)
+ }
+ return sum===Infinity?0:best
+}
+function slowDevice(fresh=false){
+ if(silkSlow===null||fresh)silkSlow=typeof performance!=='undefined'&&voiceSpeed()>7.5;
+ return silkSlow
+}
 function silkOptions(notes,bpm,duration,silk,oneShot=true){
  return {silkSolo:true,bpm,duration,once:oneShot,silk,
   notes:notes.sort((a,b)=>a[0]-b[0]),auto:false,held:silkDefaults.slice(),

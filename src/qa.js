@@ -66,9 +66,10 @@ if(typeof location!=='undefined'&&/[?&]qa=1\b/.test(location.search))(()=>{
   // reported separately: each renderer compiles a fresh engine, and the JIT
   // needs a moment before timings reflect steady playback.
   profile({seconds=loopSeconds(),rate=48000,warm=2}={}){
-   const {blocks,voices,steals}=chunked(structuredClone(mainOptions()),Math.round((seconds+warm)*rate),rate);
+   // Measure what this device would run: slow ones play the lighter engine.
+   const lite=slowDevice(true),{blocks,voices,steals}=chunked({...structuredClone(mainOptions()),lite},Math.round((seconds+warm)*rate),rate);
    const cut=Math.round(warm*rate/128);
-   return {...blockStats(blocks.subarray(cut),rate),coldStart:blockStats(blocks.subarray(0,cut),rate),voices,steals}
+   return {...blockStats(blocks.subarray(cut),rate),coldStart:blockStats(blocks.subarray(0,cut),rate),voices,steals,lite}
   },
   // Null test: the AudioWorklet in an OfflineAudioContext against the chunked export renderer.
   async compare({seconds=loopSeconds(),rate=48000}={}){
