@@ -203,7 +203,7 @@ silkPatch.caldera={
   k[9]=.05+.12*b+.5*hit*Math.exp(-90*t);
   k[10]=Math.min(14500,380+v.hz*3+(600+11500*b*b)*(.30+.35*slow+.43*env)*hit*breathe);k[11]=1+1.1*b;k[12]=1.2+1.6*b;
   k[13]=280;k[14]=.7;
-  k[15]=.35+1.35*b;
+  k[15]=(.35+1.35*b)*(1+.5*m*(1-slow));
   k[16]=2.2+3*b;
   k[17]=hit*(.4+.7*b)*Math.exp(-520*t);k[18]=1900+2200*b;k[19]=.9
  },
@@ -310,18 +310,18 @@ silkPatch.tachyon={
   z[43]+=((stepValue(step,3)<.62*clip(2*m-.7)?.34:1)-z[43])*slew;
   const env=Math.exp(-(5.5-3.4*m)*t),spit=Math.exp(-38*t),late=1-Math.exp(-1.2*t);
   const bright=.35+.65*b,limit=Math.max(1.02,.30/v.fund);
-  const drift=.8*late*(.4+.6*m);
-  k[0]=Math.min(limit,1.12+(1.0+5.2*b)*hit*env+1.4*b+m*3.6*bright*z[40]+drift*(1+v.lfo)+1.2*spit*hit);
-  k[2]=Math.min(limit,1.31+(1.5+3.6*b)*hit*env*env+1.7*b+m*3.6*bright*z[41]+drift*(1+v.slow));
-  k[1]=k[3]=.62*z[43];
+  const drift=1.1*late*(.4+.6*m);
+  k[0]=Math.min(limit,1.3+(1.0+5.2*b)*hit*env+2.0*b+m*3.6*bright*z[40]+drift*(1+v.lfo)+1.2*spit*hit);
+  k[2]=Math.min(limit,1.62+(1.5+3.6*b)*hit*env*env+2.4*b+m*3.6*bright*z[41]+drift*(1+v.slow));
+  k[1]=k[3]=.80*z[43];
   const cap=Math.min(1,.028/v.fund);
-  k[4]=cap*(.10+.30*b+.35*hit*env+.75*m*z[42]);k[5]=.62;k[6]=cap*(.08+.16*b+.22*m*z[40]);
+  k[4]=cap*(.10+.30*b+.35*hit*env+.75*m*z[42]);k[5]=.50;k[6]=cap*(.08+.16*b+.22*m*z[40]);
   k[7]=1.25+2.3*b+.8*m;
   // Formants, clocked and drifting.
   const mouth=clip(.12+.45*env*hit+.25*b+m*(.55*z[41]-.15)+.12*v.lfo);
-  k[8]=480+620*mouth;k[9]=3.2+1.5*m;k[10]=1250+1900*mouth;k[11]=4+2*m;k[12]=.85+.3*m;
+  k[8]=480+620*mouth;k[9]=3.2+1.5*m;k[10]=1250+1900*mouth;k[11]=4+2*m;k[12]=1.25+.4*m;
   k[13]=Math.min(15000,900+v.hz*2.2+(1200+11500*b*b)*(.35+.65*hit)*(.5+.5*env)+2600*spit*hit+2600*m*z[40]);k[14]=.7+.9*m;k[15]=.95;
-  k[16]=.30;k[17]=0;
+  k[16]=.18;k[17]=0;
   k[18]=.5*hit*Math.exp(-140*t);k[19]=.62
  },
  render(v,L,R){
@@ -371,7 +371,9 @@ silkPatch.copper={
   k[16]=3600+1800*b;k[17]=.75;
   k[18]=(.03+1.1*b)*hit*(lip*Math.exp(-5.5*t)*.9+.32*swell*(.6+.4*surge*m));
   k[19]=.22*hit*Math.exp(-38*t)+.012;
-  k[20]=1.1+.6*b*vel
+  k[20]=1.1+.6*b*vel;
+  // The flare of the bell carries more than the fundamental does.
+  k[21]=1250+500*b+260*m*v.slow;k[22]=.85;k[23]=.45+.75*hit*(.4+.6*b)
  },
  render(v,L,R){
   swarm(v,L,R,crowd(v,4),0,0,1);
@@ -382,7 +384,8 @@ silkPatch.copper={
   for(let i=0;i<SPAN;i++){L[i]+=busA[i];R[i]+=busB[i]}
   tone(v,L,R,14,12,1);tone(v,L,R,15,14,.5);
   scorch(v,L,R,16,20,.2);
-  svf(v,busC,busD,20,16,2);pour(v,busC,busD,L,R,18)
+  svf(v,busC,busD,20,16,2);pour(v,busC,busD,L,R,18);
+  copyPair(L,R,busA,busB);svf(v,busA,busB,24,21,1);pour(v,busA,busB,L,R,23)
  }
 };
 
@@ -411,15 +414,15 @@ silkPatch.mistral={
   lean(v,2**((13*vib+5*m*gust)/1200-.05*(v.startOffset?0:1)*Math.exp(-30*t)*vel));
   const push=clip(.42+.48*vel*blow+.12*swell+.16*vib+.34*m*gust+.42*lift-.2*(1-blow),0,1.5);
   // Reed share: Brightness sets it, breath moves it.
-  const tone=clip(.02+.86*b+.55*(push-.8)+.06*v.slow,0,.98);
+  const tone=clip(.02+.86*b+.72*(push-.8)+.06*v.slow,0,.98);
   const air=1-.55*tone;
-  k[0]=k[1]=0;k[2]=.92*(.72+.28*push);k[3]=clip(tone-.05*m*sine(.23*t+.3));k[4]=.08+.22*tone*push;
+  k[0]=k[1]=0;k[2]=.92*(.52+.5*push);k[3]=clip(tone-.05*m*sine(.23*t+.3));k[4]=.08+.22*tone*push;
   k[5]=k[6]=0;k[7]=k[2];k[8]=clip(tone+.05+.05*m*sine(.19*t+v.spin));k[9]=.08+.26*tone*push;
   // The jet.
   k[10]=.75+1.1*push+1.3*tone*push;
   // Breath: a tuned whistle, an open hiss, and the chiff.
   const chiff=vel*Math.exp(-26*t);
-  k[11]=(air*(.16+.22*push+.16*lift)+2.1*chiff*(.6+.4*air))*(.75+.35*m*(1+gust));
+  k[11]=(air*(.16+.22*push+.16*lift)+2.1*chiff*(.6+.4*air))*(.75+.6*m*(1+1.1*gust));
   k[12]=v.hz*(2+.02*gust);k[13]=7;
   k[14]=Math.min(11000,2300+v.hz*1.4+2600*b+1200*push);k[15]=.8;
   k[16]=1.2;k[17]=.30+.18*b;
