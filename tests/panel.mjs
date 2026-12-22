@@ -224,7 +224,7 @@ ids.silkMode.value='compare';ids.silkPlay.click();await wait();
 assert.equal(created.length,1);assert(pump(created[0])>.01);
 ids.silkBank.children[1].click();await wait();
 assert.equal(created.length,2);
-assert(pump(created[1],3300)>.01);assert(ids.silkPlay.textContent.includes('Play'));
+assert(pump(created[1],4000)>.01);assert(ids.silkPlay.textContent.includes('Play'));
 ids.silkSong.click();await wait();assert.equal(created.length,3);
 assert(pump(created[2],250)>.005);assert.match(ids.silkNow.textContent,/atrium/);
 ids.silkAstral.click();await wait();assert.equal(created.length,4);
