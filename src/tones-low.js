@@ -111,18 +111,18 @@ silkPatch.atlas={
   const hit=vel*Math.sqrt(vel);
   k[0]=0;k[1]=0;k[2]=.62;
   k[3]=0;k[4]=0;k[5]=.40;k[6]=.5-(.10+.24*m)*(.5+.5*sine(.37*t+.1));
-  k[7]=.60;k[8]=0;
+  k[7]=.40;k[8]=0;
   k[9]=.20*clip((v.hz-58)/40)*(.4+.6*late);k[10]=0;
   // Main ladder.
-  k[11]=Math.min(14000,(v.hz*(1.7+3.5*b+7*b*b)+hit*env*(260+4300*b*b+900*b)+hit*snap*(700+3800*b))*2**growl);
+  k[11]=Math.min(14000,(v.hz*(2+5*b+12*b*b)+hit*env*(420+5200*b*b+1700*b)+hit*snap*(700+3800*b))*2**growl);
   k[12]=.85+1.15*b*(1-b)+1.35*m;k[13]=1.15+.9*b;
   // Upper stack: opens later and stays open longer.
-  k[14]=9+13*m;k[15]=1;k[16]=.30+.42*b;
-  k[17]=Math.min(15000,300+v.hz*3+(300+9500*b*b)*(.25+.75*env)*(.35+.65*hit)*2**(.8*growl)+3000*snap*hit);
+  k[14]=9+13*m;k[15]=1;k[16]=.62+.55*b;
+  k[17]=Math.min(15000,420+v.hz*4+(900+11500*b*b)*(.34+.66*env)*(.35+.65*hit)*2**(.8*growl)+3000*snap*hit);
   k[18]=.5+.9*m;k[19]=.9;
   k[20]=235;k[21]=.72;
   k[22]=hit*(.5+1.3*b)*Math.exp(-420*t);k[23]=2300+2600*b;k[24]=1.1;
-  k[25]=1.1+.7*m;k[26]=1.05+.35*b
+  k[25]=1.7+1.2*m+b;k[26]=1.25+.4*b
  },
  render(v,L,R){
   busA.fill(0);busB.fill(0);
@@ -152,17 +152,17 @@ silkPatch.jet={
   const s=sine(v.beat*1.5),talk=s*(1.5-.5*s*s);
   const x=v.st[60]+=(clip(.10+.42*b+(.50-.18*m)*hit*env+.46*m*talk+.06*(1-m)*v.lfo)-v.st[60])*(v.age?.12:1);
   const ah=1-Math.abs(2*x-1),ah2=ah*(2-ah);
-  k[0]=.86;k[1]=0;k[2]=.13+.10*b;k[3]=0;
+  k[0]=.52;k[1]=0;k[2]=.10+.10*b;k[3]=0;
   k[4]=13+17*m;k[5]=1;k[6]=.62;
   k[7]=6;k[8]=.7;k[9]=.34;k[10]=.5-.3*x;
   // Formants: throat, mouth, teeth.
   k[11]=(270+500*ah2+40*x)*(1+.03*v.slow);k[12]=4.2+1.8*m;
   k[13]=720+520*ah2+1550*x*x;k[14]=5.5+3*m;
   k[15]=2350+900*x;k[16]=5.5;
-  k[17]=1.75;k[18]=1.15+.75*x;k[19]=(.35+1.5*b)*(.45+.55*x);
+  k[17]=2.2;k[18]=2.3+1.5*x;k[19]=(1+3.2*b)*(.45+.55*x);
   // Open body, low-passed, keeps the reese audible between the vowels.
-  k[20]=Math.min(15000,240+v.hz*2.5+(700+8200*b*b)*(.35+.65*x)+2800*hit*Math.exp(-60*t));k[21]=.6;k[22]=.9;
-  k[23]=.42+.2*b;
+  k[20]=Math.min(15000,300+v.hz*3+(1100+10500*b*b)*(.35+.65*x)+2800*hit*Math.exp(-60*t));k[21]=.6;k[22]=.9;
+  k[23]=.6+.3*b;
   k[24]=1.3+1.5*b+.8*m;
   k[25]=145;k[26]=.7;
   k[27]=hit*(.35+.8*b)*Math.exp(-300*t);k[28]=.72
@@ -177,7 +177,7 @@ silkPatch.jet={
   moog(v,busA,busB,12,20);pour(v,busA,busB,L,R,23);
   scorch(v,L,R,20,24,.22);
   svf(v,L,R,24,25,2);
-  for(let i=0;i<SPAN;i++){L[i]*=.62;R[i]*=.62}
+  for(let i=0;i<SPAN;i++){L[i]*=.85;R[i]*=.85}
   centreLow(v,L,R,28);
   tone(v,L,R,0,0,1);tone(v,L,R,1,2,2)
  }
@@ -192,18 +192,18 @@ silkPatch.caldera={
  shape(v){
   const t=v.time,b=v.brightness,m=v.motion,k=v.k,vel=v.velocity,hit=vel*Math.sqrt(vel);
   lean(v,2**((.12+2.5*m)*(.6+.4*vel)*Math.exp(-(26+52*m)*t)+.5*m*Math.exp(-190*t)));
-  const env=Math.exp(-(8+6*m)*t),slow=Math.exp(-1.6*t),breathe=1+.22*m*v.lfo+.12*v.slow;
-  k[0]=.92;k[1]=0;
+  const env=Math.exp(-(8+6*m)*t),slow=Math.exp(-1.6*t),breathe=2**(m*(.85*v.lfo+.55*sine(.31*t+.1))+.2*v.slow);
+  k[0]=.72;k[1]=0;
   // The speaking layer: drive follows the hit, settles, then breathes.
-  k[2]=1.0+(1.1+4.4*b)*(.35+.65*hit)*(.45+.55*slow)*breathe;
-  k[3]=Math.min(9000,(260+v.hz*2.2+3000*b*b+(500+3600*b)*hit*env)*breathe);k[4]=.8;
-  k[5]=.34+.46*b;
+  k[2]=1.0+(1.1+4.4*b)*(.35+.65*hit)*(.5+.5*slow)*breathe;
+  k[3]=Math.min(9000,(330+v.hz*3+4600*b*b+(700+4200*b)*hit*env)*breathe);k[4]=.8;
+  k[5]=.52+.6*b;
   // The torn layer.
   k[6]=11+16*m;k[7]=1;k[8]=.7;
   k[9]=.05+.12*b+.5*hit*Math.exp(-90*t);
-  k[10]=Math.min(14500,380+v.hz*3+(250+8800*b*b)*(.22+.35*slow+.43*env)*hit*breathe);k[11]=1+1.1*b;k[12]=1.2+1.6*b;
+  k[10]=Math.min(14500,380+v.hz*3+(600+11500*b*b)*(.30+.35*slow+.43*env)*hit*breathe);k[11]=1+1.1*b;k[12]=1.2+1.6*b;
   k[13]=280;k[14]=.7;
-  k[15]=.10+.62*b;
+  k[15]=.35+1.35*b;
   k[16]=2.2+3*b;
   k[17]=hit*(.4+.7*b)*Math.exp(-520*t);k[18]=1900+2200*b;k[19]=.9
  },
@@ -238,24 +238,23 @@ silkPatch.mycelium={
   const roll=m*(.55*late*sine(v.beat*.75+.6)+.28*sine(v.beat*2)+.2*v.lfo);
   k[0]=0;k[1]=0;k[2]=.78*(1-.45*b);
   k[3]=0;k[4]=0;k[5]=.18+.42*b;k[6]=.5-.32*m*(.5+.5*v.slow);
-  const top=v.hz*(1.35+4.2*b*b+1.6*b)+(180+1700*b+1500*m)*vel*env*(1+1.35*accent)+500*snap*vel;
-  k[7]=Math.min(8200,top*2**roll);
-  k[8]=Math.min(4.35,2.35+1.25*m+.45*b+.55*accent*(.3+.7*env));
-  k[9]=1.1+1.6*b+.5*accent;
-  k[10]=.05+.16*m+.05*v.slow;
+  const top=v.hz*(1.35+4.2*b*b+1.6*b)+(650+2300*b+2300*m)*vel*env*(1+1.35*accent)+500*snap*vel;
+  const cut=k[7]=Math.min(6200,top*2**roll);
+  k[8]=Math.min(4.4,2.6+1.2*m+.45*b+.55*accent*(.3+.7*env))-1.5*clip((cut-2200)/4000);
+  k[9]=.36+.22*b+.16*accent;
+  k[10]=.14+.24*m+.05*v.slow;
   // Drive after the filter. Its output is bounded.
-  k[11]=1.2+3.6*b+1.8*m+1.2*accent;
-  k[12]=.36*(1-.45*b);k[13]=0;
+  k[11]=1.3+3.1*b+1.2*m+1.1*accent;
+  k[12]=.15*(1-.45*b);k[13]=0;
   // A second, softer peak travels against the first.
   k[14]=Math.min(9500,700+v.hz*2+(1500+3200*b)*(1-.6*env)*2**(-.8*roll));k[15]=2.6+2.2*m;
-  k[16]=.10+.55*b*(.5+.5*m)
+  k[16]=.25+.7*b*(.5+.5*m)
  },
  render(v,L,R){
   swarm(v,L,R,1,0,0,1);swarmPulse(v,L,R,1,1,3,1);
   splitLadder(v,L,R,0,7);
   scorch(v,L,R,8,11,.12+.2*v.brightness);
   copyPair(L,R,busA,busB);svf(v,busA,busB,12,14,1);
-  for(let i=0;i<SPAN;i++)busB[i]=-busB[i];
   pour(v,busA,busB,L,R,16);
   tone(v,L,R,2,12,1)
  }
@@ -274,15 +273,15 @@ silkPatch.ember={
   const sung=clip((t-.25)*2)*sine((5.02+.34*v.spin)*t);
   k[0]=0;k[1]=0;k[2]=.60;
   k[3]=0;k[4]=0;k[5]=.36;k[6]=.5-(.08+.3*m)*(.5+.5*sine(.31*t+v.spin));
-  k[7]=9+17*m;k[8]=1;k[9]=.50+.42*sing;
-  k[10]=.24;k[11]=0;
-  k[12]=5;k[13]=.5;k[14]=.26;k[15]=.5;
-  const move=.45*m*v.lfo+.3*m*v.slow+(.06+.16*m)*sung;
-  k[16]=Math.min(15500,(350+v.hz*(1.5+2.2*b)+7200*b*b*(.35+.65*hit)*(.55+.45*sing)+hit*(600+4600*b)*env+hit*(1200+3000*b)*spit)*2**move);
+  k[7]=9+17*m;k[8]=1;k[9]=.66+.45*sing;
+  k[10]=.10;k[11]=0;
+  k[12]=5;k[13]=.5;k[14]=.20;k[15]=.5;
+  const move=.6*m*v.lfo+.4*m*v.slow+(.06+.16*m)*sung;
+  k[16]=Math.min(15500,(420+v.hz*(1.5+3.4*b)+9800*b*b*(.35+.65*hit)*(.55+.45*sing)+hit*(700+5600*b)*env+hit*(1200+3000*b)*spit)*2**move);
   k[17]=.75+.75*m+.35*sing;k[18]=1.0+.45*b;
   // Air and the upper octave.
-  k[19]=5200;k[20]=.7;k[21]=(.03+.42*b*b)*(.3+.7*hit)*(.4+.6*sing+.8*spit);
-  k[22]=12+8*m;k[23]=.95;k[24]=(.03+.30*b)*sing;
+  k[19]=4600;k[20]=.7;k[21]=(.05+.85*b*b)*(.3+.7*hit)*(.4+.6*sing+.8*spit);
+  k[22]=12+8*m;k[23]=.95;k[24]=(.06+.36*b)*sing;
   k[25]=1.05+.5*b;
   k[26]=.35*hit*Math.exp(-110*t)
  },
@@ -303,7 +302,7 @@ silkPatch.ember={
 // ratio, the FM depth, the vowel and a gate to sixteenths.
 silkPatch.tachyon={
  fx:[.14,.04,.14,.24,.40],drift:1.4,vibrato:7,
- begin(v){const p=v.ph;p[0]=p[1]=0;p[2]=.5;p[3]=0;p[4]=.25;v.st[40]=v.st[41]=v.st[42]=.5;v.st[43]=1},
+ begin(v){const p=v.ph;p[0]=p[1]=p[2]=p[3]=0;p[4]=.25;v.st[40]=v.st[41]=v.st[42]=.5;v.st[43]=1},
  shape(v){
   const t=v.time,b=v.brightness,m=v.motion,k=v.k,z=v.st,vel=v.velocity,hit=vel*Math.sqrt(vel);
   const step=Math.floor(v.beat*4),slew=v.age?.09:1;
@@ -311,7 +310,7 @@ silkPatch.tachyon={
   z[43]+=((stepValue(step,3)<.62*clip(2*m-.7)?.34:1)-z[43])*slew;
   const env=Math.exp(-(5.5-3.4*m)*t),spit=Math.exp(-38*t),late=1-Math.exp(-1.2*t);
   const bright=.35+.65*b,limit=Math.max(1.02,.30/v.fund);
-  const drift=.5*late*(.35+.65*m);
+  const drift=.8*late*(.4+.6*m);
   k[0]=Math.min(limit,1.12+(1.0+5.2*b)*hit*env+1.4*b+m*3.6*bright*z[40]+drift*(1+v.lfo)+1.2*spit*hit);
   k[2]=Math.min(limit,1.31+(1.5+3.6*b)*hit*env*env+1.7*b+m*3.6*bright*z[41]+drift*(1+v.slow));
   k[1]=k[3]=.62*z[43];
@@ -327,17 +326,18 @@ silkPatch.tachyon={
  },
  render(v,L,R){
   const ph=v.ph,z=v.st;
-  syncSaw(v,L,0,0,0,1.0011);syncSaw(v,R,2,4,2,.9989);
+  syncSaw(v,L,0,0,0,1);syncSaw(v,R,2,4,2,1);
   hissInto(v,L,18);hissInto(v,R,18);
-  // The FM pair shares the carrier; the sides use opposite modulation.
-  let p=ph[4],w=v.w0,x=v.q[4],f=v.q[6],y=z[44];const dx=(v.k[4]-x)*spanStep,df=(v.k[6]-f)*spanStep,g=v.k[5];
+  // The FM pair shares the carrier; the sides use modulators a fifth of a turn apart.
+  let p=ph[4],w=v.w0,x=v.q[4],f=v.q[6],y=z[44],y2=z[45];const dx=(v.k[4]-x)*spanStep,df=(v.k[6]-f)*spanStep,g=v.k[5];
   for(let i=0;i<SPAN;i++){
    w+=v.dw;p+=w;if(p>=1)p-=1;x+=dx;f+=df;
    y=.5*(y+sine(2*p+f*y));
-   L[i]+=g*sine(p+x*y);R[i]+=g*sine(p-x*y)
+   y2=.5*(y2+sine(2*p+.19+f*y));L[i]+=g*sine(p+x*y);R[i]+=g*sine(p+x*y2)
   }
-  ph[4]=p;z[44]=y;
+  ph[4]=p;z[44]=y;z[45]=y2;
   scorch(v,L,R,8,7,.18);
+  for(let i=0;i<SPAN;i++){const l=L[i],r=R[i];L[i]=.8*l+.27*r;R[i]=.8*r+.27*l}
   copyPair(L,R,busA,busB);copyPair(L,R,busC,busD);
   svf(v,busA,busB,12,8,1);svf(v,busC,busD,16,10,1);
   moog(v,L,R,20,13);
@@ -355,21 +355,21 @@ silkPatch.copper={
  shape(v){
   const t=v.time,b=v.brightness,m=v.motion,k=v.k,vel=v.velocity,hit=vel*Math.sqrt(vel);
   if(t<.6)lean(v,2**(-(.05+.07*vel)*Math.exp(-15*t)));
-  const lip=1-Math.exp(-(16+22*vel)*t),fall=Math.exp(-2.6*t),swell=1-Math.exp(-(.55+.9*vel)*t);
+  const lip=1-Math.exp(-(16+22*vel)*t),fall=Math.exp(-2.6*t),swell=1-Math.exp(-(.45+.9*vel)*t);
   const surge=.5+.5*sine(.19*t+v.spin-.25);
   const rate=2**(m*(.34*v.slow+.26*v.lfo));
   k[0]=8+11*m;k[1]=.92;k[2]=.60;
-  k[3]=Math.min(15000,(170+v.hz*1.25+lip*hit*(500+v.hz*1.4+(700+7600*b*b+1500*b)*(.34+.66*fall)))*rate);
+  k[3]=Math.min(15000,(170+v.hz*1.25+lip*hit*(700+v.hz*1.4+(1100+10500*b*b+2200*b)*(.34+.66*fall)))*rate);
   k[4]=.62+.45*fall;k[5]=1;
   k[6]=13+19*m;k[7]=1;k[8]=(.20+.46*swell)*(1+.35*m*(surge-.5));
-  k[9]=Math.min(15000,(200+v.hz*1.4+(.25+.75*vel)*swell*(500+v.hz*1.5+(300+8200*b*b+1300*b)*(.62+.6*m*surge)))/rate);
+  k[9]=Math.min(15000,(200+v.hz*1.4+(.25+.75*vel)*swell*(700+v.hz*1.5+(600+11000*b*b+1900*b)*(.62+.6*m*surge)))/rate);
   k[10]=.5+.5*m;k[11]=1.05;
-  k[12]=.30;k[13]=0;
+  k[12]=.12;k[13]=0;
   // The octave below gives the chord its height; it leaves low notes alone.
-  k[14]=.30*clip((v.hz-90)/160)*(.35+.65*swell);k[15]=0;
+  k[14]=.20*clip((v.hz-90)/160)*(.35+.65*swell);k[15]=0;
   // The tear.
   k[16]=3600+1800*b;k[17]=.75;
-  k[18]=(.02+.62*b)*hit*(lip*Math.exp(-5.5*t)*.9+.32*swell*(.6+.4*surge*m));
+  k[18]=(.03+1.1*b)*hit*(lip*Math.exp(-5.5*t)*.9+.32*swell*(.6+.4*surge*m));
   k[19]=.22*hit*Math.exp(-38*t)+.012;
   k[20]=1.1+.6*b*vel
  },
@@ -390,12 +390,14 @@ silkPatch.copper={
 // pressure picks the spectrum, bends the jet's transfer curve and sets the
 // turbulence, so vibrato moves pitch, level and tone as one gesture. The two
 // sides hear the pipe from slowly changing positions.
-const pipeWaves=makeWaves([
+const pipeSpectra=[
  h=>[1,.24,.10,.035,.012][h-1]??0,
  h=>[1,.34,.42,.13,.17,.05,.06,.02,.02][h-1]??0,
  h=>h>22?0:(.55*Math.exp(-((h-1)**2)/3)+.62*Math.exp(-((h-3.2)**2)/3.4)+.20*Math.exp(-((h-7)**2)/9))*(h%2?1:.72),
  h=>h>40?0:(.5/h+.55*Math.exp(-((h-3.6)**2)/4)+.40*Math.exp(-((h-8)**2)/11)+.16*Math.exp(-((h-15)**2)/30))
-]);
+];
+const pipeWaves=makeWaves(pipeSpectra);
+const pipeWavesFar=makeWaves(pipeSpectra.map(f=>h=>[f(h),h===1?.09:.13*Math.sin(2.4*h+1)]));
 silkPatch.mistral={
  fx:[.52,.12,.08,.26,0],drift:2.2,
  begin(v){v.ph[0]=0;v.st[50]=v.st[51]=0},
@@ -407,9 +409,9 @@ silkPatch.mistral={
   const deep=clip((t-.28)*1.35)*(.22+.95*m)*v.vibrato*(1+.25*gust);
   const rate=4.3*t+.55*(t-1+Math.exp(-t)),vib=deep*sine(rate+v.spin);
   lean(v,2**((13*vib+5*m*gust)/1200-.05*(v.startOffset?0:1)*Math.exp(-30*t)*vel));
-  const push=clip(.42+.48*vel*blow+.12*swell+.13*vib+.16*m*gust+.42*lift-.2*(1-blow),0,1.5);
+  const push=clip(.42+.48*vel*blow+.12*swell+.16*vib+.34*m*gust+.42*lift-.2*(1-blow),0,1.5);
   // Reed share: Brightness sets it, breath moves it.
-  const tone=clip(.02+.86*b+.34*(push-.8)+.05*v.slow,0,.98);
+  const tone=clip(.02+.86*b+.55*(push-.8)+.06*v.slow,0,.98);
   const air=1-.55*tone;
   k[0]=k[1]=0;k[2]=.92*(.72+.28*push);k[3]=clip(tone-.05*m*sine(.23*t+.3));k[4]=.08+.22*tone*push;
   k[5]=k[6]=0;k[7]=k[2];k[8]=clip(tone+.05+.05*m*sine(.19*t+v.spin));k[9]=.08+.26*tone*push;
@@ -417,10 +419,10 @@ silkPatch.mistral={
   k[10]=.75+1.1*push+1.3*tone*push;
   // Breath: a tuned whistle, an open hiss, and the chiff.
   const chiff=vel*Math.exp(-26*t);
-  k[11]=(air*(.16+.22*push+.16*lift)+1.25*chiff*air)*(.75+.35*m*(1+gust));
+  k[11]=(air*(.16+.22*push+.16*lift)+2.1*chiff*(.6+.4*air))*(.75+.35*m*(1+gust));
   k[12]=v.hz*(2+.02*gust);k[13]=7;
   k[14]=Math.min(11000,2300+v.hz*1.4+2600*b+1200*push);k[15]=.8;
-  k[16]=.95;k[17]=.30+.18*b;
+  k[16]=1.2;k[17]=.30+.18*b;
   // Wood and nose.
   k[18]=430+v.hz*.35+260*b;k[19]=2.4;k[20]=.26;
   k[21]=(1050+900*b+260*push)*(1+.05*v.lfo);k[22]=4.2;k[23]=.12+.62*tone;
@@ -429,11 +431,11 @@ silkPatch.mistral={
  },
  render(v,L,R){
   const ph=v.ph;
-  // The second listening position trails the first by a wandering phase.
-  ph[1]=wrap(ph[0]+.10+.03*v.motion*sine(.13*v.time+v.spin)+.02*v.slow);
+  // The far side hears each partial up to an eighth of a turn away, never opposed.
+  ph[1]=wrap(ph[0]+.014*sine(.13*v.time+v.spin));
   busC.fill(0);busD.fill(0);
   swarmWave(v,L,busC,1,0,0,pipeWaves,1);
-  swarmWave(v,busD,R,1,1,5,pipeWaves,1);
+  swarmWave(v,busD,R,1,1,5,pipeWavesFar,1);
   busA.fill(0);busB.fill(0);hissInto(v,busA,11);hissInto(v,busB,11);
   // Turbulence peaks where the jet crosses the edge, once per cycle.
   let p=ph[0]-v.w0*SPAN;
