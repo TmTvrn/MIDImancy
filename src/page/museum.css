@@ -1,16 +1,22 @@
-#museum{color:#ffda96}
-#gallery{width:min(600px,95vw);background:radial-gradient(ellipse at top left,#144849,#0a1726 66%);border:1px solid #dab476;padding:25px;color:#fbefcf;box-shadow:0 24px 90px #000a}
+#gallery{width:min(600px,95vw);color:#fbefcf}
+#gallery[open],.song-head{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.song-head{gap:8px}
 #gallery::backdrop{background:#030913cb;backdrop-filter:blur(5px)}
-#gallery h1{font:italic 38px Georgia,serif;color:#ffebbe;margin:14px 0}
+#gallery form{float:none}
+#gallery h1{font:italic 40px/1.15 Georgia,serif;color:#ffebbe;margin:0}
 #gallery small,#songPosition{font:12px monospace;color:#9be6d8;letter-spacing:1px}
-#songSeek{width:100%;accent-color:#f3c482;margin:18px 0;cursor:pointer}
-#gallery .row{flex-wrap:wrap}
-#gallery button{font:14px Georgia,serif;padding:9px 12px;height:auto;background:#122d3d;color:#fff1cd;border:1px solid #547172;box-shadow:none}
-#gallery #songPlay,#chapters button.active{background:#ffda98;color:#182633}
-#chapters{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0}
-#chapters button{text-align:left;min-height:64px;padding:8px}
-#chapters span{display:block;font:11px monospace;opacity:.8;margin-bottom:5px}
+#songSeek{width:100%;margin:0;cursor:pointer}
+#gallery .song-head .row{flex-wrap:nowrap}
+#gallery form,#songChord,#songExport{margin-left:auto}
+#gallery button{font:15px Georgia,serif;padding:0 12px;height:var(--control);background:#122d3d;color:#fff1cd;border:1px solid #547172}
+#gallery #songPlay{color:#182633}
+#chapters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#gallery #chapters button{text-align:left;height:auto;min-height:64px;padding:8px 12px;white-space:normal}
+#gallery #chapters button.active{color:#ffda98}
+#chapters span{display:block;font:11px monospace;opacity:.8;margin-bottom:4px}
 #songChord{font:22px Georgia,serif;color:#ffda98}
-#gallery input{accent-color:#ffda98}.silk-flight{display:block;margin:12px auto;padding:8px 0;border-block:1px solid #b9e4e334}
-@media(max-width:530px){#chapters{grid-template-columns:1fr 1fr}#gallery{padding:14px}}
-@media(min-width:991px) and (max-width:1260px){header .levels{display:none}header>.row:last-child button{padding:4px;font-size:11px}}
+#gallery label{display:flex;align-items:center;gap:8px;min-height:var(--control)}
+#gallery .row label{padding:0 8px}
+#gallery input[type=checkbox]{flex:none;width:20px;height:20px;margin:0;accent-color:#ffda98}
+#gallery .silk-flight{padding:8px 0;border-block:1px solid #b9e4e334}
+@media(max-width:600px){#gallery h1{font-size:32px}#chapters,.song-keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#chapters :last-child{grid-column:1/-1}#gallery #songExport{margin:0}#gallery #chapters button{padding:6px 8px}#gallery .row label{padding:0}}

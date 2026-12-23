@@ -11,7 +11,7 @@
 <div class="row transport"><button id="reset" aria-label="Rewind" title="Return to bar 17">⏮</button><button id="play">▶ Play</button></div>
 <div class="lcd"><div id="bar"></div><div><b id="tempo">105</b> <small>BPM</small></div></div>
 <div class="levels" aria-hidden="true"><div>L<span class="meter"><i></i></span></div><div>R<span class="meter"><i></i></span></div></div>
-<div class="row keypad"><button id="files" aria-haspopup="dialog">Files</button><button id="pdOpen" aria-haspopup="dialog">Produce</button><button id="silkOpen" title="Open the Silk sound bank">✦ Synths</button><button id="libOpen" aria-haspopup="dialog">Samples</button><button id="museum">♫ Title theme</button><button id="ai">AI handoff</button><button id="boostOpen" aria-haspopup="dialog" title="Turn the mix engine stages on and off">Boost</button><button id="midi">Export MIDI ↓</button></div>
+<div class="row keypad"><button id="files" aria-haspopup="dialog">Files</button><button id="silkOpen" title="Open the Silk sound bank">✦ Synths</button><button id="libOpen" aria-haspopup="dialog">Samples</button><button id="pdOpen" aria-haspopup="dialog">Produce</button><button id="midi">Export MIDI ↓</button><button id="ai">AI handoff</button><button id="museum">♫ Title theme</button><button id="boostOpen" aria-haspopup="dialog" title="Turn the mix engine stages on and off">Boost</button></div>
 </header>
 <div id="studio">
 <section id="module">
@@ -74,21 +74,21 @@
 <svg id="lift" aria-hidden="true" viewBox="0 0 60 75"><path d="M4 29L30 3 56 29H42V54H18V29Z" fill="currentColor" fill-opacity=".34" stroke="currentColor" stroke-width="2"/><path d="M12 60H48M18 66H42M23 72H37" stroke="currentColor" stroke-width="2"/></svg>
 <div id="bay" hidden role="group" aria-label="Lead cartridges"></div>
 </div>
-<div id="shelfActions" hidden><button id="cancelCart">Back</button><button id="audition">▶ Preview</button><button id="insert">Insert</button></div>
 <canvas id="scope"></canvas>
 <div id="rack"></div>
 
+<div id="shelfActions" hidden><button id="cancelCart">Back</button><button id="audition">▶ Preview</button><button id="insert">Insert</button></div>
 <div id="moves" class="row"><button id="auto">Pause moves</button><button id="release">Follow all</button><button id="more" title="Edit performance score and view plug-ins">•••</button></div>
 <div id="status" role="status">Drag a dial to take control. Double-click to follow the score.</div>
 </section>
 <section id="screen"><div id="tracks"><small>Arrangement</small></div><div class="map"><div id="bars"></div><canvas id="roll" title="Click to edit a pair of bars"></canvas><div id="window"></div></div></section>
 <section id="review">
-<div class="row strip"><button id="showBay" hidden>Instrument</button><h2>Lead editor</h2><div class="row"><button id="prev">‹</button><span id="page"></span><button id="next">›</button></div><div class="row" id="compare" role="group" aria-label="Audition"><button id="original">Original</button><button id="draft">Draft</button></div><button id="harmony" title="Show backing keyboard notes behind the lead" aria-pressed="false">Chords</button><button id="suggest" title="Cycle through two built-in variations">✦ &nbsp; Suggest riff</button><button id="focusMode" title="Expand editor">⛶ Focus</button></div>
+<div class="row strip"><button id="showBay" hidden>Instrument</button><h2>Lead editor</h2><div class="row pager"><button id="prev">‹</button><span id="page"></span><button id="next">›</button></div><div class="row" id="compare" role="group" aria-label="Audition"><button id="original">Original</button><button id="draft">Draft</button></div><div class="row tools"><button id="harmony" title="Show backing keyboard notes behind the lead" aria-pressed="false">Chords</button><button id="suggest" title="Cycle through two built-in variations">✦ &nbsp; Suggest riff</button><button id="focusMode" title="Expand editor">⛶ Focus</button></div></div>
 <div class="ruler"><small>Beat</small><div id="beats"></div></div>
 <div class="keys"><div id="keyboard"></div><div id="grid" tabindex="0" role="group" aria-label="Lead notes. Arrow keys move the chosen note. Alt+Left and Alt+Right, Home and End choose another note."><i id="cursor"></i></div></div>
 <div class="velocity"><small>Vel</small><div id="vel"></div></div>
-<div class="row note"><div id="noteInfo" aria-live="polite"></div><div class="row"><button id="left" aria-label="Earlier">←</button><button id="right" aria-label="Later">→</button><button id="up" aria-label="Higher">↑</button><button id="down" aria-label="Lower">↓</button><select id="step" aria-label="Time grid"><option value="30">1/64</option><option value="60">1/32</option><option value="120">1/16</option></select></div><button id="approve">Approve</button><button id="revert">Revert</button><button id="undo">Undo</button></div>
-<div class="row foot"><span id="hint"></span><span id="count"></span></div>
+<div class="row note"><div class="row nudge"><button id="left" aria-label="Earlier">←</button><button id="right" aria-label="Later">→</button><button id="up" aria-label="Higher">↑</button><button id="down" aria-label="Lower">↓</button><select id="step" aria-label="Time grid"><option value="30">1/64</option><option value="60">1/32</option><option value="120">1/16</option></select></div><div id="noteInfo" aria-live="polite"></div><span id="count"></span><div class="row acts"><button id="approve">Approve</button><button id="revert">Revert</button><button id="undo">Undo</button></div></div>
+<div class="row foot"><span id="hint"></span></div>
 </section></div>
 <dialog id="finish" aria-label="Panel finish" closedby="any">
 <form method="dialog"><button>Done</button></form><h2>Panel finish</h2>
@@ -100,8 +100,8 @@
 </dialog>
 <dialog id="filePanel" aria-labelledby="fileTitle">
 <form method="dialog"><button>Close</button></form><h2 id="fileTitle">Session files</h2>
-<button id="saveProject">Save session ↓</button>
 <p>Keep both takes, approvals, the installed cartridge, mixer and automation. Sessions reopen paused at the start.</p>
+<button id="saveProject">Save session ↓</button>
 <section>
 <label>Open a session or import MIDI<input type="file" id="songFile" accept=".json,.mid,.midi"></label>
 <div id="importOptions" hidden>
@@ -112,9 +112,9 @@
 </div>
 <p>Only the selected tracks will be loaded. MIDI imports eight bars in 4/4 with tempo changes, programs, track names, pedal, modulation, expression and bends. Notes are trimmed at the edges. Up to six melodic parts and channel 10 drums play through the built-in synths.</p>
 <p id="fileStatus" role="status"></p>
+<small>Save first to keep your edits. Loading clears undo history.</small>
 <div class="row"><button id="loadDemo">Select V4 demo</button><button id="loadClip" disabled>Replace current session</button></div>
 </section>
-<small>Save first to keep your edits. Loading clears undo history.</small>
 </dialog>
 <dialog id="panel" aria-labelledby="aiTitle"><form method="dialog"><button>Done</button></form><section id="assist"><div class="row"><h2 id="aiTitle">AI handoff</h2><small id="shelfSize">Sample shelf · Empty · 0 MB</small></div>
 <p>Choose a task, then paste the instructions into your AI chat. For transcription, attach your own audio in that chat. No audio or project data is sent automatically.</p>
@@ -134,12 +134,13 @@
 /* @include page/hardware.css */
 </style>
 <dialog id="gallery" aria-label="Title theme">
-<form method="dialog"><button>Close</button></form>
-<small>MIDIMANCY &nbsp; / &nbsp; FLIGHT EDIT</small>
+<div class="song-head">
+<div class="row"><small>MIDIMANCY &nbsp; / &nbsp; FLIGHT EDIT</small><form method="dialog"><button>Close</button></form></div>
 <h1>The Thirteenth Room</h1>
 <div class="row"><span id="songPosition"></span><strong id="songChord"></strong></div>
 <input id="songSeek" aria-label="Seek in title theme" type="range" min="0" max="192" step=".01" value="0">
-<div class="row"><button id="songPlay">▶ Play</button><button id="songReset">Rewind</button>
+</div>
+<div class="row song-keys"><button id="songPlay">▶ Play</button><button id="songReset">Rewind</button>
 <label><input type="checkbox" checked id="wildlife"> Wildlife</label>
 <button id="songExport">Export MIDI ↓</button></div>
 <div id="chapters"></div>

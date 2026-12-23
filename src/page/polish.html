@@ -2,22 +2,23 @@
  <form method="dialog"><button>Close</button></form>
  <h2 id="boostTitle">Boost</h2>
  <p class="boost-lead">The mix engine. Flip a switch while the song plays to hear what each stage does.</p>
+ <div class="boost-body"><div class="boost-switches">
  <div class="row boost-set"><button id="boostEnsemble">Load the Skylight set</button><small>Five Foundry synths and four drums, chosen to leave each other room.</small></div>
  <button id="boostPower" class="boost-power" role="switch" aria-checked="true"><i aria-hidden="true"></i><b>Boost</b><small>All stages. Off plays the plain mix, which is also quieter.</small></button>
  <div id="boostRack"></div>
+ </div><div class="boost-units">
  <section class="boost-unit" aria-labelledby="drumTitle">
-  <h3 id="drumTitle">Drum designer</h3>
+  <div class="row"><h3 id="drumTitle">Drum designer</h3><button id="drumHear">▶ &nbsp; Hear it</button><button id="drumReset">Reset drum</button></div>
   <div class="boost-keys" id="drumFamily" role="group" aria-label="Drum"></div>
   <div class="boost-keys" id="drumForm" role="group" aria-label="Version"></div>
   <div class="boost-dials" id="drumDials"></div>
-  <div class="row"><button id="drumHear">▶ &nbsp; Hear it</button><button id="drumReset">Reset drum</button></div>
  </section>
  <section class="boost-unit" aria-labelledby="wearTitle">
-  <h3 id="wearTitle">Character</h3>
+  <div class="row"><h3 id="wearTitle">Character</h3><button id="wearReset">Clear this part</button></div>
   <p class="boost-lead">Rough it up. Choose one part or the whole mix. At zero, nothing changes.</p>
   <div class="boost-keys" id="wearLane" role="group" aria-label="Part"></div>
   <div class="boost-dials" id="wearDials"></div>
-  <div class="row"><button id="wearReset">Clear this part</button></div>
  </section>
- <div class="row boost-foot"><small id="boostInfo" role="status">Changes play straight away and save with the session.</small></div>
+ </div></div>
+ <small id="boostInfo" role="status">Changes play straight away and save with the session.</small>
 </dialog>

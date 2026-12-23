@@ -357,8 +357,12 @@ ${regions.filter((r,i)=>i%2).join('\n')}
   if(keys.children.length!==13||keys.dataset.base!==String(octave)){
    keys.dataset.base=String(octave);
    keys.replaceChildren(...Array.from({length:13},(_,i)=>{
-    const b=document.createElement('button'),n=octave+i;
-    b.textContent=noteName(n);b.className=[1,3,6,8,10].includes(i%12)?'black':'white';
+    const b=document.createElement('button'),n=octave+i,
+    name=noteName(n),octaveMark=document.createElement('span');
+    // Phones print the octave on C alone. The full name stays as the label.
+    octaveMark.textContent=name.slice(-1);b.setAttribute('aria-label',name);
+    if(i%12)b.append(name.slice(0,-1),octaveMark);else b.textContent=name;
+    b.className=[1,3,6,8,10].includes(i%12)?'black':'white';
     b.onclick=()=>audition(selected,n,+byId('libVelocity').value).catch(e=>say(why(e),true));
     return b
    }))
