@@ -1,5 +1,4 @@
-// Foundry instruments and the sound tools beside them: four real versions each,
-// the drum designer, and a character box that is exactly transparent at zero.
+// Every version of every instrument that has them, the drum designer, and a character box that is exactly transparent at zero.
 import assert from 'node:assert/strict';
 import {make,render,send,pageValue} from './engine.mjs';
 import {loudness} from './measure.mjs';
@@ -7,10 +6,11 @@ const rate=48000,{instantiate,opts,ui}=make(rate);
 const {bank,phrase,options}=pageValue(ui,'{bank:silkBank,phrase:silkPhrase,options:silkOptions}');
 const db=x=>10*Math.log10(x+1e-12),power=(x,a=0,b=x.length)=>{let s=0;for(let i=a;i<b;i++)s+=x[i]*x[i];return s/(b-a)};
 const apart=(x,y)=>{let d=0;for(let i=0;i<x.length;i++)d+=(x[i]-y[i])**2;return db(d/x.length)-db(power(x))};
-const foundry=bank.filter(p=>p.foundry);assert.equal(foundry.length,5);
-for(const p of foundry){
- assert.equal(p.forms.length,4);const takes=[];
- for(let f=0;f<4;f++){
+const many=bank.filter(p=>p.forms);let count=0;assert.equal(many.length,12);
+for(const p of many){
+ const takes=[];
+ for(let f=0;f<p.forms.length;f++){
+  count++;
   const r=render(instantiate(phrase(p.id,'compare',{forms:{[p.id]:f}})),10*rate);
   assert(r.data.every(Number.isFinite)&&r.peak<.86&&Math.abs(r.dc)<.0002&&r.width<.9,p.id+' '+f);
   assert(db(power(r.data,r.data.length-rate/5))<-58,p.id+' must fall silent');
@@ -54,4 +54,4 @@ assert(same(base,Math.round(q*.2),Math.round(q*2.9))<-60,'Stutter waits for the 
 // Everything at once, switched live, stays safe and stops on reset.
 const wild=instantiate({...opts,polish:on}),lanes=['lead','keys','bass','reply','pad','pluck','drums','mix'],w=render(wild,rate*4,i=>{if(i%4096===0)send(wild,{polish:{character:{[lanes[i/4096%8]]:[i/4096%3*50,i/4096%2*100,i/4096%4*33,i/4096%5*25]}}})});
 assert(w.data.every(Number.isFinite)&&w.peak<=.86);
-console.log('Foundry: 20 versions within 0.35 LU and 20 cents, drum designer and character box passed.');
+console.log(count+' versions within 0.35 LU and 20 cents, drum designer and character box passed.');

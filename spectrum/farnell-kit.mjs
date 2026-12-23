@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 
 const dir=fileURLToPath(new URL('../renders/Farnell/',import.meta.url));
 const bank=new Function(read('src/bank.js')+';return silkBank')();
-const {productionScore,packSlice,unpackSlice,readProduction}=new Function(read('src/page/sequence.js')+
+const {productionScore,packSlice,unpackSlice,readProduction}=new Function(read('src/bank.js')+read('src/page/sequence.js')+
  ';return {productionScore,packSlice,unpackSlice,readProduction}')();
 const settings=Object.fromEntries(bank.map(p=>[p.id,p.settings]));
 const p=productionScore(settings,true);

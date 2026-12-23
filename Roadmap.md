@@ -19,6 +19,7 @@ The standalone HTML app plays the V4 chorus and supports eleven lead cartridges,
 - [x] Match all 28 Silk instruments within 0.3 LU of −20 LUFS on the shared comparison phrase (verified in CI). Check the Resonance, Astral and Acoustics ensembles at 48 kHz over one V4 loop each with zero voice stealing.
 - [x] Rebuild all 23 Silk instruments on a stereo block engine with unison, stereo filters and a longer shared hall, shimmer and chorus. Every instrument keeps its factory knob positions and its loudness in the mix, so saved sessions and banks load unchanged. The sounds still need a listening verdict from the owner.
 - [x] Add the Foundry instruments (four versions each), the drum designer and the character box. The Skylight set loads the versions that measured clearest against each other. Next, the owner checks that set by ear.
+- [x] Give seven older instruments versions on the same keys: other bodies for Pewter, pluck positions and palm muting, mist and pool drops, ceramic and metal bells, and closed pipes. Next, the owner checks them by ear.
 - [x] Check tuning, procedural acoustics, shared rotary motion and held-note control changes offline at 44.1, 48 and 96 kHz.
 
 ## Next three milestones

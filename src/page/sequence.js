@@ -1,7 +1,7 @@
 // The seed is an original four-bar call and response. All events are editable.
-function productionScore(settings,blank=false){
+function productionScore(settings,blank=false,forms={}){
  const fill=n=>Array(128).fill(n);
- const p={format:'MIDImancy Produce 1',bpm:96,bars:4,instruments:['cedar','nacre'],settings:structuredClone(settings),
+ const p={format:'MIDImancy Produce 1',bpm:96,bars:4,instruments:['cedar','nacre'],settings:structuredClone(settings),forms:{...forms},
   rows:Array.from({length:7},()=>fill(0)),pitch:[38,38,70,62,50,50,60].map(fill),
   length:[1,.9,1,2,12,2.8,1].map(fill),color:fill(14),region:fill(0),mute:Array(7).fill(false),
   timing:fill(0),swing:.17,human:.34,transition:.28,automation:{send:fill(.42),throw:fill(0)},
@@ -46,6 +46,7 @@ function readProduction(raw,bank){
  p.instruments=list(raw.instruments,2,id=>{const next=resolve(id);return bank.some(b=>b.id===next)?next:fail()});
  const prior=Object.fromEntries([...retired].map(([old,id])=>[id,old]));
  for(const {id,settings} of bank)p.settings[id]=list(raw.settings?.[id]??raw.settings?.[prior[id]]??settings,8,v=>num(v,0,100));
+ if(raw.forms!==undefined){if(!validForms(raw.forms))fail();p.forms={...raw.forms}}
  p.mute=list(raw.mute,7,flag);
  for(const [k,a,b] of [['rows',0,127],['pitch',12,108],['length',.1,32]])
   p[k]=list(raw[k],7,row=>list(row,128,v=>num(v,a,b)));

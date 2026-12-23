@@ -30,7 +30,7 @@
    const id=raw.routes[k];
    if(id!==null&&(!byId(id)||byId(id).home!==k&&!(k===3&&id==='copper')))throw Error('Unrecognized instrument assignment.')
   }
-  if(raw.forms!==undefined&&(!raw.forms||typeof raw.forms!=='object'||Array.isArray(raw.forms)||!Object.entries(raw.forms).every(([id,n])=>byId(id)?.forms&&Number.isInteger(n)&&n>=0&&n<4)))throw Error('Invalid instrument versions.');
+  if(raw.forms!==undefined&&!validForms(raw.forms))throw Error('Invalid instrument versions.');
   for(const id of order){
    if(raw.version===1&&byId(id).phrase&&id!=='cedar')continue;
    if((byId(id).astral||byId(id).acoustic||byId(id).foundry)&&raw.settings?.[id]===undefined&&raw.layers?.[id]===undefined)continue;

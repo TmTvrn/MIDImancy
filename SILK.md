@@ -14,6 +14,21 @@ Choose **05 · Foundry**. Each instrument has four versions on the keys under it
 | Talon | Pluck, Growl, Future, Sweep | Eight drawn waves, bent and swept by a contour or by the beat. |
 | Reverie | Glass, Breath, Voices, Sparks | Short grains scattered from a sound synthesized in the app. No recordings. |
 
+## Versions of older instruments
+
+Seven more instruments have versions on the same keys. The first is always the original sound. A change reaches new notes only.
+
+| Instrument | Versions | What to listen for |
+| --- | --- | --- |
+| Pewter | Pan, Wood, Bronze, Glass | Set Motion to zero for a single strike. Wood is a short bar. Bronze and Glass are plates that ring longer. |
+| Cedar | Natural, Bridge, Middle, Mute | Bridge is thin and bright. Middle is round, almost without the octave. Mute is a palm on the strings, for short chords. |
+| Sitara | Natural, Middle, Mute | Mute turns the buzz into a dry tick. |
+| Spring | Drop, Mist, Pool | Mist scatters small, quick drops an octave up. Pool is slow, low and rings longer. |
+| Lumen | Crystal, Ceramic, Metal | Ceramic is a dry tap. Metal keeps ringing. |
+| Mistral, Sirocco | Reed or Wind, Hollow | Hollow closes the end of the pipe, which leaves only the odd harmonics. |
+
+In **Produce**, choose **Use current Silk settings** to copy the versions into the project.
+
 ## Acoustics
 
 Choose **04 · Acoustics**. Turn off the effects and hold D4 for two seconds. Compare Motion at 0 and 90. Use **Load ensemble** to put Spring, Sirocco and Pewter alongside Mistral, Velour and Atlas.

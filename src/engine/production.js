@@ -34,7 +34,7 @@ class Production{
   this.low.beat=sampleRate*60/Math.max(20,Math.min(400,c.bpm||96));
   this.silk.bpm=c.bpm;
   this.low.configure(c.low);this.deck.configure(c.fx);this.space.configure(c.space,c.bpm);
-  this.silk.configure({settings:c.settings});
+  this.silk.configure({settings:c.settings,forms:c.forms??{}});
   // A slider move leaves the events alone. Only a changed score recompiles.
   const old=this.config;
   this.config=c;

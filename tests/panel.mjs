@@ -127,6 +127,14 @@ for(const file of ['Golden Hour','Night Ferry','First Snow','Silk Standard','Res
  api.version('monolith',2);ids.silkRevert.click();
  const now=api.read();assert.equal(now.lead,JSON.parse(was).lead);assert.deepEqual(Array.from(now.routes),JSON.parse(was).routes);assert.equal(now.forms,undefined)
 }
+// As many version keys as the instrument has, and none without versions.
+{
+ const shown=id=>{ids.silkBank.children[bank.findIndex(p=>p.id===id)].click();return ids.silkForms.hidden?[]:ids.silkForms.children.filter(k=>!k.hidden).map(k=>k.textContent)};
+ assert.deepEqual(shown('pewter'),['Pan','Wood','Bronze','Glass']);assert.deepEqual(shown('sirocco'),['Wind','Hollow']);assert.deepEqual(shown('opal'),[]);
+ assert.throws(()=>api.version('sirocco',2));assert.throws(()=>api.version('opal',1));
+ api.version('sirocco',1);assert.equal(api.read().forms.sirocco,1);ids.silkUndo.click();assert.equal(api.read().forms,undefined);
+ shown('nacre')
+}
 // Pre-Acoustics v2 banks omit spring, sirocco and pewter and keep factory defaults.
 const preAcoustics=JSON.parse(read('Banks/Moon Pool.json'));
 for(const id of ['spring','sirocco','pewter']){

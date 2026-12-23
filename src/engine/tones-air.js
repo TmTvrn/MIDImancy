@@ -268,7 +268,8 @@ silkPatch.moire={
 
 // Sirocco. Separate turbulence on each side excites narrow openings tuned to
 // the note and its overtones. Two of them wander and whistle when a gust
-// arrives. A bottle tone underneath keeps chords clear.
+// arrives. A bottle tone underneath keeps chords clear. The second version
+// blows a steady pipe with a closed end, which sounds only the odd harmonics.
 const windScale=9000*sampleRate/48000;
 // Two time scales of pressure, updated once per span and scaled for the same
 // average strength at every sample rate.
@@ -287,6 +288,12 @@ function windSing(x){
  const i=Math.floor(x),f=x-i,a=windOver[i&7],b=windOver[i+1&7],s=clip((f-.55)/.45);
  return a+(b-a)*s*s*(3-2*s)
 }
+// Level of the pipe tone, the whistles and the sand, speed of the attack, and
+// the two harmonics the pipe adds.
+const windForms=[
+ {tone:1,song:1,sand:1,speak:0,second:2,third:3},
+ {tone:2.6,song:.12,sand:.35,speak:9,second:3,third:5}
+];
 silkPatch.sirocco={
  fx:[.8,.3,.12,.22,0],drift:2.2,
  begin(v){for(let j=0;j<4;j++)v.st[j]=roam(v)*.5},
@@ -294,28 +301,28 @@ silkPatch.sirocco={
   const t=v.time,b=v.brightness,m=v.motion,k=v.k,vel=v.velocity,hz=v.w0*sampleRate;
   const a=1.35*windStep(v,0)*m,c=1.35*windStep(v,2)*m,l=Math.max(.05,1+a),r=Math.max(.05,1+c),both=.5*(l+r);
   const puff=Math.exp(-11*t),late=1-Math.exp(-.8*t);
-  const q=34+70*b;
+  const q=34+70*b,pipe=windForms[v.form],speak=pipe.speak?pipe.tone*(1-Math.exp(-pipe.speak*t)):1;
   windBand(0,hz*(1-.002+.006*a),hz*(1+.002+.006*c),q,.19*l,.19*r);
-  windBand(1,2*hz*(1+.012*c),2*hz*(1-.012*a),q*1.2,(.05+.07*b)*l*l,(.05+.07*b)*r*r);
+  windBand(1,pipe.second*hz*(1+.012*c),pipe.second*hz*(1-.012*a),q*1.2,(.05+.07*b)*l*l,(.05+.07*b)*r*r);
   // Whistles rise with the square of the pressure.
-  const song=(.3+1.1*m)*(.018+.15*b)*(.25+1.05*vel*vel)*late,pace=.12+.42*m;
+  const song=(.3+1.1*m)*(.018+.15*b)*(.25+1.05*vel*vel)*late*pipe.song,pace=.12+.42*m;
   const one=hz*windSing(pace*t+8*v.spin)*(1+.01*a),two=hz*windSing(pace*.83*t+8*v.spin+3.4)*(1-.01*c);
   windBand(2,one,two,90+90*b,song*l*l*l,song*r*r*r);
   windBand(3,two*1.5,one*1.5,90+90*b,.4*song*r*r*r,.4*song*l*l*l);
   // The open land behind: a low moving roar and dry sand.
   windBand(4,380*2**(.6*b+.9*a),410*2**(.6*b+.9*c),1.3,.045*l,.045*r);
-  const sand=(.5+.8*m)*(.012+.075*b*b)*(.3+.9*vel*vel)+.16*puff*vel*b;
+  const sand=((.5+.8*m)*(.012+.075*b*b)*(.3+.9*vel*vel)+.16*puff*vel*b)*pipe.sand;
   windBand(5,6400*2**(.5*a),7300*2**(.5*c),.8,sand*l*l,sand*r*r);
-  k[0]=1;k[1]=.38*both*(1-.35*puff);k[2]=0;
-  k[3]=.082*l;k[4]=-.9;k[5]=.082*r;k[6]=.9;
-  k[7]=(.03+.13*b)*l*(.2+1.1*vel*vel);k[8]=-.7;k[9]=(.02+.12*b)*r*(.1+1.2*vel*vel);k[10]=.7
+  k[0]=1;k[1]=.38*both*(1-.35*puff)*speak;k[2]=0;
+  k[3]=.082*l*speak;k[4]=-.9;k[5]=.082*r*speak;k[6]=.9;
+  k[7]=(.03+.13*b)*l*(.2+1.1*vel*vel)*speak;k[8]=-.7;k[9]=(.02+.12*b)*r*(.1+1.2*vel*vel)*speak;k[10]=.7
  },
  render(v,L,R){
-  const A=busA,B=busB;A.fill(0);B.fill(0);
+  const A=busA,B=busB,pipe=windForms[v.form];A.fill(0);B.fill(0);
   hissInto(v,A,0);hissInto(v,B,0);
   resonate(v,A,B,L,R,8,6);
   tone(v,L,R,0,1,1);tone(v,L,R,1,3,1.0021);tone(v,L,R,2,5,.9979);
-  tone(v,L,R,3,7,2.002);tone(v,L,R,4,9,2.997)
+  tone(v,L,R,3,7,pipe.second*1.001);tone(v,L,R,4,9,pipe.third*.999)
  }
 };
 
@@ -411,28 +418,38 @@ const lumenRatio=Float64Array.from([1,2,3.003,.5,4.02,5.43,6.06,8.18,9.72,11.3,1
 const lumenGain=Float64Array.from([1,.42,.27,.13,.36,.2,.24,.22,.15,.17,.13,.12,.09,.07]);
 const lumenLife=Float64Array.from([2.6,2.2,1.9,2.4,1.5,.8,1.25,.95,.5,.7,.42,.5,.26,.3]);
 const lumenLate=Float64Array.from([0,0,1,1,0,0,1,0,0,1,0,0,0,0]);
+// Ceramic is a short, dry tap. Metal rings longer and its upper modes are wider apart.
+// hard scales the mallet. Modes marked root ignore Brightness.
+const lumenForms=[
+ {ratio:lumenRatio,gain:lumenGain,life:lumenLife,late:lumenLate,root:[1,1,0,1],hard:1},
+ {ratio:Float64Array.from([1,2.72,4.65,5.82,7.16,9.74]),gain:Float64Array.from([1,.34,.3,.22,.2,.14]),
+  life:Float64Array.from([.34,.2,.15,.12,.09,.07]),late:new Float64Array(6),root:[1],hard:.8},
+ {ratio:Float64Array.from([1,2.004,3.94,5.38,8.21,10.7,13.9,17.3]),gain:Float64Array.from([1,.24,.5,.34,.3,.24,.18,.12]),
+  life:Float64Array.from([3.6,2.4,2.2,1.5,1.2,.8,.6,.4]),late:Float64Array.from([0,1,0,0,0,0,0,0]),root:[1,1],hard:1.2}
+];
 silkPatch.lumen={
  fx:[.62,.5,.16,.3,0],drift:.6,
  begin(v){
-  const z=v.st,hard=clip(.18+.82*v.velocity,0,1.2);
-  for(let j=0;j<14;j++){v.ph[j]=0;z[6*j+1]=lumenGain[j]*hard**(.45*j)}
+  const z=v.st,{gain,hard:mallet}=lumenForms[v.form],hard=clip(.18+.82*v.velocity,0,1.2)*mallet;
+  for(let j=0;j<gain.length;j++){v.ph[j]=0;z[6*j+1]=gain[j]*hard**(.45*j)}
  },
  shape(v){
   const t=v.time,b=v.brightness,m=v.motion,k=v.k,vel=v.velocity;
   const rise=1-Math.exp(-3.2*t),key=2**((69-v.note)/30),high=2**(-Math.max(0,v.note-74)/12);
-  for(let j=0;j<14;j++){
-   const upper=j<2||j===3?1:(.22+1.5*b)*(1+.3*vel)*high;
-   modeGain[j]=.5*upper*(lumenLate[j]?.3+.9*rise:1);
-   modeLife[j]=lumenLife[j]*key*(.55+.5*vel)*(j<2?1:.45+1.1*b);
+  const {life,late,root,hard}=lumenForms[v.form];
+  for(let j=0;j<life.length;j++){
+   const upper=root[j]?1:(.22+1.5*b)*(1+.3*vel)*high;
+   modeGain[j]=.5*upper*(late[j]?.3+.9*rise:1);
+   modeLife[j]=life[j]*key*(.55+.5*vel)*(j<2?1:.45+1.1*b);
    modeBeat[j]=(.12+1.9*m)*(.32+.17*((j*5)%7));
    modeLean[j]=(.12+.5*m)*(j?1:.3)*rise*sine((.09+.023*((j*3)%8))*t+j*.382+v.spin)
   }
   // The mallet: a dull knock when soft, a glassy tick when hard.
   k[0]=(.09+.75*b*vel)*vel*Math.exp(-t*(90+160*vel));
-  k[1]=900+2600*b+6200*vel*vel*(.4+b);k[2]=1.3
+  k[1]=(900+2600*b+6200*vel*vel*(.4+b))*hard;k[2]=1.3
  },
  render(v,L,R){
-  ringing(v,L,R,v.lite?8:14,0,lumenRatio,.7);
+  const {ratio}=lumenForms[v.form];ringing(v,L,R,v.lite?Math.min(8,ratio.length):ratio.length,0,ratio,.7);
   if(v.time<.25){
    const A=busA,B=busB;A.fill(0);B.fill(0);
    hissInto(v,A,0);for(let i=0;i<SPAN;i++)B[i]=A[i]*.8;hissInto(v,B,0);
@@ -448,12 +465,30 @@ silkPatch.lumen={
 const pewterRatio=Float64Array.from([1,2.001,2.997,4.03,5.17,5.94,7.23,8.9,10.7,12.6,15.2,18.1]);
 const pewterGain=Float64Array.from([1,.62,.4,.2,.2,.17,.16,.15,.12,.11,.09,.07]);
 const pewterLife=Float64Array.from([1.5,1.25,1,.8,.62,.7,.5,.55,.4,.42,.3,.26]);
+// Three more bodies from the bending modes of simple shapes. A bar held at its
+// ends rings at 1, 4, 9 and so on. A plate adds the squares of its waves along
+// both sides, so aspect sets the overtones. loss is how fast the material tires.
+function pewterBody(aspect,loss,tilt){
+ const modes=[];
+ for(let x=1;x<=(aspect?5:4);x++)for(let y=1;y<=(aspect?5:1);y++)
+  modes.push({x,y:aspect?y:0,ratio:(x*x+(y*aspect)**2)/(1+aspect*aspect)});
+ modes.sort((a,b)=>a.ratio-b.ratio).splice(12);
+ return {ratio:Float64Array.from(modes,m=>m.ratio),gain:Float64Array.from(modes,(m,j)=>(j?.62:1)*m.ratio**-tilt),
+  life:Float64Array.from(modes,m=>1/(loss*(1+.46*(m.ratio-1)))),
+  // A blow on a still line of the plate barely wakes that mode.
+  reach:(j,spot)=>Math.abs(sine(.5*modes[j].x*(.12+.34*spot))*(aspect?sine(.5*modes[j].y*.37):1))}
+}
+const pewterForms=[
+ // Where the hand lands on the pan decides which modes it finds.
+ {ratio:pewterRatio,gain:pewterGain,life:pewterLife,reach:(j,spot)=>.55+.6*Math.abs(sine(.21*(j+1)*(.35+spot)))},
+ pewterBody(0,3.2,.3),pewterBody(1.6,1.25,.45),pewterBody(1.15,.8,.35)
+];
 function pewterBlow(v,force){
  const z=v.st,spot=.5+.5*roam(v),hard=clip(.25+.75*force*(.55+.6*v.brightness),0,1.25);
- for(let j=0;j<12;j++){
-  // Where the hand lands decides which modes it finds.
-  const where=j<1?1:.55+.6*Math.abs(sine(.21*(j+1)*(.35+spot)));
-  z[6*j+1]+=force*pewterGain[j]*where*hard**(.38*j)
+ const {gain,reach}=pewterForms[v.form];
+ for(let j=0;j<gain.length;j++){
+  const where=j<1?1:reach(j,spot);
+  z[6*j+1]+=force*gain[j]*where*hard**(.38*j)
  }
  v.ph[20]=v.time;v.ph[21]=force;v.ph[22]=1.4*spot-.7
 }
@@ -473,10 +508,11 @@ silkPatch.pewter={
    ph[24]=t+ph[25]*(2.1-1.1*m)*(1+.12*roam(v))
   }
   const since=t-ph[20],hit=Math.exp(-since*(150+110*b)),bloom=1-Math.exp(-7*since),key=2**((66-v.note)/28);
-  for(let j=0;j<12;j++){
+  const {life}=pewterForms[v.form];
+  for(let j=0;j<life.length;j++){
    const halo=j<3?1:(.1+2.4*b)*2**(-Math.max(0,v.note-76)/14)*(.45+.75*(1-Math.exp(-5*t)))*(.7+.3*bloom);
    modeGain[j]=.5*halo*(j===1||j===2?.7+.6*b:1);
-   modeLife[j]=pewterLife[j]*key*(.75+.35*vel)*(j<3?1:.4+1.15*b);
+   modeLife[j]=life[j]*key*(.75+.35*vel)*(j<3?1:.4+1.15*b);
    modeBeat[j]=(.5+.9*m)*(.28+.31*((j*5)%7));
    modeLean[j]=(j?.38:.1)*sine((.17+.05*((j*3)%5))*t+j*.382+v.spin)+(j?.3:.12)*ph[22]*(j&1?1:.5)
   }
@@ -484,7 +520,7 @@ silkPatch.pewter={
   k[2]=420+2100*b+3800*ph[21]*b;k[3]=1.1
  },
  render(v,L,R){
-  ringing(v,L,R,v.lite?8:12,0,pewterRatio,.6);
+  const {ratio}=pewterForms[v.form];ringing(v,L,R,v.lite?Math.min(8,ratio.length):ratio.length,0,ratio,.6);
   const A=busA,B=busB,side=v.ph[22]*.6;A.fill(0);
   hissInto(v,A,0);for(let i=0;i<SPAN;i++){B[i]=A[i]*(1+side);A[i]*=1-side}
   svf(v,A,B,76,2,1);

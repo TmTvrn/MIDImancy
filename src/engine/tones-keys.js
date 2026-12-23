@@ -227,23 +227,29 @@ silkPatch.helix={
   tone(v,L,R,22,10,1)
  }
 };
+// Where and how a string is plucked, by version. Without a spot the instrument
+// uses its own. A pluck in the middle leaves out the even harmonics,
+// one by the bridge is thin and bright, and the palm shortens even a held note.
+const cedarTouch=[{},{spot:.035},{spot:.5},{spot:.14,mute:true}],sitaraTouch=[{},{spot:.5},{spot:.14,mute:true}];
+function palmTime(v){return .34+.36*v.brightness}
+
 // Cedar. Two strings per note, a wooden body with fixed resonances and a harp-like
 // octave that blooms after the pluck.
 silkPatch.cedar={
  fx:[.5,.3,.12,.5,0],drift:0,
  begin(v){
   const b=v.brightness,m=v.motion;
-  v.course.pluck(v,1.1+3.2*m,.13+.3*m*(.5+.5*v.spin),clip(.25+.55*b+.35*(v.velocity-.6)),(.12+.5*b)*v.velocity);
+  v.course.pluck(v,1.1+3.2*m,cedarTouch[v.form].spot??.13+.3*m*(.5+.5*v.spin),clip(.25+.55*b+.35*(v.velocity-.6)),(.12+.5*b)*v.velocity);
   setMode(v,0,2.0011,0,3.4,-.7);setMode(v,6,3.0017,0,2.7,.7);setMode(v,12,4.0031,0,2.1,-.45);setMode(v,18,.9995,0,4.2,.2)
  },
  shape(v){
   const t=v.time,b=v.brightness,m=v.motion,vel=v.velocity,k=v.k;
   k[0]=108;k[1]=4.5;k[2]=.55;k[3]=214;k[4]=5;k[5]=.5;k[6]=1240;k[7]=1.7;k[8]=.35+.4*b;
   k[9]=(.12+.6*b)*vel*Math.exp(-130*t);
-  k[10]=.16+.5*m;k[11]=1
+  k[10]=(.16+.5*m)*(cedarTouch[v.form].mute?.12:1);k[11]=1
  },
  render(v,L,R){
-  const b=v.brightness,c=v.course,loss=.2-.175*b,t60=clip(9*2**((55-v.note)/17)*(.45+.9*b),.5,12);
+  const b=v.brightness,c=v.course,muted=cedarTouch[v.form].mute,loss=muted?.24-.12*b:.2-.175*b,t60=muted?palmTime(v):clip(9*2**((55-v.note)/17)*(.45+.9*b),.5,12);
   busA.fill(0);busB.fill(0);c.run(v,0,busA,loss,t60,0);c.run(v,1,busB,loss,.8*t60,0);
   busC.fill(0);hissInto(v,busC,9);
   const lean=keyPan(v,.18),pl=.86*(1-lean),pr=.86*(1+lean);
@@ -266,19 +272,19 @@ silkPatch.sitara={
  fx:[.5,.34,.1,.42,.3],drift:0,
  begin(v){
   const b=v.brightness;
-  v.course.pluck(v,1.6+2.4*v.motion,.07+.05*(1-v.velocity),clip(.45+.45*b+.3*(v.velocity-.6)),.25+.4*b,sitaraBuzz(v,1));
+  v.course.pluck(v,1.6+2.4*v.motion,sitaraTouch[v.form].spot??.07+.05*(1-v.velocity),clip(.45+.45*b+.3*(v.velocity-.6)),.25+.4*b,sitaraBuzz(v,1));
   for(let j=0;j<7;j++)setMode(v,6*j,tarafRatio[j],0,(4.4-.35*j)*2**((60-v.note)/40),(j&1?-1:1)*(.45+.07*j))
  },
  shape(v){
   const t=v.time,b=v.brightness,m=v.motion,vel=v.velocity,k=v.k;
-  k[0]=(.12+.62*m)*(1-Math.exp(-6*t));
+  k[0]=(.12+.62*m)*(1-Math.exp(-6*t))*(sitaraTouch[v.form].mute?.12:1);
   k[1]=620+380*b;k[2]=2.6;k[3]=.75;k[4]=2350+1500*b+320*m*v.lfo;k[5]=2.1;k[6]=.5+.9*b;
   k[7]=(.2+.5*b)*vel*Math.exp(-160*t);
   // The bridge contact eases as the string's swing gets smaller.
   k[8]=sitaraBuzz(v,.35+.65*Math.exp(-.7*t))
  },
  render(v,L,R){
-  const b=v.brightness,c=v.course,t60=clip(7*2**((58-v.note)/20),1,9),loss=.075-.06*b,z=.5*(v.k[8]+v.q[8]);
+  const b=v.brightness,c=v.course,muted=sitaraTouch[v.form].mute,t60=muted?palmTime(v):clip(7*2**((58-v.note)/20),1,9),loss=muted?.2-.1*b:.075-.06*b,z=.5*(v.k[8]+v.q[8]);
   busA.fill(0);busB.fill(0);c.run(v,0,busA,loss,t60,z);c.run(v,1,busB,loss,t60,.92*z);
   busC.fill(0);hissInto(v,busC,7);
   for(let i=0;i<SPAN;i++){
@@ -293,13 +299,20 @@ silkPatch.sitara={
 // Spring. Water you can tune. A round drop rises into pitch over a soft wooden
 // body, and smaller drops scatter around it on notes of the same harmonic series.
 const dropRatio=Float64Array.from([2,3,4,1.5,5,2.5,6,3]);
+// The size of the water: pitch and level of the small drops, how long the pitch
+// takes to rise, ring time of the main drop, the first and later waits, ring of the rest.
+const dropForms=[
+ {scale:1,small:1,rise:.016,main:.34,first:.05,wait:1,ring:1},
+ {scale:2,small:1.7,rise:.007,main:.17,first:.028,wait:.5,ring:.6},
+ {scale:.5,small:1.25,rise:.03,main:.62,first:.105,wait:1.5,ring:1.9}
+];
 silkPatch.spring={
  fx:[.55,.5,.15,.6,.1],drift:0,
  begin(v){
   // Drops from st[0]: phase, rate, chirp, level, left, right, level decay. st[60] next, st[61] count.
-  const z=v.st;z[1]=v.fund;z[2]=1;z[3]=1;z[4]=z[5]=1;z[6]=Math.exp(-1/(sampleRate*.34));
-  z[60]=.05;
-  setMode(v,64,1,.55,1.5,-.35);setMode(v,70,1.0016,.55,1.9,.35);setMode(v,76,3.94,.2*v.velocity*(.4+v.brightness),.28,.5);setMode(v,82,9.2,.09*v.velocity*v.brightness,.1,-.5)
+  const z=v.st,f=dropForms[v.form];z[1]=v.fund;z[2]=1;z[3]=1;z[4]=z[5]=1;z[6]=Math.exp(-1/(sampleRate*f.main));
+  z[60]=f.first;
+  setMode(v,64,1,.55,1.5*f.ring,-.35);setMode(v,70,1.0016,.55,1.9*f.ring,.35);setMode(v,76,3.94,.2*v.velocity*(.4+v.brightness),.28,.5);setMode(v,82,9.2,.09*v.velocity*v.brightness,.1,-.5)
  },
  shape(v){
   const t=v.time,b=v.brightness,m=v.motion,vel=v.velocity,k=v.k,z=v.st;
@@ -309,15 +322,15 @@ silkPatch.spring={
    const n=z[61]|0,o=7*(1+n%7);
    if(z[o+3]<.0006){
     const r=v.rng[0]=Math.imul(1664525,v.rng[0])+1013904223|0,u=r*4.656612873e-10,s=v.rng[0]=Math.imul(1664525,r)+1013904223|0,pan=s*4.656612873e-10*.92;
-    const ratio=dropRatio[(r>>>5)&7],f=v.fund*ratio;
-    z[o]=0;z[o+1]=f;z[o+2]=1;z[o+3]=f>.42?0:m*(.42+.6*b)*(.7+.3*u)/ratio**.35;z[o+4]=Math.sqrt(1-pan);z[o+5]=Math.sqrt(1+pan);
-    z[o+6]=Math.exp(-1/(sampleRate*(.05+.16/ratio)));z[61]=n+1
+    const {scale,small,ring}=dropForms[v.form],ratio=dropRatio[(r>>>5)&7]*scale,f=v.fund*ratio;
+    z[o]=0;z[o+1]=f;z[o+2]=1;z[o+3]=f>.42?0:m*(.42+.6*b)*(.7+.3*u)/ratio**.35*small;z[o+4]=Math.sqrt(1-pan);z[o+5]=Math.sqrt(1+pan);
+    z[o+6]=Math.exp(-1/(sampleRate*(.05+.16/ratio)*ring));z[61]=n+1
    }
-   z[60]=t+(.045+.3*(1-m)**1.5)*(1+.5*u01(v))
+   z[60]=t+(.045+.3*(1-m)**1.5)*(1+.5*u01(v))*dropForms[v.form].wait
   }
  },
  render(v,L,R){
-  const z=v.st,fall=Math.exp(-1/(.016*sampleRate)),ring=.02+.2*v.brightness;
+  const z=v.st,fall=Math.exp(-1/(dropForms[v.form].rise*sampleRate)),ring=.02+.2*v.brightness;
   for(let j=0;j<8;j++){
    const o=7*j;let a=z[o+3];if(a<.00002)continue;
    let p=z[o],c=z[o+2];const f=j?z[o+1]:v.w0,l=z[o+4],r=z[o+5],d=z[o+6],dip=j?.34:.16;

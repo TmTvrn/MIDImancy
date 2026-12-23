@@ -140,7 +140,7 @@ class SilkRack{
   }
   const v=this.voices[chosen];
   v.bpm=this.bpm;v.lite=this.lite||secondary;v.cabinet=this.cabinet;
-  const form=patch.forms?this.forms[patch.id]|0:0;v.form=form>=0&&form<4?form:0;
+  const form=patch.forms?this.forms[patch.id]|0:0;v.form=form>0&&form<patch.forms.length?form:0;
   v.begin(n,patch,this.slots[id],hold,++this.serial,from,key,offset,secondary);
   v.parent=parent;
   v.blend=parent?parent[7]*2:1;

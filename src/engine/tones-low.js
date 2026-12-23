@@ -398,15 +398,21 @@ const pipeSpectra=[
  h=>h>22?0:(.55*Math.exp(-((h-1)**2)/3)+.62*Math.exp(-((h-3.2)**2)/3.4)+.20*Math.exp(-((h-7)**2)/9))*(h%2?1:.72),
  h=>h>40?0:(.5/h+.55*Math.exp(-((h-3.6)**2)/4)+.40*Math.exp(-((h-8)**2)/11)+.16*Math.exp(-((h-15)**2)/30))
 ];
-const pipeWaves=makeWaves(pipeSpectra);
-const pipeWavesFar=makeWaves(pipeSpectra.map(f=>h=>[f(h),h===1?.03:h===2?.09:h===3?.02:.11*Math.sin(2.4*h+1)]));
+const pipePair=spectra=>[makeWaves(spectra),makeWaves(spectra.map(f=>h=>[f(h),h===1?.03:h===2?.09:h===3?.02:.11*Math.sin(2.4*h+1)]))];
+// The second version closes the far end of the pipe, which leaves the odd harmonics
+// and a softer, slower start. over is the note it jumps to when overblown. warp and
+// lean are the unevenness of wave and jet, where even harmonics come from.
+const mistralForms=[
+ {waves:pipePair(pipeSpectra),speak:1,breath:1,over:2,warp:1,lean:.28,nose:1},
+ {waves:pipePair([2.3,1.8,1.45,1.2].map(steep=>h=>h>13?0:(h%2?1:.012)/h**steep)),speak:.5,breath:.5,over:3,warp:0,lean:0,nose:.3}
+];
 silkPatch.mistral={
  fx:[.58,.14,.09,.29,0],drift:2.2,
  begin(v){v.ph[0]=0;v.st[50]=v.st[51]=0},
  shape(v){
-  const t=v.time,b=v.brightness,m=v.motion,k=v.k,vel=v.velocity,lift=v.airLift;
+  const t=v.time,b=v.brightness,m=v.motion,k=v.k,vel=v.velocity,lift=v.airLift,pipe=mistralForms[v.form];
   // One breath: onset, a slow swell, gusts, and vibrato that arrives late.
-  const blow=1-Math.exp(-(17+16*vel)*t),swell=1-Math.exp(-1.1*t);
+  const blow=1-Math.exp(-(17+16*vel)*pipe.speak*t),swell=1-Math.exp(-1.1*t);
   const gust=.5*sine(.37*t+v.spin)+.32*sine(.91*t+2.3*v.spin)+.18*sine(2.17*t+5*v.spin);
   const deep=clip((t-.28)*1.35)*(.22+.95*m)*v.vibrato*(1+.25*gust);
   const rate=4.3*t+.55*(t-1+Math.exp(-t)),vib=deep*sine(rate+v.spin);
@@ -415,40 +421,40 @@ silkPatch.mistral={
   // Reed share: Brightness sets it, breath moves it.
   const tone=clip(.02+.86*b+.72*(push-.8)+.06*v.slow,0,.98);
   const air=1-.55*tone;
-  k[0]=k[1]=0;k[2]=.92*(.52+.5*push);k[3]=clip(tone-.05*m*sine(.23*t+.3));k[4]=.08+.22*tone*push;
-  k[5]=k[6]=0;k[7]=k[2];k[8]=clip(tone+.05+.05*m*sine(.19*t+v.spin));k[9]=.08+.26*tone*push;
+  k[0]=k[1]=0;k[2]=.92*(.52+.5*push);k[3]=clip(tone-.05*m*sine(.23*t+.3));k[4]=(.08+.22*tone*push)*pipe.warp;
+  k[5]=k[6]=0;k[7]=k[2];k[8]=clip(tone+.05+.05*m*sine(.19*t+v.spin));k[9]=(.08+.26*tone*push)*pipe.warp;
   // The jet.
   k[10]=.75+1.1*push+1.3*tone*push;
   // Breath: a tuned whistle, an open hiss, and the chiff.
   const chiff=vel*Math.exp(-26*t);
-  k[11]=(air*(.16+.22*push+.16*lift)+2.1*chiff*(.6+.4*air))*(.75+.6*m*(1+1.1*gust));
-  k[12]=v.hz*(2+.02*gust);k[13]=7;
+  k[11]=(air*(.16+.22*push+.16*lift)+2.1*chiff*(.6+.4*air))*(.75+.6*m*(1+1.1*gust))*pipe.breath;
+  k[12]=v.hz*(pipe.over+.02*gust);k[13]=7;
   k[14]=Math.min(11000,2300+v.hz*1.4+2600*b+1200*push);k[15]=.8;
   k[16]=1.2;k[17]=.30+.18*b;
   // Wood and nose.
   k[18]=430+v.hz*.35+260*b;k[19]=2.4;k[20]=.26;
-  k[21]=(1050+900*b+260*push)*(1+.05*v.lfo);k[22]=4.2;k[23]=.12+.62*tone;
+  k[21]=(1050+900*b+260*push)*(1+.05*v.lfo);k[22]=4.2;k[23]=(.12+.62*tone)*pipe.nose;
   // Overblown octave at high pressure.
   k[24]=.20*clip(push-.92)*(1-.6*tone)+.10*chiff;k[25]=0
  },
  render(v,L,R){
-  const ph=v.ph;
+  const ph=v.ph,{waves:[near,far],over,lean:uneven}=mistralForms[v.form];
   // The far side hears each partial up to an eighth of a turn away, never opposed.
   ph[1]=wrap(ph[0]+.014*sine(.13*v.time+v.spin));
   busC.fill(0);busD.fill(0);
-  swarmWave(v,L,busC,1,0,0,pipeWaves,1);
-  swarmWave(v,busD,R,1,1,5,pipeWavesFar,1);
+  swarmWave(v,L,busC,1,0,0,near,1);
+  swarmWave(v,busD,R,1,1,5,far,1);
   busA.fill(0);busB.fill(0);hissInto(v,busA,11);hissInto(v,busB,11);
   // Turbulence peaks where the jet crosses the edge, once per cycle.
   let p=ph[0]-v.w0*SPAN;
   for(let i=0;i<SPAN;i++){p+=v.w0;const j=.42+.58*sine(p+.2);busA[i]*=j;busB[i]*=j;L[i]+=.35*busA[i];R[i]+=.35*busB[i]}
-  scorch(v,L,R,0,10,.28);
+  scorch(v,L,R,0,10,uneven);
   copyPair(busA,busB,busC,busD);
   svf(v,busC,busD,4,12,1);svf(v,busA,busB,8,14,1);
   pour(v,busC,busD,L,R,16);pour(v,busA,busB,L,R,17);
   copyPair(L,R,busA,busB);copyPair(L,R,busC,busD);
   svf(v,busA,busB,12,18,1);svf(v,busC,busD,16,21,1);
   pour(v,busA,busB,L,R,20);pour(v,busC,busD,L,R,23);
-  tone(v,L,R,2,24,2)
+  tone(v,L,R,2,24,over)
  }
 };

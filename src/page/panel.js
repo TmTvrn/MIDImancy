@@ -11,7 +11,7 @@
  let active=silkII[0],oct=silkII[0].oct,hold=false,velocity=83,initial=null;
  let context=null,ready=null,live=null,player=null,scope=null,screen=0,renderId=0,drawCounter=0;
  let generation=0,exporting=false,playId=0;
- // Four version keys, shown for the Foundry instruments.
+ // Up to four version keys, shown for the instruments that have them.
  const formKeys=[0,1,2,3].map(j=>{
   const el=document.createElement('button');el.onclick=()=>version(j);$('silkForms').append(el);return el});
  function version(j){
@@ -101,7 +101,9 @@
   const pairName=byId(silkPairs[active.id][0]).name;
   $('silkInfo').textContent=active.description;
   $('silkForms').hidden=!active.forms;
-  active.forms?.forEach(([name],j)=>{formKeys[j].textContent=name;formKeys[j].setAttribute('aria-pressed',String((silkForms[active.id]??0)===j))});
+  formKeys.forEach((key,j)=>{
+   key.hidden=!active.forms?.[j];key.textContent=active.forms?.[j]?.[0]??'';key.setAttribute('aria-pressed',String((silkForms[active.id]??0)===j))
+  });
   $('silkLayer').textContent='+ '+pairName;
   $('sf7').disabled=!silkLayers[active.id];
   $('silkLayer').title='Layer '+pairName+' on new notes';
@@ -406,7 +408,7 @@
    if(active.id!==id)patch(id);remember();silkControls[id].splice(0,values.length,...values);broadcast();refresh()
   },
   version:(id,n)=>{
-   if(!byId(id)?.forms||!Number.isInteger(n)||n<0||n>3)throw Error('Expected a Foundry sound ID and a version from 0 to 3');
+   if(!validForms({[id]:n}))throw Error('Expected a sound with versions and the number of one of them, from 0');
    if(active.id!==id)patch(id);version(n)
   },
   ensemble:()=>install(true),skylight,restore,
