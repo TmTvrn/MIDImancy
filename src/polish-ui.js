@@ -67,6 +67,6 @@
  });
  for(const k in buttons)buttons[k].onclick=()=>set({[k]:!polish[k]});
  $('boostOpen').onclick=()=>$('boost').showModal();
- $('boostEnsemble').onclick=()=>{window.midimancy.silk.ensemble();$('boostInfo').textContent='Silk instruments loaded. Synths can restore the V4 tones.'};
+ $('boostEnsemble').onclick=()=>{window.midimancy.silk.skylight();$('boostInfo').textContent='Skylight set loaded. Restore V4 in Synths brings the old sounds back.'};
  (window.midimancy??={}).boost={read:()=>structuredClone(polish),set};show()
 })();

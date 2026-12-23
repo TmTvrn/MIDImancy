@@ -170,8 +170,9 @@ header .levels div{display:flex;align-items:center}
 #boost [role=switch]:disabled{opacity:.45;cursor:default}
 #boost .boost-power{border-color:#7e5a26;background:linear-gradient(#251c10,#1b1712)}
 #boost .boost-power>b{font-size:18px;color:#ffd488}
-.boost-foot{flex-wrap:wrap;gap:12px;margin-top:12px}
-.boost-foot small{flex:1;min-width:200px;letter-spacing:0;text-transform:none;font-size:12px;color:#b9c6d3}
+.boost-foot,.boost-set{flex-wrap:wrap;gap:12px;margin-top:12px}
+.boost-set{margin:0 0 14px}
+.boost-foot small,.boost-set small{flex:1;min-width:200px;letter-spacing:0;text-transform:none;font-size:12px;color:#b9c6d3}
 #boostOpen{color:#ffcf82}
 #boostOpen[aria-pressed=true]{border-color:#b98438;box-shadow:inset 0 0 8px #ffae4633,0 2px 3px #000a}
 /* Version keys, drum designer and character box */

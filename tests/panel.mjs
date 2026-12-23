@@ -305,4 +305,6 @@ assert.equal(wave.readUInt16LE(34),24);
 assert.equal(wave.readUInt16LE(22),2);
 assert.equal(wave.readUInt32LE(24),48000);
 assert(wave.subarray(44).some(x=>x!==0));
+// One press loads the Skylight set. Restore brings back sounds, versions and drums.
+{const look=()=>JSON.stringify([api.read(),env.midimancy.boost.read()]),was=look();api.skylight();const s=api.read();assert.equal(s.lead,'comet');assert.equal(s.forms.monolith,3);assert.equal(env.midimancy.boost.read().kit.kick[0],2);api.restore();assert.equal(look(),was)}
 console.log('Silk panel, Produce UI, sustain, worklet playback, V4 routing and WAV header passed.');

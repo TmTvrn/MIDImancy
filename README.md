@@ -43,8 +43,9 @@ Choose **Boost** for the mix engine. It is on by default and has five switches y
 | Wide | Stereo width and a shared room, with the bass kept in the centre |
 | Master | Glue compression, tone and a limiter at release loudness |
 
-The same panel holds two sound tools:
+The same panel holds a ready-made set and two sound tools:
 
+- **Load the Skylight set** puts the clearest Foundry versions and matching drums on the song in one press. **Restore V4** in Synths undoes it.
 - **Drum designer** has four versions each of the kick, snare, clap and hats, with dials for punch, body, click and tail.
 - **Character** adds bite, tape wobble, vinyl dust and stutter to one part or the whole mix. At zero it changes nothing.
 

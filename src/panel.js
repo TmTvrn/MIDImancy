@@ -194,8 +194,9 @@ async function silkWave(options,progress,rate=48000){
   broadcast();refresh();
   if(player?.mode==='mix')play()
  }
+ const keep=()=>initial??={lead:library[installed].id,routes:silkRoutes.slice(),forms:{...silkForms},kit:structuredClone(polish.kit)};
  function install(all){
-  if(!initial)initial={lead:library[installed].id,routes:silkRoutes.slice()};
+  keep();
   const page=pageOf(active);
   const ensembles=[
    [null,'opal','atlas','copper','halo','cedar'],
@@ -211,9 +212,18 @@ async function silkWave(options,progress,rate=48000){
   applyRoutes(routes,lead);
   status((all?'Ensemble loaded':active.name+' on '+lanes[active.home])+'. Close and press Play.')
  }
+ // The versions that stay clearest of each other, with drums to match.
+ function skylight(){
+  keep();Object.assign(silkForms,{comet:1,aurora:3,monolith:3,talon:3,reverie:2});
+  Object.assign(polish.kit,{kick:[2,50,50,50,50],snare:[1,50,50,50,50],clap:[1,50,50,50,50],hats:[1,50,50,50,50]});polishChanged(polishKits);
+  applyRoutes([null,'aurora','monolith','talon','reverie','cedar'],'comet');
+  status('Skylight set loaded. Close and press Play.')
+ }
  function restore(){
   if(!initial)return;
   const saved=initial;initial=null;
+  for(const id in silkForms)silkForms[id]=saved.forms[id]??0;
+  if(JSON.stringify(polish.kit)!==JSON.stringify(saved.kit)){Object.assign(polish.kit,saved.kit);polishChanged(polishKits)}
   applyRoutes(saved.routes,saved.lead);status('Previous instruments restored.')
  }
  function failure(e){
@@ -452,7 +462,7 @@ async function silkWave(options,progress,rate=48000){
    if(!byId(id)?.forms||!Number.isInteger(n)||n<0||n>3)throw Error('Expected a Foundry sound ID and a version from 0 to 3');
    if(active.id!==id)patch(id);version(n)
   },
-  ensemble:()=>install(true),restore,
+  ensemble:()=>install(true),skylight,restore,
   render:(id,scene='solo')=>silkWave(auditionOptions(id,scene),()=>true)
  };
  if(window.location?.hash==='#silk'||/MIDImancy-Silk(?:-02)?\.html$/i.test(window.location?.pathname||'')&&window.location.hash!=='#theme')$('silkOpen').onclick()

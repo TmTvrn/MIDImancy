@@ -99,7 +99,7 @@ const kitDefault=()=>({kick:[0,50,50,50,50],snare:[0,50,50,50,50],clap:[0,50,50,
 // sweep: start pitches and speeds of the drop, base Hz, hold and decay, drive.
 const kickForms=[
  {base:56,mid:74,midAt:31,top:310,topAt:205,hold:.05,decay:17,drive:2.5,knock:.42,click:.62,mud:-4,len:.36},
- {base:47,mid:46,midAt:24,top:190,topAt:150,hold:.09,decay:7.2,drive:1.7,knock:.16,click:.34,mud:-5,len:.72},
+ {base:48,mid:62,midAt:27,top:260,topAt:180,hold:.06,decay:15,drive:2.2,knock:.26,click:.5,mud:-6,len:.4},
  {base:58,mid:120,midAt:44,top:520,topAt:240,hold:.035,decay:24,drive:3.4,knock:.3,click:.85,mud:-6,len:.27},
  {base:61,mid:52,midAt:36,top:150,topAt:120,hold:.03,decay:19,drive:6,knock:.75,click:.4,mud:-1,len:.32}
 ];

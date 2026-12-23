@@ -993,8 +993,9 @@ header .levels div{display:flex;align-items:center}
 #boost [role=switch]:disabled{opacity:.45;cursor:default}
 #boost .boost-power{border-color:#7e5a26;background:linear-gradient(#251c10,#1b1712)}
 #boost .boost-power>b{font-size:18px;color:#ffd488}
-.boost-foot{flex-wrap:wrap;gap:12px;margin-top:12px}
-.boost-foot small{flex:1;min-width:200px;letter-spacing:0;text-transform:none;font-size:12px;color:#b9c6d3}
+.boost-foot,.boost-set{flex-wrap:wrap;gap:12px;margin-top:12px}
+.boost-set{margin:0 0 14px}
+.boost-foot small,.boost-set small{flex:1;min-width:200px;letter-spacing:0;text-transform:none;font-size:12px;color:#b9c6d3}
 #boostOpen{color:#ffcf82}
 #boostOpen[aria-pressed=true]{border-color:#b98438;box-shadow:inset 0 0 8px #ffae4633,0 2px 3px #000a}
 /* Version keys, drum designer and character box */
@@ -1047,6 +1048,7 @@ header .levels div{display:flex;align-items:center}
  <form method="dialog"><button>Close</button></form>
  <h2 id="boostTitle">Boost</h2>
  <p class="boost-lead">The mix engine. Flip a switch while the song plays to hear what each stage does.</p>
+ <div class="row boost-set"><button id="boostEnsemble">Load the Skylight set</button><small>Five Foundry synths and four drums, chosen to leave each other room.</small></div>
  <button id="boostPower" class="boost-power" role="switch" aria-checked="true"><i aria-hidden="true"></i><b>Boost</b><small>All stages. Off plays the plain mix, which is also quieter.</small></button>
  <div id="boostRack"></div>
  <section class="boost-unit" aria-labelledby="drumTitle">
@@ -1063,7 +1065,7 @@ header .levels div{display:flex;align-items:center}
   <div class="boost-dials" id="wearDials"></div>
   <div class="row"><button id="wearReset">Clear this part</button></div>
  </section>
- <div class="row boost-foot"><button id="boostEnsemble">Load Silk instruments</button><small id="boostInfo" role="status">Changes play straight away and save with the session.</small></div>
+ <div class="row boost-foot"><small id="boostInfo" role="status">Changes play straight away and save with the session.</small></div>
 </dialog>
 <dialog id="silkPanel" aria-label="Silk synthesizers">
  <div class="silk-top">
@@ -1223,7 +1225,7 @@ const silkIV=[
 // Silk 05 · Foundry. Each instrument has four versions: a name and its loudness trim.
 const silkV=[
  {id:'monolith',name:'Monolith',family:'Bass',voice:'Fat analog bass',ink:'#ffb45e',home:2,oct:2,gm:38,level:0.337,attack:.0025,release:.2,settings:[56,44,38,0],phrase:'atlas',foundry:true,forms:[['Round',0.998],['Growl',0.822],['Knock',1.09],['Deep',0.812]],description:'Three drifting oscillators pushed into a ladder that growls. Brightness opens the filter. Motion slows its fall and loosens the tuning.'},
- {id:'comet',name:'Comet',family:'Lead',voice:'Fat analog lead',ink:'#ff8f7a',home:0,oct:4,gm:81,level:0.325,attack:.004,release:.26,mono:true,glide:.07,settings:[54,46,40,38],phrase:'ember',foundry:true,forms:[['Solo',1],['Hollow',0.795],['Fifth',0.923],['Edge',0.832]],description:'Three oscillators and a ladder on each side. Overlap notes to slide. Hold one and the vibrato arrives. Play harder for bite.'},
+ {id:'comet',name:'Comet',family:'Lead',voice:'Fat analog lead',ink:'#ff8f7a',home:0,oct:4,gm:81,level:0.333,attack:.004,release:.26,mono:true,glide:.07,settings:[54,46,40,38],phrase:'ember',foundry:true,forms:[['Solo',0.999],['Hollow',0.851],['Fifth',0.911],['Edge',0.821]],description:'Three oscillators and a ladder on each side. Overlap notes to slide. Hold one and the vibrato arrives. Play harder for bite.'},
  {id:'aurora',name:'Aurora',family:'Poly',voice:'Warm analog poly',ink:'#f7a8d8',home:1,oct:3,gm:90,level:0.242,attack:.004,release:.6,settings:[54,48,46,46],phrase:'opal',foundry:true,forms:[['Chorus',0.998],['Brass',1.19],['Glass',0.749],['Velvet',1.05]],description:'Saws and two moving pulses through one soft filter, then a wide chorus. Made for full chords. Motion widens and speeds up the movement.'},
  {id:'talon',name:'Talon',family:'Wavetable',voice:'Bending wavetable',ink:'#a48bff',home:3,oct:4,gm:87,level:0.353,attack:.002,release:.34,settings:[54,52,40,42],phrase:'helix',foundry:true,forms:[['Pluck',0.999],['Growl',0.833],['Future',0.716],['Sweep',0.742]],description:'Eight drawn waves that bend and move. Motion locks the movement to the beat on Growl and Future. Brightness reaches for the sharper waves.'},
  {id:'reverie',name:'Reverie',family:'Texture',voice:'Living grain cloud',ink:'#8fe8d6',home:4,oct:3,gm:97,level:0.154,attack:.16,release:1.9,settings:[48,46,58,56],phrase:'sirocco',foundry:true,forms:[['Glass',1],['Breath',0.842],['Voices',0.944],['Sparks',0.892]],description:'Hundreds of tiny grains from a sound made here, never in the same order twice. Hold one note and wait. Motion spreads the cloud.'}
@@ -3004,10 +3006,10 @@ silkPatch.monolith={
 
 // Comet. The same three oscillators as a lead, with a ladder on each side.
 const cometForms=[
- {kinds:[0,0,0],semi:[0,0,-12],tune:[-5,6,1],mix:[.44,.44,.26],pw:.5,open:3.2,amt:1,dec:2.6,sus:.55,q:.3,drive:1.5,post:1.3,spread:.55},
- {kinds:[1,1,2],semi:[0,0,0],tune:[-4,4,0],mix:[.4,.4,.42],pw:.38,open:2.4,amt:.5,dec:1.6,sus:.6,q:.14,drive:1.1,post:1,spread:.75},
- {kinds:[0,0,1],semi:[0,7.02,-12],tune:[-3,3,0],mix:[.5,.34,.28],pw:.44,open:3,amt:1.2,dec:3.5,sus:.45,q:.4,drive:1.9,post:1.5,spread:.5},
- {kinds:[0,1,0],semi:[0,0,12],tune:[-9,9,4],mix:[.46,.4,.26],pw:.28,open:5,amt:1.8,dec:4,sus:.6,q:.36,drive:3,post:2.3,spread:.65}
+ {kinds:[0,0,0],semi:[0,0,-12],tune:[-5,6,1],mix:[.44,.44,.26],pw:.5,open:3.2,amt:1,dec:2.6,sus:.55,q:.3,drive:1.5,post:1.3,spread:.3},
+ {kinds:[1,1,2],semi:[0,0,0],tune:[-4,4,0],mix:[.4,.4,.42],pw:.38,open:2.4,amt:.5,dec:1.6,sus:.6,q:.14,drive:1.1,post:1,spread:.4},
+ {kinds:[0,0,1],semi:[0,7.02,-12],tune:[-3,3,0],mix:[.5,.34,.28],pw:.44,open:3,amt:1.2,dec:3.5,sus:.45,q:.4,drive:1.9,post:1.5,spread:.28},
+ {kinds:[0,1,0],semi:[0,0,12],tune:[-9,9,4],mix:[.46,.4,.26],pw:.28,open:5,amt:1.8,dec:4,sus:.6,q:.36,drive:3,post:2.3,spread:.34}
 ];
 silkPatch.comet={
  fx:[.12,0,.10,.14,0],vibrato:17,drift:1.8,
@@ -4479,7 +4481,7 @@ const kitDefault=()=>({kick:[0,50,50,50,50],snare:[0,50,50,50,50],clap:[0,50,50,
 // sweep: start pitches and speeds of the drop, base Hz, hold and decay, drive.
 const kickForms=[
  {base:56,mid:74,midAt:31,top:310,topAt:205,hold:.05,decay:17,drive:2.5,knock:.42,click:.62,mud:-4,len:.36},
- {base:47,mid:46,midAt:24,top:190,topAt:150,hold:.09,decay:7.2,drive:1.7,knock:.16,click:.34,mud:-5,len:.72},
+ {base:48,mid:62,midAt:27,top:260,topAt:180,hold:.06,decay:15,drive:2.2,knock:.26,click:.5,mud:-6,len:.4},
  {base:58,mid:120,midAt:44,top:520,topAt:240,hold:.035,decay:24,drive:3.4,knock:.3,click:.85,mud:-6,len:.27},
  {base:61,mid:52,midAt:36,top:150,topAt:120,hold:.03,decay:19,drive:6,knock:.75,click:.4,mud:-1,len:.32}
 ];
@@ -5607,7 +5609,7 @@ const silkIV=[
 // Silk 05 · Foundry. Each instrument has four versions: a name and its loudness trim.
 const silkV=[
  {id:'monolith',name:'Monolith',family:'Bass',voice:'Fat analog bass',ink:'#ffb45e',home:2,oct:2,gm:38,level:0.337,attack:.0025,release:.2,settings:[56,44,38,0],phrase:'atlas',foundry:true,forms:[['Round',0.998],['Growl',0.822],['Knock',1.09],['Deep',0.812]],description:'Three drifting oscillators pushed into a ladder that growls. Brightness opens the filter. Motion slows its fall and loosens the tuning.'},
- {id:'comet',name:'Comet',family:'Lead',voice:'Fat analog lead',ink:'#ff8f7a',home:0,oct:4,gm:81,level:0.325,attack:.004,release:.26,mono:true,glide:.07,settings:[54,46,40,38],phrase:'ember',foundry:true,forms:[['Solo',1],['Hollow',0.795],['Fifth',0.923],['Edge',0.832]],description:'Three oscillators and a ladder on each side. Overlap notes to slide. Hold one and the vibrato arrives. Play harder for bite.'},
+ {id:'comet',name:'Comet',family:'Lead',voice:'Fat analog lead',ink:'#ff8f7a',home:0,oct:4,gm:81,level:0.333,attack:.004,release:.26,mono:true,glide:.07,settings:[54,46,40,38],phrase:'ember',foundry:true,forms:[['Solo',0.999],['Hollow',0.851],['Fifth',0.911],['Edge',0.821]],description:'Three oscillators and a ladder on each side. Overlap notes to slide. Hold one and the vibrato arrives. Play harder for bite.'},
  {id:'aurora',name:'Aurora',family:'Poly',voice:'Warm analog poly',ink:'#f7a8d8',home:1,oct:3,gm:90,level:0.242,attack:.004,release:.6,settings:[54,48,46,46],phrase:'opal',foundry:true,forms:[['Chorus',0.998],['Brass',1.19],['Glass',0.749],['Velvet',1.05]],description:'Saws and two moving pulses through one soft filter, then a wide chorus. Made for full chords. Motion widens and speeds up the movement.'},
  {id:'talon',name:'Talon',family:'Wavetable',voice:'Bending wavetable',ink:'#a48bff',home:3,oct:4,gm:87,level:0.353,attack:.002,release:.34,settings:[54,52,40,42],phrase:'helix',foundry:true,forms:[['Pluck',0.999],['Growl',0.833],['Future',0.716],['Sweep',0.742]],description:'Eight drawn waves that bend and move. Motion locks the movement to the beat on Growl and Future. Brightness reaches for the sharper waves.'},
  {id:'reverie',name:'Reverie',family:'Texture',voice:'Living grain cloud',ink:'#8fe8d6',home:4,oct:3,gm:97,level:0.154,attack:.16,release:1.9,settings:[48,46,58,56],phrase:'sirocco',foundry:true,forms:[['Glass',1],['Breath',0.842],['Voices',0.944],['Sparks',0.892]],description:'Hundreds of tiny grains from a sound made here, never in the same order twice. Hold one note and wait. Motion spreads the cloud.'}
@@ -7995,8 +7997,9 @@ async function silkWave(options,progress,rate=48000){
   broadcast();refresh();
   if(player?.mode==='mix')play()
  }
+ const keep=()=>initial??={lead:library[installed].id,routes:silkRoutes.slice(),forms:{...silkForms},kit:structuredClone(polish.kit)};
  function install(all){
-  if(!initial)initial={lead:library[installed].id,routes:silkRoutes.slice()};
+  keep();
   const page=pageOf(active);
   const ensembles=[
    [null,'opal','atlas','copper','halo','cedar'],
@@ -8012,9 +8015,18 @@ async function silkWave(options,progress,rate=48000){
   applyRoutes(routes,lead);
   status((all?'Ensemble loaded':active.name+' on '+lanes[active.home])+'. Close and press Play.')
  }
+ // The versions that stay clearest of each other, with drums to match.
+ function skylight(){
+  keep();Object.assign(silkForms,{comet:1,aurora:3,monolith:3,talon:3,reverie:2});
+  Object.assign(polish.kit,{kick:[2,50,50,50,50],snare:[1,50,50,50,50],clap:[1,50,50,50,50],hats:[1,50,50,50,50]});polishChanged(polishKits);
+  applyRoutes([null,'aurora','monolith','talon','reverie','cedar'],'comet');
+  status('Skylight set loaded. Close and press Play.')
+ }
  function restore(){
   if(!initial)return;
   const saved=initial;initial=null;
+  for(const id in silkForms)silkForms[id]=saved.forms[id]??0;
+  if(JSON.stringify(polish.kit)!==JSON.stringify(saved.kit)){Object.assign(polish.kit,saved.kit);polishChanged(polishKits)}
   applyRoutes(saved.routes,saved.lead);status('Previous instruments restored.')
  }
  function failure(e){
@@ -8701,7 +8713,7 @@ async function silkWave(options,progress,rate=48000){
    if(!byId(id)?.forms||!Number.isInteger(n)||n<0||n>3)throw Error('Expected a Foundry sound ID and a version from 0 to 3');
    if(active.id!==id)patch(id);version(n)
   },
-  ensemble:()=>install(true),restore,
+  ensemble:()=>install(true),skylight,restore,
   render:(id,scene='solo')=>silkWave(auditionOptions(id,scene),()=>true)
  };
  if(window.location?.hash==='#silk'||/MIDImancy-Silk(?:-02)?\.html$/i.test(window.location?.pathname||'')&&window.location.hash!=='#theme')$('silkOpen').onclick()
@@ -9745,7 +9757,7 @@ ${regions.filter((r,i)=>i%2).join('\n')}
  });
  for(const k in buttons)buttons[k].onclick=()=>set({[k]:!polish[k]});
  $('boostOpen').onclick=()=>$('boost').showModal();
- $('boostEnsemble').onclick=()=>{window.midimancy.silk.ensemble();$('boostInfo').textContent='Silk instruments loaded. Synths can restore the V4 tones.'};
+ $('boostEnsemble').onclick=()=>{window.midimancy.silk.skylight();$('boostInfo').textContent='Skylight set loaded. Restore V4 in Synths brings the old sounds back.'};
  (window.midimancy??={}).boost={read:()=>structuredClone(polish),set};show()
 })();
 

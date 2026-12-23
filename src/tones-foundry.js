@@ -88,10 +88,10 @@ silkPatch.monolith={
 
 // Comet. The same three oscillators as a lead, with a ladder on each side.
 const cometForms=[
- {kinds:[0,0,0],semi:[0,0,-12],tune:[-5,6,1],mix:[.44,.44,.26],pw:.5,open:3.2,amt:1,dec:2.6,sus:.55,q:.3,drive:1.5,post:1.3,spread:.55},
- {kinds:[1,1,2],semi:[0,0,0],tune:[-4,4,0],mix:[.4,.4,.42],pw:.38,open:2.4,amt:.5,dec:1.6,sus:.6,q:.14,drive:1.1,post:1,spread:.75},
- {kinds:[0,0,1],semi:[0,7.02,-12],tune:[-3,3,0],mix:[.5,.34,.28],pw:.44,open:3,amt:1.2,dec:3.5,sus:.45,q:.4,drive:1.9,post:1.5,spread:.5},
- {kinds:[0,1,0],semi:[0,0,12],tune:[-9,9,4],mix:[.46,.4,.26],pw:.28,open:5,amt:1.8,dec:4,sus:.6,q:.36,drive:3,post:2.3,spread:.65}
+ {kinds:[0,0,0],semi:[0,0,-12],tune:[-5,6,1],mix:[.44,.44,.26],pw:.5,open:3.2,amt:1,dec:2.6,sus:.55,q:.3,drive:1.5,post:1.3,spread:.3},
+ {kinds:[1,1,2],semi:[0,0,0],tune:[-4,4,0],mix:[.4,.4,.42],pw:.38,open:2.4,amt:.5,dec:1.6,sus:.6,q:.14,drive:1.1,post:1,spread:.4},
+ {kinds:[0,0,1],semi:[0,7.02,-12],tune:[-3,3,0],mix:[.5,.34,.28],pw:.44,open:3,amt:1.2,dec:3.5,sus:.45,q:.4,drive:1.9,post:1.5,spread:.28},
+ {kinds:[0,1,0],semi:[0,0,12],tune:[-9,9,4],mix:[.46,.4,.26],pw:.28,open:5,amt:1.8,dec:4,sus:.6,q:.36,drive:3,post:2.3,spread:.34}
 ];
 silkPatch.comet={
  fx:[.12,0,.10,.14,0],vibrato:17,drift:1.8,
