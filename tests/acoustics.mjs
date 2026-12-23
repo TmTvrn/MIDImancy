@@ -1,12 +1,12 @@
 // Exercise the shipping audio processor. Optional listening file uses the same dry notes.
 import {mkdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {make,render,save,send} from './engine.mjs';
+import {make,render,save,send,pageValue} from './engine.mjs';
 
 const names=['spring','sirocco','pewter','mistral','cedar','lumen'];
 for(const rate of [44100,48000,96000]){
  const {instantiate,ui}=make(rate);
- const options=new Function(ui.slice(0,ui.indexOf('function send'))+';return silkOptions')();
+ const options=pageValue(ui,'silkOptions');
  const clips=[];
  for(const id of names){
   function play(motion){

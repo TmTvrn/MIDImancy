@@ -1,5 +1,5 @@
 // Local sample import: a documented SFZ subset, a WAV decoder and the plan
-// that turns a file selection into instruments. SF2 is read by src/sf2.js,
+// that turns a file selection into instruments. SF2 is read by src/page/sf2.js,
 // which the build places next to this file. Runs on the main thread.
 // Anything the subset cannot play is counted and reported, never dropped quietly.
 const sfzNames={c:0,d:2,e:4,f:5,g:7,a:9,b:11};
@@ -240,7 +240,7 @@ function planSampleImport(files){
  const sfz=files.filter(f=>/\.sfz$/i.test(f.name)),wavs=files.filter(f=>/\.wave?$/i.test(f.name));
  const used=new Set();let other=0;
  for(const f of files){
-  // SoundFonts come from src/sf2.js: one instrument per playable preset.
+  // SoundFonts come from src/page/sf2.js: one instrument per playable preset.
   if(/\.sf2$/i.test(f.name)){try{const p=sf2Plan(f,key(f));out.instruments.push(...p.instruments);if(!p.instruments.length)out.errors.push(f.name+': no playable presets.')}catch(e){out.errors.push(f.name+': '+e.message)}}
   else if(/licen[cs]e|readme|copying|credits|notice|terms/i.test(f.name))out.notes.push(`Found ${f.name}. Read its terms before filling in the license.`);
   else if(!/\.(sfz|wave?)$/i.test(f.name))other++

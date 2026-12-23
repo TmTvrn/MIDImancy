@@ -19,15 +19,14 @@ if(typeof location!=='undefined'&&/[?&]qa=1\b/.test(location.search))(()=>{
  const silk=()=>window.midimancy.silk;
  async function worklet(opts,frames,rate){
   const context=new OfflineAudioContext(2,frames,rate);
-  const url=URL.createObjectURL(new Blob([$('engine').textContent],{type:'text/javascript'}));
-  try{await context.audioWorklet.addModule(url)}finally{URL.revokeObjectURL(url)}
-  const voice=new AudioWorkletNode(context,'loom',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions:opts});
+  await loadEngine(context);
+  const voice=engineNode(context,opts);
   voice.connect(context.destination);
   const buffer=await context.startRendering();
   return [buffer.getChannelData(0),buffer.getChannelData(1)]
  }
  function chunked(opts,frames,rate){
-  const Offline=createLoom(rate,class{port={postMessage(){}}},()=>{});
+  const Offline=offlineEngine(rate);
   const engine=new Offline({processorOptions:opts});
   const out=[[new Float32Array(128),new Float32Array(128)]];
   const L=new Float32Array(frames),R=new Float32Array(frames),blocks=new Float64Array(Math.ceil(frames/128));

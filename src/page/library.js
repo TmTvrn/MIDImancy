@@ -224,7 +224,7 @@ const sampleLibrary=(()=>{
  function engine(rate){
   if(cache?.rate===rate)return cache;
   let S=typeof Sampler==='function'?{Sampler,SampleInstrument}:null;
-  if(!S&&typeof createLoom==='function'){const L=createLoom(rate,class{port={postMessage(){}}},()=>{});if(L.Sampler)S={Sampler:L.Sampler,SampleInstrument:L.SampleInstrument}}
+  if(!S&&typeof createLoom==='function'){const L=offlineEngine(rate);if(L.Sampler)S={Sampler:L.Sampler,SampleInstrument:L.SampleInstrument}}
   if(!S)throw Error('The sampler engine is not in this build.');
   return cache={rate,...S}
  }

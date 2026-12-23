@@ -8,21 +8,18 @@
 //                                            the V4 mix, in the lead socket and with
 //                                            its layer against an earlier build, and
 //                                            with --write correct the rack's trims
-import {make,render} from './engine.mjs';
+import {make,render,pageValue} from './engine.mjs';
 import {Worker,isMainThread,parentPort} from 'node:worker_threads';
-import {spawnSync} from 'node:child_process';
+import {loudness} from './measure.mjs';
 import {fileURLToPath} from 'node:url';
 import os from 'node:os';
 import fs from 'node:fs';
 const rate=48000,bankFile=fileURLToPath(new URL('../src/bank.js',import.meta.url));
-const loud=data=>{
- const r=spawnSync('ffmpeg',['-hide_banner','-nostats','-f','f32le','-ar',''+rate,'-ac','2','-i','pipe:0','-af','ebur128','-f','null','-'],{input:Buffer.from(data.buffer),maxBuffer:1<<26});
- return +r.stderr.toString().split('Summary:').at(-1).match(/I:\s+([-0-9.]+) LUFS/)[1]
-};
+const loud=data=>loudness(data).lufs;
 const builds={};
 function build(html){
  if(builds[html])return builds[html];
- const {instantiate,ui}=make(rate,html),[bank,phrase]=new Function(ui.slice(0,ui.indexOf('function send'))+';return [silkBank,silkPhrase]')();
+ const {instantiate,ui}=make(rate,html),[bank,phrase]=pageValue(ui,'[silkBank,silkPhrase]');
  return builds[html]={instantiate,bank,phrase}
 }
 // Half a V4 loop with only one lane open, and the solo phrase with its layer.
@@ -43,7 +40,7 @@ if(!isMainThread)parentPort.on('message',job=>{
 else{
  const at=process.argv.indexOf('--mix'),old=at<0?null:process.argv[at+1];
  const i=process.argv.indexOf('--id'),only=i<0?null:process.argv[i+1].split(','),write=process.argv.includes('--write');
- const {ui}=make(rate),bank=new Function(ui.slice(0,ui.indexOf('function send'))+';return silkBank')();
+ const {ui}=make(rate),bank=pageValue(ui,'silkBank');
  const jobs=bank.map(p=>p.id).filter(id=>!only||only.includes(id)),out=[];
  await Promise.all(Array.from({length:Math.min(jobs.length,os.availableParallelism())},()=>new Promise((ok,fail)=>{
   const w=new Worker(new URL(import.meta.url));w.on('error',fail);

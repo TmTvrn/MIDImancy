@@ -1,7 +1,7 @@
 // Only numeric probes, no audio files. Run with node tests/rework.mjs.
 import assert from 'node:assert/strict';
 import {read} from './engine.mjs';
-const factory=new Function('sampleRate',read('src/rework.js')+';return Rework');
+const factory=new Function('sampleRate',read('src/engine/rework.js')+';return Rework');
 const sine=(n,f,r=n)=>Float32Array.from({length:n},(_,j)=>Math.sin(2*Math.PI*f*j/r));
 function amplitude(data,f,rate){
  let x=0,y=0;

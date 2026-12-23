@@ -219,7 +219,7 @@ silkPatch.reverie={
  fx:[.34,.2,.10,.08,0],drift:3,
  begin(v){reels();v.st[250]=0;v.st[251]=v.spin*REEL},
  shape(v){
-  const f=reverieForms[v.form],b=v.brightness,m=v.motion,k=v.k,hit=v.velocity;
+  const f=reverieForms[v.form],b=v.brightness,k=v.k,hit=v.velocity;
   k[0]=.34;k[1]=Math.min(15000,v.hz*1.5+f.cut*(.25+1.9*b*b)*(.6+.5*hit)*(1+.25*v.slow));k[2]=.6;
   k[3]=f.bed*(v.hz<200?2.6:1.2);k[4]=0;k[5]=Math.min(190,.7*v.hz);k[6]=.7
  },

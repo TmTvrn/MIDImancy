@@ -65,7 +65,7 @@ Fix these before Round 1, then commit a green baseline.
 
 ### 3. Deterministic capture harness
 Headless Chromium has no audio device and throttles timers. Never record real-time output and never sleep while waiting for playback.
-- `src/qa.js` is spliced in by `build.py`. It is active only when the URL has `?qa=1` and does nothing otherwise. It adds `window.midimancy.qa` with these methods:
+- `src/page/qa.js` is part of the build. It is active only when the URL has `?qa=1` and does nothing otherwise. It adds `window.midimancy.qa` with these methods:
   - `scenario(name)` jumps to a named state deterministically and resolves once it has rendered.
   - `seek(beat)` places the playhead without playing.
   - `render({seconds, rate, session})` runs the shipping AudioWorklet processor inside an `OfflineAudioContext` in 128-frame blocks with fixed seeds. It returns stereo PCM plus the time spent on each block. This replaces the game edition's `stepSim`.
@@ -104,22 +104,22 @@ Run 3–4 builder tracks per round. Each builder gets its own git worktree. It m
 
 | Track | Owns |
 | --- | --- |
-| A · Interchange (MIDI round trip and the Spectrum handoff) | flight.base (markup and logic), test.mjs, session-test.mjs, handoff-test.mjs, cartridge-test.mjs, museum-test.mjs, spectrum/trace.py, new tests/interchange.mjs, tests/fixtures/midi/ |
-| B · Sound | src/rack.js, osc.js, voicing.js, voice.js, tones-*.js, space.js, orbit-space.js, bank.js, Banks/*.json, tests/dsp.mjs, tuning.mjs, balance.mjs, resonance.mjs, controls.mjs, acoustics.mjs, astral.mjs, contrast.mjs, new tests/load.mjs |
-| C · Sampling | new src/sampler.js, sfz.js, sf2.js, library.js, library.html, library.css, tests/sampler.mjs, tests/fixtures/samples/ |
-| D · Panels and devices | src/studio.css (the main screen's stylesheet, moved out of flight.base in Phase 0), src/panel.js, panel.html, panel.css, presets.js, tests/panel.mjs |
-| Coordinator | build.py, MIDImancy.html, src/qa.js, tests/engine.mjs, tests/gate.sh, tests/gauntlet/, .github/workflows/pages.yml, .gitignore, every Markdown file, Studio/ |
+| A · Interchange (MIDI round trip and the Spectrum handoff) | src/index.html, the editor files in src/page (clip, review, midi-read, midi-write, session, handoff, transport), tests/workstation.mjs, session.mjs, handoff.mjs, cartridges.mjs, flight-edit.mjs, interchange.mjs, spectrum/trace.py, tests/fixtures/midi/ |
+| B · Sound | src/engine/rack.js, osc.js, voicing.js, voice.js, tones-*.js, space.js, orbit-space.js, bank.js, Banks/*.json, tests/dsp.mjs, tuning.mjs, balance.mjs, banks.mjs, controls.mjs, acoustics.mjs, contrast.mjs, new tests/load.mjs |
+| C · Sampling | new src/engine/sampler.js, sfz.js, sf2.js, library.js, library.html, library.css, tests/sampler.mjs, tests/fixtures/samples/ |
+| D · Panels and devices | src/page/studio.css (the main screen's stylesheet), src/page/panel.js, panel.html, panel.css, presets.js, tests/panel.mjs |
+| Coordinator | build.py, MIDImancy.html, src/page/qa.js, tests/engine.mjs, tests/gate.sh, tests/gauntlet/, .github/workflows/pages.yml, .gitignore, every Markdown file, Studio/ |
 
 The following stay frozen unless a Critic defect names them:
-- src/production.js, splice.js, mirage.js, phrases.js, pocket.js, timeline.js, rework.js, phonemes.js and sequence.js
+- src/engine/production.js, splice.js, mirage.js, phrases.js, pocket.js, timeline.js, rework.js, phonemes.js and sequence.js
 - desk.js, desk.html and desk.css
 - Scores/ and Samples/Glasshouse/
 - spectrum/duath/, the preserved originals that `tests/spectrum.py` checks by hash
 
 Seams between tracks:
-- `build.py` patches flight.base and src through exact-string `sub()` anchors. If Track A changes an anchored line, it lists the anchor in its report and the coordinator updates build.py.
+- `src/index.html` lists the source files in order. A builder that adds a file names it in its report and the coordinator adds the include line.
 - Track C exposes a sampler voice through an interface that the coordinator wires into the rack. Track B does not import sampler code.
-- Track A is the heaviest, because all the main editor UI lives in flight.base. Split its work across rounds rather than across builders.
+- Track A is the heaviest, because it holds the whole main editor. Split its work across rounds rather than across builders.
 - A builder that needs a change outside its list writes the request in its report and leaves the file alone.
 - Builders return notes for the docs. The coordinator updates README, Roadmap and the guides.
 

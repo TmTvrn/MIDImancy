@@ -32,9 +32,9 @@ Press **The Listening Tree** in Synths. The 40-second performance uses the curre
 
 Mistral plays the opening wind call. Sitara answers on a buzzing string. Terrarium plays short chords over Caldera bass. Listen for the moving vowels of Tachyon and the accented slides of Mycelium at 0:14. Nacre carries the pad and Helix adds short stereo echoes. Vesper slips in under the acid line at 0:21. Listen for the wind pickup just before the bass returns at 0:25.
 
-The score in src/phrases.js uses sixteenths. The Mirage processor in src/mirage.js synthesizes the kit, ducks the melodic voices on kicks and plays fragments of the preceding performance backward or in pitched grains. These parts belong to the showcase. The V4 drum kit is unchanged.
+The score in src/page/phrases.js uses sixteenths. The Mirage processor in src/engine/mirage.js synthesizes the kit, ducks the melodic voices on kicks and plays fragments of the preceding performance backward or in pitched grains. These parts belong to the showcase. The V4 drum kit is unchanged.
 
-The V2 mix captures Mistral, Sitara, Tachyon and Mycelium before the room send. Each cut in src/phrases.js specifies a lookback in sixteenths and a list of slices. Each slice sets duration, playback ratio, stereo pan, distortion and level. Negative ratios reverse playback. The processor in src/splice.js adds sample rate reduction, a swept comb filter and parallel saturation. Press Dry to bypass the resampling and effects while keeping the timing changes.
+The V2 mix captures Mistral, Sitara, Tachyon and Mycelium before the room send. Each cut in src/page/phrases.js specifies a lookback in sixteenths and a list of slices. Each slice sets duration, playback ratio, stereo pan, distortion and level. Negative ratios reverse playback. The processor in src/engine/splice.js adds sample rate reduction, a swept comb filter and parallel saturation. Press Dry to bypass the resampling and effects while keeping the timing changes.
 
 Run `node tests/tree.mjs Listening-Tree-V2.wav` from the repository root to render the factory mix at 48 kHz in 24-bit stereo.
 
@@ -106,16 +106,17 @@ Load a JSON file from Banks. Resonance is the standard second ensemble. Moon Poo
 
 ## Development
 
-Run `python3 build.py` after editing src. The build combines the MIDI editor and Flight arrangement in flight.base with the component sources. Open the resulting MIDImancy.html with the #silk fragment to start on the instrument page.
+Run `python3 build.py` after editing src. The [README](README.md#how-the-code-is-organized) describes the layout. Open the resulting MIDImancy.html with the #silk fragment to start on the instrument page.
 
 | File | What it holds |
 | --- | --- |
-| src/voicing.js | Unison saws, pulses and wavetables, filters and saturation shared by every instrument |
-| src/voice.js | One voice: pitch, envelopes, drift, sends and Drive. The comment at the top describes a patch. |
-| src/tones-keys.js | Opal, Velour, Terrarium, Helix, Cedar, Sitara and Spring |
-| src/tones-air.js | Halo, Nacre, Vesper, Moiré, Sirocco, Orbit, Lumen and Pewter |
-| src/tones-low.js | Atlas, Jet, Caldera, Mycelium, Ember, Tachyon, Copper and Mistral |
-| src/space.js | The shared hall, shimmer, chorus, echo and dub delay |
+| src/engine/voicing.js | Unison saws, pulses and wavetables, filters and saturation shared by every instrument |
+| src/engine/voice.js | One voice: pitch, envelopes, drift, sends and Drive. The comment at the top describes a patch. |
+| src/engine/tones-keys.js | Opal, Velour, Terrarium, Helix, Cedar, Sitara and Spring |
+| src/engine/tones-air.js | Halo, Nacre, Vesper, Moiré, Sirocco, Orbit, Lumen and Pewter |
+| src/engine/tones-low.js | Atlas, Jet, Caldera, Mycelium, Ember, Tachyon, Copper and Mistral |
+| src/engine/tones-foundry.js | Monolith, Comet, Aurora, Talon and Reverie, with four versions each |
+| src/engine/space.js | The shared hall, shimmer, chorus, echo and dub delay |
 
 Three tools help when you change a sound. Each accepts a list of instrument IDs.
 
@@ -125,7 +126,7 @@ Three tools help when you change a sound. Each accepts a list of instrument IDs.
 
 The JavaScript API is available as window.midimancy.silk. Its set method accepts an instrument ID and either four or eight values in the range 0 through 100. Four values leave the second row alone. The full order is Brightness, Motion, Release, Space, Attack, Dynamics, Drive and Layer level. Use capture and recall for versioned JSON.
 
-Run these checks from the studio folder with Node.js 22 or later.
+Run these checks from the repository root with Node.js 22 or later.
 
 ```sh
 node tests/panel.mjs
@@ -137,4 +138,4 @@ node tests/dsp.mjs
 node tests/flight.mjs
 ```
 
-The panel test simulates browser controls and runs the embedded processor. The controls test exercises held notes, motor speeds and nine ensemble configurations (Resonance, Astral and Acoustics). The tuning test estimates fundamental drift in dry, low-motion conditions. The DSP checks cover velocity, stereo output, tails, limiting, deterministic rendering and voice stealing. Use `node tests/balance.mjs --compare` with FFmpeg to check the shared phrase against −20 LUFS. Omit the flag for additional solo, lane and layer measurements. Run `node tests/resonance.mjs` or `node tests/astral.mjs` only to regenerate the four factory JSON files for that page.
+The panel test simulates browser controls and runs the embedded processor. The controls test exercises held notes, motor speeds and nine ensemble configurations (Resonance, Astral and Acoustics). The tuning test estimates fundamental drift in dry, low-motion conditions. The DSP checks cover velocity, stereo output, tails, limiting, deterministic rendering and voice stealing. Use `node tests/balance.mjs --compare` with FFmpeg to check the shared phrase against −20 LUFS. Omit the flag for additional solo, lane and layer measurements. After adding or changing an instrument, run `node tests/banks.mjs --write` to bring the factory files in Banks up to date. Without the flag it only checks them.

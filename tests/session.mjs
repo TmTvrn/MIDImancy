@@ -1,24 +1,14 @@
 import fs from 'node:fs';
-import vm from 'node:vm';
+import {make} from './engine.mjs';
+import {openPage} from './page.mjs';
 import assert from 'node:assert/strict';
 
-const html=fs.readFileSync('MIDImancy.html','utf8');
-const [,engine,ui]=html.split(/<script[^>]*>/).map(part=>part.split('</script>')[0]);
-const el=()=>({
- value:'',selectedIndex:0,clientWidth:700,clientHeight:320,style:{setProperty(){}},
- classList:{toggle(){}},children:[],append(child){this.children.push(child)},
- addEventListener(){},setAttribute(name,value){this[name]=value},querySelector:el,
- querySelectorAll:()=>[],getContext:()=>new Proxy({},{get:()=>()=>{}}),
- showModal(){this.open=true},close(){this.open=false}
-});
-const ids=Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],el()]));
-const ctx=vm.createContext({structuredClone,TextDecoder,devicePixelRatio:1,
- document:{getElementById:id=>ids[id],createElement:el,querySelectorAll:()=>[]}});
-ctx.window=ctx;
-const run=code=>vm.runInContext(code,ctx);
-run(ui);
+const {ids,ctx,run}=openPage();
 const {session,restoreSession,propose,insert,set,apply}=ctx.midimancy;
 const original=session();
+for(const polish of [{power:1},{kit:{kick:[9,50,50,50,50]}},{character:{lead:[1,2]}}]){
+ assert.throws(()=>restoreSession({...original,polish}),/Invalid Boost settings/);assert.deepEqual(session(),original)
+}
 const sorted=rows=>rows.map(row=>row.join(',')).sort();
 const midi=run('midiBytes()');
 const reimport=ctx.excerpt(ctx.parseMidi(midi),0,1,'Round trip');
@@ -100,10 +90,7 @@ await ids.songFile.onchange(file('my.midimancy.json',new TextEncoder().encode(JS
 ids.loadClip.onclick();
 assert.deepEqual(session(),imported);
 assert.equal(ctx.parseMidi(run('midiBytes()')).us,500000);
-let Engine;
-vm.runInNewContext(engine,{sampleRate:48000,registerProcessor:(_,ctor)=>Engine=ctor,
- AudioWorkletProcessor:class{port={postMessage(){}}}});
-const processor=new Engine({processorOptions:run('({notes,curves,held,auto,bpm:bpm()})')});
+const processor=make().instantiate(run('({notes,curves,held,auto,bpm:bpm()})'));
 const out=[[new Float32Array(128),new Float32Array(128)]];
 for(let i=0;i<375;i++)processor.process([],out);
 assert(Math.abs(processor.beat-2)<1e-8);

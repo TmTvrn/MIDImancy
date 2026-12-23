@@ -1,5 +1,5 @@
 // A bounded performance and release test for the shipping processor.
-import {make,save,render,send} from './engine.mjs';
+import {make,read,render,send,pageValue} from './engine.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import fs from 'node:fs';
@@ -12,15 +12,15 @@ const rms=x=>Math.sqrt(x.reduce((s,a)=>s+a*a,0)/x.length);
 const hash=x=>createHash('sha256').update(Buffer.from(x.buffer)).digest('hex');
 const summary=[];
 for(const rate of (quick?[48000]:[44100,48000,96000])){
- const {instantiate,opts,ui}=make(rate);
- const {phrase,bank,options}=new Function(ui.slice(0,ui.indexOf('function send'))+';return {phrase:silkPhrase,bank:silkBank,options:silkOptions}')();
+ const {instantiate,ui}=make(rate);
+ const {phrase,bank,options}=pageValue(ui,'{phrase:silkPhrase,bank:silkBank,options:silkOptions}');
  const names=bank.map(v=>v.id).filter((_,i)=>!half||i%2===half-1);
  const classic=instantiate();
- const base=fs.existsSync('flight.base')?make(rate,'flight.base').instantiate():null;
  const dryFrames=Math.round((quick?2:60*32/105)*rate);
  const original=render(classic,dryFrames);
- if(base)assert.equal(hash(original.data),hash(render(base,dryFrames).data));
- else assert(original.rms>.05&&original.peak<.92);
+ assert(original.rms>.05&&original.peak<.92);
+ const v4=JSON.parse(read('tests/fixtures/v4-chorus.json'))[rate];
+ assert(v4.every((x,i)=>Math.abs(original.data[197*i]-x)<2e-6),'The V4 chorus must keep its sound');
  const loopFrames=Math.round(rate*60*32/105);
  const opt={tone:'ember',silk:{routes}};
  const p=instantiate(opt);

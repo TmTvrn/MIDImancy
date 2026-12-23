@@ -120,45 +120,32 @@ The first dial always uses the automation key `Morph`. The other keys are `Lead`
 
 Use `session()` and `restoreSession(object)` for versioned project data. The handoff dialog accepts an object containing the current `revision()` string and either `edits` or `score`. The direct JavaScript methods above remain available for manual scripting.
 
+## How the code is organized
+
+`src/index.html` holds the page markup and lists every source file in order. `python3 build.py` puts them together into `MIDImancy.html`. A file goes in with a line such as `/* @include engine/rack.js */`.
+
+| Place | What it holds |
+| --- | --- |
+| `src/bank.js`, `src/boost.js` | The instruments, the drum versions and the lanes of the mix. The engine and the page both read these. |
+| `src/engine/` | Everything that makes sound. `loom.js` keeps time and joins the parts. `classic.js` plays the V4 tones, `concert.js` plays Flight, `rack.js` plays Silk, `kit.js` is the drum machine and `polish.js` is the Boost mixer. |
+| `src/page/` | The editor, the panels, and MIDI, session and sample files. `audio.js` is the only place that starts the engine. |
+| `tests/` | One file per subject. `engine.mjs`, `page.mjs` and `measure.mjs` hold what they share. |
+
+The engine never touches the page, and the page reaches the engine only through its options and messages.
+
 ## Tests
 
 Run the offline audio, editing, cartridge and handoff checks with Node.js 22 or later. The JavaScript checks use no npm packages. Spectrum also uses Python 3 and FFmpeg.
 
 ```sh
-python3 tests/spectrum.py
-node tests/rights.mjs
-node tests/pocket.mjs
-node tests/rework.mjs
-node tests/production-space.mjs
-node tests/produce.mjs
-node tests/contrast.mjs
-node test.mjs
-node cartridge-test.mjs
-node handoff-test.mjs
-node session-test.mjs
-node museum-test.mjs
-node tests/interchange.mjs
-node tests/editor-keys.mjs
-node tests/sampler.mjs
-node tests/sf2.mjs
-node tests/library.mjs
-node tests/fuzz.mjs
-node tests/panel.mjs
-node tests/acoustics.mjs
-node tests/flight.mjs
-node tests/controls.mjs
-node tests/tree.mjs
-node tests/balance.mjs --compare
-node tests/tuning.mjs --full
-node tests/dsp.mjs --quick
-node tests/load.mjs
+bash tests/gate.sh
 ```
 
-`bash tests/gate.sh` runs every CI check, using all available cores and finishing with the block-timing test on its own. The tests use an offline processor harness and simulated DOM. Pass local MIDI paths to `node session-test.mjs` to import the first eight bars using the default assignments, reopen the selection and check the MIDI export. Check playback in a browser separately. See [design notes](DESIGN.md) for the scope of the next iteration.
+This runs every CI check, using all available cores and finishing with the block-timing test on its own. Each file in `tests/` also runs alone, for example `node tests/session.mjs`. The tests use an offline processor harness and simulated DOM. Pass local MIDI paths to `node tests/session.mjs` to import the first eight bars using the default assignments, reopen the selection and check the MIDI export. Check playback in a browser separately. See [design notes](DESIGN.md) for the scope of the next iteration.
 
 ## Publishing
 
-Each push to `main` runs the workstation and instrument checks. When they pass, [GitHub Actions](https://github.com/TmTvrn/MIDImancy/actions/workflows/pages.yml) publishes a copy of `MIDImancy.html` as `index.html`. Edit flight.base and src, then run `python3 build.py` and commit MIDImancy.html with its sources. The build check compares the generated file with the committed download.
+Each push to `main` runs the workstation and instrument checks. When they pass, [GitHub Actions](https://github.com/TmTvrn/MIDImancy/actions/workflows/pages.yml) publishes a copy of `MIDImancy.html` as `index.html`. Edit the files in `src`, then run `python3 build.py` and commit MIDImancy.html with them. The build check compares the generated file with the committed download.
 
 ## License
 

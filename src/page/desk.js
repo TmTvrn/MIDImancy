@@ -270,10 +270,6 @@
    s.connect(gain);gain.connect(scope);s.start(0,start);q('Play').textContent='■ Stop'
   }catch(e){halt();info(e.message)}
  }
- function download(name,data,type){
-  const a=document.createElement('a');a.download=name;
-  a.href=URL.createObjectURL(new Blob([data],{type}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)
- }
  function load(project,clip){
   halt();p=project;sample=clip;prior=clipboard=null;bar=pos=0;row=5;
   q('Paste').disabled=true;refresh()
@@ -281,7 +277,7 @@
  q('Open').onclick=async()=>{
   stopPreview();if(trial!==null)seat(false,false);if(playing)await toggle();
   if(!p){
-   api=createLoom(48000,class{},()=>{});
+   api=offlineEngine(48000);
    p=productionScore(silkState().settings);
    for(let i=1;i<=8;i++)el(q('Bars'),'option',i).value=i
   }
@@ -316,7 +312,7 @@
   load(productionScore(silkState().settings,true),null);info('Blank sequence. Click a step to add a note.')
  };
  q('Save').onclick=()=>{
-  download('Produce.json',JSON.stringify({...p,sample:packSlice(sample)}),'application/json');
+  download(JSON.stringify({...p,sample:packSlice(sample)}),'application/json','Produce.json');
   info('Saved the sequence, sound settings and current slice. The full reference is excluded.')
  };
  q('Load').onclick=()=>q('File').click();
@@ -348,7 +344,7 @@
     if(id!==rendering)return false;
     info('Rendering '+Math.round(x*100)+'%')
    });
-   if(buffer&&id===rendering){download('Produce.wav',buffer,'audio/wav');info('48 kHz stereo · one pass with a three-second tail.')}
+   if(buffer&&id===rendering){download(buffer,'audio/wav','Produce.wav');info('48 kHz stereo · one pass with a three-second tail.')}
   }catch(e){info(e.message)}
   finally{q('Wave').disabled=false}
  };

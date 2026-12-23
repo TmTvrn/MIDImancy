@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {openPage} from './page.mjs';
 import assert from 'node:assert/strict';
 const [,engine,ui]=fs.readFileSync('MIDImancy.html','utf8').split(/<script[^>]*>/).map(x=>x.split('</script>')[0]);
 const rate=48000;
@@ -27,14 +28,8 @@ proc.port.onmessage({data:{seek:120}});
 assert.equal(proc.beat,120);
 
 // Check transport messages against the same DOM stubs used by the editor tests.
-const stubs=fs.readFileSync('handoff-test.mjs','utf8');
-const setup=stubs.slice(stubs.indexOf('const el='),stubs.indexOf('vm.runInNewContext'));
-const {ids,sandbox}=new Function('source',setup+';return {ids,sandbox}')(fs.readFileSync('MIDImancy.html','utf8'));
 const tabs=[],messages=[];
-ids.chapters.append=el=>tabs.push(el);
-ids.gallery.showModal=()=>{ids.gallery.open=true};
-ids.wildlife.checked=true;
-Object.assign(sandbox,{Blob,URL,AudioContext:class{
+const {ids}=openPage({Blob,URL,AudioContext:class{
  audioWorklet={addModule:async()=>{}};
  async resume(){this.state='running'}
  async suspend(){this.state='suspended'}
@@ -43,9 +38,7 @@ Object.assign(sandbox,{Blob,URL,AudioContext:class{
  port={postMessage:m=>messages.push(m)};
  connect(){}
  disconnect(){}
-}});
-const vm=await import('node:vm');
-vm.runInNewContext(ui,sandbox);
+}},ids=>{ids.chapters.append=el=>tabs.push(el);ids.wildlife.checked=true});
 await ids.museum.onclick();
 assert(ids.gallery.open);
 assert.equal(tabs.length,9);

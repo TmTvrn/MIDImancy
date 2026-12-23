@@ -1,7 +1,7 @@
 // In-memory measurements of the mono kick/bass bus, with no browser or media files.
 import assert from 'node:assert/strict';
 import {read} from './engine.mjs';
-const make=new Function('sampleRate',read('src/pocket.js')+';return Pocket');
+const make=new Function('sampleRate',read('src/engine/pocket.js')+';return Pocket');
 for(const rate of [44100,48000,96000]){
  const Pocket=make(rate);
  const v=new Pocket(140,{tail:100});

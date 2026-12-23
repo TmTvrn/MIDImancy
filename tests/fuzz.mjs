@@ -4,31 +4,18 @@
 // allocating far more than the input holds.
 //   node tests/fuzz.mjs [--seed N] [--iterations M] [--only midi|sfz|wav|session]
 // With no options a fixed seed set runs. Failures print a hex reproducer.
-import fs from 'node:fs';
 import vm from 'node:vm';
+import {read} from './engine.mjs';
+import {openPage} from './page.mjs';
 import {fixtures,edgeFixtures} from './fixtures/midi/make.mjs';
 const arg=(name,fallback)=>{const i=process.argv.indexOf('--'+name);return i<0?fallback:process.argv[i+1]};
 const seeds=arg('seed')!==undefined?[+arg('seed')]:[1,2,3,4];
 const iterations=+arg('iterations',250),only=arg('only');
 const LIMIT=200,HANG=2000;
-const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const html=read('MIDImancy.html');
-const [,,ui]=html.split(/<script[^>]*>/).map(part=>part.split('</script>')[0]);
-const el=()=>({
- value:'',selectedIndex:0,clientWidth:700,clientHeight:320,style:{setProperty(){}},
- classList:{toggle(){}},children:[],append(child){this.children.push(child)},
- addEventListener(){},setAttribute(name,value){this[name]=value},querySelector:el,
- querySelectorAll:()=>[],getContext:()=>new Proxy({},{get:()=>()=>{}}),
- showModal(){this.open=true},close(){this.open=false}
-});
-const ids=Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],el()]));
-const ctx=vm.createContext({structuredClone,TextDecoder,devicePixelRatio:1,
- document:{getElementById:id=>ids[id],createElement:el,querySelectorAll:()=>[]}});
-ctx.window=ctx;
-vm.runInContext(ui,ctx);
+const {ids,ctx}=openPage();
 // The sample readers run from source in their own realm, as tests/sampler.mjs loads them.
 const sfzCtx=vm.createContext({TextDecoder});
-vm.runInContext(read('src/sfz.js'),sfzCtx);
+vm.runInContext(read('src/page/sfz.js'),sfzCtx);
 // Mulberry32. The same seed always gives the same inputs.
 function prng(seed){let a=seed>>>0;return()=>{a=a+0x6d2b79f5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 let rnd=prng(1);

@@ -1,40 +1,3 @@
-// Seconds from the start to a beat. An imported tempo map ([tick at 480 PPQ, µs per
-// quarter]) is followed as the engine follows it, its last tempo held past the clip.
-function silkSeconds(options,beat){
- const map=options.tempos?.length>1?options.tempos:null;
- if(!map)return beat*60/options.bpm;
- return map.reduce((s,[t,us],i)=>s+Math.max(0,Math.min(beat*480,map[i+1]?.[0]??Infinity)-t)/480*us/1e6,0)
-}
-// Standalone PCM export. The same processor runs on the worklet audio thread,
-// in this chunked renderer and in the offline test harness.
-async function silkWave(options,progress,rate=48000){
- const Offline=createLoom(rate,class{port={postMessage(){}}},()=>{});
- const engine=new Offline({processorOptions:options});
- const frames=Math.round(silkSeconds(options,options.duration)*rate);
- const bytes=frames*6,buffer=new ArrayBuffer(44+bytes);
- const view=new DataView(buffer),ascii=(p,s)=>{for(let i=0;i<s.length;i++)view.setUint8(p+i,s.charCodeAt(i))};
- const u16=(i,x)=>view.setUint16(i,x,true),u32=(i,x)=>view.setUint32(i,x,true);
- ascii(0,'RIFF');u32(4,36+bytes);ascii(8,'WAVEfmt ');u32(16,16);
- u16(20,1);u16(22,2);u32(24,rate);u32(28,6*rate);u16(32,6);u16(34,24);
- ascii(36,'data');u32(40,bytes);
- const out=[[new Float32Array(128),new Float32Array(128)]];
- let pos=44;
- for(let base=0;base<frames;base+=128){
-  engine.process([],out);
-  for(let j=0;j<128&&base+j<frames;j++){
-   const tail=Math.min(1,(frames-base-j-1)/(.025*rate));
-   for(let ch=0;ch<2;ch++){
-    const x=Math.round(8388607*Math.max(-1,Math.min(1,out[0][ch][j]))*tail);
-    view.setUint8(pos++,x);view.setUint8(pos++,x>>8);view.setUint8(pos++,x>>16)
-   }
-  }
-  if(base%16384===0&&progress){
-   if(progress(base/frames)===false)return null;
-   await new Promise(resolve=>setTimeout(resolve,0))
-  }
- }
- return buffer
-}
 ;(()=>{
  const panel=$('silkPanel'),select=$('silkMode'),main=$('silkPlay');
  const order=silkBank.map(p=>p.id);
@@ -42,6 +5,7 @@ async function silkWave(options,progress,rate=48000){
  const byId=id=>silkBank.find(v=>v.id===id);
  const lanes=['lead','keys','bass','reply','pad','clav'];
  const auditionNames={solo:'Signature phrase',compare:'Same phrase',touch:'Velocity sweep',mix:'Current V4 mix',astral:'The Listening Tree',song:'Glasshouse Express'};
+ const fullMix=name=>['mix','song','astral'].includes(name);
  const white=[0,2,4,5,7,9,11],letters='awsedftgyhujkolp;'.split('');
  const pressed=new Map(),sustained=new Set(),tabs=[],keys=[],previous=[];
  let active=silkII[0],oct=silkII[0].oct,hold=false,velocity=83,initial=null;
@@ -53,7 +17,7 @@ async function silkWave(options,progress,rate=48000){
  function version(j){
   if(!active.forms||(silkForms[active.id]??0)===j)return;
   remember();silkForms[active.id]=j;broadcast();refresh();
-  if(player&&!['mix','song','astral'].includes(player.mode))play();else if(!player)now(active.name+'  ·  '+active.forms[j][0])
+  if(player&&!fullMix(player.mode))play();else if(!player)now(active.name+'  ·  '+active.forms[j][0])
  }
  const nameOf=p=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][p%12]+(Math.floor(p/12)-1);
  const now=x=>{$('silkNow').textContent=x};
@@ -69,7 +33,6 @@ async function silkWave(options,progress,rate=48000){
    curves:curves.map(c=>[...c.map(pt=>pt.slice()),[duration,c.at(-1)[1]]])}
  }
  const sendTo=(target,m)=>target?.node.port.postMessage(m);
- const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
  const waveform=new Float32Array(1024);
  // One control: the hidden range input keeps the value, the dial shows it.
  function turn(x,j){$('sf'+j).value=x;$('sv'+j).textContent=x;$('dsv'+j).style.setProperty('--v',x*2.7+'deg')}
@@ -153,11 +116,11 @@ async function silkWave(options,progress,rate=48000){
   if(shown!==active.id){shown=active.id;$('silkArt').innerHTML=artwork(shown)}
   if(panel.open)scopePaint()
  }
+ // To every running engine: the song, the keys, the audition and the cartridge preview.
+ function tell(m){send(m);for(const x of [live,player,preview])if(x?.node)sendTo(x,m);handoff()}
  function broadcast(){
   moved.clear();if(frame)cancelAnimationFrame(frame);frame=0;
-  const m={silk:silkState()};send(m);sendTo(live,m);sendTo(player,m);
-  if(preview)sendTo(preview,m);
-  handoff()
+  tell({silk:silkState()})
  }
  // A fader drag fires input events faster than the display refreshes. Coalesce them into
  // one message per animation frame that carries only the moved sounds' rows. The change
@@ -166,9 +129,7 @@ async function silkWave(options,progress,rate=48000){
  function flush(){
   if(frame)cancelAnimationFrame(frame);frame=0;if(!moved.size)return;
   const settings={};for(const id of moved)settings[id]=silkControls[id].slice();moved.clear();
-  const m={silk:{settings}};send(m);sendTo(live,m);sendTo(player,m);
-  if(preview)sendTo(preview,m);
-  handoff()
+  tell({silk:{settings}})
  }
  function remember(){
   const snap={id:active.id,values:silkControls[active.id].slice(),wet:silkWet,layer:silkLayers[active.id],form:silkForms[active.id]??0};
@@ -179,7 +140,7 @@ async function silkWave(options,progress,rate=48000){
  }
  function patch(id,replay=true){
   const selected=byId(id);if(!selected)throw Error('Unknown sound');
-  const wasPlaying=!!player&&!['mix','song','astral'].includes(player.mode);
+  const wasPlaying=!!player&&!fullMix(player.mode);
   allOff();active=selected;octave(selected.oct);
   refresh();
   if(wasPlaying&&replay)play();
@@ -215,7 +176,7 @@ async function silkWave(options,progress,rate=48000){
  // The versions that stay clearest of each other, with drums to match.
  function skylight(){
   keep();Object.assign(silkForms,{comet:1,aurora:3,monolith:3,talon:3,reverie:2});
-  Object.assign(polish.kit,{kick:[2,50,50,50,50],snare:[1,50,50,50,50],clap:[1,50,50,50,50],hats:[1,50,50,50,50]});polishChanged(polishKits);
+  Object.assign(polish.kit,{kick:kitRow(2),snare:kitRow(1),clap:kitRow(1),hats:kitRow(1)});polishChanged(kitFamilies);
   applyRoutes([null,'aurora','monolith','talon','reverie','cedar'],'comet');
   status('Skylight set loaded. Close and press Play.')
  }
@@ -223,7 +184,7 @@ async function silkWave(options,progress,rate=48000){
   if(!initial)return;
   const saved=initial;initial=null;
   for(const id in silkForms)silkForms[id]=saved.forms[id]??0;
-  if(JSON.stringify(polish.kit)!==JSON.stringify(saved.kit)){Object.assign(polish.kit,saved.kit);polishChanged(polishKits)}
+  if(JSON.stringify(polish.kit)!==JSON.stringify(saved.kit)){Object.assign(polish.kit,saved.kit);polishChanged(kitFamilies)}
   applyRoutes(saved.routes,saved.lead);status('Previous instruments restored.')
  }
  function failure(e){
@@ -236,10 +197,8 @@ async function silkWave(options,progress,rate=48000){
    scope=c.createAnalyser();scope.fftSize=1024;scope.connect(c.destination);
    ready=(async()=>{
     if(!c.audioWorklet)return false;
-    const url=URL.createObjectURL(new Blob([$('engine').textContent],{type:'text/javascript'}));
-    try{await c.audioWorklet.addModule(url);return true}
+    try{await loadEngine(c);return true}
     catch(error){if(!c.createScriptProcessor)throw error;return false}
-    finally{URL.revokeObjectURL(url)}
    })()
   }
   await context.resume();return ready
@@ -248,12 +207,12 @@ async function silkWave(options,progress,rate=48000){
   const c=context,volume=c.createGain();
   let sound;
   if(worklet){
-   sound=new AudioWorkletNode(c,'loom',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions:{...options,lite:slowDevice()}});
+   sound=engineNode(c,{...options,lite:slowDevice()});
    sound.port.onmessage=e=>ondata?.(e.data);
    sound.onprocessorerror=()=>{stop();now('Audio processor stopped. Reopen the bank to retry.')}
   }else{
    // Local-file fallback for browsers that do not expose AudioWorklet.
-   const Shim=createLoom(c.sampleRate,class{port={postMessage:value=>ondata?.(value)}},()=>{});
+   const Shim=offlineEngine(c.sampleRate,ondata);
    const proc=new Shim({processorOptions:options});
    sound=c.createScriptProcessor(1024,0,2);
    sound.port={postMessage:data=>proc.port.onmessage({data})};
@@ -290,7 +249,7 @@ async function silkWave(options,progress,rate=48000){
    const worklet=await prepare();
    if(token!==playId||!panel.open)return;
    const options=auditionOptions(id,scene);
-   const session=make(options,worklet,([beat,p,l,r,end])=>{
+   const session=make(options,worklet,([beat,,,,end])=>{
     if(player!==session)return;
     session.beat=beat;mark();
     $('silkProgress').style.width=(100*beat/options.duration)+'%';
@@ -336,7 +295,7 @@ async function silkWave(options,progress,rate=48000){
  }
  function setup(){
   if(tabs.length)return;
-  order.forEach((id,i)=>{
+  order.forEach(id=>{
    const p=byId(id),el=document.createElement('button');
    el.innerHTML='<i class="plate">'+artwork(id)+'</i><b>'+p.name+'</b><span>'+p.family+'</span>';
    el.style.setProperty('--tint',p.ink);el.onclick=()=>patch(id);$('silkBank').append(el);tabs.push(el)
@@ -366,17 +325,7 @@ async function silkWave(options,progress,rate=48000){
    x.onpointerdown=remember;x.onkeydown=e=>{if(!e.repeat)remember()};
    x.oninput=()=>{silkControls[active.id][i]=+x.value;turn(+x.value,i);moved.add(active.id);frame||=requestAnimationFrame(flush)};
    x.onchange=flush;
-   // Drag up or down to turn. Hold Shift for fine steps, double-click for the factory value.
-   const dial=$('dsv'+i);dial.innerHTML=scale;
-   const set=v=>{x.value=Math.max(0,Math.min(100,Math.round(v)));x.oninput()};
-   dial.onpointerdown=e=>{
-    if(e.button!==0||x.disabled)return;
-    e.preventDefault();x.focus();remember();dial.setPointerCapture(e.pointerId);
-    let y=e.clientY,v=+x.value;
-    dial.onpointermove=m=>{v=Math.max(0,Math.min(100,v+(y-m.clientY)*(m.shiftKey?.15:.7)));y=m.clientY;set(v)};
-    dial.onpointerup=dial.onpointercancel=()=>{dial.onpointermove=dial.onpointerup=dial.onpointercancel=null;flush()}
-   };
-   dial.ondblclick=()=>{if(x.disabled)return;remember();set(active.settings[i]);flush()}
+   turnable($('dsv'+i),x,{grab:remember,set:v=>{x.value=v;x.oninput()},done:flush,home:()=>active.settings[i]})
   }
  }
  const keyIndex=e=>letters.indexOf(e.key.toLowerCase());
@@ -415,7 +364,7 @@ async function silkWave(options,progress,rate=48000){
  $('silkRevert').onclick=restore;
  $('silkLayer').onclick=()=>{
   remember();silkLayers[active.id]=!silkLayers[active.id];broadcast();refresh();
-  if(player&&!['mix','song','astral'].includes(player.mode))play()
+  if(player&&!fullMix(player.mode))play()
  };
  $('silkDry').onclick=()=>{remember();silkWet=!silkWet;broadcast();refresh()};
  $('silkReset').onclick=()=>{remember();silkControls[active.id]=active.settings.slice();silkLayers[active.id]=false;silkForms[active.id]=0;silkWet=true;broadcast();refresh()};
@@ -437,15 +386,13 @@ async function silkWave(options,progress,rate=48000){
     status('Rendering 24-bit WAV · '+Math.floor(100*f)+'%');return true
    });
    if(!wave||token!==renderId)return;
-   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([wave],{type:'audio/wav'}));
-   a.download=(scene==='mix'?'V4-Mix':scene==='song'?'Glasshouse-Express':scene==='astral'?'The-Listening-Tree':'Silk-'+byId(id).name+'-'+scene)+'.wav';a.click();
-   setTimeout(()=>URL.revokeObjectURL(a.href),5000);status('WAV ready · 48 kHz stereo')
+   download(wave,'audio/wav',(scene==='mix'?'V4-Mix':scene==='song'?'Glasshouse-Express':scene==='astral'?'The-Listening-Tree':'Silk-'+byId(id).name+'-'+scene)+'.wav');status('WAV ready · 48 kHz stereo')
   }catch(e){status('Render failed. '+e.message)}
   finally{if(token===renderId){exporting=false;btn.textContent='WAV ↓'}}
  };
  polishWatch.push(families=>{if(live||player)for(const h of [live,player])sendTo(h,polishMessage(context.sampleRate,families))});
- // Production desk
- // Preset handlers
+ /* @include page/desk.js */
+ /* @include page/presets.js */
  window.midimancy.silk={
   capture,recall:bank=>recall(bank),
   open:()=>$('silkOpen').onclick(),bank:()=>structuredClone(silkBank),

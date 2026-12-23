@@ -10,7 +10,7 @@
 //   node tests/load.mjs --null          compare against the kept renders
 // --save and --null also cover each instrument's 8 s comparison phrase, and
 // --html renders/base.html picks another build to render from.
-import {make,render,send,save} from './engine.mjs';
+import {make,render,send,save,pageValue} from './engine.mjs';
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
 import {PerformanceObserver} from 'node:perf_hooks';
 import {fileURLToPath} from 'node:url';
@@ -80,7 +80,7 @@ const list=only?only.split(","):banks;
 // --null reports the difference from it: maximum and RMS residual in dBFS.
 if(flag('--save')||flag('--null')){
  const {instantiate,ui}=make(rate,arg('--html')??'MIDImancy.html'),db=x=>x>0?+(20*Math.log10(x)).toFixed(1):-Infinity;
- const [bank,phrase]=new Function(ui.slice(0,ui.indexOf('function send'))+';return [silkBank,silkPhrase]')();
+ const [bank,phrase]=pageValue(ui,'[silkBank,silkPhrase]');
  const jobs=list.map(name=>[name,()=>render(instantiate(bankOptions(readBank(name))),loopFrames)]);
  if(!only)for(const {id} of bank)jobs.push([id,()=>render(instantiate(phrase(id,'compare',{})),8*rate)]);
  const rows=[];
@@ -102,7 +102,7 @@ if(flag('--save')||flag('--null')){
 // uses to spot a slow device, so a slower test runner is not a failure. The
 // steady figure takes each block's faster time over two passes, and a bank over
 // the limit is timed once more in a fresh worker; the better run counts.
-const speed=(()=>{const src=fs.readFileSync(root+'src/phrases.js','utf8');return new Function(src.slice(src.indexOf('function voiceSpeed'),src.indexOf('function slowDevice'))+';return Math.min(voiceSpeed(),voiceSpeed())')()/3.3})();
+const speed=(()=>{const src=fs.readFileSync(root+'src/page/phrases.js','utf8');return new Function(src.slice(src.indexOf('function voiceSpeed'),src.indexOf('function slowDevice'))+';return Math.min(voiceSpeed(),voiceSpeed())')()/3.3})();
 const limit={warmP99:ms(1.3*Math.max(1,speed)),speed:ms(speed)};
 const time=bank=>new Promise((ok,fail)=>{
  const w=new Worker(new URL(import.meta.url),{workerData:{bank,alloc:flag('--alloc')}});
@@ -121,7 +121,7 @@ for(const bank of list){
 // restarted while still audible is a cut, and its last output is the jump.
 function steals(){
  const {instantiate,ui}=make(rate,arg('--html')??'MIDImancy.html');
- const options=new Function(ui.slice(0,ui.indexOf('function send'))+';return silkOptions')();
+ const options=pageValue(ui,'silkOptions');
  const watch=proc=>{
   const Voice=proc.silk.voices[0].constructor,begin=Voice.prototype.begin,log={cuts:0,jump:0};
   Voice.prototype.begin=function(...a){

@@ -1,8 +1,8 @@
-import {make,send,render,read} from './engine.mjs';
+import {make,send,render,read,pageValue} from './engine.mjs';
 import assert from 'node:assert/strict';
 for(const rate of [44100,48000,96000]){
  const {instantiate,ui}=make(rate);
- const [bank,options]=new Function(ui.slice(0,ui.indexOf('function send'))+';return [silkBank,silkOptions]')();
+ const [bank,options]=pageValue(ui,'[silkBank,silkOptions]');
  const start=(id,settings,layer=false,velocity=66)=>{
   const p=instantiate(options([],100,32,{settings:{[id]:settings},layers:{[id]:layer},effect:false},false));
   send(p,{on:{pitch:57,velocity,key:1,id}});

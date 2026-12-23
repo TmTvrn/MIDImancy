@@ -45,7 +45,7 @@
   if(record){
    previous.push({bank:capture(),original:initial&&structuredClone(initial)});
    if(previous.length>64)previous.shift();
-   if(!initial)initial={lead:library[installed].id,routes:silkRoutes.slice()}
+   keep()
   }
   stop();allOff();
   restoreSounds(raw);
@@ -75,11 +75,7 @@
   });
   if(panel.open){broadcast();refresh()}
  }};
- $('silkStore').onclick=()=>{
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(capture(),null,2)],{type:'application/json'}));
-  a.download='Silk-bank.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
- };
+ $('silkStore').onclick=()=>download(JSON.stringify(capture(),null,2),'application/json','Silk-bank.json');
  $('silkRead').onclick=()=>$('silkFile').click();
  $('silkFile').onchange=async e=>{
   const input=e.currentTarget,file=input.files[0],token=generation;

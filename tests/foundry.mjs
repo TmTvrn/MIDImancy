@@ -1,13 +1,12 @@
 // Foundry instruments and the sound tools beside them: four real versions each,
 // the drum designer, and a character box that is exactly transparent at zero.
 import assert from 'node:assert/strict';
-import {make,render,send} from './engine.mjs';
-import {spawnSync} from 'node:child_process';
+import {make,render,send,pageValue} from './engine.mjs';
+import {loudness} from './measure.mjs';
 const rate=48000,{instantiate,opts,ui}=make(rate);
-const {bank,phrase,options}=new Function(ui.slice(0,ui.indexOf('function send'))+';return {bank:silkBank,phrase:silkPhrase,options:silkOptions}')();
+const {bank,phrase,options}=pageValue(ui,'{bank:silkBank,phrase:silkPhrase,options:silkOptions}');
 const db=x=>10*Math.log10(x+1e-12),power=(x,a=0,b=x.length)=>{let s=0;for(let i=a;i<b;i++)s+=x[i]*x[i];return s/(b-a)};
 const apart=(x,y)=>{let d=0;for(let i=0;i<x.length;i++)d+=(x[i]-y[i])**2;return db(d/x.length)-db(power(x))};
-const lufs=d=>+spawnSync('ffmpeg',['-hide_banner','-nostats','-f','f32le','-ar',''+rate,'-ac','2','-i','pipe:0','-af','ebur128','-f','null','-'],{input:Buffer.from(d.buffer),maxBuffer:1<<26}).stderr.toString().split('Summary:').at(-1).match(/I:\s+([-0-9.]+) LUFS/)[1];
 const foundry=bank.filter(p=>p.foundry);assert.equal(foundry.length,5);
 for(const p of foundry){
  assert.equal(p.forms.length,4);const takes=[];
@@ -15,7 +14,7 @@ for(const p of foundry){
   const r=render(instantiate(phrase(p.id,'compare',{forms:{[p.id]:f}})),10*rate);
   assert(r.data.every(Number.isFinite)&&r.peak<.86&&Math.abs(r.dc)<.0002&&r.width<.9,p.id+' '+f);
   assert(db(power(r.data,r.data.length-rate/5))<-58,p.id+' must fall silent');
-  const l=lufs(r.data);assert(Math.abs(l+20)<.35,p.id+' '+p.forms[f][0]+' '+l+' LUFS');
+  const l=loudness(r.data).lufs;assert(Math.abs(l+20)<.35,p.id+' '+p.forms[f][0]+' '+l+' LUFS');
   for(const t of takes)assert(apart(t,r.data)>-10,p.id+' versions must differ');takes.push(r.data);
   // The fundamental is where the key says, on a held note.
   const n=p.family==='Bass'?40:60,x=render(instantiate(options([[0,3840,n,90,0,null,p.id]],120,8,{forms:{[p.id]:f},effect:false})),3*rate).data;

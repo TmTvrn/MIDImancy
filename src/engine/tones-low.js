@@ -404,7 +404,7 @@ silkPatch.mistral={
  fx:[.58,.14,.09,.29,0],drift:2.2,
  begin(v){v.ph[0]=0;v.st[50]=v.st[51]=0},
  shape(v){
-  const t=v.time,b=v.brightness,m=v.motion,k=v.k,vel=v.velocity,ph=v.ph,lift=v.airLift;
+  const t=v.time,b=v.brightness,m=v.motion,k=v.k,vel=v.velocity,lift=v.airLift;
   // One breath: onset, a slow swell, gusts, and vibrato that arrives late.
   const blow=1-Math.exp(-(17+16*vel)*t),swell=1-Math.exp(-1.1*t);
   const gust=.5*sine(.37*t+v.spin)+.32*sine(.91*t+2.3*v.spin)+.18*sine(2.17*t+5*v.spin);

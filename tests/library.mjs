@@ -47,7 +47,7 @@ function world({idb=fakeIdb(),estimate=()=>({quota:1e9,usage:0}),audio=true}={})
   createBufferSource(){const n={stopped:false,connect(){},start(){},stop(){n.stopped=true}};nodes.push(n);return n}}
  const g={AudioContext:audio?AC:undefined},navigator={storage:{estimate:async()=>estimate()}};
  const lib=new Function('document','indexedDB','IDBKeyRange','navigator','globalThis','window','sampleRate',
-  read('src/sampler.js')+read('src/sfz.js')+read('src/sf2.js')+read('src/library.js')+'\nreturn sampleLibrary')(document,idb.indexedDB,idb.IDBKeyRange,navigator,g,undefined,48000);
+  read('src/engine/sampler.js')+read('src/page/sfz.js')+read('src/page/sf2.js')+read('src/page/library.js')+'\nreturn sampleLibrary')(document,idb.indexedDB,idb.IDBKeyRange,navigator,g,undefined,48000);
  const text=id=>document.getElementById(id).textContent;
  return {lib,idb,document,nodes,alert:()=>text('libAlert'),status:()=>text('libStatus'),stored:()=>[idb.data.instruments.size,idb.data.files.size]}
 }
@@ -115,7 +115,7 @@ await check('size caps: per file before reading, and per instrument',async()=>{
  // Five files just under the file cap add up past the instrument cap. Sizes are declared, the bytes are small.
  r=await w.lib.import(['C1','C2','C3','C4','C5'].map(n=>file(`Big ${n}.wav`,wav(),{size:6e7})));
  assert.equal(r.instruments.length,0);assert.match(w.alert(),/limit is 256 MB per instrument/);plain(w.alert());
- r=await w.lib.import([{name:'gone C2.wav',size:10,arrayBuffer:async()=>{throw Error('The file could not be read.')}}]);
+ await w.lib.import([{name:'gone C2.wav',size:10,arrayBuffer:async()=>{throw Error('The file could not be read.')}}]);
  assert.match(w.alert(),/gone C2\.wav could not be read/);
  assert.deepEqual(w.stored(),[1,2])
 });

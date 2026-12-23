@@ -1,9 +1,10 @@
 // Reproduce the 40-second showcase and optionally write its stereo WAV.
-import {make,render,split} from './engine.mjs';
+import {make,render,split,pageValue} from './engine.mjs';
+import {openPage} from './page.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const {ui,instantiate,rate}=make();
-const options=new Function(ui.slice(0,ui.indexOf('function send'))+';return astralShow({})')();
+const options=pageValue(ui,'astralShow({})');
 const frames=rate*40;
 assert.equal(options.duration*60/options.bpm,40);
 const proc=instantiate(options);
@@ -14,9 +15,7 @@ assert(data.every(Number.isFinite)&&peak<.92&&rms>.05&&width>.08);
 assert(data.subarray(-960).every(x=>Math.abs(x)<.003));
 if(process.argv[2]){
  const createLoom=new Function(split('MIDImancy.html')[0]+';return createLoom')();
- const exportCode=ui.slice(ui.indexOf('async function silkWave'),ui.indexOf(';(()=>{',ui.indexOf('async function silkWave')));
- const wav=new Function('createLoom',exportCode+';return silkWave')(createLoom);
- const bytes=Buffer.from(await wav(options));
+ const bytes=Buffer.from(await openPage({createLoom,setTimeout}).ctx.silkWave(options));
  assert.equal(bytes.length,44+frames*6);
  for(let i=0;i<data.length;i++){
   const fade=Math.min(1,(frames-1-(i>>1))/(.025*rate));

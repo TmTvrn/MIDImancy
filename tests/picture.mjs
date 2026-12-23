@@ -6,15 +6,10 @@
 // PLAIN=1 leaves out the labels.
 import fs from 'node:fs';
 import {spawnSync} from 'node:child_process';
+import {fft} from './measure.mjs';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../renders/timbre/',import.meta.url)),rate=48000;
 const [file,sets,...ids]=process.argv.slice(2),W=620,H=230,seconds=10.5,cols=sets.split(',');
-function fft(re,im){
- const n=re.length;
- for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
- for(let s=2;s<=n;s*=2){const a=-2*Math.PI/s,wr=Math.cos(a),wi=Math.sin(a);
-  for(let i=0;i<n;i+=s){let cr=1,ci=0;for(let k=0;k<s/2;k++){const p=i+k,q=p+s/2,xr=re[q]*cr-im[q]*ci,xi=re[q]*ci+im[q]*cr;re[q]=re[p]-xr;im[q]=im[p]-xi;re[p]+=xr;im[p]+=xi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}
-}
 const width=W*cols.length+8*(cols.length-1),height=(H+6)*ids.length,px=Buffer.alloc(width*height*3);
 // Long windows resolve the bass, short ones the top.
 const sizes=[8192,2048];

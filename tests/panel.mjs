@@ -119,6 +119,14 @@ for(const file of ['Golden Hour','Night Ferry','First Snow','Silk Standard','Res
  }
  ids.silkUndo.click();assert.equal(JSON.stringify(api.capture()),before)
 }
+// Restore after loading a bank brings back the lead, the parts and the versions.
+{
+ ids.silkRevert.click();
+ const was=JSON.stringify(api.read());
+ api.recall(JSON.parse(read('Banks/Goa Dawn.json')));assert.notEqual(JSON.stringify(api.read().routes),JSON.stringify(JSON.parse(was).routes));
+ api.version('monolith',2);ids.silkRevert.click();
+ const now=api.read();assert.equal(now.lead,JSON.parse(was).lead);assert.deepEqual(Array.from(now.routes),JSON.parse(was).routes);assert.equal(now.forms,undefined)
+}
 // Pre-Acoustics v2 banks omit spring, sirocco and pewter and keep factory defaults.
 const preAcoustics=JSON.parse(read('Banks/Moon Pool.json'));
 for(const id of ['spring','sirocco','pewter']){

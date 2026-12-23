@@ -1,10 +1,10 @@
 // Lead editor keyboard: #grid is one Tab stop (roving tabindex), focus follows the chosen note,
 // plain arrows still move the note, Alt+Left/Right and Home/End choose another note.
-// Runs the real renderReview/choose/key handlers from flight.base against a small fake DOM.
+// Runs the real renderReview/choose/key handlers from src/page/review.js against a small fake DOM.
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
-const base=fs.readFileSync(new URL('../flight.base',import.meta.url),'utf8');
+const base=fs.readFileSync(new URL('../src/page/review.js',import.meta.url),'utf8');
 const a=base.indexOf('function renderReview(){'),b=base.indexOf("for(const [id,d] of [['prev'",a);
 assert(a>0&&b>a);
 const doc={activeElement:null};

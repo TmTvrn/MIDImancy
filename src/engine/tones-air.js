@@ -449,7 +449,7 @@ const pewterRatio=Float64Array.from([1,2.001,2.997,4.03,5.17,5.94,7.23,8.9,10.7,
 const pewterGain=Float64Array.from([1,.62,.4,.2,.2,.17,.16,.15,.12,.11,.09,.07]);
 const pewterLife=Float64Array.from([1.5,1.25,1,.8,.62,.7,.5,.55,.4,.42,.3,.26]);
 function pewterBlow(v,force){
- const z=v.st,k=v.k,spot=.5+.5*roam(v),hard=clip(.25+.75*force*(.55+.6*v.brightness),0,1.25);
+ const z=v.st,spot=.5+.5*roam(v),hard=clip(.25+.75*force*(.55+.6*v.brightness),0,1.25);
  for(let j=0;j<12;j++){
   // Where the hand lands decides which modes it finds.
   const where=j<1?1:.55+.6*Math.abs(sine(.21*(j+1)*(.35+spot)));

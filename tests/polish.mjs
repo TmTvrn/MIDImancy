@@ -1,9 +1,8 @@
 // The Boost mix engine: exact bypass, safe output, and proof that each switch
 // does what its label says.
 import assert from 'node:assert/strict';
-import {make,render,send} from './engine.mjs';
+import {make,render,send,pageValue} from './engine.mjs';
 const on={power:true,carve:true,pump:true,punch:true,wide:true,master:true},off={...on,power:false};
-const near=(a,b,d,m)=>assert(Math.abs(a-b)<=d,m+': '+a+' vs '+b);
 const level=(x,a,b)=>{let s=0;for(let i=2*a;i<2*b;i++)s+=x[i]*x[i];return 10*Math.log10(s/(2*(b-a))+1e-12)};
 for(const rate of [48000,44100]){
  const {instantiate,opts,ui}=make(rate),long=Math.round(rate*(rate===48000?9:4));
@@ -37,7 +36,7 @@ for(const rate of [48000,44100]){
  const hot=instantiate({...opts,mix:Array(7).fill(30),polish:on}),h=render(hot,rate*2);assert(h.data.every(Number.isFinite)&&h.peak<=.86);
  send(hot,{mix:Array(7).fill(0)});render(hot,rate>>1);send(hot,{reset:true});assert(render(hot,rate).peak<1e-3,'Reset must clear every tail');
  // Silk instruments alone and in the ensemble.
- const kit=new Function(ui.slice(0,ui.indexOf('function send'))+';return {silkBank,silkPhrase}')();const settings=Object.fromEntries(kit.silkBank.map(v=>[v.id,v.settings]));
+ const kit=pageValue(ui,'{silkBank,silkPhrase}');const settings=Object.fromEntries(kit.silkBank.map(v=>[v.id,v.settings]));
  const rows=[];
  for(const {id} of kit.silkBank){
   const o=kit.silkPhrase(id,'solo',{settings,layers:{},effect:true}),A=render(instantiate(o),rate*4),B=render(instantiate({...o,polish:on}),rate*4);
@@ -47,6 +46,3 @@ for(const rate of [48000,44100]){
  if(process.argv.includes('--show'))for(const [id,x,z] of rows)console.log(id.padEnd(10),x.toFixed(1),z.toFixed(1),(z-x).toFixed(1));
  console.log('Boost',a.ms,'ms for',(long/rate).toFixed(0),'s; level',level(plain,0,long).toFixed(1),'to',level(a.data,0,long).toFixed(1),'dB; duck',drop(15).toFixed(1),'dB')
 }
-// The switches in a session: absent when all are on, restored exactly, checked on load.
-const html=(await import('node:fs')).readFileSync(new URL('../flight.base',import.meta.url),'utf8');
-assert(html.includes("Invalid Boost settings."));

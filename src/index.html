@@ -1,0 +1,219 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MIDImancy • Technomancy Tavern</title>
+<style>
+/* @include page/studio.css */
+/* @include page/desk.css */
+/* @include page/panel.css */
+/* @include page/library.css */
+</style><main>
+<header>
+<div class="brand" role="button" tabindex="0" id="brand" aria-label="MIDImancy Technomancy Tavern panel finish" aria-haspopup="dialog" aria-expanded="false" aria-controls="finish" title="Customize panel finish"><svg viewBox="0 0 72 72" width="58" height="58" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M25 9v24a11 11 0 0022 0V9M36 44v17"/><circle cx="36" cy="64" r="2"/><path stroke-width="2" d="M2 36h7q3-1 5-11t5 7l2 12q2 9 5 5l7-21 4-23 3 25q3 12 5 14t5-9q4-24 7-7t7 8h6"/></svg><div><strong>MIDImancy</strong> <small>Technomancy Tavern</small></div></div>
+<div class="project plate-lcd"><h1 id="projectTitle">Duath Maethor <span>V4</span></h1><small id="clipInfo">Chorus / E minor / 4⁄4</small></div>
+<div class="row transport"><button id="reset" aria-label="Rewind" title="Return to bar 17">⏮</button><button id="play">▶ Play</button></div>
+<div class="lcd"><div id="bar"></div><div><b id="tempo">105</b> <small>BPM</small></div></div>
+<div class="levels" aria-hidden="true"><div>L<span class="meter"><i></i></span></div><div>R<span class="meter"><i></i></span></div></div>
+<div class="row keypad"><button id="files" aria-haspopup="dialog">Files</button><button id="pdOpen" aria-haspopup="dialog">Produce</button><button id="silkOpen" title="Open the Silk sound bank">✦ Synths</button><button id="libOpen" aria-haspopup="dialog">Samples</button><button id="museum">♫ Title theme</button><button id="ai">AI handoff</button><button id="boostOpen" aria-haspopup="dialog" title="Turn the mix engine stages on and off">Boost</button><button id="midi">Export MIDI ↓</button></div>
+</header>
+<div id="studio">
+<section id="module">
+<div class="row"><small id="bayTitle">Instrument bay</small><button id="hideBay" title="Collapse instrument bay">‹</button></div>
+<div id="socket"><div class="cart"><i class="ribs"></i>
+<div class="label"><svg style="z-index:0" class="orbit" viewBox="0 0 240 130" preserveAspectRatio="none"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#131739"/><stop offset=".48" stop-color="#604aa8"/><stop offset=".78" stop-color="#ffb0ad"/><stop offset="1" stop-color="#392957"/></linearGradient></defs><rect width="240" height="130" fill="url(#sky)"/><circle cx="159" cy="32" r="0.8" opacity="0.7" fill="white"/><circle cx="203" cy="83" r="0.8" opacity="0.45" fill="white"/><circle cx="215" cy="59" r="0.4" opacity="0.9" fill="white"/><circle cx="13" cy="20" r="0.4" opacity="0.7" fill="white"/><circle cx="120" cy="31" r="0.5" opacity="0.9" fill="white"/><circle cx="26" cy="73" r="0.4" opacity="0.45" fill="white"/><circle cx="187" cy="27" r="0.5" opacity="0.7" fill="white"/><circle cx="46" cy="49" r="0.4" opacity="0.45" fill="white"/><circle cx="35" cy="79" r="0.8" opacity="0.7" fill="white"/><circle cx="32" cy="16" r="0.4" opacity="0.45" fill="white"/><circle cx="53" cy="27" r="0.4" opacity="0.45" fill="white"/><circle cx="74" cy="40" r="0.4" opacity="0.9" fill="white"/><circle cx="224" cy="80" r="0.4" opacity="0.45" fill="white"/><circle cx="176" cy="25" r="0.5" opacity="0.7" fill="white"/><circle cx="5" cy="46" r="0.5" opacity="0.45" fill="white"/><circle cx="239" cy="18" r="0.5" opacity="0.45" fill="white"/><circle cx="84" cy="38" r="0.8" opacity="0.9" fill="white"/><circle cx="0" cy="76" r="0.8" opacity="0.9" fill="white"/><circle cx="86" cy="8" r="0.5" opacity="0.7" fill="white"/><circle cx="209" cy="39" r="0.5" opacity="0.9" fill="white"/><circle cx="80" cy="23" r="0.5" opacity="0.7" fill="white"/><circle cx="180" cy="22" r="0.4" opacity="0.7" fill="white"/><circle cx="5" cy="45" r="0.5" opacity="0.45" fill="white"/><circle cx="140" cy="53" r="0.5" opacity="0.7" fill="white"/><circle cx="148" cy="1" r="0.5" opacity="0.45" fill="white"/><circle cx="181" cy="23" r="0.8" opacity="0.45" fill="white"/><circle cx="30" cy="31" r="0.5" opacity="0.7" fill="white"/><circle cx="131" cy="45" r="0.8" opacity="0.7" fill="white"/><circle cx="198" cy="59" r="0.4" opacity="0.9" fill="white"/><circle cx="191" cy="47" r="0.5" opacity="0.45" fill="white"/><circle cx="110" cy="11" r="0.4" opacity="0.7" fill="white"/><circle cx="131" cy="78" r="0.5" opacity="0.45" fill="white"/><circle cx="87" cy="35" r="0.8" opacity="0.9" fill="white"/><circle cx="23" cy="39" r="0.8" opacity="0.7" fill="white"/><circle cx="78" cy="22" r="0.4" opacity="0.9" fill="white"/><circle cx="38" cy="39" r="0.5" opacity="0.45" fill="white"/><circle cx="184" cy="6" r="0.4" opacity="0.9" fill="white"/><circle cx="136" cy="51" r="0.4" opacity="0.45" fill="white"/><circle cx="189" cy="76" r="0.5" opacity="0.7" fill="white"/><circle cx="116" cy="83" r="0.5" opacity="0.45" fill="white"/><circle cx="14" cy="81" r="0.4" opacity="0.7" fill="white"/><circle cx="85" cy="26" r="0.4" opacity="0.9" fill="white"/><circle cx="144" cy="16" r="0.8" opacity="0.7" fill="white"/><circle cx="27" cy="21" r="0.5" opacity="0.7" fill="white"/><circle cx="38" cy="7" r="0.5" opacity="0.7" fill="white"/><circle cx="36" cy="58" r="0.8" opacity="0.45" fill="white"/><circle cx="133" cy="58" r="0.5" opacity="0.9" fill="white"/><circle cx="186" cy="40" r="0.5" opacity="0.7" fill="white"/><circle cx="74" cy="60" r="0.5" opacity="0.45" fill="white"/><circle cx="28" cy="48" r="0.8" opacity="0.45" fill="white"/><circle cx="160" cy="63" r="0.5" opacity="0.45" fill="white"/><circle cx="22" cy="62" r="0.5" opacity="0.9" fill="white"/><circle cx="200" cy="70" r="0.8" opacity="0.7" fill="white"/><circle cx="16" cy="45" r="0.8" opacity="0.9" fill="white"/><circle cx="169" cy="4" r="0.5" opacity="0.7" fill="white"/><circle cx="143" cy="85" r="0.5" opacity="0.7" fill="white"/><circle cx="67" cy="37" r="0.5" opacity="0.9" fill="white"/><circle cx="45" cy="74" r="0.4" opacity="0.7" fill="white"/><circle cx="140" cy="32" r="0.5" opacity="0.9" fill="white"/><circle cx="70" cy="59" r="0.5" opacity="0.9" fill="white"/><circle cx="165" cy="45" r="0.5" opacity="0.7" fill="white"/><circle cx="164" cy="44" r="0.8" opacity="0.7" fill="white"/><circle cx="89" cy="22" r="0.8" opacity="0.7" fill="white"/><circle cx="93" cy="42" r="0.8" opacity="0.45" fill="white"/><circle cx="135" cy="21" r="0.4" opacity="0.7" fill="white"/><circle cx="239" cy="61" r="0.5" opacity="0.9" fill="white"/><circle cx="20" cy="85" r="0.8" opacity="0.7" fill="white"/><circle cx="43" cy="78" r="0.8" opacity="0.9" fill="white"/><circle cx="170" cy="53" r="0.5" opacity="0.9" fill="white"/><circle cx="141" cy="81" r="0.5" opacity="0.9" fill="white"/><circle cx="7" cy="25" r="0.4" opacity="0.9" fill="white"/><circle cx="112" cy="79" r="0.8" opacity="0.45" fill="white"/><circle cx="56" cy="23" r="0.8" opacity="0.9" fill="white"/><circle cx="10" cy="60" r="0.4" opacity="0.45" fill="white"/><circle cx="13" cy="17" r="0.4" opacity="0.7" fill="white"/><circle cx="46" cy="61" r="0.4" opacity="0.9" fill="white"/><circle cx="9" cy="53" r="0.5" opacity="0.7" fill="white"/><circle cx="97" cy="84" r="0.8" opacity="0.45" fill="white"/><circle cx="151" cy="26" r="0.4" opacity="0.9" fill="white"/><circle cx="231" cy="47" r="0.4" opacity="0.7" fill="white"/><circle cx="103" cy="35" r="0.5" opacity="0.45" fill="white"/><circle cx="176" cy="70" r="0.5" opacity="0.45" fill="white"/><circle cx="140" cy="78" r="0.5" opacity="0.45" fill="white"/><circle cx="75" cy="69" r="0.8" opacity="0.7" fill="white"/><circle cx="148" cy="37" r="0.5" opacity="0.45" fill="white"/><circle cx="107" cy="52" r="0.8" opacity="0.9" fill="white"/><circle cx="137" cy="47" r="0.5" opacity="0.45" fill="white"/><circle cx="40" cy="76" r="0.5" opacity="0.9" fill="white"/><circle cx="122" cy="25" r="0.4" opacity="0.9" fill="white"/><circle cx="23" cy="44" r="0.8" opacity="0.45" fill="white"/><circle cx="97" cy="13" r="0.5" opacity="0.9" fill="white"/><circle cx="234" cy="78" r="0.8" opacity="0.45" fill="white"/><circle cx="83" cy="80" r="0.8" opacity="0.7" fill="white"/><circle cx="109" cy="55" r="0.4" opacity="0.7" fill="white"/><circle cx="74" cy="61" r="0.8" opacity="0.7" fill="white"/><circle cx="98" cy="20" r="0.8" opacity="0.9" fill="white"/><circle cx="66" cy="38" r="0.5" opacity="0.7" fill="white"/><circle cx="106" cy="2" r="0.5" opacity="0.7" fill="white"/><circle cx="125" cy="36" r="0.4" opacity="0.7" fill="white"/><circle cx="6" cy="15" r="0.8" opacity="0.9" fill="white"/><circle cx="113" cy="31" r="0.5" opacity="0.45" fill="white"/><circle cx="200" cy="17" r="0.5" opacity="0.45" fill="white"/><circle cx="122" cy="68" r="0.8" opacity="0.7" fill="white"/><circle cx="62" cy="60" r="0.4" opacity="0.45" fill="white"/><circle cx="125" cy="34" r="0.4" opacity="0.9" fill="white"/><path fill="#735094" d="M0 130L0 72L4 72L8 76L12 78L16 77L20 78L24 81L28 80L32 73L36 72L40 75L44 77L48 78L52 83L56 80L60 85L64 80L68 85L72 77L76 85L80 83L84 84L88 89L92 89L96 83L100 81L104 82L108 86L112 91L116 90L120 94L124 85L128 95L132 93L136 89L140 86L144 93L148 94L152 97L156 98L160 99L164 100L168 97L172 96L176 97L180 95L184 99L188 91L192 92L196 94L200 87L204 90L208 85L212 91L216 93L220 88L224 93L228 90L232 86L236 84L240 83L244 88V130Z"/><path fill="#472e73" d="M0 130L0 87L4 86L8 85L12 88L16 83L20 87L24 91L28 90L32 83L36 84L40 87L44 88L48 86L52 87L56 96L60 87L64 92L68 94L72 89L76 95L80 96L84 90L88 91L92 92L96 95L100 101L104 103L108 94L112 96L116 98L120 102L124 97L128 98L132 105L136 99L140 103L144 100L148 100L152 108L156 103L160 100L164 109L168 102L172 111L176 107L180 101L184 104L188 99L192 108L196 107L200 98L204 103L208 105L212 98L216 95L220 101L224 95L228 99L232 103L236 102L240 99L244 99V130Z"/><path fill="#211d48" d="M0 130L0 95L4 100L8 96L12 91L16 94L20 96L24 95L28 102L32 104L36 104L40 103L44 99L48 104L52 105L56 106L60 101L64 102L68 100L72 107L76 103L80 104L84 105L88 109L92 104L96 106L100 108L104 111L108 110L112 107L116 107L120 106L124 116L128 112L132 108L136 117L140 118L144 109L148 111L152 111L156 119L160 120L164 119L168 115L172 118L176 119L180 118L184 116L188 111L192 118L196 109L200 116L204 114L208 107L212 109L216 112L220 116L224 108L228 106L232 105L236 114L240 110L244 106V130Z"/><path fill="#17132d" d="M0 130V80l12-17 2 21h7V68l4-14 4 14v16h6V62l7-21 7 21v20h7V66l4-11 4 11v18l9 9v20l32 17Z"/></svg>
+<svg class="wyrm" viewBox="0 0 120 140" aria-hidden="true">
+<defs>
+<linearGradient id="pearl" x2=".6" y2="1"><stop stop-color="#fdf6cf"/><stop offset=".28" stop-color="#a5e7f0"/><stop offset=".55" stop-color="#7361b0"/><stop offset=".78" stop-color="#f0bbde"/><stop offset="1" stop-color="#72bfcf"/></linearGradient>
+<linearGradient id="fin" x2="1" y2=".3"><stop stop-color="#fbf3e0"/><stop offset=".4" stop-color="#b6cdff"/><stop offset="1" stop-color="#8759aa"/></linearGradient>
+<path id="coil" d="M39 31C76 -9 133 41 76 68S-3 96 27 109 93 72 106 96C118 118 83 131 51 132"/>
+</defs>
+<g stroke-linejoin="round">
+<path fill="url(#fin)" stroke="#dbcdf6" stroke-width=".6" d="M44 23Q58 5 72 3L65 9Q80 4 91 8L83 10Q97 11 103 18L95 17Q107 22 111 32L104 27Q111 37 108 44L99 40 75 17Z"/>
+<use href="#coil" fill="none" stroke="#3e2d67" stroke-width="14"/>
+<use href="#coil" fill="none" stroke="url(#pearl)" stroke-width="12"/>
+<use href="#coil" fill="none" stroke="#372460" stroke-opacity=".48" stroke-width="9" stroke-dasharray=".65 3.3"/>
+<use href="#coil" fill="none" stroke="#fffacb" stroke-opacity=".6" stroke-width="2" transform="translate(0 -4)"/>
+<path d="M69 128Q48 132 36 125L44 131Q29 130 23 125Q34 139 59 138L55 135 70 134Z" fill="url(#pearl)"/>
+<path fill="url(#fin)" stroke="#c7daf9" stroke-width=".6" d="M30 27Q42 16 53 5L50 15 63 9 57 16Q71 12 78 18L65 18 72 22 51 26 57 29 36 37Z"/>
+<path fill="#ffebc4" d="M27 30L32 17 32 24 42 5 36 22 48 13 38 28Z"/>
+<path fill="url(#pearl)" stroke="#eefaff" stroke-width=".85" d="M15 42L22 35 26 26 39 21 54 18 43 28 53 28 43 32 49 33 34 35 25 43 17 45Z"/>
+<path fill="#23214b" d="M26 33L37 28 30 34Z M16 42L20 40 18 43Z M19 44L31 38 24 44Z"/><circle cx="30" cy="32" r="1" fill="#f9be4d"/>
+<path d="M18 42Q1 31 6 22M19 44Q30 46 40 38T57 38M21 43Q18 54 10 48" fill="none" stroke="#ffe0db" stroke-width=".65"/>
+</g></svg>
+<svg class="jewel" viewBox="0 0 100 130"><defs><linearGradient id="gem" x2="1" y2=".5"><stop stop-color="#6653ff"/><stop offset=".32" stop-color="#93edff"/><stop offset=".55" stop-color="white"/><stop offset=".75" stop-color="#ee9dff"/><stop offset="1" stop-color="#7e65fc"/></linearGradient></defs>
+<path d="M50 6L84 61 50 122 16 61Z" fill="url(#gem)" stroke="white"/><path d="M50 6L38 62 50 122 16 61Z" fill="#391fba88"/><path d="M84 61L54 49 50 122Z" fill="#5515e983"/><path d="M16 61L54 49 84 61 38 66Z" fill="white" opacity=".8"/><path d="M50 6L54 49 38 66 50 122M16 61L38 66 84 61" fill="none" stroke="white"/></svg>
+<div class="crest" id="emblem" aria-hidden="true"></div><div><small id="serial">TT–01 &nbsp; ✦</small><strong id="name">Prism Lead</strong><small id="kind">7-voice supersaw</small><small id="kana" lang="ja">プリズムリード</small></div></div>
+<div class="pins"></div>
+</div>
+<i class="connector" aria-hidden="true"></i>
+<button id="latch" aria-expanded="false" aria-controls="bay" aria-label="Release cartridge" title="Release cartridge">
+<svg viewBox="0 0 280 49" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<linearGradient id="shaft" x2="0" y2="1"><stop stop-color="#080b0f"/><stop offset=".12" stop-color="#7e858b"/><stop offset=".25" stop-color="#f5f8fc"/><stop offset=".45" stop-color="#676f79"/><stop offset=".78" stop-color="#303843"/><stop offset="1" stop-color="#999da4"/></linearGradient>
+<linearGradient id="rail"><stop stop-color="#303239"/><stop offset=".1" stop-color="#b8bdc4"/><stop offset=".3" stop-color="#747983"/><stop offset=".75" stop-color="#434954"/><stop offset=".92" stop-color="#8c9298"/><stop offset="1" stop-color="#21272e"/></linearGradient>
+<linearGradient id="catch" x2="0" y2="1"><stop stop-color="#f2f3fa"/><stop offset=".08" stop-color="#858c96"/><stop offset=".23" stop-color="#535a65"/><stop offset=".45" stop-color="#9297a0"/><stop offset=".88" stop-color="#5d636e"/><stop offset="1" stop-color="#292c32"/></linearGradient>
+<pattern id="spring" width="4.5" height="16" patternUnits="userSpaceOnUse" patternTransform="skewX(-9)"><rect width="4.5" height="16" fill="url(#rail)"/></pattern>
+<g id="mount" stroke="#0a0d12" stroke-width="1">
+<path d="M6 40V11Q6 6 11 6H19L23 10V26H44V42H8Z" fill="url(#rail)"/>
+<rect x="23" y="21" width="11" height="20" rx="2" fill="url(#shaft)"/>
+<rect x="34" y="22" width="42" height="16" rx="2" fill="url(#spring)"/>
+<rect x="76" y="20" width="12" height="20" rx="2" fill="url(#shaft)"/>
+<circle cx="14" cy="30" r="5.2" fill="url(#shaft)"/><circle cx="14" cy="30" r="2.2" fill="#242830"/>
+<path d="M8 12V9H18" stroke="#d7dbe0" fill="none"/>
+</g></defs>
+<rect x="7" y="24" width="266" height="12" rx="5" fill="url(#shaft)"/>
+<use href="#mount"/><use href="#mount" transform="translate(280 0) scale(-1 1)"/>
+<g class="lever">
+<path d="M24 31H256V40L251 44H29L24 40Z" fill="url(#catch)" stroke="#11171d"/>
+<path d="M84 43V24Q84 20 88 20H104L109 6Q110 3 114 3H166Q170 3 171 6L176 20H192Q196 20 196 24V43Q196 46 192 46H88Q84 46 84 43Z" fill="url(#catch)" stroke="#101318"/>
+<path d="M86 24Q86 22 90 22H104L111 6H169L176 22H190Q194 22 194 24" stroke="#e8eaf1" stroke-width="1" fill="none"/>
+<rect x="114" y="7" width="52" height="7" rx="2" fill="url(#shaft)"/>
+<path d="M89 27H104M89 32H104M89 37H104M176 27H191M176 32H191M176 37H191" stroke="#bdc3ce" stroke-width="2"/>
+<path d="M89 26H104M89 31H104M89 36H104M176 26H191M176 31H191M176 36H191" stroke="#363a42" stroke-width="2"/>
+<path class="unmarked" d="M103 26H177 M103 31H177 M103 36H177" stroke="#383e47" stroke-width="2"/>
+<text id="catchLabel" x="140" y="36" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="bold" letter-spacing="1" fill="#10151c" style="text-shadow:0 1px #ffffff80">RELEASE</text>
+</g></svg></button>
+
+<svg id="lift" aria-hidden="true" viewBox="0 0 60 75"><path d="M4 29L30 3 56 29H42V54H18V29Z" fill="currentColor" fill-opacity=".34" stroke="currentColor" stroke-width="2"/><path d="M12 60H48M18 66H42M23 72H37" stroke="currentColor" stroke-width="2"/></svg>
+<div id="bay" hidden role="group" aria-label="Lead cartridges"></div>
+</div>
+<div id="shelfActions" hidden><button id="cancelCart">Back</button><button id="audition">▶ Preview</button><button id="insert">Insert</button></div>
+<canvas id="scope"></canvas>
+<div id="rack"></div>
+
+<div id="moves" class="row"><button id="auto">Pause moves</button><button id="release">Follow all</button><button id="more" title="Edit performance score and view plug-ins">•••</button></div>
+<div id="status" role="status">Drag a dial to take control. Double-click to follow the score.</div>
+</section>
+<section id="screen"><div id="tracks"><small>Arrangement</small></div><div class="map"><div id="bars"></div><canvas id="roll" title="Click to edit a pair of bars"></canvas><div id="window"></div></div></section>
+<section id="review">
+<div class="row strip"><button id="showBay" hidden>Instrument</button><h2>Lead editor</h2><div class="row"><button id="prev">‹</button><span id="page"></span><button id="next">›</button></div><div class="row" id="compare" role="group" aria-label="Audition"><button id="original">Original</button><button id="draft">Draft</button></div><button id="harmony" title="Show backing keyboard notes behind the lead" aria-pressed="false">Chords</button><button id="suggest" title="Cycle through two built-in variations">✦ &nbsp; Suggest riff</button><button id="focusMode" title="Expand editor">⛶ Focus</button></div>
+<div class="ruler"><small>Beat</small><div id="beats"></div></div>
+<div class="keys"><div id="keyboard"></div><div id="grid" tabindex="0" role="group" aria-label="Lead notes. Arrow keys move the chosen note. Alt+Left and Alt+Right, Home and End choose another note."><i id="cursor"></i></div></div>
+<div class="velocity"><small>Vel</small><div id="vel"></div></div>
+<div class="row note"><div id="noteInfo" aria-live="polite"></div><div class="row"><button id="left" aria-label="Earlier">←</button><button id="right" aria-label="Later">→</button><button id="up" aria-label="Higher">↑</button><button id="down" aria-label="Lower">↓</button><select id="step" aria-label="Time grid"><option value="30">1/64</option><option value="60">1/32</option><option value="120">1/16</option></select></div><button id="approve">Approve</button><button id="revert">Revert</button><button id="undo">Undo</button></div>
+<div class="row foot"><span id="hint"></span><span id="count"></span></div>
+</section></div>
+<dialog id="finish" aria-label="Panel finish" closedby="any">
+<form method="dialog"><button>Done</button></form><h2>Panel finish</h2>
+<select id="material" aria-label="Finish preset"><option>Smoked graphite</option><option>Clear ice</option><option>Frosted slate</option><option>Amethyst gel</option></select>
+<label>Board visibility<input id="opacity" type="range" value="25"></label>
+<label>Frost<input id="frost" type="range" value="42"></label>
+<label>Reflections<input id="shine" type="range" value="56"></label>
+<div class="row"><button id="newBoard">New circuitry</button><small id="boardId"></small><button id="factory">Reset</button></div>
+</dialog>
+<dialog id="filePanel" aria-labelledby="fileTitle">
+<form method="dialog"><button>Close</button></form><h2 id="fileTitle">Session files</h2>
+<button id="saveProject">Save session ↓</button>
+<p>Keep both takes, approvals, the installed cartridge, mixer and automation. Sessions reopen paused at the start.</p>
+<section>
+<label>Open a session or import MIDI<input type="file" id="songFile" accept=".json,.mid,.midi"></label>
+<div id="importOptions" hidden>
+<label>Lead track<select id="melody"></select></label>
+<label>First bar<input id="startBar" type="number" min="1" max="99992" value="1"></label>
+<div id="backing"></div>
+<p id="unsupported" role="status"></p>
+</div>
+<p>Only the selected tracks will be loaded. MIDI imports eight bars in 4/4 with tempo changes, programs, track names, pedal, modulation, expression and bends. Notes are trimmed at the edges. Up to six melodic parts and channel 10 drums play through the built-in synths.</p>
+<p id="fileStatus" role="status"></p>
+<div class="row"><button id="loadDemo">Select V4 demo</button><button id="loadClip" disabled>Replace current session</button></div>
+</section>
+<small>Save first to keep your edits. Loading clears undo history.</small>
+</dialog>
+<dialog id="panel" aria-labelledby="aiTitle"><form method="dialog"><button>Done</button></form><section id="assist"><div class="row"><h2 id="aiTitle">AI handoff</h2><small id="shelfSize">Sample shelf · Empty · 0 MB</small></div>
+<p>Choose a task, then paste the instructions into your AI chat. For transcription, attach your own audio in that chat. No audio or project data is sent automatically.</p>
+<select aria-label="AI task" id="task"><option>Transcribe audio</option><option>Suggest a lead variation</option><option>Perform the synth controls</option></select>
+<textarea id="instructions" aria-label="AI instructions"></textarea><button id="copy">Copy prompt</button><p role="status" id="io"></p>
+<details><summary>Review an AI reply · JSON only</summary><p>Paste the revision and edits or score from the current prompt. Transcribed MIDI is a separate file. Use Files to import a transcribed MIDI file.</p><textarea aria-label="AI JSON reply" id="reply"></textarea><button id="inspect">Preview changes</button>
+<pre id="differences" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:28vh;overflow:auto;color:#a7e6ff"></pre>
+<button id="accept" disabled>Apply to draft</button><p id="receipt" role="status"></p></details></section>
+<details><summary>Performance score &nbsp; / &nbsp; editable JSON</summary><p>Each point is [beat, target]. Values run from 0 to 100 and interpolate over 32 beats. Apply updates at the current playhead and releases manual overrides. No network connection or live AI required.</p><textarea id="score" spellcheck="false" aria-label="Automation score"></textarea><div class="row"><button id="apply">Apply score</button><button id="restore">Restore demo</button><button id="save">Save session ↓</button></div><p id="msg" role="status"></p></details>
+<details><summary>Optional plug-ins &nbsp; / &nbsp; developer downloads ↗</summary><p>Desktop instruments for a compatible host. These links open the publishers’ sites. This browser prototype plays its own synth.</p><div class="row">
+<article><a href="https://ymck.net/app/magical-8bit-plug-en" target="_blank" rel="noopener">Magical 8bit Plug 2 ↗</a><p>YMCK · chip leads and noise drums</p></article>
+<article><a href="https://surge-synthesizer.github.io/" target="_blank" rel="noopener">Surge XT ↗</a><p>Surge Synth Team · evolving pads</p></article>
+<article><a href="https://tal-software.com/products/tal-noisemaker" target="_blank" rel="noopener">TAL-NoiseMaker ↗</a><p>TAL · subtractive bass and plucks</p></article></div></details></dialog><style>
+/* @include page/museum.css */
+</style>
+<style>
+/* @include page/hardware.css */
+</style>
+<dialog id="gallery" aria-label="Title theme">
+<form method="dialog"><button>Close</button></form>
+<small>MIDIMANCY &nbsp; / &nbsp; FLIGHT EDIT</small>
+<h1>The Thirteenth Room</h1>
+<div class="row"><span id="songPosition"></span><strong id="songChord"></strong></div>
+<input id="songSeek" aria-label="Seek in title theme" type="range" min="0" max="192" step=".01" value="0">
+<div class="row"><button id="songPlay">▶ Play</button><button id="songReset">Rewind</button>
+<label><input type="checkbox" checked id="wildlife"> Wildlife</label>
+<button id="songExport">Export MIDI ↓</button></div>
+<div id="chapters"></div>
+<label class="silk-flight"><input type="checkbox" id="silkFlight"> Silk backing &nbsp; · &nbsp; New notes follow this setting</label>
+<small id="songInfo">96 BPM · 48 BARS · MIDI EXCLUDES WILDLIFE</small>
+</dialog>
+
+<!-- @include page/desk.html -->
+<!-- @include page/polish.html -->
+<!-- @include page/panel.html -->
+<!-- @include page/library.html -->
+</main>
+<script id="engine">
+function createLoom(sampleRate,AudioWorkletProcessor,registerProcessor){
+/* @include bank.js */
+/* @include boost.js */
+/* @include engine/osc.js */
+/* @include engine/voicing.js */
+/* @include engine/voice.js */
+/* @include engine/tones-keys.js */
+/* @include engine/tones-air.js */
+/* @include engine/tones-low.js */
+/* @include engine/tones-foundry.js */
+/* @include engine/space.js */
+/* @include engine/splice.js */
+/* @include engine/mirage.js */
+/* @include engine/sampler.js */
+/* @include engine/rack.js */
+/* @include engine/pocket.js */
+/* @include engine/timeline.js */
+/* @include engine/orbit-space.js */
+/* @include engine/strip-parts.js */
+/* @include engine/kit.js */
+/* @include engine/character.js */
+/* @include engine/polish.js */
+/* @include engine/rework.js */
+/* @include engine/phonemes.js */
+/* @include engine/production.js */
+/* @include engine/classic.js */
+/* @include engine/concert.js */
+/* @include engine/loom.js */
+Object.assign(Loom,{Polish,bakeFamily,kitForms,Rework,Pocket,syllables,StepTimeline,Sampler,SampleInstrument,SampleZone});
+registerProcessor('loom',Loom);
+return Loom
+}
+const Loom=typeof AudioWorkletProcessor==='undefined'?null:createLoom(sampleRate,AudioWorkletProcessor,registerProcessor);
+</script>
+<script>
+/* @include page/song.js */
+/* @include bank.js */
+/* @include boost.js */
+/* @include page/phrases.js */
+/* @include page/silk-state.js */
+/* @include page/boost-state.js */
+/* @include page/transport.js */
+/* @include page/audio.js */
+/* @include page/clip.js */
+/* @include page/review.js */
+/* @include page/midi-write.js */
+/* @include page/handoff.js */
+/* @include page/compare.js */
+/* @include page/arrangement.js */
+/* @include page/cartridges.js */
+/* @include page/layout.js */
+/* @include page/midi-read.js */
+/* @include page/session.js */
+/* @include page/finish.js */
+/* @include page/museum-score.js */
+/* @include page/museum.js */
+/* @include page/sequence.js */
+/* @include page/panel.js */
+/* @include page/sfz.js */
+/* @include page/sf2.js */
+/* @include page/library.js */
+/* @include page/polish-ui.js */
+/* @include page/qa.js */
+</script></html>

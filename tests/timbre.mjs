@@ -5,25 +5,14 @@
 //   node tests/timbre.mjs --save before      also keep solo renders in renders/timbre/before/
 //   node tests/timbre.mjs --html FILE        measure another build
 //   node tests/timbre.mjs --json             one JSON object
-import {make,render,send} from './engine.mjs';
-import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
-import {spawnSync} from 'node:child_process';
+import {make,render,send,pageValue} from './engine.mjs';
+import {Worker,isMainThread,parentPort} from 'node:worker_threads';
+import {fft,loudness} from './measure.mjs';
 import {fileURLToPath} from 'node:url';
 import os from 'node:os';
 import fs from 'node:fs';
 const root=fileURLToPath(new URL('..',import.meta.url)),rate=48000;
 const arg=k=>{const i=process.argv.indexOf(k);return i<0?null:process.argv[i+1]};
-function fft(re,im){
- const n=re.length;
- for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
- for(let s=2;s<=n;s*=2){
-  const a=-2*Math.PI/s,wr=Math.cos(a),wi=Math.sin(a);
-  for(let i=0;i<n;i+=s){let cr=1,ci=0;
-   for(let k=0;k<s/2;k++){
-    const p=i+k,q=p+s/2,xr=re[q]*cr-im[q]*ci,xi=re[q]*ci+im[q]*cr;
-    re[q]=re[p]-xr;im[q]=im[p]-xi;re[p]+=xr;im[p]+=xi;
-    const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}
-}
 const edges=[20,90,250,700,2500,6000,16000],N=4096;
 // Power per band for the left+right mix (mid) and the difference (side).
 function bands(data,from){
@@ -38,16 +27,12 @@ function bands(data,from){
  return {m,s,total:den,centroid:num/den}
 }
 const db=x=>10*Math.log10(x);
-function loudness(data){
- const r=spawnSync('ffmpeg',['-hide_banner','-nostats','-f','f32le','-ar',''+rate,'-ac','2','-i','pipe:0','-af','ebur128=peak=true','-f','null','-'],{input:Buffer.from(data.buffer),maxBuffer:1<<26});
- const s=r.stderr.toString().split('Summary:').at(-1);return [+s.match(/I:\s+([-0-9.]+) LUFS/)[1],+(s.match(/Peak:\s+([-0-9.]+) dBFS/)?.[1]??NaN)]
-}
 function measure({id,html,save}){
  const {instantiate,ui}=make(rate,html);
- const [bank,phrase,options]=new Function(ui.slice(0,ui.indexOf('function send'))+';return [silkBank,silkPhrase,silkOptions]')();
+ const [bank,phrase,options]=pageValue(ui,'[silkBank,silkPhrase,silkOptions]');
  const p=bank.find(b=>b.id===id),out={id,family:p.family};
  const o=phrase(id,'solo',{layers:{[id]:false}}),solo=render(instantiate(o),Math.round(rate*o.duration*60/o.bpm));
- [out.lufs,out.peak]=loudness(solo.data);
+ Object.assign(out,loudness(solo.data));
  if(save){const dir=root+'renders/timbre/'+save;fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(dir+'/'+id+'.f32',Buffer.from(solo.data.buffer))}
  // Average spectrum and width of the phrase.
  const m=Array(6).fill(0),s=Array(6).fill(0);
@@ -82,7 +67,7 @@ function measure({id,html,save}){
 if(!isMainThread){parentPort.on('message',job=>{if(job===null)process.exit(0);parentPort.postMessage(measure(job))})}
 else{
  const html=arg('--html')??'MIDImancy.html',{ui}=make(rate,html);
- const bank=new Function(ui.slice(0,ui.indexOf('function send'))+';return silkBank')();
+ const bank=pageValue(ui,'silkBank');
  const want=arg('--id')?.split(','),jobs=bank.map(b=>b.id).filter(id=>!want||want.includes(id)).map(id=>({id,html,save:arg('--save')}));
  const rows=[],order=jobs.map(j=>j.id);
  await Promise.all(Array.from({length:Math.min(jobs.length,os.availableParallelism())},()=>new Promise((ok,fail)=>{

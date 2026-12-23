@@ -10,27 +10,21 @@
   const b=document.createElement('button');b.className='boost-flip';b.setAttribute('role','switch');
   b.innerHTML='<i aria-hidden="true"></i><b>'+text[k][0]+'</b><small>'+text[k][1]+'</small>';$('boostRack').append(b);buttons[k]=b
  }
- // A machined dial over a hidden range input. Drag, use the arrow keys, or double-click to reset.
+ // A machined dial over a hidden range input, which the arrow keys move.
  function dial(box,name,hint,home,read,write,done=()=>{}){
   const label=document.createElement('label'),input=document.createElement('input'),face=document.createElement('span'),text=document.createElement('span'),value=document.createElement('span');
-  label.title=hint;text.className='silk-cap';text.textContent=name;face.className='silk-dial';face.innerHTML=scale;face.setAttribute('aria-hidden','true');
+  label.title=hint;text.className='silk-cap';text.textContent=name;face.className='silk-dial';face.setAttribute('aria-hidden','true');
   value.className='silk-value';value.setAttribute('aria-hidden','true');input.type='range';input.min=0;input.max=100;input.setAttribute('aria-label',name);
   label.append(text,face,input,value);$(box).append(label);
   const paint=()=>{const v=read();input.value=v;value.textContent=v;face.style.setProperty('--v',v*2.7+'deg')};
-  const set=v=>{write(Math.max(0,Math.min(100,Math.round(v))));paint()};
+  const set=v=>{write(v);paint()};
   input.oninput=()=>set(+input.value);input.onchange=done;
-  face.onpointerdown=e=>{
-   if(e.button!==0)return;e.preventDefault();input.focus();face.setPointerCapture(e.pointerId);let y=e.clientY,v=read();
-   face.onpointermove=m=>{v=Math.max(0,Math.min(100,v+(y-m.clientY)*(m.shiftKey?.15:.7)));y=m.clientY;set(v)};
-   face.onpointerup=face.onpointercancel=()=>{face.onpointermove=face.onpointerup=face.onpointercancel=null;done()}
-  };
-  face.ondblclick=()=>{set(home);done()};
+  turnable(face,input,{set,done,home:()=>home});
   return paint
  }
  const keys=(box,names,pick)=>names.map((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>pick(i);$(box).append(b);return b});
  const press=(list,i)=>list.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
  // Drum designer. A turned dial is heard when it is let go.
- const forms={kick:['Studio','Deep','Tight','Dusty'],snare:['Studio','Crack','Gate','Snap'],clap:['Studio','Wide','Tight','Hall'],hats:['Studio','Crisp','Soft','Digital']};
  let family='kick',part='mix',tap=null;
  const row=()=>polish.kit[family];
  function changed(){polishChanged([family]);if(!playing)hear()}
@@ -40,19 +34,19 @@
   const [l,r]=Object.values(kitHits(tap.sampleRate,[family]).kitHits)[0][0],b=tap.createBuffer(2,l.length,tap.sampleRate),s=tap.createBufferSource(),g=tap.createGain();
   b.copyToChannel(l,0);b.copyToChannel(r,1);g.gain.value=family==='hats'?1.6:family==='clap'?1.1:.8;s.buffer=b;s.connect(g);g.connect(tap.destination);s.start()
  }
- const familyKeys=keys('drumFamily',['Kick','Snare','Clap','Hats'],i=>{family=polishKits[i];show()});
- const formKeys=keys('drumForm',forms.kick,i=>{row()[0]=i;changed()});
+ const familyKeys=keys('drumFamily',['Kick','Snare','Clap','Hats'],i=>{family=kitFamilies[i];show()});
+ const formKeys=keys('drumForm',kitForms.kick,i=>{row()[0]=i;changed()});
  const drumDials=[['Punch','How hard the first instant hits'],['Body','The weight of the tone'],['Click','The bright edge at the front'],['Tail','How long it rings']]
   .map(([n,h],i)=>dial('drumDials',n,h,50,()=>row()[i+1],v=>row()[i+1]=v,changed));
- $('drumHear').onclick=hear;$('drumReset').onclick=()=>{polish.kit[family]=[0,50,50,50,50];changed()};
+ $('drumHear').onclick=hear;$('drumReset').onclick=()=>{polish.kit[family]=kitRow();changed()};
  // Character. Dials act while they turn.
- const laneKeys=keys('wearLane',['Lead','Keys','Bass','Reply','Pad','Pluck','Drums','Whole mix'],i=>{part=polishLaneNames[i];show()});
+ const laneKeys=keys('wearLane',['Lead','Keys','Bass','Reply','Pad','Pluck','Drums','Whole mix'],i=>{part=wearLanes[i];show()});
  const wearDials=[['Bite','Distorts lows, middle and highs separately. The loudness stays put.'],['Wobble','Tape that runs a little unevenly'],['Dust','Vinyl crackle and softer edges'],['Stutter','Repeats slices at the end of a phrase. Higher means more often.']]
   .map(([n,h],i)=>dial('wearDials',n,h,0,()=>polish.character[part][i],v=>{polish.character[part][i]=v;polishChanged()}));
  $('wearReset').onclick=()=>{polish.character[part]=[0,0,0,0];polishChanged()};
  function show(){
-  press(familyKeys,polishKits.indexOf(family));formKeys.forEach((b,i)=>b.textContent=forms[family][i]);press(formKeys,row()[0]);drumDials.forEach(f=>f());
-  press(laneKeys,polishLaneNames.indexOf(part));laneKeys.forEach((b,i)=>b.classList.toggle('worn',polish.character[polishLaneNames[i]].some(x=>x)));wearDials.forEach(f=>f());
+  press(familyKeys,kitFamilies.indexOf(family));formKeys.forEach((b,i)=>b.textContent=kitForms[family][i]);press(formKeys,row()[0]);drumDials.forEach(f=>f());
+  press(laneKeys,wearLanes.indexOf(part));laneKeys.forEach((b,i)=>b.classList.toggle('worn',polish.character[wearLanes[i]].some(x=>x)));wearDials.forEach(f=>f());
   for(const k in buttons)buttons[k].setAttribute('aria-checked',String(polish[k]));
   for(const k in text)buttons[k].disabled=!polish.power;
   $('boostOpen').setAttribute('aria-pressed',String(polish.power))

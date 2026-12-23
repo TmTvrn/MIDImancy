@@ -1,7 +1,7 @@
 // Skylight IV. Duath Maethor arranged from its own two transcriptions: V3 gives
 // the verse and closing chord, V4 gives the hook and both choruses. The harmony
 // line, arpeggio, drum layers and transitions are new writing. Every sound is a
-// Silk instrument or a drum from src/polish.js, mixed by the same Polish engine
+// Silk instrument or a drum from src/engine/kit.js, mixed by the same Polish engine
 // the workstation uses. Run from the project folder:
 //   node Scores/Duath-Skylight.mjs [output path]
 // STEMS=folder keeps the rendered instruments, so a mix change takes seconds.
@@ -13,8 +13,8 @@ import {make} from '../tests/engine.mjs';
 const R=48000,BPM=105,S=R*15/BPM,END=576,N=Math.round((END+30)*S);
 const root=fileURLToPath(new URL('..',import.meta.url)),{sin,exp,PI,abs,max,min,sqrt}=Math,tau=2*PI;
 const clamp=(x,a=0,b=1)=>min(b,max(a,x)),smooth=(x,a,b)=>{const k=clamp((x-a)/(b-a));return k*k*(3-2*k)};
-const names=['osc','bank','voicing','voice','tones-keys','tones-air','tones-low','tones-foundry','space','rack','orbit-space','polish'];
-const {SilkRack,Polish,PolishFilter,PolishCharacter,kitDefault,Band}=new Function('sampleRate',names.map(n=>fs.readFileSync(root+'src/'+n+'.js','utf8')).join('\n')+';return {SilkRack,Polish,PolishFilter,PolishCharacter,kitDefault,Band}')(R);
+const names=['osc','../bank','../boost','voicing','voice','tones-keys','tones-air','tones-low','tones-foundry','space','rack','orbit-space','strip-parts','kit','character','polish'];
+const {SilkRack,Polish,PolishCharacter,kitDefault,Band}=new Function('sampleRate',names.map(n=>fs.readFileSync(root+'src/engine/'+n+'.js','utf8')).join('\n')+';return {SilkRack,Polish,PolishCharacter,kitDefault,Band}')(R);
 let seed=20261;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296),noise=()=>2*rnd()-1;
 
 // V3 comes from the transcription's own exporter, V4 from the workstation.

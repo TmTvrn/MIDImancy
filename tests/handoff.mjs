@@ -1,14 +1,8 @@
-import fs from 'node:fs';
-import vm from 'node:vm';
+import {openPage} from './page.mjs';
 import assert from 'node:assert/strict';
-const source=fs.readFileSync('MIDImancy.html','utf8');
-const [,audio,ui]=source.split(/<script[^>]*>/).map(x=>x.split('</script>')[0]);
-const el=()=>({value:'prism',selectedIndex:0,selectedOptions:[{text:'Prism'}],clientWidth:700,clientHeight:320,style:{setProperty(){}},classList:{toggle(){}},append(){},addEventListener(){},setAttribute(){},querySelector:el,querySelectorAll:()=>[],getContext:()=>new Proxy({},{get:()=>()=>{}})});
-let ids=Object.fromEntries([...source.matchAll(/id="([^"]+)"/g)].map(x=>[x[1],el()]));
-let sandbox={document:{getElementById:n=>ids[n],createElement:el,querySelectorAll:()=>[]},structuredClone,devicePixelRatio:1};sandbox.window=sandbox;
-vm.runInNewContext(ui,sandbox);assert(ids.instructions.value.includes('Transcribe'));
+const {ids,run,studio}=openPage();
+assert(ids.instructions.value.includes('Transcribe'));
 ids.task.selectedIndex=1;ids.task.onchange();assert(ids.instructions.value.includes('"duration"'));
-const studio=sandbox.midimancy;
 const edit={id:17,ticks:342,pitch:74};
 function preview(data){
  ids.reply.value=JSON.stringify({revision:studio.revision(),...data});
@@ -48,7 +42,7 @@ ids.undo.onclick();
 assert.equal(studio.read().held[1],0);
 ids.undo.onclick();
 assert.deepEqual(locked,studio.session());
-vm.runInContext('const gesture={};hold(0,11,gesture);hold(0,40,gesture);hold(0,99,gesture)',sandbox);
+run('const gesture={};hold(0,11,gesture);hold(0,40,gesture);hold(0,99,gesture)');
 ids.undo.onclick();
 assert.deepEqual(locked,studio.session());
 console.log('Revision checks, atomic previews, locks and control undo passed.');

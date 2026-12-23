@@ -3,29 +3,15 @@
 // independent reader in tests/gauntlet/smf.mjs. Pass --json for one final
 // JSON line that the Gauntlet capture embeds.
 import fs from 'node:fs';
-import vm from 'node:vm';
+import {make,split} from './engine.mjs';
+import {openPage} from './page.mjs';
 import assert from 'node:assert/strict';
 import {readSmf,diffSmf} from './gauntlet/smf.mjs';
 import {fixtures,edgeFixtures} from './fixtures/midi/make.mjs';
 const json=process.argv.includes('--json'),say=(...a)=>json||console.log(...a);
-const html=fs.readFileSync(new URL('../MIDImancy.html',import.meta.url),'utf8');
-const [,engine,ui]=html.split(/<script[^>]*>/).map(part=>part.split('</script>')[0]);
-const el=()=>({
- value:'',selectedIndex:0,clientWidth:700,clientHeight:320,style:{setProperty(){}},
- classList:{toggle(){}},children:[],append(child){this.children.push(child)},
- addEventListener(){},setAttribute(name,value){this[name]=value},querySelector:el,
- querySelectorAll:()=>[],getContext:()=>new Proxy({},{get:()=>()=>{}}),
- showModal(){this.open=true},close(){this.open=false}
-});
-const ids=Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],el()]));
-const ctx=vm.createContext({structuredClone,TextDecoder,devicePixelRatio:1,
- document:{getElementById:id=>ids[id],createElement:el,querySelectorAll:()=>[]}});
-ctx.window=ctx;
-const run=code=>vm.runInContext(code,ctx);
+const {ids,ctx,run,studio}=openPage(),{instantiate}=make();
 // Values from the page's realm compare structurally after a JSON round trip.
 const plain=x=>JSON.parse(JSON.stringify(x));
-run(ui);
-const studio=ctx.midimancy;
 const file=(name,bytes)=>({target:{files:[{name,size:bytes.byteLength,arrayBuffer:async()=>bytes.slice().buffer}]}});
 // The same steps as a musician: Files, choose the file, pick the lead and first bar, Replace.
 async function load(name,bytes,{lead,bar}={}){
@@ -76,10 +62,8 @@ try{
 
  // 2. Tempo maps play in the engine and show on the transport. Meters outside the window are fine.
  {
-  let Engine;
-  vm.runInNewContext(engine,{sampleRate:48000,registerProcessor:(_,ctor)=>Engine=ctor,AudioWorkletProcessor:class{port={postMessage(){}}}});
   const beatsAfter=seconds=>{
-   const proc=new Engine({processorOptions:run('mainOptions()')}),out=[[new Float32Array(128),new Float32Array(128)]];
+   const proc=instantiate(run('mainOptions()')),out=[[new Float32Array(128),new Float32Array(128)]];
    for(let i=0;i<seconds*48000/128;i++)proc.process([],out);
    return proc.beat
   };
@@ -167,10 +151,8 @@ try{
   assert.equal(find(heard,1920,72,0)[5].bend,-1200/8192*200);
   // Imported expression is audible through a Silk lead.
   studio.insert('ember');
-  let Engine;
-  vm.runInNewContext(engine,{sampleRate:48000,registerProcessor:(_,ctor)=>Engine=ctor,AudioWorkletProcessor:class{port={postMessage(){}}}});
   const render=options=>{
-   const proc=new Engine({processorOptions:options}),out=[[new Float32Array(128),new Float32Array(128)]],pcm=[];
+   const proc=instantiate(options),out=[[new Float32Array(128),new Float32Array(128)]],pcm=[];
    for(let i=0;i<1.5*48000/128;i++){proc.process([],out);pcm.push(...out[0][0])}
    return pcm
   };
@@ -264,7 +246,7 @@ try{
   studio.restoreSession(run('demoSession'));
   studio.silk.recall(JSON.parse(fs.readFileSync(new URL('../Banks/Moon Pool.json',import.meta.url),'utf8')));now.moonPool=studio.revision();
   studio.restoreSession(run('demoSession'));
-  // The excerpt from session-test.mjs, saved by a build without the new optional fields.
+  // The excerpt from session.mjs, saved by a build without the new optional fields.
   const track=body=>{const events=[...body,0,255,47,0];return [77,84,114,107,0,0,0,events.length,...events]};
   const song=Uint8Array.from([77,84,104,100,0,0,0,6,0,1,0,3,0,96,
    ...track([0,255,81,3,7,161,32,0,255,88,4,4,2,24,8]),
@@ -455,7 +437,7 @@ try{
 
  // 14. The Silk WAV export and its play clock follow an imported tempo map, as the engine does.
  {
-  ctx.createLoom=new Function(engine+';return createLoom')();
+  ctx.createLoom=new Function(split('MIDImancy.html')[0]+';return createLoom')();
   assert((await load('tempo-map.mid',all['tempo-map.mid'])).imported);
   // The Current V4 mix scene: 32 beats and six more for the last chord to decay.
   const options=run('({...mainOptions(),once:true,duration:38,curves:curves.map(c=>[...c,[38,c.at(-1)[1]]])})');

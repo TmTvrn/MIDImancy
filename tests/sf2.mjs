@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('..',import.meta.url));
-const F=new Function(fs.readFileSync(root+'src/sf2.js','utf8')+'\nreturn {parseSf2,sf2Plan,sf2Decode}')();
+const F=new Function(fs.readFileSync(root+'src/page/sf2.js','utf8')+'\nreturn {parseSf2,sf2Plan,sf2Decode}')();
 const RATE=32000;
 const cat=(...parts)=>{const out=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let at=0;for(const p of parts){out.set(p,at);at+=p.length}return out};
 const str=(s,n=s.length)=>{const b=new Uint8Array(n);for(let i=0;i<s.length&&i<n;i++)b[i]=s.charCodeAt(i);return b};
@@ -130,7 +130,7 @@ const fuzzMs=Date.now()-t0;
   setAttribute(k,v){this.attrs[k]=String(v)}addEventListener(){}focus(){}click(){}showModal(){this.open=true}close(){this.open=false}
  }
  const ids=new Map(),document={activeElement:null,getElementById:id=>ids.get(id)||ids.set(id,new El('div',id)).get(id),createElement:t=>new El(t),createElementNS:(_,t)=>new El(t)};
- const src=['sampler','sfz','sf2','library'].map(n=>fs.readFileSync(root+`src/${n}.js`,'utf8')).join('\n');
+ const src=['engine/sampler','page/sfz','page/sf2','page/library'].map(n=>fs.readFileSync(root+`src/${n}.js`,'utf8')).join('\n');
  const L=new Function('document','globalThis','window','sampleRate',src+'\nreturn {lib:sampleLibrary,planSampleImport}')(document,{},undefined,48000);
  const text=id=>document.getElementById(id).textContent;
  const two=fix(build({presets:2}));

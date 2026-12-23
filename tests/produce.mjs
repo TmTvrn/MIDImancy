@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {make,read,render,send,split} from './engine.mjs';
 const [dsp]=split('MIDImancy.html');
 const {syllables}=new Function('AudioWorkletProcessor','sampleRate','registerProcessor',dsp+';return Loom')(class{},48000,()=>{});
-const {productionScore,readProduction,packSlice,unpackSlice}=new Function(read('src/sequence.js')+';return {productionScore,readProduction,packSlice,unpackSlice}')();
+const {productionScore,readProduction,packSlice,unpackSlice}=new Function(read('src/page/sequence.js')+';return {productionScore,readProduction,packSlice,unpackSlice}')();
 const bank=new Function(read('src/bank.js')+';return silkBank')();
 const settings=Object.fromEntries(bank.map(({id,settings})=>[id,settings]));
 assert.deepEqual(syllables('Hello world'),syllables('/h ax / l oh / w er l d'));
