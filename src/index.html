@@ -116,6 +116,12 @@
 <div class="row"><button id="loadDemo">Select V4 demo</button><button id="loadClip" disabled>Replace current session</button></div>
 </section>
 </dialog>
+<dialog id="recover" aria-labelledby="recoverTitle" aria-describedby="recoverInfo">
+<h2 id="recoverTitle">Unsaved work</h2>
+<p id="recoverInfo"></p>
+<p id="recoverStatus" role="status"></p>
+<div class="row"><button id="recoverOpen" autofocus>Restore</button><form method="dialog"><button>Not now</button></form><button id="recoverDrop">Discard</button></div>
+</dialog>
 <dialog id="panel" aria-labelledby="aiTitle"><form method="dialog"><button>Done</button></form><section id="assist"><div class="row"><h2 id="aiTitle">AI handoff</h2><small id="shelfSize">Sample shelf · Empty · 0 MB</small></div>
 <p>Choose a task, then paste the instructions into your AI chat. For transcription, attach your own audio in that chat. No audio or project data is sent automatically.</p>
 <select aria-label="AI task" id="task"><option>Transcribe audio</option><option>Suggest a lead variation</option><option>Perform the synth controls</option></select>
@@ -216,5 +222,6 @@ const Loom=typeof AudioWorkletProcessor==='undefined'?null:createLoom(sampleRate
 /* @include page/sf2.js */
 /* @include page/library.js */
 /* @include page/polish-ui.js */
+/* @include page/autosave.js */
 /* @include page/qa.js */
 </script></html>

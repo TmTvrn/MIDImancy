@@ -1,7 +1,7 @@
  // Share Silk's worklet, offline renderer and local-file audio fallback.
  ;(()=>{
  const desk=$('pd'),q=id=>$('pd'+id),info=msg=>q('Info').textContent=msg;
- let solo=false,p,api,handle,ref,source,sample,prior,clipboard,bar=0,row=5,pos=0,tab=0,serial=0,rendering=0,at=0;
+ let solo=false,p,kept,api,handle,ref,source,sample,prior,clipboard,bar=0,row=5,pos=0,tab=0,serial=0,rendering=0,at=0;
  const ids=['Kick','Bass','Perc','Melody','Harmony','Voice','Slice'];
  const inks=['#ffbb85','#f3d180','#dbb0ec','#a4cef9','#94b5fe','#83e5ca','#f6a6ba'];
  const tabs=['Arrange','Kick & bass','Voice','Resample','Inserts','Space'];
@@ -270,8 +270,10 @@
    s.connect(gain);gain.connect(scope);s.start(0,start);q('Play').textContent='■ Stop'
   }catch(e){halt();info(e.message)}
  }
+ function keep(){kept=[JSON.stringify(p),sample]}
+ produceChanged=()=>!!p&&(JSON.stringify(p)!==kept[0]||sample!==kept[1]);
  function load(project,clip){
-  halt();p=project;sample=clip;prior=clipboard=null;bar=pos=0;row=5;
+  halt();p=project;sample=clip;keep();prior=clipboard=null;bar=pos=0;row=5;
   q('Paste').disabled=true;refresh()
  }
  const currentScore=blank=>{const {settings,forms}=silkState();return productionScore(settings,blank,forms)};
@@ -279,7 +281,7 @@
   stopPreview();if(trial!==null)seat(false,false);if(playing)await toggle();
   if(!p){
    api=offlineEngine(48000);
-   p=currentScore();
+   p=currentScore();keep();
    for(let i=1;i<=8;i++)el(q('Bars'),'option',i).value=i
   }
   desk.showModal();refresh()
@@ -313,7 +315,7 @@
   load(currentScore(true),null);info('Blank sequence. Click a step to add a note.')
  };
  q('Save').onclick=()=>{
-  download(JSON.stringify({...p,sample:packSlice(sample)}),'application/json','Produce.json');
+  download(JSON.stringify({...p,sample:packSlice(sample)}),'application/json','Produce.json');keep();
   info('Saved the sequence, sound settings and current slice. The full reference is excluded.')
  };
  q('Load').onclick=()=>q('File').click();
@@ -323,7 +325,8 @@
    if(file.size>32000000)throw Error('Project exceeds 32 MB.');
    const raw=JSON.parse(await file.text()),project=readProduction(raw,silkBank);
    const clip=unpackSlice(raw.sample);
-   if(desk.open){load(project,clip);info('Produce project loaded.')}
+   if(!desk.open||produceChanged()&&!window.confirm('Replace the Produce project? Its unsaved changes will be lost.'))return;
+   load(project,clip);info('Produce project loaded.')
   }catch(e){info('Cannot open project. '+e.message)}
  };
  q('Audio').onchange=async e=>{

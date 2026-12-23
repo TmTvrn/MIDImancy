@@ -1,6 +1,8 @@
 // The source array defines stable IDs. Never sort it when editing the draft.
 // The initial V4 snapshot is taken before the panel is mounted.
 let silkSession=null;
+// Whether the Produce project differs from the last one saved or opened. desk.js fills it in.
+let produceChanged=()=>false;
 function session(){
  return structuredClone({format:'MIDImancy',version:1,silk:silkSession?.capture(),clip,source,draft,locks:[...locks],chosen,page,original,variant,
   tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]])),...flags&&{flags},...lineage.length&&{lineage},...polishSaved()&&{polish:polishSaved()}})
@@ -104,14 +106,15 @@ function restoreSession(input){
  clearReview();$('reply').value=$('receipt').textContent=$('msg').textContent=$('io').textContent='';
  labelParts();silkSession.restore(s.silk);
  drawKeys();edit();window.midimancy.insert(tone);update();handoff();
- $('status').textContent='Loaded '+clip.title+' · '+source.length+' notes. Press Play to listen.'
+ $('status').textContent='Loaded '+clip.title+' · '+source.length+' notes. Press Play to listen.';
+ recovery.markClean()
 }
 function download(data,type,name){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 function fileStem(){return clip.imported?clip.title.replace(/[^a-z0-9_-]+/gi,'-')+'-bar-'+clip.bar:'duath-v4'}
-function saveSession(){download(JSON.stringify(session()),'application/json',fileStem()+'.midimancy.json')}
+function saveSession(){download(JSON.stringify(session()),'application/json',fileStem()+'.midimancy.json');recovery.markClean()}
 const demoSession=session();
 let pending=null,readID=0;
 function clearFile(){
@@ -175,6 +178,7 @@ $('songFile').onchange=async e=>{
 $('loadClip').onclick=()=>{
  if(!pending)return;
  const s=describeFile();if(!s)return;
+ if(recovery.dirty()&&!window.confirm('Replace the current session? Its unsaved changes will be lost. Save it first if you want to keep them.'))return;
  try{restoreSession(s);clearFile();$('filePanel').close()}catch(err){$('fileStatus').textContent=err.message}
 };
 Object.assign(window.midimancy,{session,restoreSession,history:()=>structuredClone(lineage)});

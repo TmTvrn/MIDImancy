@@ -20,6 +20,7 @@ const surfaces={
  library:[click('#libOpen'),'#library'],
  boost:[click('#boostOpen'),'#boost'],
  theme:[click('#museum'),'#gallery'],
+ recover:[async p=>{await p.click('#suggest');await p.reload()},'#recover'],
  files:[click('#files'),'#filePanel'],
  handoff:[click('#ai'),'#panel'],
  finish:[click('#brand'),'#finish']

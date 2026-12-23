@@ -301,10 +301,17 @@ h1#projectTitle{margin:0;font:inherit}
 #finish::backdrop{background:transparent}
 /* Files and AI handoff keep text on inset glass and take files through a cartridge slot. */
 #filePanel,#panel{--lcd:linear-gradient(#0d141c,#111a24);color:#e6eef6;scrollbar-width:thin;scrollbar-color:#8399a8 #131822}
-#filePanel::backdrop,#panel::backdrop{background:radial-gradient(#0a1220b0,#04070ce0)}
+:is(#filePanel,#panel,#recover)::backdrop{background:radial-gradient(#0a1220b0,#04070ce0)}
 /* Finish, Files and AI handoff share one header: an engraved title level with its close key. */
-:is(#finish,#filePanel,#panel) h2{margin:0 0 12px;font-size:15px;line-height:var(--control);letter-spacing:.14em;text-transform:uppercase;color:#f1f7fd;text-shadow:0 -1px #000a,0 1px #ffffff2e}
-:is(#finish,#filePanel,#panel) :is(button,select){min-height:var(--control);padding-block:4px}
+:is(#finish,#filePanel,#panel,#recover) h2{margin:0 0 12px;font-size:15px;line-height:var(--control);letter-spacing:.14em;text-transform:uppercase;color:#f1f7fd;text-shadow:0 -1px #000a,0 1px #ffffff2e}
+:is(#finish,#filePanel,#panel,#recover) :is(button,select){min-height:var(--control);padding-block:4px}
+/* Work left over from an earlier visit. Restore is the one lit key, and Discard stands apart. */
+#recover{width:min(500px,94vw);color:#e6eef6}
+#recover form{float:none}
+#recover .row{justify-content:flex-start;gap:8px;margin-top:16px}
+#recover #recoverDrop{margin-left:auto}
+#recover #recoverOpen:not(:disabled){background:linear-gradient(#34809a,#1f5870 48%,#174a60 51%,#1f566b)}
+#recover #recoverStatus:not(:empty){margin-top:8px;color:#ffd9a0}
 #panel #assist{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 #panel #assist>:is(select,button){justify-self:start}
 /* The close key is lifted out of the flow so the group below it keeps the full width. */
@@ -313,7 +320,7 @@ h1#projectTitle{margin:0;font:inherit}
 #panel h2{margin:0}
 @media(max-width:600px){#panel>form{right:16px}}
 #panel #assist>.row small{color:#a9bccb}
-#filePanel p,#panel p{margin:0;color:#c6d2dd}
+#filePanel p,#panel p,#recover p{margin:0;color:#c6d2dd}
 #filePanel section{border-color:#3f4d5b;border-radius:8px;background:linear-gradient(#ffffff0a,#0000001f);box-shadow:inset 0 1px #ffffff1c,inset 0 -1px #0006}
 #filePanel label{color:#a9bccb;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 #filePanel #backing label{text-transform:none;letter-spacing:0;font-size:13px;color:#d5dfe8}

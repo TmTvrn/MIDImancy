@@ -127,9 +127,9 @@ header .levels div{display:flex;align-items:center;gap:6px}
 #module #bay .plate svg.wyrm{left:auto;right:-3%;width:48%}
 #module #bay .plate svg.jewel{left:auto;right:9%;top:18%;width:27%;height:64%}
 /* Chassis shared by every dialog */
-#silkPanel,#pd,#library,#filePanel,#panel,#finish,#boost{border:1px solid #05080b;border-radius:12px;background:var(--screw) 5px 5px/13px no-repeat,var(--screw) calc(100% - 5px) 5px/13px no-repeat,var(--screw) 5px calc(100% - 5px)/13px no-repeat,var(--screw) calc(100% - 5px) calc(100% - 5px)/13px no-repeat,var(--chassis);box-shadow:inset 0 2px 1px #ffffff5c,inset 2px 0 2px #b3bcc740,inset -2px -2px 2px #050910,0 30px 90px #000c}
-#pd,#library,#filePanel,#panel,#finish,#boost{padding:24px}
-@media(max-width:600px){#library,#filePanel,#panel,#finish{padding:24px 16px}}
+#silkPanel,#pd,#library,#filePanel,#panel,#finish,#boost,#recover{border:1px solid #05080b;border-radius:12px;background:var(--screw) 5px 5px/13px no-repeat,var(--screw) calc(100% - 5px) 5px/13px no-repeat,var(--screw) 5px calc(100% - 5px)/13px no-repeat,var(--screw) calc(100% - 5px) calc(100% - 5px)/13px no-repeat,var(--chassis);box-shadow:inset 0 2px 1px #ffffff5c,inset 2px 0 2px #b3bcc740,inset -2px -2px 2px #050910,0 30px 90px #000c}
+#pd,#library,#filePanel,#panel,#finish,#boost,#recover{padding:24px}
+@media(max-width:600px){#library,#filePanel,#panel,#finish,#recover{padding:24px 16px}}
 #silkPanel :is(button,select):not(#silkKeys button,#silkBank button),#pd button:not(#pdGrid button),#library button:not(#libKeys button,#libList button){border:1px solid #0b0e14;box-shadow:inset 0 1px #ffffff55,inset 0 -2px 2px #0005,0 2px 3px #000a;text-shadow:0 1px 1px #000a}
 #silkPanel :is(button,select):active:not(#silkKeys button),#pd button:active{box-shadow:inset 0 2px 4px #000a}
 /* Silk. Walnut cheeks around a machined face. */
