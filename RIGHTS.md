@@ -31,6 +31,7 @@ Resolved on December 15, 2026:
 | `tests/spectrum.py` | Technomancy Tavern | Written for MIDImancy | Not chosen | Project |
 | `*.md` | Technomancy Tavern | Written for MIDImancy | Not chosen | Project |
 | `GAUNTLET.md` | Technomancy Tavern, adapting the Gauntlet Loop prompt by Matt Shumer | Adapted workflow description | Not chosen | Project |
+| `tools/**` | Technomancy Tavern | Helper scripts written for MIDImancy | Not chosen | Project |
 | `.gitignore` | Technomancy Tavern | Repository configuration | Not chosen | Project |
 | `.github/**` | Technomancy Tavern | CI configuration | Not chosen | Project |
 | `Banks/*.json` | Technomancy Tavern | Sound settings made with the Silk panel and `tests/banks.mjs` | Not chosen | Project |

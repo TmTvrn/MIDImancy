@@ -27,3 +27,6 @@ __pycache__/
 *.m4a
 *.midimancy.json
 !/Studio/Cartridge-tour.mp3
+
+# The Design Kit is its own repository. tools/refresh-design-kit.sh installs it.
+/kits/design-kit/
