@@ -1,7 +1,7 @@
-import {make,render} from './engine.mjs';
+import {make,render,pageValue} from './engine.mjs';
 import assert from 'node:assert/strict';
 const {instantiate,ui,rate}=make();
-const [bank,options]=new Function(ui.slice(0,ui.indexOf('function send'))+';return [silkBank,silkOptions]')();
+const [bank,options]=pageValue(ui,'[silkBank,silkOptions]');
 // Compare harmonic envelopes at the same pitch and velocity, with no layers
 // or effects. This flags near-duplicates for review. It misses inharmonic
 // energy, stereo movement and many performance differences.

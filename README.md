@@ -1,6 +1,6 @@
 # MIDImancy
 
-A browser music workstation by **Technomancy Tavern**. Play a seven-part synth arrangement, audition ten lead cartridges and edit individual notes against the original performance. The app fits in one HTML file and runs locally without an account, sample packs or a build step.
+A browser music workstation by **Technomancy Tavern**. Play a seven-part synth arrangement, audition eleven lead cartridges and edit individual notes against the original performance. The app fits in one HTML file and runs locally without an account, sample packs or a build step.
 
 **[Play MIDImancy in your browser](https://tmtvrn.github.io/MIDImancy/)** · [Download MIDImancy.html](https://raw.githubusercontent.com/TmTvrn/MIDImancy/main/MIDImancy.html) · [Hear the four cartridges](Studio/Cartridge-tour.mp3) · [Roadmap](Roadmap.md)
 
@@ -27,15 +27,41 @@ python3 -m http.server 8174 --bind 127.0.0.1
 
 ## Produce
 
-[Music credits and sources](CREDITS.md) · [The Tide Library score](Scores/Tide-Library.mjs) · [Glasshouse sample ledger](Samples/Glasshouse/Sources.md)
+[Music credits and sources](CREDITS.md) · [The Tide Library score](Scores/Tide-Library.mjs) · [Skylight score](Scores/Duath-Skylight.mjs) · [Glasshouse sample ledger](Samples/Glasshouse/Sources.md)
 
 Choose **Produce** for the [production workspace and first reference study](PRODUCE.md). Edit up to eight bars of kick, bass, percussion, Silk melody and harmony, synthetic vocals and stereo samples. Save Produce projects separately from MIDI sessions.
 
+## Boost
+
+Choose **Boost** for the mix engine. It is on by default and has five switches you can flip while the song plays:
+
+| Switch | What it does |
+| --- | --- |
+| Carve | Gives each part its own frequency range and dips the backing while the lead plays |
+| Pump | Sidechain: each kick pushes the other parts down for a moment |
+| Punch | Layered synthesized drums, compression and saturation |
+| Wide | Stereo width and a shared room, with the bass kept in the centre |
+| Master | Glue compression, tone and a limiter at release loudness |
+
+The same panel holds a ready-made set and two sound tools:
+
+- **Load the Skylight set** puts the clearest Foundry versions and matching drums on the song in one press. **Restore V4** in Synths undoes it.
+- **Drum designer** has four versions each of the kick, snare, clap and hats, with dials for punch, body, click and tail.
+- **Character** adds bite, tape wobble, vinyl dust and stutter to one part or the whole mix. At zero it changes nothing.
+
+With Boost off, the sound is exactly the plain mix. That mix is also about 4 dB quieter, so match the volume when you compare them.
+
 ## Instruments and title music
 
-**Synths** opens the [Silk instrument panel](SILK.md). Choose Originals, Resonance, Astral or Acoustics to reach all 23 Silk instruments. Try Acoustics for water drops, wind pipes and rolling metal. Press **The Listening Tree** for the 40-second Astral showcase. Load an ensemble to assign six parts. Save session stores the project and sounds together. Save bank exports only the sound settings and assignments. Twelve [bank files](Banks) are included.
+**Synths** opens the [Silk instrument panel](SILK.md). Choose Originals, Resonance, Astral, Acoustics or Foundry to reach all 28 Silk instruments. Twelve of them have up to four versions each. Try Acoustics for water drops, singing wind and a steel pan. Press **The Listening Tree** for the 40-second Astral showcase. Load an ensemble to assign six parts. Save session stores the project and sounds together. Save bank exports only the sound settings and assignments. Twelve [bank files](Banks) are included.
 
 **Title theme** opens Flight with chapter controls, wildlife and an optional Silk backing. The player has its own transport and leaves the MIDI draft intact. The [original score](Scores/Thirteenth-Room.mjs) preserves the longer composition.
+
+## Samples
+
+**Samples** opens a local library for instruments you import yourself. Choose an .sfz file with its WAV files, an .sf2 SoundFont, or loose WAV files named by their root note. Files stay in this browser and nothing is uploaded. Each instrument shows its zones, installed size, download size, measured memory, source and license, and plays only after a source and license are filled in. Audition it from the on-screen keys and see which zone each note used. **Uninstall** deletes its files and frees its memory. The import report lists every SFZ opcode or SF2 generator the sampler does not apply. Files are limited to 64 MB each and 256 MB per instrument, and free browser storage is checked before each import. MIDImancy itself ships no samples. The sampler is not yet routed to the arrangement's parts.
+
+The sampler plays key and velocity ranges, root and tuning, gain, pan, offsets, loops, an amplitude envelope, round robins and a two-pole low-pass filter.
 
 ## Bring in a song
 
@@ -43,9 +69,9 @@ Choose **Produce** for the [production workspace and first reference study](PROD
 2. Check the backing assignments. The first five other melodic parts and first drum part are selected by default. Choose a different track for any slot or choose **Silent**. Unselected parts stay in the original file.
 3. Save any current work, then choose **Replace current session**. Press **Play**. The arrangement retains the source bar numbers. Click a two-bar region to edit its lead. **Suggest riff** is specific to the V4 demo.
 4. Use **Save session** to keep both takes, approvals, the installed cartridge, Silk bank and routing, mixer, manual holds and all six automation lanes. Reopen the .midimancy.json file through **Files**. Playback starts paused at the first bar. Undo history, temporary cartridge previews and unsaved text fields are excluded. Older read-only JSON snapshots lack the source notes required to reopen.
-5. **Export MIDI** writes the draft as a format 0 file at 480 ticks per quarter with the clip tempo, note timings, velocities and built-in program assignments. Use a session for the full editing state. **Select V4 demo** followed by **Replace current session** returns to the original example.
+5. **Export MIDI** writes the draft at 480 ticks per quarter as format 1: a conductor track with the tempo map and 4/4, then one track per part with its source track name, program, pedal, modulation, expression and bends. A clip imported from a format 0 file exports as format 0. Use a session for the full editing state. **Select V4 demo** followed by **Replace current session** returns to the original example.
 
-The importer accepts Standard MIDI formats 0 and 1 with tick-based timing, 4/4 and a single tempo from 20 to 400 BPM. Track/channel pairs are separate parts. Channel 10 is percussion. Notes crossing either boundary are trimmed and timings are rounded to the nearest 480-PPQ tick. Short excerpts loop with trailing silence. The synth ignores source programs, pedal, bends and controllers. Separate overlapping copies of a pitch on the same channel before importing. Limits are 8 MiB, 256 tracks, 100,000 notes per file and 4,096 notes per selection.
+The importer accepts Standard MIDI formats 0 and 1 with tick-based timing and skips unknown chunks. The eight bars must be in 4/4. Bar numbers follow meters elsewhere in the file. Tempo changes from 20 to 400 BPM inside the excerpt are kept and played. Track/channel pairs are separate parts. Channel 10 is percussion. Each part keeps its source track name, program, sustain pedal, modulation, expression and pitch bends. The import panel counts everything else, such as SysEx, aftertouch and other controllers, and drops it. Bends act as an attack scoop on Silk voices; a bend that starts mid-note is kept for export but not heard. Notes crossing either boundary are trimmed and timings are rounded to the nearest 480-PPQ tick. Short excerpts loop with trailing silence. Separate overlapping copies of a pitch on the same channel before importing. Limits are 8 MiB, 256 tracks, 100,000 notes per file, and 4,096 notes, 1,024 tempo changes and 16,384 controller events per selection.
 
 ## Swap the lead
 
@@ -94,38 +120,33 @@ The first dial always uses the automation key `Morph`. The other keys are `Lead`
 
 Use `session()` and `restoreSession(object)` for versioned project data. The handoff dialog accepts an object containing the current `revision()` string and either `edits` or `score`. The direct JavaScript methods above remain available for manual scripting.
 
+## How the code is organized
+
+`src/index.html` holds the page markup and lists every source file in order. `python3 build.py` puts them together into `MIDImancy.html`. A file goes in with a line such as `/* @include engine/rack.js */`.
+
+| Place | What it holds |
+| --- | --- |
+| `src/bank.js`, `src/boost.js` | The instruments, the drum versions and the lanes of the mix. The engine and the page both read these. |
+| `src/engine/` | Everything that makes sound. `loom.js` keeps time and joins the parts. `classic.js` plays the V4 tones, `concert.js` plays Flight, `rack.js` plays Silk, `kit.js` is the drum machine and `polish.js` is the Boost mixer. |
+| `src/page/` | The editor, the panels, and MIDI, session and sample files. `audio.js` is the only place that starts the engine. |
+| `tests/` | One file per subject. `engine.mjs`, `page.mjs` and `measure.mjs` hold what they share. |
+
+The engine never touches the page, and the page reaches the engine only through its options and messages.
+
 ## Tests
 
 Run the offline audio, editing, cartridge and handoff checks with Node.js 22 or later. The JavaScript checks use no npm packages. Spectrum also uses Python 3 and FFmpeg.
 
 ```sh
-python3 tests/spectrum.py
-node tests/pocket.mjs
-node tests/rework.mjs
-node tests/production-space.mjs
-node tests/produce.mjs
-node tests/contrast.mjs
-node test.mjs
-node cartridge-test.mjs
-node handoff-test.mjs
-node session-test.mjs
-node museum-test.mjs
-node tests/panel.mjs
-node tests/acoustics.mjs
-node tests/flight.mjs
-node tests/controls.mjs
-node tests/tree.mjs
-node tests/balance.mjs --compare
-node tests/tuning.mjs --full
-node tests/dsp.mjs --quick
+bash tests/gate.sh
 ```
 
-The tests use an offline processor harness and simulated DOM. Pass local MIDI paths to `node session-test.mjs` to import the first eight bars using the default assignments, reopen the selection and check the MIDI export. Check playback in a browser separately. See [design notes](DESIGN.md) for the scope of the next iteration.
+This runs every CI check, using all available cores and finishing with the block-timing test on its own. Each file in `tests/` also runs alone, for example `node tests/session.mjs`. The tests use an offline processor harness and simulated DOM. Pass local MIDI paths to `node tests/session.mjs` to import the first eight bars using the default assignments, reopen the selection and check the MIDI export. Check playback in a browser separately. See [design notes](DESIGN.md) for the scope of the next iteration.
 
 ## Publishing
 
-Each push to `main` runs the workstation and instrument checks. When they pass, [GitHub Actions](https://github.com/TmTvrn/MIDImancy/actions/workflows/pages.yml) publishes a copy of `MIDImancy.html` as `index.html`. Edit flight.base and src, then run `python3 build.py` and commit MIDImancy.html with its sources. The build check compares the generated file with the committed download.
+Each push to `main` runs the workstation and instrument checks. When they pass, [GitHub Actions](https://github.com/TmTvrn/MIDImancy/actions/workflows/pages.yml) publishes a copy of `MIDImancy.html` as `index.html`. Edit the files in `src`, then run `python3 build.py` and commit MIDImancy.html with them. The build check compares the generated file with the committed download.
 
 ## License
 
-A public license has not yet been selected.
+A public license has not yet been selected. [RIGHTS.md](RIGHTS.md) lists the author, source, license and status of every tracked file, including the questions that remain open.

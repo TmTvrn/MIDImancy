@@ -55,7 +55,7 @@ node tests/rework.mjs
 node tests/production-space.mjs
 node tests/produce.mjs
 node tests/panel.mjs
-node session-test.mjs
+node tests/session.mjs
 ```
 
 ## Eight regions on the Slice row

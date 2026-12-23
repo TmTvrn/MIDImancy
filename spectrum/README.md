@@ -26,11 +26,19 @@ python3 spectrum/trace.py references/input.wav --start 0 --length 5 --bpm 105 --
 
 - `Pitch-map.svg` overlays the proposed notes. Amber means a manual flag or no matching peak.
 - `notes.csv` lists absolute recording times and average pitch offsets. Velocity comes from the strongest matching frame. Neither measure is a confidence score.
-- `Lead.mid` keeps the timing of your proposals at 480 ticks per quarter. BPM maps time to ticks and does not quantize the line.
+- `Lead.mid` keeps the timing of your proposals at 480 ticks per quarter. BPM maps time to ticks and does not quantize the line. It records each note's time in the recording. Import it through **Files** in MIDImancy: notes flagged here show a dashed amber edge in the lead editor, with the reason and source time in the note line. Approving a note clears its flag.
 - `Review.wav` plays the source, a simple pitched reconstruction and the two together. It contains the input recording. Keep it local.
 - `peaks.json` stores peaks at 20 ms intervals from overlapping 1,450-sample windows at 12 kHz, zero-padded to a 4,096-point FFT.
 
 Use separate output directories for different takes. The tool overwrites same-name outputs. First-pass analysis writes just the map and peaks. Use short excerpts up to 60 seconds. The note list is a human or visual interpretation, especially for pitch bends and polyphony.
+
+Trace more voices by giving each its own note file. Repeat `--notes`, or name the parts with `--part NAME=FILE`.
+
+```sh
+python3 spectrum/trace.py references/input.wav --length 5 --part Lead=renders/study/lead.txt --part Bass=renders/study/bass.txt --out renders/study
+```
+
+With two or more parts the tool writes `Parts.mid` instead of `Lead.mid`: one named track and channel per part. Every note carries its time in the recording, and notes flagged for review carry the reason, so MIDImancy shows them with a dashed amber edge after import. `notes.csv` gains a `part` column. Where the matched peaks sit more than 15 cents from a proposed note, the MIDI follows them with a few pitch bends at a ±2 semitone range. Bends measure the strongest nearby peak, so check them against the map.
 
 ## Where the original studies live
 

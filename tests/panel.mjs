@@ -59,10 +59,10 @@ env.window=env;
 vm.runInNewContext(dsp,env);
 vm.runInNewContext(ui,env);
 const api=env.midimancy.silk,bank=api.bank(),wait=()=>new Promise(r=>setTimeout(r,10));
-assert.equal(bank.length,23);
+assert.equal(bank.length,28);
 assert.deepEqual(Array.from(env.midimancy.cartridges(),p=>p.id),
- ['prism','glass','bell','pulse','ember','opal','copper','cedar','mistral','tachyon']);
-assert.equal(new Set(bank.map(p=>p.id)).size,23);
+ ['prism','glass','bell','pulse','ember','opal','copper','cedar','mistral','tachyon','comet']);
+assert.equal(new Set(bank.map(p=>p.id)).size,28);
 assert(ids.bay.children[9].innerHTML.includes('TT–10'));
 env.midimancy.insert('tachyon');
 assert.equal(ids.serial.textContent,'TT–10  ✦');
@@ -70,7 +70,37 @@ env.midimancy.insert('prism');
 await api.open();
 assert(ids.silkPanel.open);
 assert.equal(ids.silkKeys.children.length,25);
-assert.equal(ids.silkBank.children.length,23);
+assert.equal(ids.silkBank.children.length,28);
+// Fader values are plain text. Each label's first labelable element is its slider, and
+// nothing in the panel is an <output>, which browsers expose as a live status region.
+{
+ const html=read('MIDImancy.html'),start=html.indexOf('<dialog id="silkPanel"'),silk=html.slice(start,html.indexOf('</dialog>',start));
+ assert(!/<output\b/.test(silk),'Silk panel contains an output element');
+ const labels=[...silk.matchAll(/<label\b[^>]*>([\s\S]*?)<\/label>/g)];
+ assert.equal(labels.length,9);
+ for(const [,inner] of labels)assert.equal(inner.match(/<(button|input|meter|output|progress|select|textarea)\b/)?.[1],'input')
+}
+// Piano keys are one Tab stop. Arrows rove, names carry the letter printed on the key.
+{
+ const keys=ids.silkKeys.children,stops=()=>keys.filter(k=>k.tabIndex===0).map(k=>keys.indexOf(k));
+ const named=()=>keys.forEach((k,i)=>{
+  const label=k.getAttribute('aria-label'),[,note,letter]=label.match(/^([A-G]♯?\d)(?: \((.)\))?$/)??[];
+  assert(note,'Unexpected key name '+label);assert.equal(k.title,label);
+  assert.equal(letter??'',k.textContent);assert.equal(k.getAttribute('aria-keyshortcuts'),letter);
+  if(i)assert.notEqual(note,keys[i-1].getAttribute('aria-label').split(' ')[0])
+ });
+ named();assert.equal(keys.filter(k=>k.textContent).length,17);
+ const low=keys[0].getAttribute('aria-label');ids.silkUp.click();named();
+ assert.notEqual(keys[0].getAttribute('aria-label'),low);ids.silkDown.click();assert.equal(keys[0].getAttribute('aria-label'),low);
+ const press=key=>ids.silkKeys.onkeydown({key,preventDefault:noop});
+ assert.deepEqual(stops(),[0]);
+ press('ArrowLeft');assert.deepEqual(stops(),[0]);
+ press('ArrowRight');press('ArrowRight');assert.deepEqual(stops(),[2]);
+ press('End');press('ArrowRight');assert.deepEqual(stops(),[24]);
+ press('Home');assert.deepEqual(stops(),[0]);
+ keys[7].onfocus();assert.deepEqual(stops(),[7]);press('ArrowLeft');assert.deepEqual(stops(),[6]);
+ press('Home')
+}
 assert.equal(ids.silkName.textContent,'Nacre');
 ids.silkLoad.click();
 assert.equal(api.read().lead,'mistral');
@@ -88,6 +118,22 @@ for(const file of ['Golden Hour','Night Ferry','First Snow','Silk Standard','Res
   assert.deepEqual(Array.from(row.slice(0,ref.length)),Array.from(ref))
  }
  ids.silkUndo.click();assert.equal(JSON.stringify(api.capture()),before)
+}
+// Restore after loading a bank brings back the lead, the parts and the versions.
+{
+ ids.silkRevert.click();
+ const was=JSON.stringify(api.read());
+ api.recall(JSON.parse(read('Banks/Goa Dawn.json')));assert.notEqual(JSON.stringify(api.read().routes),JSON.stringify(JSON.parse(was).routes));
+ api.version('monolith',2);ids.silkRevert.click();
+ const now=api.read();assert.equal(now.lead,JSON.parse(was).lead);assert.deepEqual(Array.from(now.routes),JSON.parse(was).routes);assert.equal(now.forms,undefined)
+}
+// As many version keys as the instrument has, and none without versions.
+{
+ const shown=id=>{ids.silkBank.children[bank.findIndex(p=>p.id===id)].click();return ids.silkForms.hidden?[]:ids.silkForms.children.filter(k=>!k.hidden).map(k=>k.textContent)};
+ assert.deepEqual(shown('pewter'),['Pan','Wood','Bronze','Glass']);assert.deepEqual(shown('sirocco'),['Wind','Hollow']);assert.deepEqual(shown('opal'),[]);
+ assert.throws(()=>api.version('sirocco',2));assert.throws(()=>api.version('opal',1));
+ api.version('sirocco',1);assert.equal(api.read().forms.sirocco,1);ids.silkUndo.click();assert.equal(api.read().forms,undefined);
+ shown('nacre')
 }
 // Pre-Acoustics v2 banks omit spring, sirocco and pewter and keep factory defaults.
 const preAcoustics=JSON.parse(read('Banks/Moon Pool.json'));
@@ -194,7 +240,7 @@ ids.silkMode.value='compare';ids.silkPlay.click();await wait();
 assert.equal(created.length,1);assert(pump(created[0])>.01);
 ids.silkBank.children[1].click();await wait();
 assert.equal(created.length,2);
-assert(pump(created[1],3300)>.01);assert(ids.silkPlay.textContent.includes('Play'));
+assert(pump(created[1],4000)>.01);assert(ids.silkPlay.textContent.includes('Play'));
 ids.silkSong.click();await wait();assert.equal(created.length,3);
 assert(pump(created[2],250)>.005);assert.match(ids.silkNow.textContent,/atrium/);
 ids.silkAstral.click();await wait();assert.equal(created.length,4);
@@ -217,6 +263,30 @@ assert.equal(created.at(-1).p.duration,38);
 assert(pump(created.at(-1),120)>.01);
 ids.silkPlay.click();
 ids.silkRevert.click();ids.silkDone.click();
+// A fader drag sends at most one message per animation frame, carrying only the moved
+// sound's row. The change event delivers the final value to the audio thread at once.
+{
+ const frames=new Map();let serial=0;
+ env.requestAnimationFrame=f=>{frames.set(++serial,f);return serial};
+ env.cancelAnimationFrame=id=>frames.delete(id);
+ const tick=()=>{const due=[...frames.values()];frames.clear();due.forEach(f=>f(0))};
+ await api.open();ids.silkMode.value='solo';ids.silkPlay.click();await wait();
+ const node=created.at(-1),sent=[],post=node.port.postMessage;
+ node.port.postMessage=m=>{if(m.silk)sent.push(m);post(m)};
+ const id=api.capture().selected,fader=ids.sf2,before=api.capture();
+ fader.onpointerdown();
+ for(let k=0;k<50;k++){fader.value=String(k*2);fader.oninput();if(k%10===9)tick()}
+ assert(sent.length>=1&&sent.length<=5,'50 inputs sent '+sent.length+' messages');
+ fader.value='77';fader.oninput();fader.onchange();
+ assert(sent.length<=6);tick();assert(sent.length<=6);
+ for(const m of sent)assert.deepEqual(Object.keys(m.silk),['settings']),assert.deepEqual(Object.keys(m.silk.settings),[id]);
+ assert.equal(api.read().settings[id][2],77);
+ assert.equal(node.p.silk.slots[node.p.silk.index[id]][2],.77);
+ ids.silkUndo.click();assert.deepEqual(api.capture(),before);
+ assert.equal(node.p.silk.slots[node.p.silk.index[id]][2],before.settings[id][2]/100);
+ ids.silkPlay.click();ids.silkDone.click();
+ env.requestAnimationFrame=()=>1;env.cancelAnimationFrame=noop
+}
 // Produce dialog UI smoke check: grid, regions, copy/paste, Voice solo state and playback.
 await ids.pdOpen.onclick();
 assert(ids.pd.open);
@@ -246,9 +316,11 @@ assert.equal(voiceSolo.getAttribute('aria-pressed'),'false');
 ids.pdDone.click();assert(!ids.pd.open);
 const wave=Buffer.from(await api.render('halo','compare'));
 assert.equal(wave.toString('utf8',0,4),'RIFF');
-assert.equal(wave.length,44+8*48000*6);
+assert.equal(wave.length,44+10*48000*6);
 assert.equal(wave.readUInt16LE(34),24);
 assert.equal(wave.readUInt16LE(22),2);
 assert.equal(wave.readUInt32LE(24),48000);
 assert(wave.subarray(44).some(x=>x!==0));
+// One press loads the Skylight set. Restore brings back sounds, versions and drums.
+{const look=()=>JSON.stringify([api.read(),env.midimancy.boost.read()]),was=look();api.skylight();const s=api.read();assert.equal(s.lead,'comet');assert.equal(s.forms.monolith,3);assert.equal(env.midimancy.boost.read().kit.kick[0],2);api.restore();assert.equal(look(),was)}
 console.log('Silk panel, Produce UI, sustain, worklet playback, V4 routing and WAV header passed.');

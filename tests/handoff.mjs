@@ -1,0 +1,48 @@
+import {openPage} from './page.mjs';
+import assert from 'node:assert/strict';
+const {ids,run,studio}=openPage();
+assert(ids.instructions.value.includes('Transcribe'));
+ids.task.selectedIndex=1;ids.task.onchange();assert(ids.instructions.value.includes('"duration"'));
+const edit={id:17,ticks:342,pitch:74};
+function preview(data){
+ ids.reply.value=JSON.stringify({revision:studio.revision(),...data});
+ ids.reply.oninput();ids.inspect.onclick()
+}
+const before=studio.session();
+assert(ids.instructions.value.includes(studio.revision()));
+preview({edits:[edit]});
+assert.match(ids.differences.textContent,/342 ticks/);
+assert.deepEqual(studio.session(),before);
+studio.set('Delay',12);
+ids.accept.onclick();
+assert.match(ids.receipt.textContent,/stale/);
+assert.deepEqual(studio.session().draft,before.draft);
+ids.undo.onclick();
+assert.deepEqual(studio.session(),before);
+preview({edits:[edit]});
+ids.accept.onclick();
+assert.equal(studio.read().lead[1].ticks,342);
+ids.approve.onclick();assert(studio.read().lead[1].locked);
+const locked=studio.session();
+preview({edits:[{id:5,ticks:2,pitch:77},{...edit,ticks:350}]});
+assert.match(ids.receipt.textContent,/locked/);
+assert(ids.accept.disabled);
+assert.deepEqual(locked,studio.session());
+ids.task.selectedIndex=2;ids.task.onchange();
+studio.set('Lead',0);
+const score=studio.read().score;
+score.Delay=[[0,22],[32,22]];
+preview({score});
+assert.match(ids.differences.textContent,/Lead hold 0/);
+assert.match(ids.differences.textContent,/Delay/);
+ids.accept.onclick();
+assert.deepEqual(studio.read().score.Delay,score.Delay);
+assert.equal(studio.read().held[1],null);
+ids.undo.onclick();
+assert.equal(studio.read().held[1],0);
+ids.undo.onclick();
+assert.deepEqual(locked,studio.session());
+run('const gesture={};hold(0,11,gesture);hold(0,40,gesture);hold(0,99,gesture)');
+ids.undo.onclick();
+assert.deepEqual(locked,studio.session());
+console.log('Revision checks, atomic previews, locks and control undo passed.');

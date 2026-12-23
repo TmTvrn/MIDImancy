@@ -1,0 +1,137 @@
+// The processor behind every sound on the page. It keeps time, starts notes, smooths
+// the six controls and joins the instruments: the V4 or concert voices here, the Silk
+// rack, and Boost when it is on. A production score has a processor of its own.
+const loomEnd=192; // Flight's last beat. It fades over the five before.
+class Loom extends AudioWorkletProcessor{
+ constructor({processorOptions:o}){
+  super();
+  if(o.production){this.production=new Production(o,this.port);return}
+  this.concert=!!o.concert;
+  const bpm=o.bpm||(this.concert?96:105);
+  this.notes=o.notes;this.curves=o.curves;this.held=o.held;this.auto=o.auto;
+  this.duration=this.concert?loomEnd:o.duration??32;this.once=this.concert||!!o.once;
+  this.step=bpm/(60*sampleRate);
+  // An imported tempo map: [tick at 480 PPQ, µs per quarter] pairs from the first bar.
+  this.tempos=o.tempos?.length>1?o.tempos:null;
+  this.tone=o.tone||(o.prism===false?'glass':'prism');
+  this.mix=this.concert?Array(9).fill(1):(o.mix||Array(7).fill(1)).slice();this.target=this.mix.slice();
+  this.p=o.frozen?.slice()??this.curves.map(c=>c[0][1]);this.val=this.p.slice();
+  const noise=()=>{this.seed=(1664525*this.seed+1013904223)>>>0;return this.seed/2147483648-1};
+  this.kit=new ClassicKit(noise);
+  this.band=this.concert?new ConcertVoices(noise):new ClassicVoices();
+  this.hall=this.concert?new ConcertHall():null;
+  this.voices=Array.from({length:32},()=>({saws:new Float64Array(7),hp:0,phase:0,left:0,gain:0,age:0,inc:0,part:0,pitch:0,noise:0,pan:0,release:0,band:0,expr:0,tone:''}));
+  this.pair=new Float64Array(2);
+  this.echo=[45,30].map(s=>new Float32Array(Math.round(sampleRate*s/bpm)));
+  this.silk=new SilkRack(o,bpm);this.silk.changeTone(o.tone);
+  this.polish=o.polish&&!this.concert&&!o.mirage?new Polish(o.bpm||105,{kitSound:o.polish.kit}):null;
+  this.boost(o.polish);
+  this.port.onmessage=e=>this.receive(e.data);this.reset()
+ }
+ // A Silk sound on its own has nothing to make room for.
+ boost(settings){if(settings)this.polish?.configure(this.silk.solo?{...settings,carve:false}:settings)}
+ receive(m){
+  this.silk.message(m);
+  if(this.concert&&m.seek!=null){this.reset();this.beat=m.seek;this.cue(-8)}
+  if(m.kitHits&&this.polish)Object.assign(this.polish.kit.hits,m.kitHits);
+  this.boost(m.polish);
+  if(m.mix)this.target=m.mix;
+  if(m.reset)this.reset();
+  if(m.tone)this.tone=m.tone;
+  if(m.dispose)this.done=true;
+  if(m.notes){this.notes=m.notes;this.idx=0;this.cue()}
+  if(m.curves)this.curves=m.curves;
+  if(m.held)this.held=m.held;
+  if('auto'in m)this.auto=m.auto;
+  if(m.frozen)this.val=m.frozen.slice()
+ }
+ // Pass over the notes before the playhead.
+ cue(slack=0){while(this.idx<this.notes.length&&this.notes[this.idx][0]<this.beat*480+slack)this.idx++}
+ reset(){
+  this.polish?.reset();this.silk.reset();this.hall?.reset();
+  this.seed=417;this.beat=0;this.idx=0;this.count=0;this.l=0;this.r=0;this.head=0;this.lo=0;this.ro=0;
+  for(const v of this.voices)v.left=0;
+  for(const d of this.echo)d.fill(0);
+  if(this.tempos)this.pace()
+ }
+ // Advance at the tempo of the segment that holds the playhead.
+ pace(){
+  const t=this.tempos,tick=this.beat*480;let i=0;while(i+1<t.length&&t[i+1][0]<=tick)i++;
+  this.step=1e6/(t[i][1]*sampleRate);this.from=t[i][0]/480;this.until=i+1<t.length?t[i+1][0]/480:Infinity
+ }
+ // A note is [tick, length, pitch, velocity, part, expression, instrument].
+ start(n){
+  const [,length,pitch,velocity,part,,own]=n,frames=length/480/this.step;
+  if(this.silk.stage&&own==='drum'){this.silk.stage.hit(n);return}
+  if(part!==6&&this.silk.note(n,frames,null,typeof own==='string'?this.silk.index[own]:-1))return;
+  if(part===6&&this.polish?.power){this.polish.drum(pitch,(velocity/110)**1.4,this.at);return}
+  let v=this.voices[0];for(const z of this.voices)if(z.left<v.left)v=z;
+  v.part=part;v.pitch=pitch;v.phase=v.noise=v.age=0;
+  v.inc=440*2**((pitch-69)/12)/sampleRate;v.gain=(velocity/100)**1.5;
+  v.pan=this.band.pan(v);v.release=sampleRate*this.band.release(v);
+  v.left=part===6?this.kit.frames(v):frames+v.release;
+  this.band.begin(v,n,this.tone)
+ }
+ // Where the score puts each control at the playhead.
+ follow(){
+  if(!this.auto)return;
+  for(let k=0;k<6;k++){
+   const c=this.curves[k];let i=1;while(i<c.length-1&&this.beat>c[i][0])i++;
+   const [a,x]=c[i-1],[b,y]=c[i];this.val[k]=x+(y-x)*(this.beat-a)/(b-a)
+  }
+ }
+ // End of the material: go round again, or stop here and report it.
+ finish(L,R,j,desk){
+  if(!this.once){this.beat-=this.duration;this.idx=0;return false}
+  desk?.run(L,R,j+1);L.fill(0,j+1);R.fill(0,j+1);
+  this.port.postMessage(this.concert?[this.duration]:[this.duration,this.p,this.l,this.r,'end']);return true
+ }
+ meter(a,b){this.l=Math.max(this.l,Math.abs(a));this.r=Math.max(this.r,Math.abs(b))}
+ process(_,outputs){
+  if(this.production)return this.production.process(outputs[0]);
+  if(this.done)return false;
+  const [L,R]=outputs[0],[e0,e1]=this.echo,{p,pair,mix,silk,voices,band,kit,hall}=this;
+  this.follow();
+  const desk=this.polish?.power?this.polish:null,sum=desk?.sum;
+  silk.desk=desk?.strips??null;
+  if(desk){desk.kitLevel=mix[6];desk.beat=this.beat;desk.step=this.step}
+  for(let j=0;j<L.length;j++){
+   if(desk)this.at=silk.at=j;
+   for(let k=0;k<6;k++){const h=this.held[k];p[k]+=((h==null?this.val[k]:+h)-p[k])*.0016}
+   while(this.idx<this.notes.length&&this.notes[this.idx][0]<=this.beat*480)this.start(this.notes[this.idx++]);
+   for(let i=0;i<mix.length;i++)mix[i]+=(this.target[i]-mix[i])*.005;
+   let l=0,r=0,drums=0;
+   for(const v of voices){
+    if(v.left<=0)continue;
+    if(v.part===6)drums+=kit.play(v)*mix[6]*v.gain*Math.min(1,v.age/sampleRate*1700,v.left/v.release);
+    else{
+     band.play(v,pair,p,mix);
+     if(desk){const k=2*v.part;sum[k]+=pair[0];sum[k+1]+=pair[1]}else{l+=pair[0];r+=pair[1]}
+    }
+    v.left--;v.age++
+   }
+   let tail=1;
+   if(hall){
+    pair[0]=l;pair[1]=r;hall.run(pair,drums);l=pair[0];r=pair[1];
+    if(this.beat>loomEnd-5){tail=Math.max(0,(loomEnd-this.beat)/5);l*=tail;r*=tail;drums*=tail}
+   }
+   // The Air control closes a gentle low-pass. Boost needs it on every lane.
+   const cut=.026+.86*(p[4]*.01)**2;
+   if(desk){desk.gather(j,cut);this.lo=desk.lo;this.ro=desk.ro}
+   else{this.lo+=cut*(l-this.lo);this.ro+=cut*(r-this.ro)}
+   const a=this.head%e0.length,b=this.head%e1.length,u=e0[a],w=e1[b];this.head++;
+   e0[a]=this.ro+.33*w;e1[b]=this.lo+.33*u;
+   let mainL=(desk?0:this.lo)+drums+u*p[5]*.006,mainR=(desk?0:this.ro)+drums+w*p[5]*.006;
+   if(silk.serial||silk.stage||silk.sampler?.count){silk.render(p,mix);mainL+=silk.left*tail;mainR+=silk.right*tail}
+   if(desk){desk.backL[j]=mainL;desk.backR[j]=mainR}
+   else{L[j]=.92*Math.tanh(mainL);R[j]=.92*Math.tanh(mainR);this.meter(L[j],R[j])}
+   this.beat+=this.step;
+   if(this.beat>=this.duration&&this.finish(L,R,j,desk))return false;
+   if(this.tempos&&(this.beat<this.from||this.beat>=this.until))this.pace()
+  }
+  if(desk){desk.run(L,R,L.length);for(let j=0;j<L.length;j++)this.meter(L[j],R[j])}
+  this.count+=L.length;
+  if(this.count>=sampleRate/30){this.port.postMessage([this.beat,p,this.l,this.r]);this.count=0;this.l=this.r=0}
+  return true
+ }
+}

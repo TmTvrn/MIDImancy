@@ -3,8 +3,8 @@
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 const R=48000,BPM=105,N=R*40,step=R*15/BPM,T=x=>Math.round(x*step);
-const src=['osc','spectra','bank','acoustics','voice','pocket','orbit-space','rework','phonemes'].map(x=>fs.readFileSync('src/'+x+'.js','utf8')).join('\n');
-const {SilkVoice,silkBank,PhonemeVoice,Pocket,Band,OrbitSpace,Rework,ramp,sine,clip}=new Function('sampleRate',src+';return {SilkVoice,silkBank,PhonemeVoice,Pocket,Band,OrbitSpace,Rework,ramp,sine,clip}')(R);
+const src=['osc','../bank','voicing','voice','tones-keys','tones-air','tones-low','pocket','orbit-space','rework','phonemes'].map(x=>fs.readFileSync('src/engine/'+x+'.js','utf8')).join('\n');
+const {SilkVoice,silkBank,PhonemeVoice,Pocket,Band,OrbitSpace,Rework,ramp,clip}=new Function('sampleRate',src+';return {SilkVoice,silkBank,PhonemeVoice,Pocket,Band,OrbitSpace,Rework,ramp,clip}')(R);
 const {sin,cos,exp,PI,tanh,sqrt}=Math,tau=2*PI,hz=m=>440*2**((m-69)/12);
 let seed=57119,serial=0;
 function noise(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2147483648-1}
@@ -178,7 +178,7 @@ function hat(t,g,long,pan){
 function pluck(t,n,d,g,slide=0){
  let ph=0;const f=hz(n),size=T(d),at=T(t),filter=new Band();
  for(let i=0;i<size;i++){
-  const sec=i/R,u=i/size,env=clip(i/134)*clip((size-i)/940)*(.72+.28*exp(-22*sec));
+  const sec=i/R,env=clip(i/134)*clip((size-i)/940)*(.72+.28*exp(-22*sec));
   const w=f*2**((slide*exp(-36*sec)+.43*exp(-115*sec))/12)/R;
   if(!(i&15))filter.tune(f*(3.2+13.6*exp(-24*sec)),1.72);
   const a=sin(tau*ph),b=sin(2*tau*ph);
@@ -289,7 +289,7 @@ const chan={kick,bass,kit,hands,keys,solo,air,mouth,print,echo,room};
 function filter(bus,f,kind){
  for(const lane of bus){
   const filter=new Band();filter.tune(f,.707);
-  for(let i=0;i<N;i++){filter.sample(lane[i]);lane[i]=filter[kind]}
+  for(let i=0;i<N;i++){const x=lane[i],bp=filter.sample(x);lane[i]=kind==='hp'?x-bp-filter.lp:filter.lp}
  }
 }
 for(const [bus,f] of [[air,112],[keys,126],[solo,144],[mouth,149],[hands,112],[kit,93],[print,159],[echo,211],[room,230],[bass,28]])filter(bus,f,'hp');

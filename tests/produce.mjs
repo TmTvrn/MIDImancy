@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {make,read,render,send,split} from './engine.mjs';
 const [dsp]=split('MIDImancy.html');
 const {syllables}=new Function('AudioWorkletProcessor','sampleRate','registerProcessor',dsp+';return Loom')(class{},48000,()=>{});
-const {productionScore,readProduction,packSlice,unpackSlice}=new Function(read('src/sequence.js')+';return {productionScore,readProduction,packSlice,unpackSlice}')();
+const {productionScore,readProduction,packSlice,unpackSlice}=new Function(read('src/bank.js')+read('src/page/sequence.js')+';return {productionScore,readProduction,packSlice,unpackSlice}')();
 const bank=new Function(read('src/bank.js')+';return silkBank')();
 const settings=Object.fromEntries(bank.map(({id,settings})=>[id,settings]));
 assert.deepEqual(syllables('Hello world'),syllables('/h ax / l oh / w er l d'));
@@ -13,7 +13,11 @@ const p=productionScore(settings),json=JSON.stringify(p);
 assert.deepEqual(readProduction(JSON.parse(json),bank),p);
 for(const bad of [{bars:9},{bpm:0},{instruments:['bad','halo']},{words:[]},{slice:{...p.slice,start:1}},{rows:[]}])
  assert.throws(()=>readProduction({...p,...bad},bank));
+// Versions travel with a project. Older projects have none, and unknown ones are refused.
+assert.deepEqual(readProduction(JSON.parse(JSON.stringify(productionScore(settings,false,{cedar:3}))),bank).forms,{cedar:3});
+for(const forms of [{cedar:4},{opal:1},{nobody:0},[],null])assert.throws(()=>readProduction({...p,forms},bank));
 const legacy=JSON.parse(json);
+delete legacy.forms;assert.deepEqual(readProduction(legacy,bank).forms,{});
 delete legacy.region;
 assert.deepEqual(readProduction(legacy,bank).region,Array(128).fill(0));
 const retired=JSON.parse(json);
@@ -34,6 +38,8 @@ for(const rate of [44100,48000,96000]){
  const {instantiate}=make(rate);
  const start=(production,sample)=>instantiate({production,sample});
  const blank=productionScore(settings,true);
+ // The melody of the seed on a muted string is not the one on an open string.
+ if(rate===48000){const play=forms=>render(start(productionScore(settings,false,forms)),rate*3).data;assert.notDeepEqual(play({cedar:3}),play({}))}
  // Region 3 of the middle half spans [6/16,7/16) of the sample.
  const pads=productionScore(settings,true);
  pads.slice.start=.25;pads.slice.end=.75;pads.slice.reverse=true;
@@ -81,6 +87,21 @@ for(const rate of [44100,48000,96000]){
  const pass=render(take,Math.round(rate*(p.bars*240/p.bpm+3)));
  assert.deepEqual(pass.data.subarray(0,rate*2),bars.data.subarray(0,rate*2));
  assert(Math.max(...pass.data.subarray(-4000).map(Math.abs))<.05);
+ // A slider move must not recompile the score, and hits must reuse their buffers.
+ const live=start(structuredClone(p),restored),P=live.production,events=P.clock.events,ends=P.voice.ends;
+ assert.equal(P.builds,1);
+ const moved=structuredClone(p);moved.voice.formant=31;moved.fx={...moved.fx};moved.mute[2]=true;
+ send(live,{production:moved});
+ assert.equal(P.builds,1);assert.equal(P.clock.events,events);assert.equal(P.config.voice.formant,31);
+ const args=new Set;
+ for(const [o,k] of [[P.kit,'hit'],[P.silk,'note'],[P.deck,'trigger']]){
+  const f=o[k];o[k]=function(x,...rest){args.add(x);return f.call(this,x,...rest)}
+ }
+ moved.mute[2]=false;moved.rows[6][0]=90;
+ send(live,{production:moved});assert.equal(P.builds,2);
+ render(live,rate*2);
+ assert.deepEqual([...args].sort(),[P.drum,P.key,P.cut].sort());assert.equal(P.voice.ends,ends);
+ send(live,{production:{...structuredClone(moved),words:'/sh aa'}});assert.equal(P.builds,3);
  send(mix,{dispose:true});assert.equal(mix.process([],[[new Float32Array(128),new Float32Array(128)]]),false);
  console.log(rate,'voice RMS',voice.rms.toFixed(3),'mix peak',bars.peak.toFixed(3),'loop, slice, tail and stop passed')
 }

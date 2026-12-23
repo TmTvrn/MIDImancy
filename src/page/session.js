@@ -1,0 +1,180 @@
+// The source array defines stable IDs. Never sort it when editing the draft.
+// The initial V4 snapshot is taken before the panel is mounted.
+let silkSession=null;
+function session(){
+ return structuredClone({format:'MIDImancy',version:1,silk:silkSession?.capture(),clip,source,draft,locks:[...locks],chosen,page,original,variant,
+  tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]])),...flags&&{flags},...lineage.length&&{lineage},...polishSaved()&&{polish:polishSaved()}})
+}
+function validateSession(s){
+ const integer=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
+ const list=(v,n,fn)=>Array.isArray(v)&&v.length<=n&&new Set(v).size===v.length&&v.every(fn);
+ if(s?.format!=='MIDImancy'||s.version!==1)throw Error('Expected a MIDImancy session v1. Older control snapshots cannot be reopened.');
+ const c=s.clip;
+ if(typeof c?.title!=='string'||!c.title.trim()||c.title.length>160||typeof c.imported!=='boolean'||
+    !integer(c.bar,1,99992)||!integer(c.us,150000,3000000))throw Error('Invalid clip information.');
+ if(c.tempos!==undefined&&!(c.imported&&Array.isArray(c.tempos)&&integer(c.tempos.length,2,1024)&&c.tempos.every((e,i)=>Array.isArray(e)&&e.length===2&&
+    integer(e[0],0,15359)&&integer(e[1],150000,3000000)&&(i?e[0]>c.tempos[i-1][0]&&e[1]!==c.tempos[i-1][1]:e[0]===0&&e[1]===c.us))))throw Error('Invalid tempo map.');
+ const text=v=>typeof v==='string'&&v.length<=80;
+ if(c.parts!==undefined&&!(c.imported&&Array.isArray(c.parts)&&c.parts.length===7&&c.parts.every((x,k)=>x===null||typeof x==='object'&&integer(x.track,1,256)&&
+    integer(x.channel,0,15)&&(x.channel===9)===(k===6)&&text(x.title)&&(x.program===null||integer(x.program,0,127)))&&
+    new Set(c.parts.filter(Boolean).map(x=>x.track*16+x.channel)).size===c.parts.filter(Boolean).length))throw Error('Invalid source parts.');
+ if(c.file!==undefined&&!(c.imported&&c.file&&(c.file.format===0||c.file.format===1)&&text(c.file.name)))throw Error('Invalid source file.');
+ let controlled=0;
+ if(c.controls!==undefined&&!(c.imported&&Array.isArray(c.controls)&&c.controls.length===7&&c.controls.every(x=>x===null||typeof x==='object'&&!Array.isArray(x)&&
+    Object.keys(x).length&&Object.entries(x).every(([kind,list])=>Object.hasOwn(controlRest,kind)&&Array.isArray(list)&&list.length&&(controlled+=list.length)<=16384&&
+    list.every((e,i)=>Array.isArray(e)&&e.length===2&&integer(e[0],0,15360)&&(kind==='bend'?integer(e[1],-8192,8191):integer(e[1],0,127))&&(!i||e[0]>=list[i-1][0]))))))
+  throw Error('Invalid controller data.');
+ if(!Array.isArray(s.source)||!integer(s.source.length,1,4096)||!Array.isArray(s.draft)||s.draft.length!==s.source.length)
+  throw Error('Invalid note count.');
+ const valid=n=>Array.isArray(n)&&n.length===5&&integer(n[0],0,15359)&&integer(n[1],1,15360-n[0])&&
+  integer(n[2],0,127)&&integer(n[3],1,127)&&integer(n[4],0,6);
+ const ids=[];
+ for(let i=0;i<s.source.length;i++){
+  const n=s.source[i],d=s.draft[i];
+  if(!valid(n)||!valid(d)||(i&&s.source[i-1][0]>n[0])||n[1]!==d[1]||n[3]!==d[3]||n[4]!==d[4]||
+     (n[4]&&(n[0]!==d[0]||n[2]!==d[2])))throw Error('Invalid note at ID '+i+'.');
+  if(!n[4])ids.push(i)
+ }
+ for(const seq of [s.source,s.draft]){
+  const ends=new Map();
+  for(const [t,d,n,,k] of seq.slice().sort(order)){
+   const key=k*128+n;
+   if(t<ends.get(key))throw Error('Overlapping pitches in part '+(k+1)+'.');
+   ends.set(key,t+d)
+  }
+ }
+ if(!c.imported&&(c.us!==571429||c.bar!==17||JSON.stringify(s.source)!==JSON.stringify(factoryNotes)||ids.some(i=>s.draft[i][2]<60||s.draft[i][2]>84)))throw Error('The original V4 notes have changed.');
+ if(ids.some((id,j)=>j&&s.draft[id][0]<s.draft[ids[j-1]][0]))throw Error('Lead notes are out of order.');
+ if(c.imported){
+  const pitches=ids.map(i=>s.source[i][2]),[min,max]=pitchRange(pitches);
+  if(ids.some(i=>s.draft[i][2]<min||s.draft[i][2]>max))throw Error('Draft outside lead range.');
+ }
+ const idSet=new Set(ids);
+ const hex=v=>typeof v==='string'&&/^[0-9a-f]{16}$/.test(v);
+ if(s.lineage!==undefined&&!(Array.isArray(s.lineage)&&s.lineage.length<=256&&s.lineage.every(e=>e&&typeof e==='object'&&hex(e.id)&&hex(e.parent)&&
+    (e.seed===null||integer(e.seed,0,Number.MAX_SAFE_INTEGER))&&['edits','score','suggest'].includes(e.kind))))throw Error('Invalid revision lineage.');
+ if(s.flags!==undefined){
+  const entries=s.flags&&typeof s.flags==='object'&&!Array.isArray(s.flags)?Object.entries(s.flags):[null];
+  if(!entries.every(e=>e&&idSet.has(+e[0])&&String(+e[0])===e[0]&&e[1]&&typeof e[1]==='object'&&
+     (e[1].reason===null||typeof e[1].reason==='string'&&/^[\w .,:;()+#'-]{1,40}$/.test(e[1].reason))&&
+     (e[1].sourceSeconds===null||Number.isFinite(e[1].sourceSeconds)&&e[1].sourceSeconds>=0)))throw Error('Invalid review flags.')
+ }
+ if(!idSet.has(s.chosen)||!list(s.locks,ids.length,i=>idSet.has(i))||!integer(s.variant,0,Number.MAX_SAFE_INTEGER)||
+    !integer(s.page,0,3)||typeof s.original!=='boolean')throw Error('Invalid lead selection or locks.');
+ if(s.auto?s.frozen!==null:!Array.isArray(s.frozen)||s.frozen.length!==6||
+    !s.frozen.every(v=>Number.isFinite(v)&&v>=0&&v<=100))throw Error('Invalid paused automation.');
+ const tone=silkSession?.resolve(s.tone)??s.tone;
+ if(!library.some(t=>t.id===tone)||![s.solo,s.muted].every(a=>list(a,7,k=>integer(k,0,6)))||
+    typeof s.auto!=='boolean'||!Array.isArray(s.held)||s.held.length!==6||
+    !s.held.every(v=>v===null||Number.isFinite(v)&&v>=0&&v<=100))throw Error('Invalid cartridge or mixer settings.');
+ if(s.silk!==undefined){
+  silkSession.validate(s.silk);
+  if(s.silk.lead!==s.tone)throw Error('Inconsistent Silk lead cartridge.')
+ }
+ if(s.polish!==undefined&&!validPolish(s.polish))throw Error('Invalid Boost settings.');
+ return {ids,tone,lanes:validateScore(s.score)}
+}
+function restoreSession(input){
+ const s=structuredClone(input),{ids,lanes,tone}=validateSession(s);
+ if($('play').disabled)throw Error('Wait for playback to finish starting.');
+ stopPreview();playing=false;
+ if(node){node.port.onmessage=null;node.port.postMessage({dispose:true});node.disconnect();node=null}
+ if(ctx){ctx.close().catch(()=>{});ctx=null}
+ $('play').textContent='▶ Play';beat=0;
+ // Keep only known fields, so unknown data in a file is not carried into later saves.
+ const pick=(o,keys)=>Object.fromEntries(keys.filter(k=>o[k]!==undefined).map(k=>[k,o[k]]));
+ clip=pick(s.clip,['title','bar','us','imported','tempos','parts','file','controls']);source=s.source;draft=s.draft.map(n=>n.slice());lead=ids;locks=new Set(s.locks);
+ chosen=s.chosen;page=s.page;original=s.original;variant=s.variant;history=[];
+ flags=s.flags?Object.fromEntries(Object.entries(s.flags).map(([id,f])=>[id,pick(f,['reason','sourceSeconds'])])):null;
+ lineage=(s.lineage??[]).map(e=>pick(e,['id','parent','seed','kind']));
+ polishRestore(s.polish);
+ curves=lanes;held=s.held;auto=s.auto;frozen=s.frozen;p=targets(0);
+ for(const [set,tracks] of [[muted,s.muted],[solo,s.solo]]){
+  set.clear();for(const k of tracks)set.add(k)
+ }
+ for(const [button,set,k] of monitorButtons)button.setAttribute('aria-pressed',set.has(k));
+ $('auto').textContent=auto?'Pause moves':'Resume moves';
+ $('projectTitle').textContent=clip.title;
+ $('projectTitle').title=clip.title;
+ $('clipInfo').textContent=clip.imported?'Bars '+clip.bar+'–'+(clip.bar+7)+'  /  4⁄4':'Chorus  /  E minor  /  4⁄4';
+ $('tempo').textContent=+bpm().toFixed(2);
+ $('reset').title='Return to bar '+clip.bar;
+ $('bars').innerHTML=Array.from({length:8},(_,i)=>'<span>'+(clip.bar+i)+'</span>').join('');
+ $('suggest').disabled=clip.imported;
+ clearReview();$('reply').value=$('receipt').textContent=$('msg').textContent=$('io').textContent='';
+ labelParts();silkSession.restore(s.silk);
+ drawKeys();edit();window.midimancy.insert(tone);update();handoff();
+ $('status').textContent='Loaded '+clip.title+' · '+source.length+' notes. Press Play to listen.'
+}
+function download(data,type,name){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+function fileStem(){return clip.imported?clip.title.replace(/[^a-z0-9_-]+/gi,'-')+'-bar-'+clip.bar:'duath-v4'}
+function saveSession(){download(JSON.stringify(session()),'application/json',fileStem()+'.midimancy.json')}
+const demoSession=session();
+let pending=null,readID=0;
+function clearFile(){
+ pending=null;readID++;$('loadClip').disabled=true;$('importOptions').hidden=true;
+ $('fileStatus').textContent=$('unsupported').textContent='';$('songFile').value=''
+}
+$('files').onclick=()=>{clearFile();$('filePanel').showModal()};
+$('saveProject').onclick=$('save').onclick=saveSession;
+$('loadDemo').onclick=()=>{clearFile();pending={saved:demoSession};describeFile()};
+// What an import keeps from the selection, and what the file holds that it cannot keep.
+function importSummary(song,s){
+ const c=s.clip,list=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):a[0];
+ const plural=(n,word)=>n+' '+word+(n===1?'':'s'),total=kind=>(c.controls||[]).reduce((n,x)=>n+(x?.[kind]?.length||0),0);
+ const kept=[c.tempos?'the tempo map ('+plural(c.tempos.length-1,'change')+')':'one tempo'];
+ const moves=['sustain','modulation','expression','bend'].filter(total).map(kind=>total(kind)+' '+kind);
+ if(moves.length)kept.push(list(moves)+' events');
+ const from=(c.parts||[]).filter(Boolean),programs=from.filter(x=>x.program!==null).length,named=from.filter(x=>x.title).length;
+ if(programs)kept.push(plural(programs,'program'));
+ if(named)kept.push(plural(named,'track name'));
+ const drops=Object.entries(song.dropped||{}).sort((a,b)=>b[1]-a[1]).map(([kind,n])=>n+' '+kind);
+ return 'Keeps '+list(kept)+'. Drops: '+(drops.length?drops.join(', '):'0 events')+'.'
+}
+function describeFile(){
+ const info=$('fileStatus');$('unsupported').textContent='';
+ try{
+  const s=pending.saved||excerpt(pending.song,+$('melody').value,+$('startBar').value,pending.title,pending.selectors.map(el=>+el.value));
+  validateSession(s);
+  info.textContent=s.clip.title+' · '+tempoText(s.clip)+' · '+s.source.length+' notes · '+s.locks.length+' approved';
+  if(pending.song){
+   const skipped=pending.song.lanes.length-1-pending.selectors.filter(el=>+el.value!==-1).length;
+   if(skipped)info.textContent+=' · '+skipped+' unselected';
+   $('unsupported').textContent=importSummary(pending.song,s)
+  }
+  $('loadClip').disabled=false;return s
+ }catch(e){info.textContent=e.message;$('loadClip').disabled=true}
+}
+$('melody').onchange=()=>{mapParts();describeFile()};
+$('startBar').oninput=()=>{if(pending)describeFile()};
+$('songFile').onchange=async e=>{
+ const file=e.target.files[0];clearFile();if(!file)return;
+ const id=readID;
+ try{
+  if(file.size>8*1024*1024)throw Error('Choose a file under 8 MB.');
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  if(id!==readID)return;
+  if(/\.json$/i.test(file.name)){
+   const saved=JSON.parse(new TextDecoder().decode(bytes));validateSession(saved);pending={saved}
+  }else{
+   const song=parseMidi(bytes),select=$('melody');
+   select.innerHTML='';
+   song.lanes.forEach((lane,i)=>{
+    if(lane.channel!==9){const option=document.createElement('option');option.value=i;option.textContent=lane.label;select.append(option)}
+   });
+   pending={song,title:file.name.replace(/\.midi?$/i,'').slice(0,160)||'Imported MIDI'};
+   select.value=song.lanes.findIndex(l=>l.channel!==9);
+   mapParts();$('startBar').value=openingBar(song);$('importOptions').hidden=false
+  }
+  describeFile()
+ }catch(err){$('fileStatus').textContent=err.message}
+};
+$('loadClip').onclick=()=>{
+ if(!pending)return;
+ const s=describeFile();if(!s)return;
+ try{restoreSession(s);clearFile();$('filePanel').close()}catch(err){$('fileStatus').textContent=err.message}
+};
+Object.assign(window.midimancy,{session,restoreSession,history:()=>structuredClone(lineage)});
