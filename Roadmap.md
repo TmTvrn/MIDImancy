@@ -6,18 +6,19 @@ The [Duath studies and Spectrum tool](spectrum/README.md) are the foundation. `s
 
 ## Current prototype
 
-The standalone HTML app plays the V4 chorus and supports ten lead cartridges, track monitoring, note editing, locks, MIDI export and JSON handoff. It imports eight bars of fixed-tempo 4/4 MIDI with selectable lead and backing assignments. Version 1 sessions preserve the original, draft, approved notes, cartridge, mixer, Silk bank and automation. Handoff previews check revisions and show timing, pitch and automation changes. The offline suite verifies all 518 V4 notes through MIDI export and reimport. The separate [Produce workspace](PRODUCE.md) adds local audio slicing with eight per-step regions, a seven-lane sequencer, phoneme singing, kick and bass phase alignment, reorderable inserts and stereo sends. Outside the browser bundle, the [Glasshouse CC0 shelf](Samples/Glasshouse/Sources.md) and editable [The Tide Library score](Scores/Tide-Library.mjs) provide verified reference audio and an offline arrangement.
+The standalone HTML app plays the V4 chorus and supports eleven lead cartridges, track monitoring, note editing, locks, MIDI export and JSON handoff. It imports eight bars of fixed-tempo 4/4 MIDI with selectable lead and backing assignments. Version 1 sessions preserve the original, draft, approved notes, cartridge, mixer, Silk bank and automation. Handoff previews check revisions and show timing, pitch and automation changes. The offline suite verifies all 518 V4 notes through MIDI export and reimport. The separate [Produce workspace](PRODUCE.md) adds local audio slicing with eight per-step regions, a seven-lane sequencer, phoneme singing, kick and bass phase alignment, reorderable inserts and stereo sends. Outside the browser bundle, the [Glasshouse CC0 shelf](Samples/Glasshouse/Sources.md) and editable [The Tide Library score](Scores/Tide-Library.mjs) provide verified reference audio and an offline arrangement.
 
 ## Completed in the combined workstation
 
 - [x] Keep the MIDI file picker, track assignments, eight-bar excerpt, tempo, automation pause, locks, undo and revision checks alongside the title theme and synth panel.
 - [x] Add Flight, the two-minute edit of The Thirteenth Room, with synthesized wildlife and optional Silk backing. Keep the earlier five-minute score in the source archive.
-- [x] Ship [Silk 01 through 04](SILK.md) (Originals, Resonance, Astral and Acoustics) with 23 instruments, a playable keyboard, paired layers, eight controls per instrument, twelve bank files, retired-voice migration and 24-bit WAV export.
+- [x] Ship [Silk 01 through 05](SILK.md) (Originals, Resonance, Astral, Acoustics and Foundry) with 28 instruments, a playable keyboard, paired layers, eight controls per instrument, twelve bank files, retired-voice migration and 24-bit WAV export.
 - [x] Add the [Produce workspace](PRODUCE.md) with a seven-lane sequencer, kick/bass alignment, phoneme singing, stereo sample slicing with eight per-step regions, reorderable inserts, stereo sends and standalone JSON/WAV export.
 - [x] Preserve the Duath V2/V3 studies, ship the portable [Spectrum transcription tool](spectrum/README.md) and verify the [Glasshouse CC0 sample shelf](Samples/Glasshouse/Sources.md) checksums in CI.
 - [x] Save the entire bank in session v1, restore older sessions with stock backing and reject inconsistent instrument assignments before changing the open project.
-- [x] Match all 23 Silk instruments within 0.3 LU of −20 LUFS on the shared comparison phrase (verified in CI). Check the Resonance, Astral and Acoustics ensembles at 48 kHz over one V4 loop each with zero voice stealing.
+- [x] Match all 28 Silk instruments within 0.3 LU of −20 LUFS on the shared comparison phrase (verified in CI). Check the Resonance, Astral and Acoustics ensembles at 48 kHz over one V4 loop each with zero voice stealing.
 - [x] Rebuild all 23 Silk instruments on a stereo block engine with unison, stereo filters and a longer shared hall, shimmer and chorus. Every instrument keeps its factory knob positions and its loudness in the mix, so saved sessions and banks load unchanged. The sounds still need a listening verdict from the owner.
+- [x] Add the Foundry instruments (four versions each), the drum designer and the character box. Next, the owner picks versions by ear, and the ones that lose are cut or reworked.
 - [x] Check tuning, procedural acoustics, shared rotary motion and held-note control changes offline at 44.1, 48 and 96 kHz.
 
 ## Next three milestones

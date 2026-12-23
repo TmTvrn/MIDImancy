@@ -42,6 +42,10 @@ This separate, local study runs Andy Farnell’s [Designing Sound examples](http
 
 The [renderer](spectrum/farnell.py) uses the original signal graphs from INSECTS (cricket1, cicada1, cicada2), BIRDS (bird2 with its abstractions), TECHNIQUE (complexfm) and FIRE (fire_lapping3, fire_hissing3). It routes audio to a file, supplies FM settings and draws two new pitch and amplitude gestures for the bird. The [kit builder](spectrum/farnell-kit.mjs) trims and levels the takes and sequences them with Spring and Sirocco. The browser includes only the general region selector. No Pd patches or recordings are embedded in the HTML.
 
+## Foundry
+
+The Foundry instruments are original designs. The ladder filter in `src/tones-foundry.js` follows the published nonlinear model by Antti Huovilainen (Non-linear digital implementation of the Moog ladder filter, DAFx 2004). No patches, wavetables or recordings from other products are used.
+
 ## Skylight
 
 A 36-bar arrangement of Duath Maethor at 105 BPM, made for MIDImancy. The [score](Scores/Duath-Skylight.mjs) reads the song from its own transcriptions: the verse and closing chord come from V3, the opening hook, both choruses and the break come from V4. The harmony line, the arpeggio, the fills, the clap and shaker layers and the transitions are new writing. The backing chords are thinned: the bass plays the roots and the keys play the notes above them.

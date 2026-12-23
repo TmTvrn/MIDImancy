@@ -1,8 +1,8 @@
 // Per-lane balance calibrated with the V4 performance. Solo trims are
 // measured on a shared phrase, so changing one means running tests/levels.mjs. Concert events can carry a separate trim.
-const silkPan={spring:.18,sirocco:0,pewter:-.16,nacre:0,moire:.04,cedar:.27,orbit:-.2,mistral:-.045,lumen:.22,caldera:0,velour:-.22,ember:-.035,atlas:0,halo:0,opal:-.275,copper:.16,vesper:-.08,jet:0,mycelium:-.14,tachyon:.06,helix:.24,sitara:.26,terrarium:-.24};
-const silkTrim={spring:.98,sirocco:.944,pewter:1,nacre:.708,moire:.977,cedar:1.303,orbit:.813,mistral:.758,lumen:.871,caldera:.501,velour:.891,ember:.952,atlas:.878,halo:1.07,opal:1.173,copper:.919,vesper:1.005,jet:1.0,mycelium:1.354,tachyon:.88,helix:1.113,sitara:1.51,terrarium:1.17};
-const laneTrim={spring:0.607,sirocco:0.577,pewter:0.72,nacre:0.426,moire:0.624,cedar:0.75,orbit:0.407,mistral:0.716,lumen:0.708,caldera:0.442,velour:0.38,ember:1.03,atlas:0.868,halo:0.595,opal:0.513,copper:0.993,vesper:0.551,jet:0.898,mycelium:0.534,tachyon:0.927,helix:0.651,sitara:0.564,terrarium:0.481};
+const silkPan={monolith:0,comet:-.03,aurora:-.12,talon:.2,reverie:0,spring:.18,sirocco:0,pewter:-.16,nacre:0,moire:.04,cedar:.27,orbit:-.2,mistral:-.045,lumen:.22,caldera:0,velour:-.22,ember:-.035,atlas:0,halo:0,opal:-.275,copper:.16,vesper:-.08,jet:0,mycelium:-.14,tachyon:.06,helix:.24,sitara:.26,terrarium:-.24};
+const silkTrim={monolith:.9,comet:.95,aurora:1,talon:1,reverie:1,spring:.98,sirocco:.944,pewter:1,nacre:.708,moire:.977,cedar:1.303,orbit:.813,mistral:.758,lumen:.871,caldera:.501,velour:.891,ember:.952,atlas:.878,halo:1.07,opal:1.173,copper:.919,vesper:1.005,jet:1.0,mycelium:1.354,tachyon:.88,helix:1.113,sitara:1.51,terrarium:1.17};
+const laneTrim={monolith:.87,comet:1.03,aurora:.5,talon:.65,reverie:.55,spring:0.607,sirocco:0.577,pewter:0.72,nacre:0.426,moire:0.624,cedar:0.75,orbit:0.407,mistral:0.716,lumen:0.708,caldera:0.442,velour:0.38,ember:1.03,atlas:0.868,halo:0.595,opal:0.513,copper:0.993,vesper:0.551,jet:0.898,mycelium:0.534,tachyon:0.927,helix:0.651,sitara:0.564,terrarium:0.481};
 // Keys and plucks need different gains when installed in the lead socket.
 const leadTrim={opal:1.1,cedar:1.33};
 // The seven workstation lanes and the keyboard use one shared voice pool.
@@ -19,7 +19,7 @@ class SilkRack{
   this.routes=Array(6).fill(-1);
   this.slots=silkBank.map(v=>v.settings.map(x=>x*.01));
   this.index=Object.fromEntries(silkBank.map((v,i)=>[v.id,i]));
-  this.layers={};this.effect=true;this.tone=-1;this.gains=new Float64Array(16);
+  this.layers={};this.forms={};this.effect=true;this.tone=-1;this.gains=new Float64Array(16);
   // The channel strips of Polish and the sample being written, when it is on.
   this.desk=null;this.at=0;
   this.configure(options.silk??{});this.reset();
@@ -38,7 +38,7 @@ class SilkRack{
   // A number field that turns fractional changes the layout of every voice
   // and discards the code compiled for it. Rare paths, such as a legato glide,
   // would do that mid-performance, so make every fractional field a double.
-  const first=this.voices[0],ints=['age','part','serial'];
+  const first=this.voices[0],ints=['age','part','serial','form'];
   for(const k of Object.keys(first))if(typeof first[k]==='number'&&!ints.includes(k)){const x=first[k];first[k]=.5;first[k]=x}
   const wet=this.wet;this.wet=.5;this.wet=wet;
   this.solo=false;
@@ -62,6 +62,8 @@ class SilkRack{
  configure(c){
   if(typeof c.enabled==='boolean')this.enabled=c.enabled;
   if(c.layers)this.layers=c.layers;
+  // Versions are listed only when one is not the first. Whole states carry every setting.
+  if(c.forms)this.forms=c.forms;else if(c.routes&&c.settings)this.forms={};
   if(typeof c.effect==='boolean'){
    // The space stops while its return is silent, so it restarts empty.
    if(c.effect&&!this.effect&&!this.wet)this.fx.reset();
@@ -138,10 +140,11 @@ class SilkRack{
   }
   const v=this.voices[chosen];
   v.bpm=this.bpm;v.lite=this.lite||secondary;v.cabinet=this.cabinet;
+  const form=patch.forms?this.forms[patch.id]|0:0;v.form=form>=0&&form<4?form:0;
   v.begin(n,patch,this.slots[id],hold,++this.serial,from,key,offset,secondary);
   v.parent=parent;
   v.blend=parent?parent[7]*2:1;
-  v.gain*=gain;v.pan=this.solo&&!Number.isFinite(n[7])?0:silkPan[patch.id];
+  v.gain*=gain*(patch.forms?patch.forms[v.form][1]:1);v.pan=this.solo&&!Number.isFinite(n[7])?0:silkPan[patch.id];
   if(this.stage&&Number.isFinite(n[5]?.pan))v.pan=n[5].pan;
   if(free)this.count++;
   this.stopAt=this.tick+sampleRate*7;

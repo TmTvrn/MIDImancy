@@ -997,6 +997,20 @@ header .levels div{display:flex;align-items:center}
 .boost-foot small{flex:1;min-width:200px;letter-spacing:0;text-transform:none;font-size:12px;color:#b9c6d3}
 #boostOpen{color:#ffcf82}
 #boostOpen[aria-pressed=true]{border-color:#b98438;box-shadow:inset 0 0 8px #ffae4633,0 2px 3px #000a}
+/* Version keys, drum designer and character box */
+#silkPanel .silk-forms:not([hidden]),.boost-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+#silkPanel .silk-forms button,.boost-keys button{min-width:0;min-height:42px;padding-inline:4px}
+#silkPanel .silk-forms [aria-pressed=true],.boost-keys [aria-pressed=true]{color:#14100a!important;text-shadow:none!important;background:linear-gradient(#ffffff80,transparent 46%,#0002 50%,transparent),var(--honey,#ffc36b)!important}
+.boost-unit{margin:14px 0 0;padding:14px;border:1px solid #06090c;border-radius:9px;background:linear-gradient(#171d24,#1f262f);--honey:#ffc36b}
+.boost-unit h3{margin:0 0 4px;font-size:17px;color:#ffd488;text-shadow:0 -1px #000}
+.boost-dials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 10px}
+.boost-dials label{position:relative;display:grid;justify-items:center;gap:3px;min-width:0;text-align:center}
+.boost-dials input{position:absolute;left:50%;top:30px;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.boost-dials label:focus-within .silk-dial{outline:2px solid #f9edc9;outline-offset:7px}
+.boost-dials .silk-cap{font-size:12px}.boost-dials .silk-value{min-width:36px;padding:2px 5px;border-radius:4px;background:#0c1218;box-shadow:var(--well);color:var(--honey);font-size:12px}
+.boost-unit .row{flex-wrap:wrap;gap:8px}.boost-unit .boost-lead{margin:2px 0 8px}
+.boost-keys button.worn:after{content:"";display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:#ff9d3c;box-shadow:0 0 6px #ff9d3c;vertical-align:middle}
+#boost h2{font-size:26px}
 </style><dialog id="gallery" aria-label="Title theme">
 <form method="dialog"><button>Close</button></form>
 <small>MIDIMANCY &nbsp; / &nbsp; FLIGHT EDIT</small>
@@ -1035,15 +1049,29 @@ header .levels div{display:flex;align-items:center}
  <p class="boost-lead">The mix engine. Flip a switch while the song plays to hear what each stage does.</p>
  <button id="boostPower" class="boost-power" role="switch" aria-checked="true"><i aria-hidden="true"></i><b>Boost</b><small>All stages. Off plays the plain mix, which is also quieter.</small></button>
  <div id="boostRack"></div>
+ <section class="boost-unit" aria-labelledby="drumTitle">
+  <h3 id="drumTitle">Drum designer</h3>
+  <div class="boost-keys" id="drumFamily" role="group" aria-label="Drum"></div>
+  <div class="boost-keys" id="drumForm" role="group" aria-label="Version"></div>
+  <div class="boost-dials" id="drumDials"></div>
+  <div class="row"><button id="drumHear">▶ &nbsp; Hear it</button><button id="drumReset">Reset drum</button></div>
+ </section>
+ <section class="boost-unit" aria-labelledby="wearTitle">
+  <h3 id="wearTitle">Character</h3>
+  <p class="boost-lead">Rough it up. Choose one part or the whole mix. At zero, nothing changes.</p>
+  <div class="boost-keys" id="wearLane" role="group" aria-label="Part"></div>
+  <div class="boost-dials" id="wearDials"></div>
+  <div class="row"><button id="wearReset">Clear this part</button></div>
+ </section>
  <div class="row boost-foot"><button id="boostEnsemble">Load Silk instruments</button><small id="boostInfo" role="status">Changes play straight away and save with the session.</small></div>
 </dialog>
 <dialog id="silkPanel" aria-label="Silk synthesizers">
  <div class="silk-top">
-  <div class="silk-sign"><svg viewBox="0 0 44 44" width="39" height="39" aria-hidden="true" fill="none" stroke="currentColor"><ellipse cx="22" cy="22" rx="7" ry="20"/><ellipse cx="22" cy="22" rx="7" ry="20" transform="rotate(45 22 22)"/><ellipse cx="22" cy="22" rx="7" ry="20" transform="rotate(90 22 22)"/><ellipse cx="22" cy="22" rx="7" ry="20" transform="rotate(135 22 22)"/></svg><span>Silk</span><small>MIDIMANCY &nbsp; / &nbsp; INSTRUMENTS &nbsp; 04</small></div>
+  <div class="silk-sign"><svg viewBox="0 0 44 44" width="39" height="39" aria-hidden="true" fill="none" stroke="currentColor"><ellipse cx="22" cy="22" rx="7" ry="20"/><ellipse cx="22" cy="22" rx="7" ry="20" transform="rotate(45 22 22)"/><ellipse cx="22" cy="22" rx="7" ry="20" transform="rotate(90 22 22)"/><ellipse cx="22" cy="22" rx="7" ry="20" transform="rotate(135 22 22)"/></svg><span>Silk</span><small>MIDIMANCY &nbsp; / &nbsp; INSTRUMENTS &nbsp; 05</small></div>
   <div class="silk-actions"><input type="file" id="silkFile" accept=".json,application/json" hidden><button id="silkRead">Load bank</button><button id="silkStore">Save bank</button><button id="silkAstral">▶ &nbsp; The Listening Tree</button><button id="silkSong">▶ &nbsp; Glasshouse Express</button><button id="silkDone" aria-label="Close sound bank">Close &nbsp; ×</button></div>
  </div>
  <div class="silk-body">
-  <div class="silk-pages"><select id="silkPage" aria-label="Instrument bank"><option value="3">04 · Acoustics</option><option value="2">03 · Astral</option><option value="1">02 · Resonance</option><option value="0">01 · Originals</option></select>
+  <div class="silk-pages"><select id="silkPage" aria-label="Instrument bank"><option value="4">05 · Foundry</option><option value="3">04 · Acoustics</option><option value="2">03 · Astral</option><option value="1">02 · Resonance</option><option value="0">01 · Originals</option></select>
    <nav id="silkBank" aria-label="Select a sound"></nav></div>
   <div class="silk-room">
    <div class="silk-deck">
@@ -1053,6 +1081,7 @@ header .levels div{display:flex;align-items:center}
     </div>
     <div class="silk-tube"><canvas id="silkScope" width="360" height="190" aria-hidden="true"></canvas><span id="silkMeter">READY</span></div>
    </div>
+   <div class="silk-forms" id="silkForms" role="group" aria-label="Version" hidden></div>
    <div class="silk-faders" id="silkFaders">
     <label><span class="silk-cap">Brightness</span><span class="silk-dial" id="dsv0" aria-hidden="true"></span><input id="sf0" type="range" min="0" max="100" aria-label="Brightness"><span class="silk-value" id="sv0" aria-hidden="true"></span></label>
     <label><span class="silk-cap">Motion</span><span class="silk-dial" id="dsv1" aria-hidden="true"></span><input id="sf1" type="range" min="0" max="100" aria-label="Motion"><span class="silk-value" id="sv1" aria-hidden="true"></span></label>
@@ -1191,12 +1220,21 @@ const silkIV=[
  {id:'sirocco',name:'Sirocco',family:'Pad',voice:'Singing wind',ink:'#c7dc98',home:4,oct:3,gm:76,level:0.259,attack:.12,release:1.83,settings:[47,71,55,66],phrase:'sirocco',acoustic:true,description:'Separate gusts on each side sing through openings tuned to your chord. Hold an open fifth. Motion drives the gusts and Brightness brings out the whistling overtones.'},
  {id:'pewter',name:'Pewter',family:'Bell',voice:'Steel pan',ink:'#eab896',home:3,oct:4,gm:14,level:0.183,attack:.0018,release:.8,settings:[57,60,49,36],phrase:'pewter',acoustic:true,description:'A warm tuned steel pan with a shimmer that blooms after the strike. Set Motion to zero for a single strike. Turn it up and hold a note for a roll that slows and softens.'}
 ];
-const silkPages=[silkI,silkII,silkIII,silkIV];
+// Silk 05 · Foundry. Each instrument has four versions: a name and its loudness trim.
+const silkV=[
+ {id:'monolith',name:'Monolith',family:'Bass',voice:'Fat analog bass',ink:'#ffb45e',home:2,oct:2,gm:38,level:0.337,attack:.0025,release:.2,settings:[56,44,38,0],phrase:'atlas',foundry:true,forms:[['Round',0.998],['Growl',0.822],['Knock',1.09],['Deep',0.812]],description:'Three drifting oscillators pushed into a ladder that growls. Brightness opens the filter. Motion slows its fall and loosens the tuning.'},
+ {id:'comet',name:'Comet',family:'Lead',voice:'Fat analog lead',ink:'#ff8f7a',home:0,oct:4,gm:81,level:0.325,attack:.004,release:.26,mono:true,glide:.07,settings:[54,46,40,38],phrase:'ember',foundry:true,forms:[['Solo',1],['Hollow',0.795],['Fifth',0.923],['Edge',0.832]],description:'Three oscillators and a ladder on each side. Overlap notes to slide. Hold one and the vibrato arrives. Play harder for bite.'},
+ {id:'aurora',name:'Aurora',family:'Poly',voice:'Warm analog poly',ink:'#f7a8d8',home:1,oct:3,gm:90,level:0.242,attack:.004,release:.6,settings:[54,48,46,46],phrase:'opal',foundry:true,forms:[['Chorus',0.998],['Brass',1.19],['Glass',0.749],['Velvet',1.05]],description:'Saws and two moving pulses through one soft filter, then a wide chorus. Made for full chords. Motion widens and speeds up the movement.'},
+ {id:'talon',name:'Talon',family:'Wavetable',voice:'Bending wavetable',ink:'#a48bff',home:3,oct:4,gm:87,level:0.353,attack:.002,release:.34,settings:[54,52,40,42],phrase:'helix',foundry:true,forms:[['Pluck',0.999],['Growl',0.833],['Future',0.716],['Sweep',0.742]],description:'Eight drawn waves that bend and move. Motion locks the movement to the beat on Growl and Future. Brightness reaches for the sharper waves.'},
+ {id:'reverie',name:'Reverie',family:'Texture',voice:'Living grain cloud',ink:'#8fe8d6',home:4,oct:3,gm:97,level:0.154,attack:.16,release:1.9,settings:[48,46,58,56],phrase:'sirocco',foundry:true,forms:[['Glass',1],['Breath',0.842],['Voices',0.944],['Sparks',0.892]],description:'Hundreds of tiny grains from a sound made here, never in the same order twice. Hold one note and wait. Motion spreads the cloud.'}
+];
+const silkPages=[silkI,silkII,silkIII,silkIV,silkV];
 const silkBank=silkPages.flat();
 Object.assign(silkPairs,{
  mycelium:['helix',12,.38,0.889],tachyon:['mycelium',-12,.44,0.921],
  helix:['sitara',0,.48,0.87],sitara:['nacre',-12,.52,0.793],
  terrarium:['nacre',0,.50,0.723],
+ monolith:['caldera',0,.4,.85],comet:['nacre',0,.4,.88],aurora:['lumen',12,.26,.95],talon:['opal',0,.45,.86],reverie:['halo',0,.45,.86],
  spring:['opal',-12,.4,0.848],sirocco:['moire',0,.49,1.01],pewter:['cedar',0,.53,1.27]
 });
 
@@ -1473,7 +1511,7 @@ class SilkVoice{
   // share one layout whatever they play first.
   this.dead=true;this.end=false;this.lite=false;this.secondary=false;this.organ=false;
   this.patch=this.slot=this.key=this.parent=this.cabinet=null;this.sound=null;
-  this.part=this.age=this.serial=0;
+  this.part=this.age=this.serial=this.form=0;
   this.energy=this.left=this.right=this.amp=this.rel=this.release=this.attack=0;
   this.note=this.hz=this.fund=this.velocity=this.gain=this.hold=this.pan=this.blend=0;
   this.w0=this.dw=this.f=this.bend=this.glide=this.startOffset=this.pressure=this.vibrato=this.throw=0;
@@ -2876,6 +2914,261 @@ silkPatch.mistral={
  }
 };
 
+// Silk 05 · Foundry. Five deeper instruments with four versions each: two built
+// on a saturating ladder, an analog poly, a wavetable voice and a grain cloud.
+// v.form is the version, 0 to 3. Every version is a row of numbers, so all four
+// share one code path and one set of controls.
+
+// One analog-style oscillator. kind 0 saw, 1 pulse, 2 a triangle leaning toward a
+// saw. k[c] level, k[c+1] duty cycle, pan -1 to 1.
+function vco(v,L,R,p0,c,ratio,kind,pan){
+ let p=v.ph[p0],w=v.w0*ratio,g=v.q[c],pw=v.q[c+1];if(w>.45)return;
+ const d=v.dw*ratio,dg=(v.k[c]-g)*spanStep,dp=(v.k[c+1]-pw)*spanStep,a=1-pan,b=1+pan;
+ for(let i=0;i<SPAN;i++){
+  w+=d;p+=w;if(p>=1)p-=1;pw+=dp;g+=dg;
+  let y=2*p-1;
+  if(p<w){const t=p/w-1;y+=t*t}else if(p>1-w){const t=(p-1)/w+1;y-=t*t}
+  if(kind===1){
+   let u=p+pw;if(u>=1)u-=1;let q=2*u-1;
+   if(u<w){const t=u/w-1;q+=t*t}else if(u>1-w){const t=(u-1)/w+1;q-=t*t}
+   y+=2*pw-1-q
+  }else if(kind===2)y=.3*y+.95*(1-4*Math.abs(p-.5));
+  y*=g;L[i]+=a*y;R[i]+=b*y
+ }
+ v.ph[p0]=p
+}
+// Transistor ladder on one channel, after Huovilainen's model: every stage
+// saturates, at twice the sample rate. k[c] Hz, k[c+1] resonance (1 sings by
+// itself), k[c+2] drive. The low end lost to resonance is partly given back.
+// Seven states from s.
+function ladderTune(hz){const f=Math.min(.42,Math.max(.0004,hz/sampleRate));return 1-Math.exp(-Math.PI*f*(f*(f*(1.873*f+.4955)-.649)+.9988))}
+function fatLadder(v,X,s,c){
+ const z=v.st,k=v.k,q=v.q,f=Math.min(.42,k[c]/sampleRate),trim=4*(f*(1.8409-3.9364*f)+.9968);
+ let g=ladderTune(q[c]),r=q[c+1]*trim,d=q[c+2];
+ const dg=(ladderTune(k[c])-g)*spanStep,dr=(k[c+1]*trim-r)*spanStep,dd=(k[c+2]-d)*spanStep;
+ let a=z[s],b=z[s+1],e=z[s+2],h=z[s+3],x0=z[s+4],back=z[s+5];
+ for(let i=0;i<SPAN;i++){
+  g+=dg;r+=dr;d+=dd;const x1=X[i],lift=d*(1+.3*r);let out=0;
+  for(let j=0;j<2;j++){
+   const x=lift*(j?x1:.5*(x0+x1))-r*back,was=h;
+   const u=x/Math.sqrt(1+x*x),A=a/Math.sqrt(1+a*a);a+=g*(u-A);
+   const A1=a/Math.sqrt(1+a*a),B=b/Math.sqrt(1+b*b);b+=g*(A1-B);
+   const B1=b/Math.sqrt(1+b*b),E=e/Math.sqrt(1+e*e);e+=g*(B1-E);
+   const E1=e/Math.sqrt(1+e*e);h+=g*(E1-h/Math.sqrt(1+h*h));
+   back=.5*(h+was);out+=h
+  }
+  x0=x1;X[i]=.5*out
+ }
+ z[s]=a;z[s+1]=b;z[s+2]=e;z[s+3]=h;z[s+4]=x0;z[s+5]=back
+}
+// Three oscillators are never quite in tune with each other, and the error moves.
+function wanderCents(v,j,depth){return depth*(.6*sine(.113*v.time+v.spin+.37*j)+.4*sine(.291*v.time+.71*j+1.7*v.spin))}
+const cents=x=>2**(x/1200);
+
+// Monolith. A three-oscillator bass. kinds, semi and tune set the oscillators and
+// mix their levels. open and amt set the filter's resting place and contour, dec
+// and sus its shape, fm how far the lowest oscillator shakes it.
+const monolithForms=[
+ {kinds:[0,0,1],semi:[0,0,-12],tune:[-2.5,2.5,0],mix:[.46,.42,.4],pw:.5,open:2.2,amt:.9,dec:7.5,sus:.22,q:.34,drive:1.5,fm:0,sub:.2,body:.78,fall:1.6,snap:.5,post:1.15},
+ {kinds:[0,1,0],semi:[0,0,-12],tune:[-6,6,1],mix:[.5,.42,.44],pw:.36,open:2.6,amt:1.25,dec:3.2,sus:.42,q:.52,drive:3.4,fm:.85,sub:.26,body:.9,fall:1,snap:.5,post:2.1},
+ {kinds:[1,0,1],semi:[0,12,-12],tune:[0,3,-2],mix:[.52,.2,.36],pw:.3,open:1.5,amt:1.9,dec:19,sus:.05,q:.66,drive:1.7,fm:0,sub:.32,body:.42,fall:5.5,snap:1.2,post:1.3},
+ {kinds:[2,2,0],semi:[0,-12,0],tune:[-1,2,4],mix:[.6,.5,.2],pw:.5,open:2,amt:.5,dec:5,sus:.35,q:.16,drive:2.4,fm:.12,sub:.45,body:.88,fall:1,snap:.25,post:1.7}
+];
+silkPatch.monolith={
+ fx:[.03,0,.05,.02,0],drift:1.2,
+ // Nearly aligned oscillators, so every bass note starts with its full weight.
+ begin(v){const p=v.ph;p[0]=.13;p[1]=.19;p[2]=.07;p[3]=0},
+ shape(v){
+  const f=monolithForms[v.form],t=v.time,b=v.brightness,m=v.motion,k=v.k,hit=v.velocity*Math.sqrt(v.velocity);
+  const env=f.sus+(1-f.sus)*Math.exp(-t*f.dec*(1.7-1.4*m)),body=f.body+(1-f.body)*Math.exp(-t*f.fall);
+  const shake=f.fm*(.35+m)*(.7*sine(v.ph[2])+.3*sine(v.beat*.5))*(1-Math.exp(-9*t));
+  // An oscillator below 45 Hz only eats headroom, so it hands over to the others.
+  const low=clip((v.hz*.5-34)/16),keep=1+.35*(1-low);
+  for(let j=0;j<3;j++){k[2*j]=f.mix[j]*body*(f.semi[j]<0?low:keep);k[2*j+1]=clip(f.pw+(.05+.12*m)*sine((.21+.13*j)*t+.3*j+v.spin),.08,.92);k[16+j]=cents(100*f.semi[j]+f.tune[j]*(.5+m)+wanderCents(v,j,.8))}
+  k[6]=Math.min(16000,(v.hz*(f.open+9*b*b)+hit*env*f.amt*(260+900*b+5200*b*b)+hit*f.snap*Math.exp(-85*t)*(500+3500*b))*2**shake);
+  k[7]=f.q*(.8+.4*b);k[8]=f.drive*(.75+.5*hit);
+  k[9]=f.sub*body;k[10]=0;k[12]=f.post;k[13]=0;
+  // A thin detuned copy above the low end, so the note has edges in stereo.
+  k[20]=7+9*m;k[21]=1;k[22]=.16+.2*b;k[23]=Math.min(15000,900+k[6]*1.3);k[24]=.7;k[25]=420;k[26]=.7
+ },
+ render(v,L,R){
+  const f=monolithForms[v.form],k=v.k,X=busA;X.fill(0);busB.fill(0);
+  for(let j=0;j<3;j++)vco(v,X,busB,j,2*j,k[16+j],f.kinds[j],0);
+  fatLadder(v,X,0,6);
+  busC.fill(0);busD.fill(0);swarm(v,busC,busD,2,8,20,1);svf(v,busC,busD,16,23,0);svf(v,busC,busD,20,25,2);
+  for(let i=0;i<SPAN;i++){L[i]+=1.25*X[i]+busC[i];R[i]+=1.25*X[i]+busD[i]}
+  tone(v,L,R,3,9,1);
+  scorch(v,L,R,8,12,.18);centreLow(v,L,R,28)
+ }
+};
+
+// Comet. The same three oscillators as a lead, with a ladder on each side.
+const cometForms=[
+ {kinds:[0,0,0],semi:[0,0,-12],tune:[-5,6,1],mix:[.44,.44,.26],pw:.5,open:3.2,amt:1,dec:2.6,sus:.55,q:.3,drive:1.5,post:1.3,spread:.55},
+ {kinds:[1,1,2],semi:[0,0,0],tune:[-4,4,0],mix:[.4,.4,.42],pw:.38,open:2.4,amt:.5,dec:1.6,sus:.6,q:.14,drive:1.1,post:1,spread:.75},
+ {kinds:[0,0,1],semi:[0,7.02,-12],tune:[-3,3,0],mix:[.5,.34,.28],pw:.44,open:3,amt:1.2,dec:3.5,sus:.45,q:.4,drive:1.9,post:1.5,spread:.5},
+ {kinds:[0,1,0],semi:[0,0,12],tune:[-9,9,4],mix:[.46,.4,.26],pw:.28,open:5,amt:1.8,dec:4,sus:.6,q:.36,drive:3,post:2.3,spread:.65}
+];
+silkPatch.comet={
+ fx:[.12,0,.10,.14,0],vibrato:17,drift:1.8,
+ shape(v){
+  const f=cometForms[v.form],t=v.time,b=v.brightness,m=v.motion,k=v.k,hit=v.velocity*Math.sqrt(v.velocity);
+  const env=f.sus+(1-f.sus)*Math.exp(-t*f.dec),rise=1-Math.exp(-t*140);
+  for(let j=0;j<3;j++){k[2*j]=f.mix[j];k[2*j+1]=clip(f.pw+(.05+.13*m)*sine((.33+.17*j)*t+.4*j+v.spin),.08,.92);k[16+j]=cents(100*f.semi[j]+f.tune[j]*(.6+.8*m)+wanderCents(v,j,2.2))}
+  k[6]=Math.min(17000,v.hz*(f.open+7*b*b)+hit*env*rise*f.amt*(500+1500*b+5200*b*b));k[7]=f.q*(.75+.5*b);k[8]=f.drive*(.8+.4*hit);
+  k[9]=.05*hit*Math.exp(-110*t);k[12]=f.post;k[13]=190;k[14]=.7
+ },
+ render(v,L,R){
+  const f=cometForms[v.form],k=v.k;
+  vco(v,L,R,0,0,k[16],f.kinds[0],-f.spread);vco(v,L,R,1,2,k[17],f.kinds[1],f.spread);vco(v,L,R,2,4,k[18],f.kinds[2],0);
+  hissInto(v,L,9);hissInto(v,R,9);
+  fatLadder(v,L,0,6);fatLadder(v,R,8,6);
+  scorch(v,L,R,16,12,.14);svf(v,L,R,20,13,2)
+ }
+};
+
+// Aurora. A polyphonic analog: two saws, a pulse on each side whose width moves
+// in opposite directions, a square an octave down and one shared contour.
+const auroraForms=[
+ {saw:.42,pulse:.3,sub:.2,at:120,dec:1.5,sus:.5,open:2.2,amt:.8,q:.55,hold:.7,fade:.9,rise:.004,det:7},
+ {saw:.6,pulse:.16,sub:.16,at:11,dec:2.2,sus:.62,open:1.3,amt:1.5,q:.4,hold:.9,fade:.6,rise:.02,det:9},
+ {saw:.1,pulse:.62,sub:.12,at:400,dec:7.5,sus:.14,open:1.8,amt:1.5,q:1.1,hold:.24,fade:3.4,rise:.002,det:5},
+ {saw:.4,pulse:.4,sub:.24,at:1.7,dec:.5,sus:.8,open:1.5,amt:.55,q:.3,hold:1,fade:1,rise:.2,det:12}
+];
+silkPatch.aurora={
+ fx:[.12,.04,.34,.05,0],drift:2.4,
+ begin(v){v.attack*=.004/auroraForms[v.form].rise;v.ph[9]=wrap(v.ph[8]+.04);v.ph[0]=v.ph[8];v.ph[3]=wrap(v.ph[8]+.06)},
+ shape(v){
+  const f=auroraForms[v.form],t=v.time,b=v.brightness,m=v.motion,k=v.k,hit=v.velocity*Math.sqrt(v.velocity);
+  const env=(1-Math.exp(-t*f.at))*(f.sus+(1-f.sus)*Math.exp(-t*f.dec)),amp=f.hold+(1-f.hold)*Math.exp(-t*f.fade);
+  k[0]=f.det*(.5+m);k[1]=.85;k[2]=f.saw*amp;
+  const lfo=sine((.42+.7*m)*t+v.spin);
+  k[3]=k[5]=f.pulse*amp;k[4]=.5-(.06+.24*m)*(.5+.5*lfo);k[6]=.5-(.06+.24*m)*(.5-.5*lfo);
+  k[7]=f.sub*amp*clip((v.hz-70)/90);k[8]=.5;
+  k[9]=Math.min(15000,v.hz*(f.open+5*b*b)+hit*env*f.amt*(600+2100*b+6200*b*b));k[10]=f.q*(.7+.6*b);k[11]=1.1+.5*b;
+  k[12]=130;k[13]=.7
+ },
+ render(v,L,R){
+  swarm(v,L,R,crowd(v,4),0,0,1);
+  vco(v,L,R,8,3,1.0015,1,-.6);vco(v,L,R,9,5,.9985,1,.6);vco(v,L,R,10,7,.5,1,0);
+  moog(v,L,R,0,9);svf(v,L,R,8,12,2)
+ }
+};
+
+// Talon. Eight drawn spectra, each a function of the harmonic number, swept by a
+// contour or by the beat, with a phase bend and a pair of moving formants.
+const talonWaves=makeWaves([
+ h=>h===1?1:h===2?.22:0,
+ h=>h%2?1/h**1.35:0,
+ h=>[1/h*(1+1.6*Math.exp(-(((h-5)/1.6)**2))),(h-1)%3*.11],
+ h=>h>40?0:[(h%4===1||h%7===0?1:.14)/h**.7,(h-1)**2*.013],
+ h=>[Math.exp(-(((h-3)/1.4)**2))+.8*Math.exp(-(((h-11)/2.4)**2))+.25/h,(h-1)*.07],
+ h=>[1/h**.55*(.5+.5*Math.cos(h*.82)),(h-1)**2*.004],
+ h=>[1/h**.8*(h%2?1:.55),(h-1)%5*.13],
+ h=>[1/h**.42*Math.exp(-h/70)*(.55+.45*Math.cos(h*1.9)),(h-1)**2*.021]
+]);
+const talonForms=[
+ {n:5,wide:.9,det:9,from:.12,sweep:.75,dec:9,clock:0,warp:.25,vowel:.2,hold:.16,fade:4.2,sub:.2,open:2.5},
+ {n:3,wide:.6,det:12,from:.42,sweep:.2,dec:4,clock:1.5,warp:.7,vowel:1,hold:.9,fade:1,sub:.5,open:5},
+ {n:7,wide:1,det:19,from:.8,sweep:.15,dec:3,clock:2,warp:.05,vowel:.1,hold:.92,fade:1,sub:.26,open:6},
+ {n:5,wide:1,det:8,from:0,sweep:-.85,dec:1.1,clock:.25,warp:.45,vowel:.5,hold:.6,fade:1.2,sub:.3,open:3.5}
+];
+silkPatch.talon={
+ fx:[.12,.05,.12,.16,0],drift:1,
+ // The stack starts loosely gathered: wide, without a hollow first instant.
+ begin(v){for(let j=1;j<7;j++)v.ph[j]=wrap(v.ph[0]+.3*(wrap(j*.618)-.5));v.ph[12]=v.ph[0]},
+ shape(v){
+  const f=talonForms[v.form],t=v.time,b=v.brightness,m=v.motion,k=v.k,hit=v.velocity*Math.sqrt(v.velocity);
+  const env=Math.exp(-t*f.dec*(1.5-m)),pulse=f.clock?.5-.5*Math.cos(TAU*v.beat*f.clock):0,amp=f.hold+(1-f.hold)*Math.exp(-t*f.fade);
+  const down=f.sweep<0?1-env:env,x=clip(f.from+Math.abs(f.sweep)*down*(.5+.6*b)+(f.clock?m*(f.clock===2?.18:.5)*(pulse-.3):.08*v.lfo));
+  // The third version breathes in eighth notes, as a sidechained chord does.
+  const gate=f.clock===2?1-(.25+.6*m)*(.5+.5*Math.cos(TAU*wrap(v.beat*2)))**2:1;
+  k[0]=f.det*(.6+.7*m);k[1]=f.wide;k[2]=.72*amp*gate;k[3]=x;k[4]=clip(f.warp*(.4+m)*(.4+.6*(f.clock?pulse:env)),0,.88);
+  k[5]=f.sub*amp*gate;k[6]=0;
+  k[7]=Math.min(17000,v.hz*f.open+(600+3000*b+11000*b*b)*(.3+.7*env+.5*pulse)*(.4+.6*hit));k[8]=.75;
+  const say=f.clock===1.5?pulse:.3+.5*x;
+  k[9]=(330+560*say)*(1+.04*v.slow);k[10]=4+3*m;k[11]=850+1500*say;k[12]=5+3*m;k[13]=f.vowel*1.1;k[14]=f.vowel*.9;
+  k[15]=1-.45*f.vowel;k[16]=1.2+f.vowel*(1.2+b);k[17]=120;k[18]=.7
+ },
+ render(v,L,R){
+  const f=talonForms[v.form];busA.fill(0);busB.fill(0);
+  swarmWave(v,busA,busB,crowd(v,f.n),0,0,talonWaves,1);svf(v,busA,busB,0,7,0);
+  pour(v,busA,busB,L,R,15);
+  copyPair(busA,busB,busC,busD);svf(v,busC,busD,4,9,1);pour(v,busC,busD,L,R,13);
+  svf(v,busA,busB,8,11,1);pour(v,busA,busB,L,R,14);
+  tone(v,L,R,12,5,1);scorch(v,L,R,12,16,.12);svf(v,L,R,20,17,2)
+ }
+};
+
+// Reverie. Four source sounds are drawn from partials that fit a loop exactly.
+// Every note scatters short windowed grains of one source, each from its own
+// place, some an octave up and some backward, so a held chord never repeats.
+const REEL=65536;let reelStore=null;
+function reels(){
+ if(reelStore)return reelStore;
+ let seed=4711;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296),base=356; // cycles of the fundamental in one reel
+ const draw=parts=>{
+  const x=new Float32Array(REEL+1);
+  for(const [cycle,amp] of parts){const a=TAU*rnd(),w=TAU*Math.round(cycle)/REEL,c=2*Math.cos(w);let s0=Math.sin(a-w),s1=Math.sin(a);for(let i=0;i<REEL;i++){x[i]+=amp*s1;const s=c*s1-s0;s0=s1;s1=s}}
+  return x};
+ const cluster=(h,amp,n,spread)=>Array.from({length:n},()=>[base*h+(h>1?spread:0)*(rnd()+rnd()+rnd()-1.5)*h**.6,amp/Math.sqrt(n)]);
+ const glass=draw([[1,1],[2,.55],[3,.3],[4,.34],[6,.16],[8,.14],[12,.07]].flatMap(([h,a])=>cluster(h,a,4,3)));
+ const breath=draw([1,2,3,4,5,6,8,10].flatMap(h=>cluster(h,1/h**.9,9,9)));
+ const voice=draw(Array.from({length:18},(_,i)=>i+1).flatMap(h=>{const f=h*261;return cluster(h,(.12+Math.exp(-(((f-560)/210)**2))+.6*Math.exp(-(((f-1050)/240)**2))+.3*Math.exp(-(((f-2700)/500)**2)))/h**.35,3,5)}));
+ // Small bells struck at random moments, wrapped around the loop.
+ const spark=new Float32Array(REEL+1);
+ for(let n=0;n<34;n++){
+  const h=[1,2,2,3,4,4,6,8][rnd()*8|0],w=TAU*base*h/REEL,at=rnd()*REEL|0,g=(.5+rnd())/h**.5,len=Math.min(REEL-1,16000/h**.3|0),c=2*Math.cos(w);let s0=-Math.sin(w),s1=0;
+  for(let i=0;i<len;i++){spark[at+i&REEL-1]+=g*s1*Math.exp(-5.5*i/len)*Math.min(1,i/60)*(1-i/len);const s=c*s1-s0;s0=s1;s1=s}
+ }
+ const set=x=>{let e=0;for(let i=0;i<REEL;i++)e+=x[i]*x[i];const g=1/Math.sqrt(e/REEL);for(let i=0;i<REEL;i++)x[i]*=g;x[REEL]=x[0];return x};
+ return reelStore={base,all:[glass,breath,voice,spark].map(set)}
+}
+const reverieForms=[
+ {size:.22,rate:34,high:.22,back:.2,scan:.05,bed:.16,cut:4200},
+ {size:.3,rate:30,high:.1,back:.35,scan:.03,bed:.3,cut:3000},
+ {size:.19,rate:38,high:.16,back:.1,scan:.02,bed:.14,cut:3800},
+ {size:.34,rate:22,high:.34,back:.12,scan:.12,bed:.3,cut:6500}
+];
+const GRAINS=14;
+silkPatch.reverie={
+ fx:[.34,.2,.10,.08,0],drift:3,
+ begin(v){reels();v.st[250]=0;v.st[251]=v.spin*REEL},
+ shape(v){
+  const f=reverieForms[v.form],b=v.brightness,m=v.motion,k=v.k,hit=v.velocity;
+  k[0]=.34;k[1]=Math.min(15000,v.hz*1.5+f.cut*(.25+1.9*b*b)*(.6+.5*hit)*(1+.25*v.slow));k[2]=.6;
+  k[3]=f.bed*(v.hz<200?2.6:1.2);k[4]=0;k[5]=Math.min(190,.7*v.hz);k[6]=.7
+ },
+ render(v,L,R){
+  const f=reverieForms[v.form],z=v.st,store=reels(),T=store.all[v.form],m=v.motion;
+  const next=()=>(v.rng[0]=Math.imul(1664525,v.rng[0])+1013904223|0)*2.3283064e-10+.5;
+  z[250]-=SPAN;z[251]=(z[251]+SPAN*f.scan*(1+3*m))%REEL;
+  // The first grains arrive together, so a new note is there at once.
+  const many=v.lite?.6:1;
+  if(z[250]<=0){
+   let s=-1;for(let j=0;j<GRAINS;j++)if(z[120+7*j]===0){s=120+7*j;break}
+   z[250]=v.time<.03?SPAN:sampleRate/(f.rate*many)*(.5+next());
+   if(s>0){
+    const up=next()<f.high*(.5+m)?2:1,back=next()<f.back?-1:1,size=f.size*(.6+.8*next())*(1.25-.5*m)/Math.sqrt(up),side=next()<.5?-1:1,pan=side*(.35+.65*next())*(.55+.43*m);
+    z[s+1]=(z[251]+next()*REEL*(.08+.9*m)+REEL)%REEL;z[s+2]=back*up*v.f*REEL/store.base*(1+(next()-.5)*.0015);
+    z[s+3]=1/(size*sampleRate);z[s+4]=(up===2?.6:1)*Math.sqrt(1-pan);z[s+5]=(up===2?.6:1)*Math.sqrt(1+pan);z[s]=1e-9
+   }
+  }
+  const g=v.k[0];
+  for(let j=0;j<GRAINS;j++){
+   const s=120+7*j;let u=z[s];if(u===0)continue;
+   let p=z[s+1];const w=z[s+2],d=z[s+3],a=g*z[s+4],b=g*z[s+5];
+   for(let i=0;i<SPAN;i++){
+    u+=d;if(u>=1){u=0;break}
+    p+=w;if(p>=REEL)p-=REEL;else if(p<0)p+=REEL;
+    const n=p|0,e=4*u*(1-u),y=e*e*(T[n]+(p-n)*(T[n+1]-T[n]));L[i]+=a*y;R[i]+=b*y
+   }
+   z[s]=u;z[s+1]=p
+  }
+  svf(v,L,R,0,1,0);tone(v,L,R,0,3,1);svf(v,L,R,4,5,2)
+ }
+};
+
 // The shared space for every Silk voice. Five stereo sends:
 //   hall     a large diffuse room whose delay lines drift, so tails shimmer
 //            instead of ringing on fixed tones
@@ -3557,9 +3850,9 @@ class Sampler{
 
 // Per-lane balance calibrated with the V4 performance. Solo trims are
 // measured on a shared phrase, so changing one means running tests/levels.mjs. Concert events can carry a separate trim.
-const silkPan={spring:.18,sirocco:0,pewter:-.16,nacre:0,moire:.04,cedar:.27,orbit:-.2,mistral:-.045,lumen:.22,caldera:0,velour:-.22,ember:-.035,atlas:0,halo:0,opal:-.275,copper:.16,vesper:-.08,jet:0,mycelium:-.14,tachyon:.06,helix:.24,sitara:.26,terrarium:-.24};
-const silkTrim={spring:.98,sirocco:.944,pewter:1,nacre:.708,moire:.977,cedar:1.303,orbit:.813,mistral:.758,lumen:.871,caldera:.501,velour:.891,ember:.952,atlas:.878,halo:1.07,opal:1.173,copper:.919,vesper:1.005,jet:1.0,mycelium:1.354,tachyon:.88,helix:1.113,sitara:1.51,terrarium:1.17};
-const laneTrim={spring:0.607,sirocco:0.577,pewter:0.72,nacre:0.426,moire:0.624,cedar:0.75,orbit:0.407,mistral:0.716,lumen:0.708,caldera:0.442,velour:0.38,ember:1.03,atlas:0.868,halo:0.595,opal:0.513,copper:0.993,vesper:0.551,jet:0.898,mycelium:0.534,tachyon:0.927,helix:0.651,sitara:0.564,terrarium:0.481};
+const silkPan={monolith:0,comet:-.03,aurora:-.12,talon:.2,reverie:0,spring:.18,sirocco:0,pewter:-.16,nacre:0,moire:.04,cedar:.27,orbit:-.2,mistral:-.045,lumen:.22,caldera:0,velour:-.22,ember:-.035,atlas:0,halo:0,opal:-.275,copper:.16,vesper:-.08,jet:0,mycelium:-.14,tachyon:.06,helix:.24,sitara:.26,terrarium:-.24};
+const silkTrim={monolith:.9,comet:.95,aurora:1,talon:1,reverie:1,spring:.98,sirocco:.944,pewter:1,nacre:.708,moire:.977,cedar:1.303,orbit:.813,mistral:.758,lumen:.871,caldera:.501,velour:.891,ember:.952,atlas:.878,halo:1.07,opal:1.173,copper:.919,vesper:1.005,jet:1.0,mycelium:1.354,tachyon:.88,helix:1.113,sitara:1.51,terrarium:1.17};
+const laneTrim={monolith:.87,comet:1.03,aurora:.5,talon:.65,reverie:.55,spring:0.607,sirocco:0.577,pewter:0.72,nacre:0.426,moire:0.624,cedar:0.75,orbit:0.407,mistral:0.716,lumen:0.708,caldera:0.442,velour:0.38,ember:1.03,atlas:0.868,halo:0.595,opal:0.513,copper:0.993,vesper:0.551,jet:0.898,mycelium:0.534,tachyon:0.927,helix:0.651,sitara:0.564,terrarium:0.481};
 // Keys and plucks need different gains when installed in the lead socket.
 const leadTrim={opal:1.1,cedar:1.33};
 // The seven workstation lanes and the keyboard use one shared voice pool.
@@ -3576,7 +3869,7 @@ class SilkRack{
   this.routes=Array(6).fill(-1);
   this.slots=silkBank.map(v=>v.settings.map(x=>x*.01));
   this.index=Object.fromEntries(silkBank.map((v,i)=>[v.id,i]));
-  this.layers={};this.effect=true;this.tone=-1;this.gains=new Float64Array(16);
+  this.layers={};this.forms={};this.effect=true;this.tone=-1;this.gains=new Float64Array(16);
   // The channel strips of Polish and the sample being written, when it is on.
   this.desk=null;this.at=0;
   this.configure(options.silk??{});this.reset();
@@ -3595,7 +3888,7 @@ class SilkRack{
   // A number field that turns fractional changes the layout of every voice
   // and discards the code compiled for it. Rare paths, such as a legato glide,
   // would do that mid-performance, so make every fractional field a double.
-  const first=this.voices[0],ints=['age','part','serial'];
+  const first=this.voices[0],ints=['age','part','serial','form'];
   for(const k of Object.keys(first))if(typeof first[k]==='number'&&!ints.includes(k)){const x=first[k];first[k]=.5;first[k]=x}
   const wet=this.wet;this.wet=.5;this.wet=wet;
   this.solo=false;
@@ -3619,6 +3912,8 @@ class SilkRack{
  configure(c){
   if(typeof c.enabled==='boolean')this.enabled=c.enabled;
   if(c.layers)this.layers=c.layers;
+  // Versions are listed only when one is not the first. Whole states carry every setting.
+  if(c.forms)this.forms=c.forms;else if(c.routes&&c.settings)this.forms={};
   if(typeof c.effect==='boolean'){
    // The space stops while its return is silent, so it restarts empty.
    if(c.effect&&!this.effect&&!this.wet)this.fx.reset();
@@ -3695,10 +3990,11 @@ class SilkRack{
   }
   const v=this.voices[chosen];
   v.bpm=this.bpm;v.lite=this.lite||secondary;v.cabinet=this.cabinet;
+  const form=patch.forms?this.forms[patch.id]|0:0;v.form=form>=0&&form<4?form:0;
   v.begin(n,patch,this.slots[id],hold,++this.serial,from,key,offset,secondary);
   v.parent=parent;
   v.blend=parent?parent[7]*2:1;
-  v.gain*=gain;v.pan=this.solo&&!Number.isFinite(n[7])?0:silkPan[patch.id];
+  v.gain*=gain*(patch.forms?patch.forms[v.form][1]:1);v.pan=this.solo&&!Number.isFinite(n[7])?0:silkPan[patch.id];
   if(this.stage&&Number.isFinite(n[5]?.pan))v.pan=n[5].pan;
   if(free)this.count++;
   this.stopAt=this.tick+sampleRate*7;
@@ -4177,10 +4473,33 @@ class PolishWidth{
 }
 // Drums. Every hit is synthesized once, with its layers, saturation and room,
 // then played back. Several takes of each hit alternate so no two are alike.
-let polishKit=null;
-function bakeKit(){
- if(polishKit?.rate===sampleRate)return polishKit;
- const R=sampleRate,{sin,exp,tanh,min,max,abs}=Math;let seed=90210;
+// A family's settings are [version, punch, body, click, tail]. 50 is the middle.
+const kitForms={kick:['Studio','Deep','Tight','Dusty'],snare:['Studio','Crack','Gate','Snap'],clap:['Studio','Wide','Tight','Hall'],hats:['Studio','Crisp','Soft','Digital']};
+const kitDefault=()=>({kick:[0,50,50,50,50],snare:[0,50,50,50,50],clap:[0,50,50,50,50],hats:[0,50,50,50,50]});
+// sweep: start pitches and speeds of the drop, base Hz, hold and decay, drive.
+const kickForms=[
+ {base:56,mid:74,midAt:31,top:310,topAt:205,hold:.05,decay:17,drive:2.5,knock:.42,click:.62,mud:-4,len:.36},
+ {base:47,mid:46,midAt:24,top:190,topAt:150,hold:.09,decay:7.2,drive:1.7,knock:.16,click:.34,mud:-5,len:.72},
+ {base:58,mid:120,midAt:44,top:520,topAt:240,hold:.035,decay:24,drive:3.4,knock:.3,click:.85,mud:-6,len:.27},
+ {base:61,mid:52,midAt:36,top:150,topAt:120,hold:.03,decay:19,drive:6,knock:.75,click:.4,mud:-1,len:.32}
+];
+const snareForms=[
+ {tone:189,skin:1,ring:17,wire:.62,wireAt:13.5,hiss:2300,drive:1.7,snap:.35,room:1.05,size:.2,gate:.17,len:.42},
+ {tone:214,skin:.85,ring:24,wire:.85,wireAt:17,hiss:3100,drive:2.6,snap:.7,room:.5,size:.12,gate:.1,len:.34},
+ {tone:172,skin:1.1,ring:13,wire:.7,wireAt:11,hiss:1900,drive:2,snap:.4,room:2.4,size:.3,gate:.24,len:.46},
+ {tone:236,skin:.75,ring:30,wire:.6,wireAt:27,hiss:2700,drive:1.5,snap:.9,room:.35,size:.09,gate:.08,len:.26}
+];
+const clapForms=[
+ {gap:1,tail:17,tone:1150,drive:.8,room:.8,size:.18,spread:0},{gap:1.7,tail:14,tone:980,drive:.7,room:1.1,size:.24,spread:.004},
+ {gap:.7,tail:34,tone:1500,drive:1.5,room:.35,size:.1,spread:0},{gap:1.15,tail:9,tone:1050,drive:.8,room:2,size:.34,spread:.002}
+];
+const hatForms=[
+ {hp:6600,ratio:1.62,metal:.55,decay:58,open:8.5,top:12500},{hp:7600,ratio:1.95,metal:.85,decay:66,open:7,top:14500},
+ {hp:5200,ratio:1.4,metal:.12,decay:50,open:10,top:9500},{hp:5600,ratio:2.63,metal:1,decay:84,open:12,top:11000}
+];
+function bakeFamily(family,p=[0,50,50,50,50]){
+ const R=sampleRate,{sin,exp,tanh,min,max,abs}=Math;let seed=90210+family.length*977;
+ const punch=p[1]/50,bodyOf=p[2]/50,clickOf=p[3]/50,long=2**((p[4]-50)/42);
  const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296),hiss=()=>2*rnd()-1;
  const make=(sec,f)=>{const n=Math.round(sec*R),x=new Float32Array(n);for(let i=0;i<n;i++)x[i]=f(i/R,i)*min(1,(n-i)/(.012*R));return x};
  const filt=(x,kind,hz,g,q)=>{const f=new PolishFilter(kind,hz,g,q);f.run(x,Float32Array.from(x),x.length);return x};
@@ -4198,59 +4517,78 @@ function bakeKit(){
   }
   return out
  };
- const pair=(l,r)=>[l,r],mono=x=>[x,x];
- const kick=()=>{
-  let a=0,b=0;const click=filt(filt(make(.03,t=>hiss()*exp(-t*420)),'bell',3400,9,1.1),'hp',1300);
-  const x=make(.36,(t,i)=>{
-   a+=(56+74*exp(-t*31)+310*exp(-t*205))/R;b+=(150+90*exp(-t*70))/R;
-   const body=sin(TAU*a)*min(1,i/9)*(t<.05?1:exp(-(t-.05)*17)),knock=.42*sin(TAU*b)*exp(-t*52);
-   return tanh(2.5*(body+knock))*.82+(click[i]??0)*.62
-  });
-  return mono(filt(filt(x,'hp',34),'bell',280,-4,.9))
- };
- const snare=k=>{
-  let a=0,b=0,c=0;const tune=1+.012*(k-1);
-  const wire=make(.42,t=>hiss()*(.62*exp(-t*13.5)+.75*exp(-t*62)));filt(wire,'hp',1100);filt(wire,'bell',2300+140*k,7,1.1);filt(wire,'bell',5400,4,.8);filt(wire,'lp',10500);
-  const x=make(.42,(t,i)=>{
-   a+=tune*(189+120*exp(-t*85))/R;b+=tune*(338+70*exp(-t*85))/R;c+=tune*511/R;
-   const skin=.95*sin(TAU*a)*exp(-t*17)+.5*sin(TAU*b)*exp(-t*27)+.24*sin(TAU*c)*exp(-t*40);
-   return tanh(1.7*(skin*min(1,i/6)+.62*wire[i]))*.72+.35*hiss()*exp(-t*900)
-  });
-  return room(filt(x,'bell',480,-3,1.2),.24,.2,1.05,.17)
- };
- const clap=k=>{
-  const out=[0,1].map(c=>{
-   const x=make(.4,t=>{let e=0;for(const q of [0,.0098,.0201,.0287])if(t>=q)e=max(e,exp(-(t-q)*(q>.028?17:250)));return hiss()*e});
-   filt(x,'bell',1150+90*c+40*k,12,1.6);filt(x,'hp',620);filt(x,'lp',8200);for(let i=0;i<x.length;i++)x[i]=tanh(.8*x[i]);return x});
-  const l=room(out[0],.2,.18,.8)[0],r=room(out[1],.2,.18,.8)[1];return pair(l,r)
- };
+ // Peak level of every family, so a strip can rely on the balance.
+ const set=(hits,peak)=>{let m=0;for(const h of hits)for(const x of h)for(const v of x)m=max(m,abs(v));for(const h of new Set(hits.flat()))for(let i=0;i<h.length;i++)h[i]*=peak/m;return hits};
  const metal=[205.3,304.4,369.6,522.7,540,800];
- const cymbal=(sec,env,hp,ratio,tone,pan)=>[0,1].map(c=>{
+ const cymbal=(sec,env,hp,ratio,tone,pan,top=12500)=>[0,1].map(c=>{
   const ph=metal.map(()=>rnd()),skew=1+(c?.004:-.004);
   const x=make(sec,t=>{let s=0;for(let j=0;j<6;j++){ph[j]=(ph[j]+metal[j]*ratio*skew/R)%1;s+=ph[j]<.5?1:-1}return (tone*s*.2+(1-tone)*hiss())*env(t)});
-  filt(x,'hp',hp);filt(x,'hp',hp*.8);filt(x,'bell',hp*1.25,4,1.2);filt(x,'lp',12500);
+  filt(x,'hp',hp);filt(x,'hp',hp*.8);filt(x,'bell',hp*1.25,4,1.2);filt(x,'lp',top);
   const g=1+(c?pan:-pan);for(let i=0;i<x.length;i++)x[i]*=g;return x});
- const hat=k=>cymbal(.13,t=>min(1,t*4000)*(.75*exp(-t*(58+7*k))+.4*exp(-t*300)),6600+260*k,1.62+.02*k,.55,.16);
- const open=k=>cymbal(.42,t=>min(1,t*4000)*(.7*exp(-t*8.5)+.3*exp(-t*70)),6100+200*k,1.6,.5,-.2);
+ if(family==='kick'){
+  const f=kickForms[p[0]];let a=0,b=0;const click=filt(filt(make(.03,t=>hiss()*exp(-t*420)),'bell',3400,9,1.1),'hp',1300);
+  const decay=f.decay/long,x=make(min(1.1,f.len*max(1,long)),(t,i)=>{
+   a+=(f.base+f.mid*(.4+.6*punch)*exp(-t*f.midAt)+f.top*punch*exp(-t*f.topAt))/R;b+=(150+90*exp(-t*70))/R;
+   const body=sin(TAU*a)*min(1,i/9)*(t<f.hold?1:exp(-(t-f.hold)*decay)),knock=f.knock*bodyOf*sin(TAU*b)*exp(-t*52);
+   return tanh(f.drive*(.55+.45*punch)*(body+knock))*.82+(click[i]??0)*f.click*clickOf
+  });
+  filt(filt(x,'hp',f.base*.6),'bell',280,f.mud+5*(bodyOf-1),.9);if(p[0]===3)filt(x,'lp',5200);
+  return {kick:set([[x,x]],.74)}
+ }
+ if(family==='snare'){
+  const f=snareForms[p[0]],hits=[0,1,2].map(k=>{
+   let a=0,b=0,c=0;const tune=(1+.012*(k-1))*f.tone/189,len=min(.9,f.len*max(1,long)),q=1/long;
+   const wire=make(len,t=>hiss()*(f.wire*exp(-t*f.wireAt*q)+.75*exp(-t*62)));filt(wire,'hp',1100);filt(wire,'bell',f.hiss+140*k,7,1.1);filt(wire,'bell',5400,4,.8);filt(wire,'lp',10500);
+   const x=make(len,(t,i)=>{
+    a+=tune*(189+120*punch*exp(-t*85))/R;b+=tune*(338+70*punch*exp(-t*85))/R;c+=tune*511/R;
+    const skin=.95*sin(TAU*a)*exp(-t*f.ring*q)+.5*sin(TAU*b)*exp(-t*27*q)+.24*sin(TAU*c)*exp(-t*40);
+    return tanh(f.drive*(.6+.4*punch)*(f.skin*bodyOf*skin*min(1,i/6)+.62*wire[i]))*.72+f.snap*clickOf*hiss()*exp(-t*900)
+   });
+   return room(filt(x,'bell',480,-3,1.2),.24,f.size,f.room*long,f.gate)
+  });
+  return {snare:set(hits,.74)}
+ }
+ if(family==='clap'){
+  const f=clapForms[p[0]],hits=[0,1].map(k=>{
+   const out=[0,1].map(c=>{
+    const last=.0287*f.gap,x=make(min(.8,.4*max(1,long)),t=>{let e=0;t-=c*f.spread;for(const q of [0,.0098,.0201,.0287])if(t>=q*f.gap)e=max(e,exp(-(t-q*f.gap)*(q>.028?f.tail/long:250/(.4+.6*clickOf))));return hiss()*e});
+    filt(x,'bell',f.tone+90*c+40*k,6+6*bodyOf,1.6);filt(x,'hp',620);filt(x,'lp',8200);for(let i=0;i<x.length;i++)x[i]=tanh(f.drive*(.3+.7*punch)*x[i]);return x});
+   const l=room(out[0],.2,f.size,f.room*long)[0],r=room(out[1],.2,f.size,f.room*long)[1];return [l,r]
+  });
+  return {clap:set(hits,.4)}
+ }
+ if(family==='hats'){
+  const f=hatForms[p[0]],hp=f.hp*2**(.5*(1-bodyOf));
+  const hat=k=>cymbal(min(.4,.13*max(1,long)),t=>min(1,t*4000)*(.75*exp(-t*(f.decay+7*k)/long)+.4*clickOf*exp(-t*300)),hp+260*k,f.ratio+.02*k,f.metal,.16,f.top);
+  const open=k=>cymbal(min(1.1,.42*max(1,long)),t=>min(1,t*4000)*(.7*exp(-t*f.open/long)+.3*clickOf*exp(-t*70)),hp*.925+200*k,f.ratio-.02,f.metal*.91,-.2,f.top);
+  const grit=hits=>{for(const h of hits)for(const x of h){let m=0;for(const v of x)m=max(m,abs(v));for(let i=0;i<x.length;i++)x[i]=punch>1?tanh(x[i]/m*(1+2*(punch-1))):x[i]}return hits};
+  return {hat:set(grit([0,1,2,3].map(hat)),.2),open:set(grit([0,1].map(open)),.2)}
+ }
  const ride=()=>cymbal(1.1,t=>.55*exp(-t*3.6)+.6*exp(-t*60),4600,1.31,.72,.3);
  const crash=k=>cymbal(2.7,t=>min(1,t*900)*(.62*exp(-t*1.75)+.5*exp(-t*11)),3300+300*k,1.93+.08*k,.34,k?.25:-.25);
  const shaker=k=>cymbal(.11,t=>min(1,t/.014)*exp(-max(0,t-.014)*(48+6*k)),5200,1.5,.05,.4);
  const tom=p=>{let a=0;const f=82*2**((p-41)/12*1.05);const x=make(.55,(t,i)=>{a+=f*(1+.75*exp(-t*34))/R;return tanh(1.9*sin(TAU*a)*min(1,i/8)*exp(-t*6.8))*.8+.3*hiss()*exp(-t*160)});
   return room(x,.24,.21,.8,.18).map((y,c)=>{const g=1+(c?1:-1)*.055*(p-45);for(let i=0;i<y.length;i++)y[i]*=g;return y})};
  const rim=()=>{let a=0,b=0;return room(make(.09,t=>{a+=1720/R;b+=455/R;return tanh(2*(sin(TAU*a)*exp(-t*105)+.7*sin(TAU*b)*exp(-t*80)))*.6}),.16,.14,.8)};
- const K=kick(),S=[0,1,2].map(snare),H=[0,1,2,3].map(hat),O=[0,1].map(open),C=[0,1].map(clap),X=[0,1].map(crash),Z=[0,1,2].map(shaker),D=[ride()],M=[rim()];
- const T={41:tom(41),45:tom(45),47:tom(47),50:tom(50)},near=p=>[T[p<43?41:p<46?45:p<49?47:50]];
- // Peak level of every family, so a strip can rely on the balance.
- const set=(hits,peak)=>{let m=0;for(const h of hits)for(const x of h)for(const v of x)m=max(m,abs(v));for(const h of new Set(hits.flat()))for(let i=0;i<h.length;i++)h[i]*=peak/m;return hits};
- set([K],.74);set(S,.74);set(H,.2);set(O,.2);set(C,.4);set(X,.3);set(Z,.12);set(D,.16);set(M,.4);set(Object.values(T),.72);
- const map=p=>p===35||p===36?[K]:p===38||p===40?S:p===37?M:p===39?C:p===42||p===44?H:p===46?O:p===49||p===55||p===57||p===52?X:p===51||p===53||p===59?D:p===70||p===69||p===82||p===54?Z:near(p);
- return polishKit={rate:R,of:Array.from({length:128},(_,p)=>map(p))}
+ return {crash:set([0,1].map(crash),.3),shaker:set([0,1,2].map(shaker),.12),ride:set([ride()],.16),rim:set([rim()],.4),toms:set([41,45,47,50].map(tom),.72)}
 }
+// Finished families are kept, so a second engine starts at once.
+const kitShelf=new Map();
+function bakeKit(kit={}){
+ const all={};
+ for(const f of ['kick','snare','clap','hats','rest']){
+  const p=kit[f]??[0,50,50,50,50],key=f+sampleRate+p;let hits=kitShelf.get(key);
+  if(!hits){hits=bakeFamily(f,p);if(kitShelf.size>24)kitShelf.clear();kitShelf.set(key,hits)}
+  Object.assign(all,hits)
+ }
+ return all
+}
+const kitMap=Array.from({length:128},(_,p)=>p===35||p===36?'kick':p===38||p===40?'snare':p===37?'rim':p===39?'clap':p===42||p===44?'hat':p===46?'open':p===49||p===55||p===57||p===52?'crash':p===51||p===53||p===59?'ride':p===70||p===69||p===82||p===54?'shaker':'toms');
 class PolishKit{
- constructor(){this.kit=bakeKit();this.voices=Array.from({length:20},()=>({l:null,r:null,at:0,g:0,cut:0,yl:0,yr:0,open:false,fade:0,k:1}));this.reset()}
+ constructor(kit){this.hits=bakeKit(kit);this.voices=Array.from({length:20},()=>({l:null,r:null,at:0,g:0,cut:0,yl:0,yr:0,open:false,fade:0,k:1}));this.reset()}
  reset(){for(const v of this.voices)v.l=null;this.turn=0}
  hit(pitch,gain,offset=0){
-  const takes=this.kit.of[pitch],take=takes[this.turn++%takes.length],closed=pitch===42||pitch===44;
+  const name=kitMap[pitch],takes=this.hits[name],take=takes[name==='toms'?(pitch<43?0:pitch<46?1:pitch<49?2:3):this.turn++%takes.length],closed=pitch===42||pitch===44;
   let v=this.voices[0];for(const z of this.voices){if(closed&&z.l&&z.open)z.k=.985;if(!z.l){if(v.l)v=z}else if(v.l&&z.at>v.at)v=z}
   v.l=take[0];v.r=take[1];v.at=-offset;v.g=gain;v.yl=v.yr=0;v.open=pitch===46;v.fade=v.k=1;
   // Softer hits are darker. The kick keeps its click.
@@ -4263,6 +4601,74 @@ class PolishKit{
    if(at<0){i=Math.min(n,-at);at+=i}
    for(;i<n&&at<len;i++,at++){yl+=c*(l[at]-yl);yr+=c*(r[at]-yr);f*=v.k;L[i]+=g*f*yl;R[i]+=g*f*yr}
    v.at=at;v.yl=yl;v.yr=yr;v.fade=f;if(at>=len||f<1e-4)v.l=null
+  }
+ }
+}
+// Character. Four treatments for one lane or the whole mix, each 0 to 1 and
+// exactly transparent at 0: bite distorts three frequency ranges separately and
+// keeps the loudness, wobble bends pitch like worn tape, dust adds vinyl crackle
+// and rolls off the edges, stutter repeats slices at the end of a phrase.
+const polishTreats=['bite','wobble','dust','stutter'];
+class PolishCharacter{
+ constructor(){
+  this.want=new Float64Array(4);this.now=new Float64Array(4);const n=polishBlock;
+  this.low=new PolishFilter('lp',240);this.high=new PolishFilter('hp',2600);this.heats=[new PolishHeat(9,.1),new PolishHeat(24,.3),new PolishHeat(16,.05)];
+  this.buf=Array.from({length:6},()=>new Float64Array(n));
+  this.tn=Math.ceil(.05*sampleRate);this.tape=[new Float32Array(this.tn),new Float32Array(this.tn)];this.dull=new PolishFilter('lp',9000);
+  this.rim=[new PolishFilter('hp',85),new PolishFilter('lp',7600)];
+  this.sn=Math.ceil(.55*sampleRate);this.slice=[new Float32Array(this.sn),new Float32Array(this.sn)];this.reset()
+ }
+ reset(){
+  for(const f of [this.low,this.high,...this.heats,this.dull,...this.rim])f.reset();for(const t of [...this.tape,...this.slice])t.fill(0);
+  this.at=this.t=this.live=this.pop=this.popL=this.popR=this.hiss=this.length=0;this.e0=this.e1=1e-6;this.seed=77;this.full=false
+ }
+ get idle(){return !(this.want[0]||this.want[1]||this.want[2]||this.want[3]||this.now[0]||this.now[1]||this.now[2]||this.now[3])}
+ run(L,R,n,beat,step){
+  const {now,want}=this;
+  for(let j=0;j<4;j++){const d=want[j]-now[j];now[j]=Math.abs(d)<.002?want[j]:now[j]+.14*d}
+  const [bite,wobble,dust,stutter]=now;
+  if(stutter)this.repeat(L,R,n,beat,step,stutter);
+  if(bite){
+   const [a,b,c,d,x,y]=this.buf;let e0=this.e0,e1=this.e1;
+   for(let i=0;i<n;i++){a[i]=c[i]=L[i];b[i]=d[i]=R[i]}
+   this.low.run(a,b,n);this.high.run(c,d,n);for(let i=0;i<n;i++){x[i]=L[i]-a[i]-c[i];y[i]=R[i]-b[i]-d[i]}
+   this.heats[0].run(a,b,n,.8*bite);this.heats[1].run(x,y,n,bite);this.heats[2].run(c,d,n,.9*bite);
+   let p=0,q=0;for(let i=0;i<n;i++){p+=L[i]*L[i]+R[i]*R[i];L[i]=a[i]+x[i]+c[i];R[i]=b[i]+y[i]+d[i];q+=L[i]*L[i]+R[i]*R[i]}
+   // Loudness follows the dry signal, so more bite is never just more level.
+   const g0=Math.sqrt(e0/e1),k=1-Math.exp(-n/(.12*sampleRate));e0+=k*(p/n+1e-9-e0);e1+=k*(q/n+1e-9-e1);this.e0=e0;this.e1=e1;
+   const g1=Math.sqrt(e0/e1),dg=(g1-g0)/n;let g=g0;for(let i=0;i<n;i++){g+=dg;L[i]*=g;R[i]*=g}
+  }
+  if(wobble){
+   const [a,b]=this.tape,N=this.tn,ms=sampleRate*.001,swing=t=>wobble*ms*(3.4+2.4*sine(.53*t)+.55*sine(1.37*t+.2)+.07*sine(6.3*t));
+   const w=this.length,to=swing(this.t+=n/sampleRate),dw=(to-w)/n;let at=this.at;this.length=to;
+   for(let i=0;i<n;i++){
+    a[at]=L[i];b[at]=R[i];let p=at-w-dw*(i+1);if(p<0)p+=N;const j=p|0,k=j+1===N?0:j+1,f=p-j;
+    L[i]=a[j]+f*(a[k]-a[j]);R[i]=b[j]+f*(b[k]-b[j]);if(++at===N)at=0
+   }
+   this.at=at;this.dull.run(L,R,n,.7*wobble)
+  }else this.length=0;
+  if(dust){
+   for(const f of this.rim)f.run(L,R,n,Math.min(1,1.2*dust));
+   let {live,seed,popL,popR,hiss}=this;
+   for(let i=0;i<n;i++){
+    // Crackle only while the lane is playing, and for a second after.
+    const x=Math.min(1,20*(Math.abs(L[i])+Math.abs(R[i])));live+=(x-live)*(x>live?.002:1/(.5*sampleRate));
+    seed=Math.imul(1664525,seed)+1013904223|0;const u=(seed>>>0)/4294967296;
+    if(u<dust*9/sampleRate){const g=.02+.16*(u*sampleRate/(dust*9))**5;popL=g*(seed&256?1:-1);popR=popL*(seed&4096?.35:1)}
+    popL*=.88;popR*=.88;hiss+=.35*((u-.5)*.012-hiss);const g=dust*live;L[i]+=g*(popL+hiss);R[i]+=g*(popR+hiss*.8)
+   }
+   this.live=tiny(live);this.seed=seed;this.popL=tiny(popL);this.popR=tiny(popR);this.hiss=tiny(hiss)
+  }
+ }
+ // Sixteenth-note repeats on the last beat of every fourth, second or single bar.
+ repeat(L,R,n,beat,step,amount){
+  const every=amount>.67?1:amount>.34?2:4,[a,b]=this.slice,fade=Math.min(96,.02/step);
+  for(let i=0;i<n;i++,beat+=step){
+   const bar=Math.floor(beat/4),pos=beat-4*bar-3;if(pos<0||bar%every!==every-1){this.full=false;continue}
+   const len=.25,k=Math.floor(pos/len),fine=amount>.5&&pos>=.5?len/2:len,u=(pos%fine)/step,j=Math.floor(u);
+   if(k===0){if(j<2)this.full=true;if(j<this.sn){a[j]=L[i];b[j]=R[i]}continue}
+   if(!this.full||j>=this.sn)continue;
+   const g=Math.min(1,u/fade,(fine/step-u)/fade)*Math.min(1,3*amount),keep=1-Math.min(1,3*amount);L[i]=keep*L[i]+g*a[j];R[i]=keep*R[i]+g*b[j]
   }
  }
 }
@@ -4305,7 +4711,9 @@ class Polish{
   // Echo and hall returns that belong to no single lane.
   this.backL=new Float64Array(polishBlock);this.backR=new Float64Array(polishBlock);this.kitLevel=1;this.power=1;
   this.low=new Float64Array(12);this.sum=new Float64Array(12);
-  this.leadAt=o.lead??0;this.kit=new PolishKit();this.kitAt=o.kit===undefined?6:o.kit;
+  this.leadAt=o.lead??0;this.kit=new PolishKit(o.kitSound);this.beat=0;this.step=bpm/60/sampleRate;
+  // One box per lane and one for the mix, made when first needed.
+  this.boxes=Array(this.strips.length+1).fill(null);this.kitAt=o.kit===undefined?6:o.kit;
   this.room=new OrbitSpace(sampleRate,bpm,{room:.6,hall:.07,delay:.08,feedback:.15,motion:.2,tone:.5});
   // Only the band from 500 Hz to 7 kHz reaches the room, so it adds depth without
   // mud. Echo and hall returns lose their low mids too.
@@ -4318,9 +4726,16 @@ class Polish{
   this.lowCut=1-Math.exp(-TAU*130/sampleRate);this.sideCut=1-Math.exp(-TAU*420/sampleRate);this.follow=1-Math.exp(-1/(.012*sampleRate));this.fall=1-Math.exp(-1/(.16*sampleRate));
   this.reset()
  }
- configure(o){if('power' in o)this.power=o.power?1:0;for(const k of polishStages)if(k in o)this.on[k]=o[k]?1:0}
+ configure(o){if('power' in o)this.power=o.power?1:0;for(const k of polishStages)if(k in o)this.on[k]=o[k]?1:0;if(o.character)this.dress(o.character)}
+ dress(c){
+  for(let i=0;i<this.boxes.length;i++){
+   const row=c[i<this.strips.length?polishLanes[i]:'mix'];if(!row)continue;
+   if(!this.boxes[i]&&row.some(x=>x>0))this.boxes[i]=new PolishCharacter();
+   this.boxes[i]?.want.set(row.map(x=>clip(x*.01)))
+  }
+ }
  reset(){
-  for(const s of this.strips)s.reset();for(const f of [...this.tone,...this.sendCut,this.backCut])f.reset();this.glue.reset();this.heat.reset();this.kit.reset();this.room.reset?.();
+  for(const s of this.strips)s.reset();for(const b of this.boxes)b?.reset();for(const f of [...this.tone,...this.sendCut,this.backCut])f.reset();this.glue.reset();this.heat.reset();this.kit.reset();this.room.reset?.();
   this.backL.fill(0);this.backR.fill(0);this.low.fill(0);this.sum.fill(0);this.dl.fill(0);this.dr.fill(0);this.at=this.timer=this.env=this.s1=this.s2=this.s3=0;this.hold=this.g=1;this.since=1e9;this.next=-1;this.amount=1;this.faults=0;
   this.a1=this.a2=this.a3=this.b1=this.b2=this.b3=0
  }
@@ -4341,6 +4756,8 @@ class Polish{
   }
   this.since=t;if(this.next>=0)this.next=Math.max(0,this.next-n);
   if(this.kitAt!=null){const d=this.strips[this.kitAt];this.kit.run(d.L,d.R,n,this.kitLevel)}
+  const boxes=this.boxes,beat=this.beat,step=this.step;this.beat+=n*step;
+  for(let i=0;i<this.strips.length;i++)if(boxes[i]&&!boxes[i].idle)boxes[i].run(this.strips[i].L,this.strips[i].R,n,beat,step);
   // How present the lead is, 0 to 1.
   const lead=this.strips[this.leadAt];let env=this.env;
   for(let i=0;i<n;i++){const x=Math.min(1,7*(Math.abs(lead.L[i])+Math.abs(lead.R[i])));env+=(x-env)*(x>env?this.follow:this.fall);voice[i]=env}
@@ -4361,6 +4778,7 @@ class Polish{
    for(let i=0;i<n;i++){const m=.5*(L[i]+R[i]),d=.5*(L[i]-R[i]);s1+=c*(d-s1);s2+=c*(d-s1-s2);s3+=h*(d-s3);const e=d+w.wide*(q*(d-s3)-s1-s2);L[i]=m+e;R[i]=m-e}
    this.s1=tiny(s1);this.s2=tiny(s2);this.s3=tiny(s3)
   }
+  const all=boxes[this.strips.length];if(all&&!all.idle)all.run(L,R,n,beat,step);
   const M=w.master;
   if(M){this.glue.run(L,R,n,M);for(const f of this.tone)f.run(L,R,n,M);const p=1+M*(this.push-1);for(let i=0;i<n;i++){L[i]*=p;R[i]*=p}this.heat.run(L,R,n,M)}
   this.limit(L,R,outL,outR,n)
@@ -4876,7 +5294,7 @@ class Loom extends AudioWorkletProcessor {
   this.duration=options.duration??32;
   this.once=!!options.once;
   this.concert=!!o.processorOptions.concert;
-  this.polish=options.polish&&!this.concert&&!options.mirage?new Polish(options.bpm||105):null;
+  this.polish=options.polish&&!this.concert&&!options.mirage?new Polish(options.bpm||105,{kitSound:options.polish.kit}):null;
   if(this.polish){this.polish.configure(options.polish);if(options.silkSolo)this.polish.configure({carve:false})}
   if(this.concert){
    this.room=[.0371,.0437,.0533,.0617].map(t=>new Float32Array(Math.round(sampleRate*t)));
@@ -4903,6 +5321,7 @@ class Loom extends AudioWorkletProcessor {
     this.reset();this.beat=m.seek;
     while(this.idx<this.notes.length&&this.notes[this.idx][0]<this.beat*480-8)this.idx++;
    }
+   if(m.kitHits&&this.polish)Object.assign(this.polish.kit.hits,m.kitHits);
    if(m.polish)this.polish?.configure(this.silk?.solo?{...m.polish,carve:false}:m.polish);
    if(m.mix)this.target=m.mix;if(m.reset)this.reset();if(m.tone)this.tone=m.tone;if(m.dispose)this.done=true;
    if(m.notes){this.notes=m.notes;this.idx=0;while(this.idx<this.notes.length&&this.notes[this.idx][0]<this.beat*480)this.idx++}
@@ -4945,7 +5364,7 @@ class Loom extends AudioWorkletProcessor {
   }
   const desk=this.polish?.power?this.polish:null,sum=desk?.sum;
   if(this.silk)this.silk.desk=desk?.strips??null;
-  if(desk)desk.kitLevel=this.mix[6];
+  if(desk){desk.kitLevel=this.mix[6];desk.beat=this.beat;desk.step=this.step}
   for(let j=0;j<L.length;j++){
    if(desk)this.at=this.silk.at=j;
    for(let k=0;k<6;k++){const h=this.held[k];p[k]+=((h==null?this.val[k]:+h)-p[k])*.0016}
@@ -5123,7 +5542,7 @@ class Loom extends AudioWorkletProcessor {
   return true
  }
 }
-Object.assign(Loom,{Polish,Rework,Pocket,syllables,StepTimeline,Sampler,SampleInstrument,SampleZone});
+Object.assign(Loom,{Polish,bakeFamily,kitForms,Rework,Pocket,syllables,StepTimeline,Sampler,SampleInstrument,SampleZone});
 registerProcessor('loom',Loom);
 return Loom
 }
@@ -5185,12 +5604,21 @@ const silkIV=[
  {id:'sirocco',name:'Sirocco',family:'Pad',voice:'Singing wind',ink:'#c7dc98',home:4,oct:3,gm:76,level:0.259,attack:.12,release:1.83,settings:[47,71,55,66],phrase:'sirocco',acoustic:true,description:'Separate gusts on each side sing through openings tuned to your chord. Hold an open fifth. Motion drives the gusts and Brightness brings out the whistling overtones.'},
  {id:'pewter',name:'Pewter',family:'Bell',voice:'Steel pan',ink:'#eab896',home:3,oct:4,gm:14,level:0.183,attack:.0018,release:.8,settings:[57,60,49,36],phrase:'pewter',acoustic:true,description:'A warm tuned steel pan with a shimmer that blooms after the strike. Set Motion to zero for a single strike. Turn it up and hold a note for a roll that slows and softens.'}
 ];
-const silkPages=[silkI,silkII,silkIII,silkIV];
+// Silk 05 · Foundry. Each instrument has four versions: a name and its loudness trim.
+const silkV=[
+ {id:'monolith',name:'Monolith',family:'Bass',voice:'Fat analog bass',ink:'#ffb45e',home:2,oct:2,gm:38,level:0.337,attack:.0025,release:.2,settings:[56,44,38,0],phrase:'atlas',foundry:true,forms:[['Round',0.998],['Growl',0.822],['Knock',1.09],['Deep',0.812]],description:'Three drifting oscillators pushed into a ladder that growls. Brightness opens the filter. Motion slows its fall and loosens the tuning.'},
+ {id:'comet',name:'Comet',family:'Lead',voice:'Fat analog lead',ink:'#ff8f7a',home:0,oct:4,gm:81,level:0.325,attack:.004,release:.26,mono:true,glide:.07,settings:[54,46,40,38],phrase:'ember',foundry:true,forms:[['Solo',1],['Hollow',0.795],['Fifth',0.923],['Edge',0.832]],description:'Three oscillators and a ladder on each side. Overlap notes to slide. Hold one and the vibrato arrives. Play harder for bite.'},
+ {id:'aurora',name:'Aurora',family:'Poly',voice:'Warm analog poly',ink:'#f7a8d8',home:1,oct:3,gm:90,level:0.242,attack:.004,release:.6,settings:[54,48,46,46],phrase:'opal',foundry:true,forms:[['Chorus',0.998],['Brass',1.19],['Glass',0.749],['Velvet',1.05]],description:'Saws and two moving pulses through one soft filter, then a wide chorus. Made for full chords. Motion widens and speeds up the movement.'},
+ {id:'talon',name:'Talon',family:'Wavetable',voice:'Bending wavetable',ink:'#a48bff',home:3,oct:4,gm:87,level:0.353,attack:.002,release:.34,settings:[54,52,40,42],phrase:'helix',foundry:true,forms:[['Pluck',0.999],['Growl',0.833],['Future',0.716],['Sweep',0.742]],description:'Eight drawn waves that bend and move. Motion locks the movement to the beat on Growl and Future. Brightness reaches for the sharper waves.'},
+ {id:'reverie',name:'Reverie',family:'Texture',voice:'Living grain cloud',ink:'#8fe8d6',home:4,oct:3,gm:97,level:0.154,attack:.16,release:1.9,settings:[48,46,58,56],phrase:'sirocco',foundry:true,forms:[['Glass',1],['Breath',0.842],['Voices',0.944],['Sparks',0.892]],description:'Hundreds of tiny grains from a sound made here, never in the same order twice. Hold one note and wait. Motion spreads the cloud.'}
+];
+const silkPages=[silkI,silkII,silkIII,silkIV,silkV];
 const silkBank=silkPages.flat();
 Object.assign(silkPairs,{
  mycelium:['helix',12,.38,0.889],tachyon:['mycelium',-12,.44,0.921],
  helix:['sitara',0,.48,0.87],sitara:['nacre',-12,.52,0.793],
  terrarium:['nacre',0,.50,0.723],
+ monolith:['caldera',0,.4,.85],comet:['nacre',0,.4,.88],aurora:['lumen',12,.26,.95],talon:['opal',0,.45,.86],reverie:['halo',0,.45,.86],
  spring:['opal',-12,.4,0.848],sirocco:['moire',0,.49,1.01],pewter:['cedar',0,.53,1.27]
 });
 
@@ -5688,10 +6116,47 @@ const silkRoutes=Array(6).fill(null);
 const silkLayers=Object.fromEntries(silkBank.map(v=>[v.id,false]));
 let silkWet=true;
 // Boost switches. A session stores them only when one is off.
-const polish={power:true,carve:true,pump:true,punch:true,wide:true,master:true},polishWatch=[];
-const validPolish=o=>!!o&&typeof o==='object'&&Object.keys(o).every(k=>Object.hasOwn(polish,k)&&typeof o[k]==='boolean');
-function polishChanged(){for(const f of polishWatch)f()}
-function silkState(){return {routes:silkRoutes.slice(),settings:structuredClone(silkControls),layers:{...silkLayers},effect:silkWet}}
+// The drum designer and the character box live beside them, saved when they are used.
+const polishKits=['kick','snare','clap','hats'],polishLaneNames=['lead','keys','bass','reply','pad','pluck','drums','mix'];
+const polish={power:true,carve:true,pump:true,punch:true,wide:true,master:true,
+ kit:Object.fromEntries(polishKits.map(k=>[k,[0,50,50,50,50]])),character:Object.fromEntries(polishLaneNames.map(k=>[k,[0,0,0,0]]))},polishWatch=[];
+const knobRow=(r,n)=>Array.isArray(r)&&r.length===n&&Array.from(r).every(x=>Number.isFinite(x)&&x>=0&&x<=100);
+const knobSet=(o,names,ok)=>!!o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).every(k=>names.includes(k)&&ok(o[k]));
+const validPolish=o=>!!o&&typeof o==='object'&&Object.keys(o).every(k=>Object.hasOwn(polish,k)&&(
+ k==='kit'?knobSet(o.kit,polishKits,r=>knobRow(r,5)&&Number.isInteger(r[0])&&r[0]<4):k==='character'?knobSet(o.character,polishLaneNames,r=>knobRow(r,4)):typeof o[k]==='boolean'));
+// Drum families changed by hand are synthesized here, so the audio thread never waits.
+const bakers=new Map();
+function kitHits(rate,families){
+ if(!families?.length)return {};
+ if(!bakers.has(rate))bakers.set(rate,createLoom(rate,class{port={postMessage(){}}},()=>{}).bakeFamily);
+ return {kitHits:Object.assign({},...families.map(f=>bakers.get(rate)(f,polish.kit[f])))}
+}
+const polishMessage=(rate,families)=>({polish:{...polish},...kitHits(rate,families)});
+// families lists the drum families whose sound changed.
+function polishChanged(families=[]){for(const f of polishWatch)f(families)}
+// Only what differs from a fresh page.
+function polishSaved(){
+ const o={},flips=Object.keys(polish).filter(k=>typeof polish[k]==='boolean');
+ if(flips.some(k=>!polish[k]))for(const k of flips)o[k]=polish[k];
+ const kit=Object.entries(polish.kit).filter(([,r])=>r.join()!=='0,50,50,50,50'),wear=Object.entries(polish.character).filter(([,r])=>r.some(x=>x));
+ if(kit.length)o.kit=Object.fromEntries(kit);if(wear.length)o.character=Object.fromEntries(wear);
+ return Object.keys(o).length?structuredClone(o):null
+}
+function polishRestore(o){
+ for(const k in polish)if(typeof polish[k]==='boolean')polish[k]=o?.[k]??true;
+ for(const k of polishKits)polish.kit[k]=o?.kit?.[k]?.slice()??[0,50,50,50,50];
+ for(const k of polishLaneNames)polish.character[k]=o?.character?.[k]?.slice()??[0,0,0,0];
+ polishChanged(polishKits)
+}
+// Versions of the Foundry instruments, listed only when one is not the first.
+const silkForms={};
+function silkState(){return {routes:silkRoutes.slice(),settings:structuredClone(silkControls),layers:{...silkLayers},effect:silkWet,...Object.values(silkForms).some(x=>x)&&{forms:Object.fromEntries(Object.entries(silkForms).filter(e=>e[1]))}}}
+// A document made before Foundry keeps its revision ID: untouched Foundry rows stay out of the hash.
+function silkPrint(){
+ const s=silkState();
+ for(const p of silkBank)if(p.foundry&&!s.forms?.[p.id]&&!s.layers[p.id]&&!s.routes.includes(p.id)&&s.settings[p.id].join()===p.settings.join()){delete s.settings[p.id];delete s.layers[p.id]}
+ return s
+}
 function send(m){
  node?.port.postMessage(m);
  if(m.held&&preview?.node)preview.node.port.postMessage({held:m.held.map((v,i)=>v??preview.base[i])})
@@ -5998,7 +6463,7 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('instructi
 // Flags go in as [id, reason, seconds] so the order of their properties cannot move the ID.
 const clipExtras=['tempos','parts','file','controls'];
 function revision(){
- const data=JSON.stringify([clip.title,clip.bar,clip.us,clip.imported,source,draft,[...locks].sort((a,b)=>a-b),library[installed].id,curves,held,auto,frozen,silkState(),
+ const data=JSON.stringify([clip.title,clip.bar,clip.us,clip.imported,source,draft,[...locks].sort((a,b)=>a-b),library[installed].id,curves,held,auto,frozen,silkPrint(),
   ...clipExtras.filter(k=>clip[k]!==undefined).map(k=>[k,clip[k]]),...flags?[['flags',Object.entries(flags).map(([id,f])=>[+id,f.reason,f.sourceSeconds])]]:[]]);
  let a=0x811c9dc5,b=0x9e3779b9;
  for(let i=0;i<data.length;i++){
@@ -6182,10 +6647,10 @@ const library=[
  {id:'bell',name:'Starbell',type:'FM chime',label:'FM • chime',kana:'スターベル',tint:'#ffcc88',hue:142,control:'Index',art:'<path d="M30 3L35 29 57 35 35 41 30 67 25 41 3 35 25 29Z" fill="currentColor"/><path d="M10 15L30 29 50 15 36 35 50 55 30 41 10 55 24 35Z"/><circle cx="30" cy="35" r="5" fill="white"/>'},
  {id:'pulse',name:'Bitwave',type:'Pulse',label:'Arcade pulse',kana:'ビットウェーブ',tint:'#8affe0',hue:-96,control:'Width',art:'<path d="M8 20L30 8 52 20V50L30 62 8 50Z" fill="currentColor" fill-opacity=".15"/><path d="M8 20L30 32 52 20M30 32V62"/><path d="M3 40H15V26H25V43H39V26H49V40H57" stroke="white" stroke-width="3"/>'}
 ,
- ...['ember','opal','copper','cedar','mistral','tachyon'].map(id=>silkBank.find(p=>p.id===id)).map((v,i)=>({
-  id:v.id,name:v.name,type:v.family,label:v.voice,kana:['エンバー','オパール','カッパー','シダー','ミストラル','タキオン'][i],
-  tint:v.ink,hue:[131,-28,103,-76,-90,152][i],control:'Tone',
-  art:['<path d="M30 5Q37 23 45 28Q58 48 31 63Q6 60 9 38Q12 26 22 21L25 34Z"/><path d="M29 34Q17 55 31 59Q44 53 29 34Z"/>','<path d="M10 22L20 12H40L50 22L30 58Z M10 22H50M20 12L24 22L30 58L36 22L40 12"/>','<path d="M6 31H25Q36 31 53 14V55Q36 39 25 39H6Z M14 22V48M21 22V48M28 22V48"/>','<path d="M6 35Q15 10 30 35T54 35M6 46Q15 21 30 46T54 46M6 24Q15 -1 30 24T54 24"/>','<path d="M7 23H39a8 8 0 1 0-8-8M6 32H46a7 7 0 1 1-7 7M6 42H23a7 7 0 1 1-7 7"/>','<path d="M30 6L36 24L54 30L36 36L30 54L24 36L6 30L24 24Z"/><circle cx="30" cy="30" r="6"/>'][i]
+ ...['ember','opal','copper','cedar','mistral','tachyon','comet'].map(id=>silkBank.find(p=>p.id===id)).map((v,i)=>({
+  id:v.id,name:v.name,type:v.family,label:v.voice,kana:['エンバー','オパール','カッパー','シダー','ミストラル','タキオン','コメット'][i],
+  tint:v.ink,hue:[131,-28,103,-76,-90,152,120][i],control:'Tone',
+  art:['<path d="M30 5Q37 23 45 28Q58 48 31 63Q6 60 9 38Q12 26 22 21L25 34Z"/><path d="M29 34Q17 55 31 59Q44 53 29 34Z"/>','<path d="M10 22L20 12H40L50 22L30 58Z M10 22H50M20 12L24 22L30 58L36 22L40 12"/>','<path d="M6 31H25Q36 31 53 14V55Q36 39 25 39H6Z M14 22V48M21 22V48M28 22V48"/>','<path d="M6 35Q15 10 30 35T54 35M6 46Q15 21 30 46T54 46M6 24Q15 -1 30 24T54 24"/>','<path d="M7 23H39a8 8 0 1 0-8-8M6 32H46a7 7 0 1 1-7 7M6 42H23a7 7 0 1 1-7 7"/>','<path d="M30 6L36 24L54 30L36 36L30 54L24 36L6 30L24 24Z"/><circle cx="30" cy="30" r="6"/>','<circle cx="43" cy="17" r="8"/><path d="M36 21L8 52M39 25L18 54M34 15L6 42"/>'][i]
  }))
 ];
 let installed=0,trial=null,previewContext=null,previewReady=null;
@@ -6420,7 +6885,34 @@ function artwork(id){
     path('M118 130V20H126V130ZM222 130V20H230V130Z',line(['#3a1f1a','#a05f45','#381b17'],1,0))+path('M106 16Q174 2 242 16L238 25Q174 13 110 25Z',line(['#d18362','#6e3427']),'stroke="#f7c3a0" stroke-width=".6"')+ink('M156 18L151 34M192 18L197 34','#e7c17c',1.6)+
     disc(174,68,41,m,'stroke="#f7faff" stroke-width="1"')+times(6,i=>disc(174,68,37-i*4.6,'none','stroke="'+(i%2?'#f5f8ff':'#535d74')+'" stroke-width=".7" opacity=".8"'))+disc(174,68,10,ball(['#fff','#dfe5ef','#6d768c','#2d344a']),'stroke="#fff" stroke-width=".5"')+
     path('M141 57A35 35 0 0 1 180 33Q153 41 147 66Z','#fff','opacity=".4"')+times(3,i=>ink('M'+(128-i*5)+' '+(48-i*4)+'Q'+(121-i*6)+' 68 '+(128-i*5)+' '+(88+i*4)+'M'+(220+i*5)+' '+(48-i*4)+'Q'+(227+i*6)+' 68 '+(220+i*5)+' '+(88+i*4),'#fff',1,'opacity="'+r(.65-i*.17)+'"'))+ink('M210 112L188 82','#8d5238',3)+disc(187,80,6,ball(['#fff0d6','#c8895c','#57271d']))
-  }
+  },
+  monolith:()=>{
+   const m=line(['#0b0c12','#2c2f3f',['#565b74',.55],'#14151d'],1,.15);
+   return sky('#1c0f14','#5c2a22','#d9793a','#ffc56f')+glow(172,84,80,'#ffce7d',.8)+disc(172,80,30,line(['#fff3cf','#ffb252']))+ridge(98,26,'#6b2b25')+ridge(108,14,'#3f1a1c')+
+    path('M150 118L156 14 190 10 196 118Z',m,'stroke="#ffd59b" stroke-width=".7"')+path('M190 10L204 20 211 118 196 118Z','#07080c','stroke="#c9793f" stroke-width=".5"')+
+    times(5,i=>ink('M'+r(161-i*.4)+' '+(34+i*15)+'H'+r(186+i*.7),'#ffb35c',1.3,'opacity="'+r(.95-i*.13)+'"'))+ink('M156 14L150 118','#ffe9c4',1.1)+
+    path('M0 118Q80 106 150 114T240 112V130H0Z','#1d0c10')+times(12,()=>disc(100+rnd()*130,20+rnd()*80,.5+rnd()*.8,'#ffe1a4','opacity=".7"'))
+  },
+  comet:()=>sky('#0a0a24','#2b1748','#7c2a55','#ff9a62')+stars(70,95)+
+    times(9,i=>ink('M'+(198-i*1.5)+' '+(34+i*2.2)+'Q'+(140-i*5)+' '+(52+i*5)+' '+(44+i*9)+' '+(92+i*5),i%2?'#ffd9a0':'#ff7f8e',r(3.4-i*.3),'opacity="'+r(.75-i*.06)+'"'))+
+    glow(201,34,46,'#ffd2a0',.9)+disc(201,34,13,ball(['#ffffff','#ffe3a6',['#ff8d6b',.6],'#8f2246']),'stroke="#fff4d6" stroke-width=".7"')+path('M192 31Q196 23 205 23Q199 28 197 36Z','#fff','opacity=".8"')+
+    ridge(116,22,'#2a1138')+ridge(124,14,'#150a24')+times(14,()=>disc(70+rnd()*120,40+rnd()*60,.5+rnd()*1.1,'#ffe9c0','opacity=".85"')),
+  aurora:()=>{
+   const veil=(x,h,c)=>path('M'+x+' '+(20+rnd()*10)+'Q'+(x+22)+' '+(8+rnd()*12)+' '+(x+40)+' '+(26+rnd()*8)+'T'+(x+84)+' '+(20+rnd()*10)+'V'+(20+h)+'Q'+(x+60)+' '+(h+2)+' '+(x+40)+' '+(h+18)+'T'+x+' '+(h+10)+'Z',line([[c,0,.95],[c,.45,.5],[c,1,0]]));
+   return sky('#070a22','#1b1d4f','#4b3a80','#b06aa6')+stars(80,80)+veil(96,70,'#ff9fdc')+veil(122,82,'#9d8bff')+veil(142,66,'#7df0d2')+veil(110,52,'#ffd0ef')+
+    ridge(98,30,'#241f4d')+ridge(106,18,'#15143a')+'<rect y="104" width="240" height="26" fill="'+line(['#50407f','#0f1033'])+'"/>'+times(11,i=>ink('M'+r(110+rnd()*100)+' '+(107+i*2)+'h'+r(8+rnd()*24),i%2?'#ffb8e6':'#a5f5df',.8,'opacity=".6"'))+
+    path('M186 104l5 -16 5 16ZM196 104l4 -12 4 12ZM176 104l4 -11 4 11Z','#090a20')
+  },
+  talon:()=>{
+   const c=line(['#f4ecff','#b79bff','#6a45d8','#1d0f52'],.35);
+   const claw=(x,y,q,t)=>at('translate('+x+' '+y+') rotate('+t+') scale('+q+')',path('M0 0C16 6 26 24 22 58C16 38 6 26 -10 18Z',c,'stroke="#fff" stroke-width=".6"')+ink('M2 5C14 14 20 28 21 46','#fff',.9,'opacity=".8"'));
+   return sky('#0b0620','#2a1466','#5b35b8','#130a33')+glow(178,62,74,'#a07dff',.6)+
+    times(9,i=>ink('M96 '+(24+i*11)+times(18,j=>'L'+(96+j*8.4)+' '+r(24+i*11-(j>4&&j<14?Math.sin(j*1.3+i*.8)*(9-Math.abs(j-9)):0))),i%2?'#7f63e6':'#c5b2ff',.8,'opacity=".55"'))+
+    claw(150,20,1.05,8)+claw(174,14,1.25,2)+claw(200,22,1.05,-6)+times(16,()=>disc(130+rnd()*95,20+rnd()*90,.5+rnd()*.9,'#efe6ff'))+ridge(126,10,'#0a0519')
+  },
+  reverie:()=>sky('#0d2430','#1f5a5c','#7fc2ab','#f3e2b8')+disc(176,52,24,'#fff9df','opacity=".9"')+glow(176,52,62,'#fff3c6',.6)+clouds(98,'#5ea394')+
+    times(150,()=>{const t=rnd()*2*P,q=18+44*rnd()**.6;return disc(174+q*Math.cos(t)*1.25,58+q*Math.sin(t)*.78,.5+rnd()*2,['#eafff8','#8fe8d6','#ffd9a8','#5fb8c4'][rnd()*4|0],'opacity="'+r(.35+rnd()*.6)+'"')})+
+    ink('M108 78Q140 40 176 58T236 40','#f4fffa',1,'opacity=".7"')+ink('M112 88Q146 56 180 70T238 58','#b9fff0',.7,'opacity=".6"')+clouds(116,'#1c4a4d')
  };
  const scene=(scenes[id]||scenes.glass)();
  return '<svg class="orbit paint" viewBox="0 0 240 130" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs>'+defs+'</defs>'+scene+'</svg>'
@@ -6746,7 +7238,7 @@ function excerpt(song,index,bar,title,backing=defaultParts(song,index)){
 let silkSession=null;
 function session(){
  return structuredClone({format:'MIDImancy',version:1,silk:silkSession?.capture(),clip,source,draft,locks:[...locks],chosen,page,original,variant,
-  tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]])),...flags&&{flags},...lineage.length&&{lineage},...Object.values(polish).includes(false)&&{polish:{...polish}}})
+  tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]])),...flags&&{flags},...lineage.length&&{lineage},...polishSaved()&&{polish:polishSaved()}})
 }
 function validateSession(s){
  const integer=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
@@ -6830,8 +7322,7 @@ function restoreSession(input){
  chosen=s.chosen;page=s.page;original=s.original;variant=s.variant;history=[];
  flags=s.flags?Object.fromEntries(Object.entries(s.flags).map(([id,f])=>[id,pick(f,['reason','sourceSeconds'])])):null;
  lineage=(s.lineage??[]).map(e=>pick(e,['id','parent','seed','kind']));
- for(const k in polish)polish[k]=s.polish?.[k]??true;
- polishChanged();
+ polishRestore(s.polish);
  curves=lanes;held=s.held;auto=s.auto;frozen=s.frozen;p=targets(0);
  for(const [set,tracks] of [[muted,s.muted],[solo,s.solo]]){
   set.clear();for(const k of tracks)set.add(k)
@@ -7357,6 +7848,14 @@ async function silkWave(options,progress,rate=48000){
  let active=silkII[0],oct=silkII[0].oct,hold=false,velocity=83,initial=null;
  let context=null,ready=null,live=null,player=null,scope=null,screen=0,renderId=0,drawCounter=0;
  let generation=0,exporting=false,playId=0;
+ // Four version keys, shown for the Foundry instruments.
+ const formKeys=[0,1,2,3].map(j=>{
+  const el=document.createElement('button');el.onclick=()=>version(j);$('silkForms').append(el);return el});
+ function version(j){
+  if(!active.forms||(silkForms[active.id]??0)===j)return;
+  remember();silkForms[active.id]=j;broadcast();refresh();
+  if(player&&!['mix','song','astral'].includes(player.mode))play();else if(!player)now(active.name+'  ·  '+active.forms[j][0])
+ }
  const nameOf=p=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][p%12]+(Math.floor(p/12)-1);
  const now=x=>{$('silkNow').textContent=x};
  const status=x=>{$('silkRouteInfo').textContent=x};
@@ -7439,6 +7938,8 @@ async function silkWave(options,progress,rate=48000){
   $('silkFamily').textContent=String(i+1).padStart(2,'0')+'  /  '+active.voice;
   const pairName=byId(silkPairs[active.id][0]).name;
   $('silkInfo').textContent=active.description;
+  $('silkForms').hidden=!active.forms;
+  active.forms?.forEach(([name],j)=>{formKeys[j].textContent=name;formKeys[j].setAttribute('aria-pressed',String((silkForms[active.id]??0)===j))});
   $('silkLayer').textContent='+ '+pairName;
   $('sf7').disabled=!silkLayers[active.id];
   $('silkLayer').title='Layer '+pairName+' on new notes';
@@ -7471,9 +7972,9 @@ async function silkWave(options,progress,rate=48000){
   handoff()
  }
  function remember(){
-  const snap={id:active.id,values:silkControls[active.id].slice(),wet:silkWet,layer:silkLayers[active.id]};
+  const snap={id:active.id,values:silkControls[active.id].slice(),wet:silkWet,layer:silkLayers[active.id],form:silkForms[active.id]??0};
   const last=previous.at(-1);
-  if(last&&last.id===snap.id&&last.wet===snap.wet&&last.layer===snap.layer&&last.values.every((x,i)=>x===snap.values[i]))return;
+  if(last&&last.id===snap.id&&last.wet===snap.wet&&last.layer===snap.layer&&last.form===snap.form&&last.values.every((x,i)=>x===snap.values[i]))return;
   previous.push(snap);if(previous.length>64)previous.shift();
   $('silkUndo').disabled=false
  }
@@ -7501,9 +8002,10 @@ async function silkWave(options,progress,rate=48000){
    [null,'opal','atlas','copper','halo','cedar'],
    [null,'velour','caldera','lumen','nacre','cedar'],
    [null,'terrarium','caldera','mycelium','nacre','sitara'],
-   [null,'velour','atlas','pewter','sirocco','spring']
+   [null,'velour','atlas','pewter','sirocco','spring'],
+   [null,'aurora','monolith','talon','reverie','cedar']
   ];
-  const leads=['ember','mistral','tachyon','mistral'];
+  const leads=['ember','mistral','tachyon','mistral','comet'];
   const routes=all?ensembles[page].slice():silkRoutes.slice();
   if(!all&&active.home!==0)routes[active.home]=active.id;
   const lead=all?leads[page]:active.home===0?active.id:library[installed].id;
@@ -7707,11 +8209,11 @@ async function silkWave(options,progress,rate=48000){
   if(player&&!['mix','song','astral'].includes(player.mode))play()
  };
  $('silkDry').onclick=()=>{remember();silkWet=!silkWet;broadcast();refresh()};
- $('silkReset').onclick=()=>{remember();silkControls[active.id]=active.settings.slice();silkLayers[active.id]=false;silkWet=true;broadcast();refresh()};
+ $('silkReset').onclick=()=>{remember();silkControls[active.id]=active.settings.slice();silkLayers[active.id]=false;silkForms[active.id]=0;silkWet=true;broadcast();refresh()};
  $('silkUndo').onclick=()=>{
   const last=previous.pop();if(!last)return;
   if(last.bank){initial=last.original;recall(last.bank,false);return}
-  silkControls[last.id]=last.values;silkWet=last.wet;silkLayers[last.id]=last.layer;broadcast();
+  silkControls[last.id]=last.values;silkWet=last.wet;silkLayers[last.id]=last.layer;silkForms[last.id]=last.form;broadcast();
   if(last.id!==active.id)patch(last.id);else refresh()
  };
  $('silkExport').onclick=async()=>{
@@ -7732,7 +8234,7 @@ async function silkWave(options,progress,rate=48000){
   }catch(e){status('Render failed. '+e.message)}
   finally{if(token===renderId){exporting=false;btn.textContent='WAV ↓'}}
  };
- polishWatch.push(()=>{for(const h of [live,player])sendTo(h,{polish:{...polish}})});
+ polishWatch.push(families=>{if(live||player)for(const h of [live,player])sendTo(h,polishMessage(context.sampleRate,families))});
   // Share Silk's worklet, offline renderer and local-file audio fallback.
  ;(()=>{
  const desk=$('pd'),q=id=>$('pd'+id),info=msg=>q('Info').textContent=msg;
@@ -8122,9 +8624,10 @@ async function silkWave(options,progress,rate=48000){
    const id=raw.routes[k];
    if(id!==null&&(!byId(id)||byId(id).home!==k&&!(k===3&&id==='copper')))throw Error('Unrecognized instrument assignment.')
   }
+  if(raw.forms!==undefined&&(!raw.forms||typeof raw.forms!=='object'||Array.isArray(raw.forms)||!Object.entries(raw.forms).every(([id,n])=>byId(id)?.forms&&Number.isInteger(n)&&n>=0&&n<4)))throw Error('Invalid instrument versions.');
   for(const id of order){
    if(raw.version===1&&byId(id).phrase&&id!=='cedar')continue;
-   if((byId(id).astral||byId(id).acoustic)&&raw.settings?.[id]===undefined&&raw.layers?.[id]===undefined)continue;
+   if((byId(id).astral||byId(id).acoustic||byId(id).foundry)&&raw.settings?.[id]===undefined&&raw.layers?.[id]===undefined)continue;
    const row=raw.settings?.[id];
    if(!Array.isArray(row)||row.length!==(raw.version===1?4:8)||!Array.from(row).every(n=>Number.isFinite(n)&&n>=0&&n<=100)||
      typeof raw.layers?.[id]!=='boolean')throw Error('Invalid '+byId(id).name+' settings.')
@@ -8144,11 +8647,12 @@ async function silkWave(options,progress,rate=48000){
  }
  function restoreSounds(raw){
   for(const id of order){
-   const legacy=(raw.version===1&&byId(id).phrase&&id!=='cedar')||((byId(id).astral||byId(id).acoustic)&&raw.settings?.[id]===undefined);
+   const legacy=(raw.version===1&&byId(id).phrase&&id!=='cedar')||((byId(id).astral||byId(id).acoustic||byId(id).foundry)&&raw.settings?.[id]===undefined);
    silkControls[id]=byId(id).settings.slice();
    if(!legacy)silkControls[id].splice(0,raw.settings[id].length,...raw.settings[id]);
    silkLayers[id]=legacy?false:raw.layers[id]
   }
+  for(const id of order)if(byId(id).forms)silkForms[id]=raw.forms?.[id]??0;
   silkWet=raw.effect;active=byId(raw.selected);octave(active.oct);
  }
  const factory=capture();
@@ -8192,6 +8696,10 @@ async function silkWave(options,progress,rate=48000){
   set:(id,values)=>{
    if(!byId(id)||!Array.isArray(values)||![4,8].includes(values.length)||Array.from(values).some(x=>!Number.isFinite(x)||x<0||x>100))throw Error('Expected a sound ID and four or eight values between 0 and 100');
    if(active.id!==id)patch(id);remember();silkControls[id].splice(0,values.length,...values);broadcast();refresh()
+  },
+  version:(id,n)=>{
+   if(!byId(id)?.forms||!Number.isInteger(n)||n<0||n>3)throw Error('Expected a Foundry sound ID and a version from 0 to 3');
+   if(active.id!==id)patch(id);version(n)
   },
   ensemble:()=>install(true),restore,
   render:(id,scene='solo')=>silkWave(auditionOptions(id,scene),()=>true)
@@ -9180,20 +9688,65 @@ ${regions.filter((r,i)=>i%2).join('\n')}
   const b=document.createElement('button');b.className='boost-flip';b.setAttribute('role','switch');
   b.innerHTML='<i aria-hidden="true"></i><b>'+text[k][0]+'</b><small>'+text[k][1]+'</small>';$('boostRack').append(b);buttons[k]=b
  }
+ // A machined dial over a hidden range input. Drag, use the arrow keys, or double-click to reset.
+ function dial(box,name,hint,home,read,write,done=()=>{}){
+  const label=document.createElement('label'),input=document.createElement('input'),face=document.createElement('span'),text=document.createElement('span'),value=document.createElement('span');
+  label.title=hint;text.className='silk-cap';text.textContent=name;face.className='silk-dial';face.innerHTML=scale;face.setAttribute('aria-hidden','true');
+  value.className='silk-value';value.setAttribute('aria-hidden','true');input.type='range';input.min=0;input.max=100;input.setAttribute('aria-label',name);
+  label.append(text,face,input,value);$(box).append(label);
+  const paint=()=>{const v=read();input.value=v;value.textContent=v;face.style.setProperty('--v',v*2.7+'deg')};
+  const set=v=>{write(Math.max(0,Math.min(100,Math.round(v))));paint()};
+  input.oninput=()=>set(+input.value);input.onchange=done;
+  face.onpointerdown=e=>{
+   if(e.button!==0)return;e.preventDefault();input.focus();face.setPointerCapture(e.pointerId);let y=e.clientY,v=read();
+   face.onpointermove=m=>{v=Math.max(0,Math.min(100,v+(y-m.clientY)*(m.shiftKey?.15:.7)));y=m.clientY;set(v)};
+   face.onpointerup=face.onpointercancel=()=>{face.onpointermove=face.onpointerup=face.onpointercancel=null;done()}
+  };
+  face.ondblclick=()=>{set(home);done()};
+  return paint
+ }
+ const keys=(box,names,pick)=>names.map((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>pick(i);$(box).append(b);return b});
+ const press=(list,i)=>list.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ // Drum designer. A turned dial is heard when it is let go.
+ const forms={kick:['Studio','Deep','Tight','Dusty'],snare:['Studio','Crack','Gate','Snap'],clap:['Studio','Wide','Tight','Hall'],hats:['Studio','Crisp','Soft','Digital']};
+ let family='kick',part='mix',tap=null;
+ const row=()=>polish.kit[family];
+ function changed(){polishChanged([family]);if(!playing)hear()}
+ // One hit through the speakers, for use while the song is stopped.
+ function hear(){
+  tap??=new AudioContext();tap.resume?.();
+  const [l,r]=Object.values(kitHits(tap.sampleRate,[family]).kitHits)[0][0],b=tap.createBuffer(2,l.length,tap.sampleRate),s=tap.createBufferSource(),g=tap.createGain();
+  b.copyToChannel(l,0);b.copyToChannel(r,1);g.gain.value=family==='hats'?1.6:family==='clap'?1.1:.8;s.buffer=b;s.connect(g);g.connect(tap.destination);s.start()
+ }
+ const familyKeys=keys('drumFamily',['Kick','Snare','Clap','Hats'],i=>{family=polishKits[i];show()});
+ const formKeys=keys('drumForm',forms.kick,i=>{row()[0]=i;changed()});
+ const drumDials=[['Punch','How hard the first instant hits'],['Body','The weight of the tone'],['Click','The bright edge at the front'],['Tail','How long it rings']]
+  .map(([n,h],i)=>dial('drumDials',n,h,50,()=>row()[i+1],v=>row()[i+1]=v,changed));
+ $('drumHear').onclick=hear;$('drumReset').onclick=()=>{polish.kit[family]=[0,50,50,50,50];changed()};
+ // Character. Dials act while they turn.
+ const laneKeys=keys('wearLane',['Lead','Keys','Bass','Reply','Pad','Pluck','Drums','Whole mix'],i=>{part=polishLaneNames[i];show()});
+ const wearDials=[['Bite','Distorts lows, middle and highs separately. The loudness stays put.'],['Wobble','Tape that runs a little unevenly'],['Dust','Vinyl crackle and softer edges'],['Stutter','Repeats slices at the end of a phrase. Higher means more often.']]
+  .map(([n,h],i)=>dial('wearDials',n,h,0,()=>polish.character[part][i],v=>{polish.character[part][i]=v;polishChanged()}));
+ $('wearReset').onclick=()=>{polish.character[part]=[0,0,0,0];polishChanged()};
  function show(){
+  press(familyKeys,polishKits.indexOf(family));formKeys.forEach((b,i)=>b.textContent=forms[family][i]);press(formKeys,row()[0]);drumDials.forEach(f=>f());
+  press(laneKeys,polishLaneNames.indexOf(part));laneKeys.forEach((b,i)=>b.classList.toggle('worn',polish.character[polishLaneNames[i]].some(x=>x)));wearDials.forEach(f=>f());
   for(const k in buttons)buttons[k].setAttribute('aria-checked',String(polish[k]));
   for(const k in text)buttons[k].disabled=!polish.power;
   $('boostOpen').setAttribute('aria-pressed',String(polish.power))
  }
  function set(o){
-  if(!validPolish({...polish,...o}))throw Error('Expected true or false for power, carve, pump, punch, wide or master.');
-  Object.assign(polish,o);polishChanged()
+  if(!validPolish({...polish,...o}))throw Error('Expected true or false for power, carve, pump, punch, wide or master, a kit or a character.');
+  const {kit={},character={},...flips}=structuredClone(o);
+  Object.assign(polish,flips);Object.assign(polish.kit,kit);Object.assign(polish.character,character);polishChanged(Object.keys(kit))
  }
- polishWatch.push(()=>{send({polish:{...polish}});if(preview)preview.node?.port.postMessage({polish:{...polish}});show()});
+ polishWatch.push(families=>{
+  if(ctx)send(polishMessage(ctx.sampleRate,families));if(preview?.node)preview.node.port.postMessage(polishMessage(preview.node.context?.sampleRate??48000,families));show()
+ });
  for(const k in buttons)buttons[k].onclick=()=>set({[k]:!polish[k]});
  $('boostOpen').onclick=()=>$('boost').showModal();
  $('boostEnsemble').onclick=()=>{window.midimancy.silk.ensemble();$('boostInfo').textContent='Silk instruments loaded. Synths can restore the V4 tones.'};
- (window.midimancy??={}).boost={read:()=>({...polish}),set};show()
+ (window.midimancy??={}).boost={read:()=>structuredClone(polish),set};show()
 })();
 
 // Gauntlet QA bridge. It is inert unless the page URL contains ?qa=1.

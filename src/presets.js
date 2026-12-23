@@ -30,9 +30,10 @@
    const id=raw.routes[k];
    if(id!==null&&(!byId(id)||byId(id).home!==k&&!(k===3&&id==='copper')))throw Error('Unrecognized instrument assignment.')
   }
+  if(raw.forms!==undefined&&(!raw.forms||typeof raw.forms!=='object'||Array.isArray(raw.forms)||!Object.entries(raw.forms).every(([id,n])=>byId(id)?.forms&&Number.isInteger(n)&&n>=0&&n<4)))throw Error('Invalid instrument versions.');
   for(const id of order){
    if(raw.version===1&&byId(id).phrase&&id!=='cedar')continue;
-   if((byId(id).astral||byId(id).acoustic)&&raw.settings?.[id]===undefined&&raw.layers?.[id]===undefined)continue;
+   if((byId(id).astral||byId(id).acoustic||byId(id).foundry)&&raw.settings?.[id]===undefined&&raw.layers?.[id]===undefined)continue;
    const row=raw.settings?.[id];
    if(!Array.isArray(row)||row.length!==(raw.version===1?4:8)||!Array.from(row).every(n=>Number.isFinite(n)&&n>=0&&n<=100)||
      typeof raw.layers?.[id]!=='boolean')throw Error('Invalid '+byId(id).name+' settings.')
@@ -52,11 +53,12 @@
  }
  function restoreSounds(raw){
   for(const id of order){
-   const legacy=(raw.version===1&&byId(id).phrase&&id!=='cedar')||((byId(id).astral||byId(id).acoustic)&&raw.settings?.[id]===undefined);
+   const legacy=(raw.version===1&&byId(id).phrase&&id!=='cedar')||((byId(id).astral||byId(id).acoustic||byId(id).foundry)&&raw.settings?.[id]===undefined);
    silkControls[id]=byId(id).settings.slice();
    if(!legacy)silkControls[id].splice(0,raw.settings[id].length,...raw.settings[id]);
    silkLayers[id]=legacy?false:raw.layers[id]
   }
+  for(const id of order)if(byId(id).forms)silkForms[id]=raw.forms?.[id]??0;
   silkWet=raw.effect;active=byId(raw.selected);octave(active.oct);
  }
  const factory=capture();

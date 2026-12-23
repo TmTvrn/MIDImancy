@@ -30,7 +30,7 @@ check 'Build reproduces MIDImancy.html' bash -c 'python3 build.py && git diff --
 printf '%s\n' 'tests/dsp.mjs --quick --half 1' 'tests/dsp.mjs --quick --half 2' tests/controls.mjs 'tests/balance.mjs --compare' tests/fuzz.mjs 'tests/tuning.mjs --full' \
  tests/panel.mjs tests/produce.mjs tests/tree.mjs test.mjs tests/interchange.mjs tests/sampler.mjs tests/contrast.mjs \
  tests/acoustics.mjs cartridge-test.mjs handoff-test.mjs session-test.mjs museum-test.mjs tests/editor-keys.mjs tests/sf2.mjs \
- tests/library.mjs tests/flight.mjs tests/pocket.mjs tests/polish.mjs tests/rework.mjs tests/production-space.mjs spectrum checksums rights |
+ tests/library.mjs tests/flight.mjs tests/pocket.mjs tests/polish.mjs tests/foundry.mjs tests/rework.mjs tests/production-space.mjs spectrum checksums rights |
  xargs -d '\n' -P "$jobs" -I{} bash -c 'one "$1"' _ {}
 check 'node tests/load.mjs' node tests/load.mjs
 if [ -s "$logs/failed" ];then echo "Gate failed: $(paste -sd, "$logs/failed")";exit 1;fi

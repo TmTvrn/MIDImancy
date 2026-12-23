@@ -27,7 +27,8 @@ for(const rate of rates){
    }
    const cents=1200*Math.log2(1+diff/(.9*2*Math.PI*hz));
    freq.push(+cents.toFixed(2));phases.push(+width.toFixed(2));peaks.push(+peak.toFixed(2));
-   assert(Math.abs(cents)<4&&peak<.85&&peak>.005)
+   // A grain cloud has no single phase to follow, so its limit is wider. tests/foundry.mjs checks its spectral peak.
+   assert(Math.abs(cents)<(p.family==='Texture'?25:4)&&peak<.85&&peak>.005,p.id+' '+note+' '+cents+' cents, peak '+peak)
   }
   console.log(rate,p.id,'cents',freq.join(' '),'width',phases.join(' '),'peak',peaks.join(' '))
  }

@@ -1,10 +1,10 @@
 <dialog id="silkPanel" aria-label="Silk synthesizers">
  <div class="silk-top">
-  <div class="silk-sign"><svg viewBox="0 0 44 44" width="39" height="39" aria-hidden="true" fill="none" stroke="currentColor"><ellipse cx="22" cy="22" rx="7" ry="20"/><ellipse cx="22" cy="22" rx="7" ry="20" transform="rotate(45 22 22)"/><ellipse cx="22" cy="22" rx="7" ry="20" transform="rotate(90 22 22)"/><ellipse cx="22" cy="22" rx="7" ry="20" transform="rotate(135 22 22)"/></svg><span>Silk</span><small>MIDIMANCY &nbsp; / &nbsp; INSTRUMENTS &nbsp; 04</small></div>
+  <div class="silk-sign"><svg viewBox="0 0 44 44" width="39" height="39" aria-hidden="true" fill="none" stroke="currentColor"><ellipse cx="22" cy="22" rx="7" ry="20"/><ellipse cx="22" cy="22" rx="7" ry="20" transform="rotate(45 22 22)"/><ellipse cx="22" cy="22" rx="7" ry="20" transform="rotate(90 22 22)"/><ellipse cx="22" cy="22" rx="7" ry="20" transform="rotate(135 22 22)"/></svg><span>Silk</span><small>MIDIMANCY &nbsp; / &nbsp; INSTRUMENTS &nbsp; 05</small></div>
   <div class="silk-actions"><input type="file" id="silkFile" accept=".json,application/json" hidden><button id="silkRead">Load bank</button><button id="silkStore">Save bank</button><button id="silkAstral">▶ &nbsp; The Listening Tree</button><button id="silkSong">▶ &nbsp; Glasshouse Express</button><button id="silkDone" aria-label="Close sound bank">Close &nbsp; ×</button></div>
  </div>
  <div class="silk-body">
-  <div class="silk-pages"><select id="silkPage" aria-label="Instrument bank"><option value="3">04 · Acoustics</option><option value="2">03 · Astral</option><option value="1">02 · Resonance</option><option value="0">01 · Originals</option></select>
+  <div class="silk-pages"><select id="silkPage" aria-label="Instrument bank"><option value="4">05 · Foundry</option><option value="3">04 · Acoustics</option><option value="2">03 · Astral</option><option value="1">02 · Resonance</option><option value="0">01 · Originals</option></select>
    <nav id="silkBank" aria-label="Select a sound"></nav></div>
   <div class="silk-room">
    <div class="silk-deck">
@@ -14,6 +14,7 @@
     </div>
     <div class="silk-tube"><canvas id="silkScope" width="360" height="190" aria-hidden="true"></canvas><span id="silkMeter">READY</span></div>
    </div>
+   <div class="silk-forms" id="silkForms" role="group" aria-label="Version" hidden></div>
    <div class="silk-faders" id="silkFaders">
     <label><span class="silk-cap">Brightness</span><span class="silk-dial" id="dsv0" aria-hidden="true"></span><input id="sf0" type="range" min="0" max="100" aria-label="Brightness"><span class="silk-value" id="sv0" aria-hidden="true"></span></label>
     <label><span class="silk-cap">Motion</span><span class="silk-dial" id="dsv1" aria-hidden="true"></span><input id="sf1" type="range" min="0" max="100" aria-label="Motion"><span class="silk-value" id="sv1" aria-hidden="true"></span></label>

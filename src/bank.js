@@ -49,12 +49,21 @@ const silkIV=[
  {id:'sirocco',name:'Sirocco',family:'Pad',voice:'Singing wind',ink:'#c7dc98',home:4,oct:3,gm:76,level:0.259,attack:.12,release:1.83,settings:[47,71,55,66],phrase:'sirocco',acoustic:true,description:'Separate gusts on each side sing through openings tuned to your chord. Hold an open fifth. Motion drives the gusts and Brightness brings out the whistling overtones.'},
  {id:'pewter',name:'Pewter',family:'Bell',voice:'Steel pan',ink:'#eab896',home:3,oct:4,gm:14,level:0.183,attack:.0018,release:.8,settings:[57,60,49,36],phrase:'pewter',acoustic:true,description:'A warm tuned steel pan with a shimmer that blooms after the strike. Set Motion to zero for a single strike. Turn it up and hold a note for a roll that slows and softens.'}
 ];
-const silkPages=[silkI,silkII,silkIII,silkIV];
+// Silk 05 · Foundry. Each instrument has four versions: a name and its loudness trim.
+const silkV=[
+ {id:'monolith',name:'Monolith',family:'Bass',voice:'Fat analog bass',ink:'#ffb45e',home:2,oct:2,gm:38,level:0.337,attack:.0025,release:.2,settings:[56,44,38,0],phrase:'atlas',foundry:true,forms:[['Round',0.998],['Growl',0.822],['Knock',1.09],['Deep',0.812]],description:'Three drifting oscillators pushed into a ladder that growls. Brightness opens the filter. Motion slows its fall and loosens the tuning.'},
+ {id:'comet',name:'Comet',family:'Lead',voice:'Fat analog lead',ink:'#ff8f7a',home:0,oct:4,gm:81,level:0.325,attack:.004,release:.26,mono:true,glide:.07,settings:[54,46,40,38],phrase:'ember',foundry:true,forms:[['Solo',1],['Hollow',0.795],['Fifth',0.923],['Edge',0.832]],description:'Three oscillators and a ladder on each side. Overlap notes to slide. Hold one and the vibrato arrives. Play harder for bite.'},
+ {id:'aurora',name:'Aurora',family:'Poly',voice:'Warm analog poly',ink:'#f7a8d8',home:1,oct:3,gm:90,level:0.242,attack:.004,release:.6,settings:[54,48,46,46],phrase:'opal',foundry:true,forms:[['Chorus',0.998],['Brass',1.19],['Glass',0.749],['Velvet',1.05]],description:'Saws and two moving pulses through one soft filter, then a wide chorus. Made for full chords. Motion widens and speeds up the movement.'},
+ {id:'talon',name:'Talon',family:'Wavetable',voice:'Bending wavetable',ink:'#a48bff',home:3,oct:4,gm:87,level:0.353,attack:.002,release:.34,settings:[54,52,40,42],phrase:'helix',foundry:true,forms:[['Pluck',0.999],['Growl',0.833],['Future',0.716],['Sweep',0.742]],description:'Eight drawn waves that bend and move. Motion locks the movement to the beat on Growl and Future. Brightness reaches for the sharper waves.'},
+ {id:'reverie',name:'Reverie',family:'Texture',voice:'Living grain cloud',ink:'#8fe8d6',home:4,oct:3,gm:97,level:0.154,attack:.16,release:1.9,settings:[48,46,58,56],phrase:'sirocco',foundry:true,forms:[['Glass',1],['Breath',0.842],['Voices',0.944],['Sparks',0.892]],description:'Hundreds of tiny grains from a sound made here, never in the same order twice. Hold one note and wait. Motion spreads the cloud.'}
+];
+const silkPages=[silkI,silkII,silkIII,silkIV,silkV];
 const silkBank=silkPages.flat();
 Object.assign(silkPairs,{
  mycelium:['helix',12,.38,0.889],tachyon:['mycelium',-12,.44,0.921],
  helix:['sitara',0,.48,0.87],sitara:['nacre',-12,.52,0.793],
  terrarium:['nacre',0,.50,0.723],
+ monolith:['caldera',0,.4,.85],comet:['nacre',0,.4,.88],aurora:['lumen',12,.26,.95],talon:['opal',0,.45,.86],reverie:['halo',0,.45,.86],
  spring:['opal',-12,.4,0.848],sirocco:['moire',0,.49,1.01],pewter:['cedar',0,.53,1.27]
 });
 

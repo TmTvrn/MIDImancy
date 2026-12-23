@@ -174,3 +174,17 @@ header .levels div{display:flex;align-items:center}
 .boost-foot small{flex:1;min-width:200px;letter-spacing:0;text-transform:none;font-size:12px;color:#b9c6d3}
 #boostOpen{color:#ffcf82}
 #boostOpen[aria-pressed=true]{border-color:#b98438;box-shadow:inset 0 0 8px #ffae4633,0 2px 3px #000a}
+/* Version keys, drum designer and character box */
+#silkPanel .silk-forms:not([hidden]),.boost-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+#silkPanel .silk-forms button,.boost-keys button{min-width:0;min-height:42px;padding-inline:4px}
+#silkPanel .silk-forms [aria-pressed=true],.boost-keys [aria-pressed=true]{color:#14100a!important;text-shadow:none!important;background:linear-gradient(#ffffff80,transparent 46%,#0002 50%,transparent),var(--honey,#ffc36b)!important}
+.boost-unit{margin:14px 0 0;padding:14px;border:1px solid #06090c;border-radius:9px;background:linear-gradient(#171d24,#1f262f);--honey:#ffc36b}
+.boost-unit h3{margin:0 0 4px;font-size:17px;color:#ffd488;text-shadow:0 -1px #000}
+.boost-dials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 10px}
+.boost-dials label{position:relative;display:grid;justify-items:center;gap:3px;min-width:0;text-align:center}
+.boost-dials input{position:absolute;left:50%;top:30px;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.boost-dials label:focus-within .silk-dial{outline:2px solid #f9edc9;outline-offset:7px}
+.boost-dials .silk-cap{font-size:12px}.boost-dials .silk-value{min-width:36px;padding:2px 5px;border-radius:4px;background:#0c1218;box-shadow:var(--well);color:var(--honey);font-size:12px}
+.boost-unit .row{flex-wrap:wrap;gap:8px}.boost-unit .boost-lead{margin:2px 0 8px}
+.boost-keys button.worn:after{content:"";display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:#ff9d3c;box-shadow:0 0 6px #ff9d3c;vertical-align:middle}
+#boost h2{font-size:26px}

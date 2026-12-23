@@ -1,6 +1,6 @@
 # MIDImancy
 
-A browser music workstation by **Technomancy Tavern**. Play a seven-part synth arrangement, audition ten lead cartridges and edit individual notes against the original performance. The app fits in one HTML file and runs locally without an account, sample packs or a build step.
+A browser music workstation by **Technomancy Tavern**. Play a seven-part synth arrangement, audition eleven lead cartridges and edit individual notes against the original performance. The app fits in one HTML file and runs locally without an account, sample packs or a build step.
 
 **[Play MIDImancy in your browser](https://tmtvrn.github.io/MIDImancy/)** · [Download MIDImancy.html](https://raw.githubusercontent.com/TmTvrn/MIDImancy/main/MIDImancy.html) · [Hear the four cartridges](Studio/Cartridge-tour.mp3) · [Roadmap](Roadmap.md)
 
@@ -43,11 +43,16 @@ Choose **Boost** for the mix engine. It is on by default and has five switches y
 | Wide | Stereo width and a shared room, with the bass kept in the centre |
 | Master | Glue compression, tone and a limiter at release loudness |
 
+The same panel holds two sound tools:
+
+- **Drum designer** has four versions each of the kick, snare, clap and hats, with dials for punch, body, click and tail.
+- **Character** adds bite, tape wobble, vinyl dust and stutter to one part or the whole mix. At zero it changes nothing.
+
 With Boost off, the sound is exactly the plain mix. That mix is also about 4 dB quieter, so match the volume when you compare them.
 
 ## Instruments and title music
 
-**Synths** opens the [Silk instrument panel](SILK.md). Choose Originals, Resonance, Astral or Acoustics to reach all 23 Silk instruments. Try Acoustics for water drops, singing wind and a steel pan. Press **The Listening Tree** for the 40-second Astral showcase. Load an ensemble to assign six parts. Save session stores the project and sounds together. Save bank exports only the sound settings and assignments. Twelve [bank files](Banks) are included.
+**Synths** opens the [Silk instrument panel](SILK.md). Choose Originals, Resonance, Astral, Acoustics or Foundry to reach all 28 Silk instruments. The five Foundry instruments have four versions each. Try Acoustics for water drops, singing wind and a steel pan. Press **The Listening Tree** for the 40-second Astral showcase. Load an ensemble to assign six parts. Save session stores the project and sounds together. Save bank exports only the sound settings and assignments. Twelve [bank files](Banks) are included.
 
 **Title theme** opens Flight with chapter controls, wildlife and an optional Silk backing. The player has its own transport and leaves the MIDI draft intact. The [original score](Scores/Thirteenth-Room.mjs) preserves the longer composition.
 

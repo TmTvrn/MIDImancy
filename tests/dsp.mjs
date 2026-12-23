@@ -47,7 +47,7 @@ for(const rate of (quick?[48000]:[44100,48000,96000])){
   assert(Math.abs(probe.dc)<.0002);
   assert(probe.width<.90);
   assert(db(rms(probe.data.subarray(-Math.round(.12*rate))))<-58);
-  if(['jet','atlas','caldera'].includes(id)){
+  if(['jet','atlas','caldera','monolith'].includes(id)){
    // Basses may open up above the low end, which itself stays centred.
    let mid=0,side=0,m=0,q=0;const c=1-Math.exp(-2*Math.PI*90/rate);let m2=0,q2=0;
    for(let i=0;i<probe.data.length;i+=2){
@@ -59,7 +59,7 @@ for(const rate of (quick?[48000]:[44100,48000,96000])){
   if(rate===48000){
    const b=instantiate(phrase(id,'compare',{effect:false}));
    const dry=render(b,10*rate);
-   if(!['atlas','jet','caldera'].includes(id))assert.notEqual(hash(probe.data),hash(dry.data));
+   if(!['atlas','jet','caldera','monolith'].includes(id))assert.notEqual(hash(probe.data),hash(dry.data));
    assert.equal(hash(probe.data),hash(render(instantiate(phrase(id,'compare',{})),rate*10).data));
    const dupe=render(instantiate(phrase(id,'compare',{layers:{[id]:true}})),10*rate);
    assert.notEqual(hash(dupe.data),hash(probe.data));

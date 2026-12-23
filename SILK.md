@@ -1,6 +1,18 @@
-# Silk 04 · Acoustics
+# Silk instruments
 
-Choose **Synths** in MIDImancy.html. The workstation runs locally. The panel has 23 instruments. Six also work as lead cartridges. Prism Lead, Glass, Starbell and Bitwave are exclusive to the cartridge tray. Use headphones or stereo speakers for the moving parts of the sounds.
+Choose **Synths** in MIDImancy.html. The workstation runs locally. The panel has 28 instruments. Seven also work as lead cartridges. Prism Lead, Glass, Starbell and Bitwave are exclusive to the cartridge tray. Use headphones or stereo speakers for the moving parts of the sounds.
+
+## Foundry
+
+Choose **05 · Foundry**. Each instrument has four versions on the keys under its picture. All versions of an instrument share its dials and are matched in loudness. A saved bank or session keeps the version.
+
+| Instrument | Versions | What makes the sound |
+| --- | --- | --- |
+| Monolith | Round, Growl, Knock, Deep | Three oscillators that drift out of tune feed a ladder filter in which every stage saturates. The low end stays in the centre. |
+| Comet | Solo, Hollow, Fifth, Edge | The same oscillators with a ladder on each side. Overlap notes to slide. |
+| Aurora | Chorus, Brass, Glass, Velvet | Saws and two pulses whose widths move in opposite directions, through one soft filter. Play full chords. |
+| Talon | Pluck, Growl, Future, Sweep | Eight drawn waves, bent and swept by a contour or by the beat. |
+| Reverie | Glass, Breath, Voices, Sparks | Short grains scattered from a sound synthesized in the app. No recordings. |
 
 ## Acoustics
 

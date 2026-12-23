@@ -241,6 +241,56 @@
       50,
       0,
       50
+    ],
+    "monolith": [
+      56,
+      44,
+      38,
+      0,
+      50,
+      50,
+      0,
+      50
+    ],
+    "comet": [
+      54,
+      46,
+      40,
+      38,
+      50,
+      50,
+      0,
+      50
+    ],
+    "aurora": [
+      54,
+      48,
+      46,
+      46,
+      50,
+      50,
+      0,
+      50
+    ],
+    "talon": [
+      54,
+      52,
+      40,
+      42,
+      50,
+      50,
+      0,
+      50
+    ],
+    "reverie": [
+      48,
+      46,
+      58,
+      56,
+      50,
+      50,
+      0,
+      50
     ]
   },
   "layers": {
@@ -266,7 +316,12 @@
     "terrarium": false,
     "spring": false,
     "sirocco": false,
-    "pewter": false
+    "pewter": false,
+    "monolith": false,
+    "comet": false,
+    "aurora": false,
+    "talon": false,
+    "reverie": false
   },
   "effect": true
 }

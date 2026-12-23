@@ -222,7 +222,34 @@ function artwork(id){
     path('M118 130V20H126V130ZM222 130V20H230V130Z',line(['#3a1f1a','#a05f45','#381b17'],1,0))+path('M106 16Q174 2 242 16L238 25Q174 13 110 25Z',line(['#d18362','#6e3427']),'stroke="#f7c3a0" stroke-width=".6"')+ink('M156 18L151 34M192 18L197 34','#e7c17c',1.6)+
     disc(174,68,41,m,'stroke="#f7faff" stroke-width="1"')+times(6,i=>disc(174,68,37-i*4.6,'none','stroke="'+(i%2?'#f5f8ff':'#535d74')+'" stroke-width=".7" opacity=".8"'))+disc(174,68,10,ball(['#fff','#dfe5ef','#6d768c','#2d344a']),'stroke="#fff" stroke-width=".5"')+
     path('M141 57A35 35 0 0 1 180 33Q153 41 147 66Z','#fff','opacity=".4"')+times(3,i=>ink('M'+(128-i*5)+' '+(48-i*4)+'Q'+(121-i*6)+' 68 '+(128-i*5)+' '+(88+i*4)+'M'+(220+i*5)+' '+(48-i*4)+'Q'+(227+i*6)+' 68 '+(220+i*5)+' '+(88+i*4),'#fff',1,'opacity="'+r(.65-i*.17)+'"'))+ink('M210 112L188 82','#8d5238',3)+disc(187,80,6,ball(['#fff0d6','#c8895c','#57271d']))
-  }
+  },
+  monolith:()=>{
+   const m=line(['#0b0c12','#2c2f3f',['#565b74',.55],'#14151d'],1,.15);
+   return sky('#1c0f14','#5c2a22','#d9793a','#ffc56f')+glow(172,84,80,'#ffce7d',.8)+disc(172,80,30,line(['#fff3cf','#ffb252']))+ridge(98,26,'#6b2b25')+ridge(108,14,'#3f1a1c')+
+    path('M150 118L156 14 190 10 196 118Z',m,'stroke="#ffd59b" stroke-width=".7"')+path('M190 10L204 20 211 118 196 118Z','#07080c','stroke="#c9793f" stroke-width=".5"')+
+    times(5,i=>ink('M'+r(161-i*.4)+' '+(34+i*15)+'H'+r(186+i*.7),'#ffb35c',1.3,'opacity="'+r(.95-i*.13)+'"'))+ink('M156 14L150 118','#ffe9c4',1.1)+
+    path('M0 118Q80 106 150 114T240 112V130H0Z','#1d0c10')+times(12,()=>disc(100+rnd()*130,20+rnd()*80,.5+rnd()*.8,'#ffe1a4','opacity=".7"'))
+  },
+  comet:()=>sky('#0a0a24','#2b1748','#7c2a55','#ff9a62')+stars(70,95)+
+    times(9,i=>ink('M'+(198-i*1.5)+' '+(34+i*2.2)+'Q'+(140-i*5)+' '+(52+i*5)+' '+(44+i*9)+' '+(92+i*5),i%2?'#ffd9a0':'#ff7f8e',r(3.4-i*.3),'opacity="'+r(.75-i*.06)+'"'))+
+    glow(201,34,46,'#ffd2a0',.9)+disc(201,34,13,ball(['#ffffff','#ffe3a6',['#ff8d6b',.6],'#8f2246']),'stroke="#fff4d6" stroke-width=".7"')+path('M192 31Q196 23 205 23Q199 28 197 36Z','#fff','opacity=".8"')+
+    ridge(116,22,'#2a1138')+ridge(124,14,'#150a24')+times(14,()=>disc(70+rnd()*120,40+rnd()*60,.5+rnd()*1.1,'#ffe9c0','opacity=".85"')),
+  aurora:()=>{
+   const veil=(x,h,c)=>path('M'+x+' '+(20+rnd()*10)+'Q'+(x+22)+' '+(8+rnd()*12)+' '+(x+40)+' '+(26+rnd()*8)+'T'+(x+84)+' '+(20+rnd()*10)+'V'+(20+h)+'Q'+(x+60)+' '+(h+2)+' '+(x+40)+' '+(h+18)+'T'+x+' '+(h+10)+'Z',line([[c,0,.95],[c,.45,.5],[c,1,0]]));
+   return sky('#070a22','#1b1d4f','#4b3a80','#b06aa6')+stars(80,80)+veil(96,70,'#ff9fdc')+veil(122,82,'#9d8bff')+veil(142,66,'#7df0d2')+veil(110,52,'#ffd0ef')+
+    ridge(98,30,'#241f4d')+ridge(106,18,'#15143a')+'<rect y="104" width="240" height="26" fill="'+line(['#50407f','#0f1033'])+'"/>'+times(11,i=>ink('M'+r(110+rnd()*100)+' '+(107+i*2)+'h'+r(8+rnd()*24),i%2?'#ffb8e6':'#a5f5df',.8,'opacity=".6"'))+
+    path('M186 104l5 -16 5 16ZM196 104l4 -12 4 12ZM176 104l4 -11 4 11Z','#090a20')
+  },
+  talon:()=>{
+   const c=line(['#f4ecff','#b79bff','#6a45d8','#1d0f52'],.35);
+   const claw=(x,y,q,t)=>at('translate('+x+' '+y+') rotate('+t+') scale('+q+')',path('M0 0C16 6 26 24 22 58C16 38 6 26 -10 18Z',c,'stroke="#fff" stroke-width=".6"')+ink('M2 5C14 14 20 28 21 46','#fff',.9,'opacity=".8"'));
+   return sky('#0b0620','#2a1466','#5b35b8','#130a33')+glow(178,62,74,'#a07dff',.6)+
+    times(9,i=>ink('M96 '+(24+i*11)+times(18,j=>'L'+(96+j*8.4)+' '+r(24+i*11-(j>4&&j<14?Math.sin(j*1.3+i*.8)*(9-Math.abs(j-9)):0))),i%2?'#7f63e6':'#c5b2ff',.8,'opacity=".55"'))+
+    claw(150,20,1.05,8)+claw(174,14,1.25,2)+claw(200,22,1.05,-6)+times(16,()=>disc(130+rnd()*95,20+rnd()*90,.5+rnd()*.9,'#efe6ff'))+ridge(126,10,'#0a0519')
+  },
+  reverie:()=>sky('#0d2430','#1f5a5c','#7fc2ab','#f3e2b8')+disc(176,52,24,'#fff9df','opacity=".9"')+glow(176,52,62,'#fff3c6',.6)+clouds(98,'#5ea394')+
+    times(150,()=>{const t=rnd()*2*P,q=18+44*rnd()**.6;return disc(174+q*Math.cos(t)*1.25,58+q*Math.sin(t)*.78,.5+rnd()*2,['#eafff8','#8fe8d6','#ffd9a8','#5fb8c4'][rnd()*4|0],'opacity="'+r(.35+rnd()*.6)+'"')})+
+    ink('M108 78Q140 40 176 58T236 40','#f4fffa',1,'opacity=".7"')+ink('M112 88Q146 56 180 70T238 58','#b9fff0',.7,'opacity=".6"')+clouds(116,'#1c4a4d')
  };
  const scene=(scenes[id]||scenes.glass)();
  return '<svg class="orbit paint" viewBox="0 0 240 130" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs>'+defs+'</defs>'+scene+'</svg>'

@@ -20,7 +20,7 @@ class SilkVoice{
   // share one layout whatever they play first.
   this.dead=true;this.end=false;this.lite=false;this.secondary=false;this.organ=false;
   this.patch=this.slot=this.key=this.parent=this.cabinet=null;this.sound=null;
-  this.part=this.age=this.serial=0;
+  this.part=this.age=this.serial=this.form=0;
   this.energy=this.left=this.right=this.amp=this.rel=this.release=this.attack=0;
   this.note=this.hz=this.fund=this.velocity=this.gain=this.hold=this.pan=this.blend=0;
   this.w0=this.dw=this.f=this.bend=this.glide=this.startOffset=this.pressure=this.vibrato=this.throw=0;

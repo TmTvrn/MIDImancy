@@ -59,10 +59,10 @@ env.window=env;
 vm.runInNewContext(dsp,env);
 vm.runInNewContext(ui,env);
 const api=env.midimancy.silk,bank=api.bank(),wait=()=>new Promise(r=>setTimeout(r,10));
-assert.equal(bank.length,23);
+assert.equal(bank.length,28);
 assert.deepEqual(Array.from(env.midimancy.cartridges(),p=>p.id),
- ['prism','glass','bell','pulse','ember','opal','copper','cedar','mistral','tachyon']);
-assert.equal(new Set(bank.map(p=>p.id)).size,23);
+ ['prism','glass','bell','pulse','ember','opal','copper','cedar','mistral','tachyon','comet']);
+assert.equal(new Set(bank.map(p=>p.id)).size,28);
 assert(ids.bay.children[9].innerHTML.includes('TT–10'));
 env.midimancy.insert('tachyon');
 assert.equal(ids.serial.textContent,'TT–10  ✦');
@@ -70,7 +70,7 @@ env.midimancy.insert('prism');
 await api.open();
 assert(ids.silkPanel.open);
 assert.equal(ids.silkKeys.children.length,25);
-assert.equal(ids.silkBank.children.length,23);
+assert.equal(ids.silkBank.children.length,28);
 // Fader values are plain text. Each label's first labelable element is its slider, and
 // nothing in the panel is an <output>, which browsers expose as a live status region.
 {

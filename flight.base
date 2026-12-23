@@ -681,7 +681,7 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('instructi
 // Flags go in as [id, reason, seconds] so the order of their properties cannot move the ID.
 const clipExtras=['tempos','parts','file','controls'];
 function revision(){
- const data=JSON.stringify([clip.title,clip.bar,clip.us,clip.imported,source,draft,[...locks].sort((a,b)=>a-b),library[installed].id,curves,held,auto,frozen,silkState(),
+ const data=JSON.stringify([clip.title,clip.bar,clip.us,clip.imported,source,draft,[...locks].sort((a,b)=>a-b),library[installed].id,curves,held,auto,frozen,silkPrint(),
   ...clipExtras.filter(k=>clip[k]!==undefined).map(k=>[k,clip[k]]),...flags?[['flags',Object.entries(flags).map(([id,f])=>[+id,f.reason,f.sourceSeconds])]]:[]]);
  let a=0x811c9dc5,b=0x9e3779b9;
  for(let i=0;i<data.length;i++){
@@ -1193,7 +1193,7 @@ function excerpt(song,index,bar,title,backing=defaultParts(song,index)){
 let silkSession=null;
 function session(){
  return structuredClone({format:'MIDImancy',version:1,silk:silkSession?.capture(),clip,source,draft,locks:[...locks],chosen,page,original,variant,
-  tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]])),...flags&&{flags},...lineage.length&&{lineage},...Object.values(polish).includes(false)&&{polish:{...polish}}})
+  tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]])),...flags&&{flags},...lineage.length&&{lineage},...polishSaved()&&{polish:polishSaved()}})
 }
 function validateSession(s){
  const integer=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
@@ -1277,8 +1277,7 @@ function restoreSession(input){
  chosen=s.chosen;page=s.page;original=s.original;variant=s.variant;history=[];
  flags=s.flags?Object.fromEntries(Object.entries(s.flags).map(([id,f])=>[id,pick(f,['reason','sourceSeconds'])])):null;
  lineage=(s.lineage??[]).map(e=>pick(e,['id','parent','seed','kind']));
- for(const k in polish)polish[k]=s.polish?.[k]??true;
- polishChanged();
+ polishRestore(s.polish);
  curves=lanes;held=s.held;auto=s.auto;frozen=s.frozen;p=targets(0);
  for(const [set,tracks] of [[muted,s.muted],[solo,s.solo]]){
   set.clear();for(const k of tracks)set.add(k)

@@ -47,6 +47,14 @@ async function silkWave(options,progress,rate=48000){
  let active=silkII[0],oct=silkII[0].oct,hold=false,velocity=83,initial=null;
  let context=null,ready=null,live=null,player=null,scope=null,screen=0,renderId=0,drawCounter=0;
  let generation=0,exporting=false,playId=0;
+ // Four version keys, shown for the Foundry instruments.
+ const formKeys=[0,1,2,3].map(j=>{
+  const el=document.createElement('button');el.onclick=()=>version(j);$('silkForms').append(el);return el});
+ function version(j){
+  if(!active.forms||(silkForms[active.id]??0)===j)return;
+  remember();silkForms[active.id]=j;broadcast();refresh();
+  if(player&&!['mix','song','astral'].includes(player.mode))play();else if(!player)now(active.name+'  ·  '+active.forms[j][0])
+ }
  const nameOf=p=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][p%12]+(Math.floor(p/12)-1);
  const now=x=>{$('silkNow').textContent=x};
  const status=x=>{$('silkRouteInfo').textContent=x};
@@ -129,6 +137,8 @@ async function silkWave(options,progress,rate=48000){
   $('silkFamily').textContent=String(i+1).padStart(2,'0')+'  /  '+active.voice;
   const pairName=byId(silkPairs[active.id][0]).name;
   $('silkInfo').textContent=active.description;
+  $('silkForms').hidden=!active.forms;
+  active.forms?.forEach(([name],j)=>{formKeys[j].textContent=name;formKeys[j].setAttribute('aria-pressed',String((silkForms[active.id]??0)===j))});
   $('silkLayer').textContent='+ '+pairName;
   $('sf7').disabled=!silkLayers[active.id];
   $('silkLayer').title='Layer '+pairName+' on new notes';
@@ -161,9 +171,9 @@ async function silkWave(options,progress,rate=48000){
   handoff()
  }
  function remember(){
-  const snap={id:active.id,values:silkControls[active.id].slice(),wet:silkWet,layer:silkLayers[active.id]};
+  const snap={id:active.id,values:silkControls[active.id].slice(),wet:silkWet,layer:silkLayers[active.id],form:silkForms[active.id]??0};
   const last=previous.at(-1);
-  if(last&&last.id===snap.id&&last.wet===snap.wet&&last.layer===snap.layer&&last.values.every((x,i)=>x===snap.values[i]))return;
+  if(last&&last.id===snap.id&&last.wet===snap.wet&&last.layer===snap.layer&&last.form===snap.form&&last.values.every((x,i)=>x===snap.values[i]))return;
   previous.push(snap);if(previous.length>64)previous.shift();
   $('silkUndo').disabled=false
  }
@@ -191,9 +201,10 @@ async function silkWave(options,progress,rate=48000){
    [null,'opal','atlas','copper','halo','cedar'],
    [null,'velour','caldera','lumen','nacre','cedar'],
    [null,'terrarium','caldera','mycelium','nacre','sitara'],
-   [null,'velour','atlas','pewter','sirocco','spring']
+   [null,'velour','atlas','pewter','sirocco','spring'],
+   [null,'aurora','monolith','talon','reverie','cedar']
   ];
-  const leads=['ember','mistral','tachyon','mistral'];
+  const leads=['ember','mistral','tachyon','mistral','comet'];
   const routes=all?ensembles[page].slice():silkRoutes.slice();
   if(!all&&active.home!==0)routes[active.home]=active.id;
   const lead=all?leads[page]:active.home===0?active.id:library[installed].id;
@@ -397,11 +408,11 @@ async function silkWave(options,progress,rate=48000){
   if(player&&!['mix','song','astral'].includes(player.mode))play()
  };
  $('silkDry').onclick=()=>{remember();silkWet=!silkWet;broadcast();refresh()};
- $('silkReset').onclick=()=>{remember();silkControls[active.id]=active.settings.slice();silkLayers[active.id]=false;silkWet=true;broadcast();refresh()};
+ $('silkReset').onclick=()=>{remember();silkControls[active.id]=active.settings.slice();silkLayers[active.id]=false;silkForms[active.id]=0;silkWet=true;broadcast();refresh()};
  $('silkUndo').onclick=()=>{
   const last=previous.pop();if(!last)return;
   if(last.bank){initial=last.original;recall(last.bank,false);return}
-  silkControls[last.id]=last.values;silkWet=last.wet;silkLayers[last.id]=last.layer;broadcast();
+  silkControls[last.id]=last.values;silkWet=last.wet;silkLayers[last.id]=last.layer;silkForms[last.id]=last.form;broadcast();
   if(last.id!==active.id)patch(last.id);else refresh()
  };
  $('silkExport').onclick=async()=>{
@@ -422,7 +433,7 @@ async function silkWave(options,progress,rate=48000){
   }catch(e){status('Render failed. '+e.message)}
   finally{if(token===renderId){exporting=false;btn.textContent='WAV ↓'}}
  };
- polishWatch.push(()=>{for(const h of [live,player])sendTo(h,{polish:{...polish}})});
+ polishWatch.push(families=>{if(live||player)for(const h of [live,player])sendTo(h,polishMessage(context.sampleRate,families))});
  // Production desk
  // Preset handlers
  window.midimancy.silk={
@@ -436,6 +447,10 @@ async function silkWave(options,progress,rate=48000){
   set:(id,values)=>{
    if(!byId(id)||!Array.isArray(values)||![4,8].includes(values.length)||Array.from(values).some(x=>!Number.isFinite(x)||x<0||x>100))throw Error('Expected a sound ID and four or eight values between 0 and 100');
    if(active.id!==id)patch(id);remember();silkControls[id].splice(0,values.length,...values);broadcast();refresh()
+  },
+  version:(id,n)=>{
+   if(!byId(id)?.forms||!Number.isInteger(n)||n<0||n>3)throw Error('Expected a Foundry sound ID and a version from 0 to 3');
+   if(active.id!==id)patch(id);version(n)
   },
   ensemble:()=>install(true),restore,
   render:(id,scene='solo')=>silkWave(auditionOptions(id,scene),()=>true)
