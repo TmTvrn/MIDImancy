@@ -23,6 +23,72 @@ Share one modulation and effects path. Prioritize rhythmic repeats, a formant fi
 
 Nothing on the audio thread waits for the interface or an agent. The Silk voices, the sampler, Rework, Splice and Mirage allocate no memory while rendering. Once per block they flush feedback state below 1e-15 to zero and reset after a non-finite value, counting each reset. Interface controls send at most one update per animation frame and always deliver the final value.
 
+## Layout and spacing
+
+Distilled in December 2026 from the public layout guides of Apple, Google, Microsoft, IBM, Atlassian and Ant Group. Sources are at the end of this section. `node tests/style.mjs` checks every number here that a script can check.
+
+The instrument stays hardware. Screws, walnut, machined dials, engraved legends and glass are the identity, and nothing below is a reason to flatten them. These rules decide where things sit on the chassis.
+
+### Distance says what belongs together
+
+1. The space inside a group is smaller than the space around it. This is the rule all six guides share, and the first thing to check when a panel looks messy.
+2. Equal gaps say equal rank. Change a gap on purpose or keep it the same.
+3. Never spread a row edge to edge to fill it. Pack each group tightly, then let one gap between groups take the spare width.
+4. The parent sets the gap. Children carry no margins of their own.
+5. Group by distance first. An engraved line or a well can support the grouping. It can't replace it.
+
+| Space | Use |
+| --- | --- |
+| 1, 2 | Hairlines and optical nudges |
+| 4 | Between keys of one block, a label and its value |
+| 6, 8 | Between controls in a group, a label and its field, neighbouring panels |
+| 12 | Padding inside a panel, space around a key block |
+| 16 | Between groups, padding inside a dialog |
+| 24 | Between sections, dialog edges near the corner screws |
+| 32, 48 | Rare. Large open areas |
+
+### Edges line up
+
+6. Everything in a panel starts on one left edge and ends on one right edge. Text aligns to the padding, and a well or a bezel includes its own frame in that measure.
+7. An indent says "subordinate". An accidental offset of one pixel says "mistake".
+8. Controls in one row share one height: 32 on a desktop, 40 at 990 px and below (`--control`). Secondary keys such as Score may be 24, and nothing you press is smaller.
+
+### One thing leads
+
+9. One filled, lit key per view: Play in the workstation, Play in Produce. Everything else is a dark cap. A switch that is on shows a lamp or a lit legend, so it can't be mistaken for the main action.
+10. Show rank with weight, size and light. Weaken the neighbours before making the leader louder. Descriptions are regular weight and quieter than the title above them.
+11. One colour has one meaning, and never carries it alone.
+
+### Few sizes
+
+12. Type is 11 for engraved legends, 12 for controls and notes, 13 for reading, 15 for headings, and 18, 22, 26, 32 and 40 for names and nameplates. Nothing is smaller than 11. Text never shrinks to fit a narrow panel. Capitals are for legends of a few words and never for sentences.
+13. Corners are 2 for details, 4 for small parts, 6 for keys and fields, 8 for wells and cards, 12 for a chassis. A corner inside another is smaller by about the gap between them. Drawn glass and wood keep their own curves.
+14. Light comes from above. Near parts have short, crisp shadows and dialogs have long, soft ones.
+
+### Width changes the arrangement
+
+15. The layout changes at 600, 990, 1280 and 1600 px wide, and at 800 px high. No other widths. At each one, decide what moves, stacks or folds away. A row that wraps by accident is a bug.
+16. The work area takes the spare width and the tools beside it stay put. From 991 px the bay sits beside the editor. Below that it follows it. A bigger window shows more and never just stretches.
+17. Decoration leaves first. Meters fold away before the project name does, and a feature never disappears.
+18. A dialog keeps its size when you change tabs, and Close is always at its top right.
+19. If content continues past an edge, show part of the next item.
+
+### Where we differ on purpose
+
+- Google and Apple ask for touch targets of 44 to 48. We use 40, because seven tracks and a piano roll have to share a phone.
+- IBM, Google and Atlassian use body text of 14 or more and wide page margins. This is a dense tool for scanning and comparing, so we use 13 and give the room to the notes.
+- Most of them favour flat surfaces and space in place of lines. We keep the grooves, wells and bevels.
+- Drawn objects such as screws, dials, piano keys and fader caps keep their true proportions. Mark their rules `/*drawn*/` in the CSS and the check skips them.
+
+### Sources
+
+- Apple: [layout](https://developer.apple.com/design/human-interface-guidelines/layout), [typography](https://developer.apple.com/design/human-interface-guidelines/typography), [buttons](https://developer.apple.com/design/human-interface-guidelines/buttons), [accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility). Rules 5, 7, 9, 13 and 17. It gives no spacing scale.
+- Google: [canonical layouts](https://m3.material.io/foundations/layout/canonical-examples/overview), [spacing](https://m3.material.io/foundations/layout/understanding-layout/spacing), [window sizes](https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes). Rules 15 and 16.
+- Microsoft: [layout](https://fluent2.microsoft.design/layout), [shapes](https://fluent2.microsoft.design/shapes), [elevation](https://fluent2.microsoft.design/elevation). Rules 2, 13 and 14, and the 4 px steps with 2 and 6 for corrections.
+- IBM: [spacing](https://carbondesignsystem.com/building-blocks/foundations/spacing/overview), [2x grid](https://carbondesignsystem.com/building-blocks/foundations/2x-grid/overview). Rules 4, 6 and 8.
+- Atlassian: [spacing](https://atlassian.design/foundations/spacing/), [radius](https://atlassian.design/foundations/radius/). The ranges in the table and the corner roles.
+- Ant: [proximity](https://ant.design/docs/spec/proximity), [alignment](https://ant.design/docs/spec/alignment), [layout](https://ant.design/docs/spec/layout/). Rule 1 and the 8, 16, 24 rhythm.
+
 ## Style cards
 Store musical choices as editable data. A style card can change chord voicings, bass motion, articulation, rhythm, accent masks and density independently. An approval lock takes precedence. Preview a diff and allow individual edits to be accepted.
 

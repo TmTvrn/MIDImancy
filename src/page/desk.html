@@ -1,17 +1,18 @@
 <dialog id="pd" aria-label="Production studio">
- <div class="pdbar pdtop"><div class="pdlogo">◈ &nbsp;Produce</div>
- <button id="pdPlay">▶ Play</button><label><input id="pdTempo" type="number" min="45" max="200" value="96"> BPM</label>
+ <div class="pdtop"><div class="pdlogo">◈ &nbsp;Produce</div>
+ <div class="pdbar pdtransport"><button id="pdPlay">▶ Play</button><label><input id="pdTempo" type="number" min="45" max="200" value="96"> BPM</label>
  <label><select id="pdBars" aria-label="Loop length"></select> bars</label>
- <span id="pdClock">01 · 01</span><div class="pdspace"></div>
- <button id="pdNew">Blank</button><button id="pdLoad">Open</button><button id="pdSave">Save</button>
- <button id="pdWave">WAV ↓</button><button id="pdDone" aria-label="Close production studio">Close ×</button></div>
+ <span id="pdClock">01 · 01</span></div>
+ <div class="pdbar pdfiles"><button id="pdNew">Blank</button><button id="pdLoad">Open</button><button id="pdSave">Save</button>
+ <button id="pdWave">WAV ↓</button></div>
+ <button id="pdDone" aria-label="Close production studio">Close ×</button></div>
  <div class="pdbody">
  <div class="pdbar"><b>Sequence</b><div id="pdPages"></div>
- <button id="pdCopy">Copy bar</button><button id="pdPaste" disabled>Paste</button>
- <div class="pdspace"></div><span>Click to toggle · Shift-click to inspect · arrows move</span></div>
+ <div class="pdbar"><button id="pdCopy">Copy bar</button><button id="pdPaste" disabled>Paste</button></div>
+ <span class="pdhint">Click to toggle · Shift-click to inspect · arrows move</span></div>
  <div id="pdScroll"><div id="pdGrid"></div></div>
- <div class="pdbar" id="pdEdit"></div>
- <div id="pdTabs" class="pdbar"></div>
+ <div id="pdEdit"></div>
+ <div id="pdTabs"></div>
  <div id="pdTools"></div>
  <div id="pdInfo" role="status">Under the River · Original four-bar study. Save separately from the MIDI session.</div>
  <input type="file" id="pdFile" accept=".json" hidden><input type="file" id="pdAudio" accept="audio/*" hidden>
