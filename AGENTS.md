@@ -1,13 +1,15 @@
 # Working on MIDImancy
 
-## Design Kit
+## Kits
 
-The [Design Kit](https://github.com/stevencasteel/design-kit) is a separate checkout in `kits/design-kit`. Git ignores it and it never goes into the build.
+The [Agent Kit](https://github.com/stevencasteel/agent-kit) and [Design Kit](https://github.com/stevencasteel/design-kit) are separate checkouts in `kits/`. Git ignores them and they never go into the build.
 
-- At the start of a session, one agent runs this from the repository root before anyone uses the kit. Keep that revision for the whole session. If it reports a problem, pass that on and carry on with work that doesn't need the kit.
+- Before each task, including in an existing chat, one agent runs this from the repository root. Each kit checks for updates at most once per 24 hours after a success. Use the same revision throughout the task. Report refresh failures, keep the cached copies when offline and carry on with independent work.
 
   ```sh
-  bash tools/refresh-design-kit.sh
+  node tools/refresh-kits.mjs
   ```
 
-- For a design review, read [README.md](README.md) for the brief and [DESIGN.md](DESIGN.md) for this project's own rules, then `kits/design-kit/START.md`. Where they disagree, DESIGN.md wins. A review ends with findings unless changes were requested.
+- For coordination, read `kits/agent-kit/START.md`.
+- For a design review, read [README.md](README.md) for the brief and [DESIGN.md](DESIGN.md) for this project's own rules, then `kits/design-kit/START.md`. Stop at the findings unless fixes were requested.
+- Project instructions take precedence over both kits.
