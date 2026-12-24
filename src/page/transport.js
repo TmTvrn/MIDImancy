@@ -54,17 +54,30 @@ function paint(t,values,l,r){
 }
 // The options Play sends to the processor. The QA renderer uses the same function.
 function mainOptions(){return {silk:silkState(),polish:{...polish},bpm:bpm(),frozen,mix:parts.map((_,i)=>+audible(i)),notes:performed(notes),curves,held,auto,tone:currentCart().id,...clip.tempos&&{tempos:clip.tempos}}}
+// Sleep, a phone call or the browser can stop the sound without the button. Follow it.
+let speaker=null,trim=1;
+function followAudio(){
+ const now=ctx;
+ now.onstatechange=()=>{
+  if(ctx!==now||$('play').disabled||playing===(now.state==='running'))return;
+  playing=!playing;showPlaying();if(!playing){paint(beat,p,0,0);$('status').textContent='The sound was interrupted. Press Play to continue.'}
+ }
+}
+function showPlaying(){$('play').textContent=playing?'Ⅱ Pause':'▶ Play';if(trial!==null)previewControls()}
+// Level of the speakers only. Exports and saved sessions never use it.
+function trimOutput(v){trim=v;if(ctx&&speaker)speaker.gain.setTargetAtTime(v,ctx.currentTime,.02)}
 async function toggle(){
  stopPreview();
  $('play').disabled=true;
  try{
  if(!node){
- ctx=new AudioContext();await ctx.resume();await loadEngine(ctx);
+ ctx=new AudioContext();followAudio();await ctx.resume();await loadEngine(ctx);
  node=engineNode(ctx,{...mainOptions(),lite:slowDevice()});
- node.port.onmessage=e=>{if(playing)paint(...e.data)};node.connect(ctx.destination)
+ node.port.onmessage=e=>{if(playing)paint(...e.data)};
+ speaker=ctx.createGain();speaker.gain.value=trim;node.connect(speaker);speaker.connect(ctx.destination)
  }
  if(playing){await ctx.suspend();playing=false;paint(beat,p,0,0)}else{await ctx.resume();playing=true}
- $('play').textContent=playing?'Ⅱ Pause':'▶ Play';$('status').textContent='Drag to take control. Release a knob to return it to the score. ';if(trial!==null)previewControls()
+ $('status').textContent='Drag to take control. Release a knob to return it to the score. ';showPlaying()
  }catch(e){$('status').textContent='Audio unavailable. Open in a current browser on localhost. '+e.message}finally{$('play').disabled=false}
 }
 $('play').onclick=toggle;$('reset').onclick=()=>{send({reset:true});paint(0,targets(0),0,0)};

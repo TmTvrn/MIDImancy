@@ -50,6 +50,13 @@ function reviewReply(x){
  return lines.join('\n\n')
 }
 let reviewed=null;
+// Chat apps wrap JSON in a code block or a sentence. Take what lies between the outer braces.
+function readReply(text){
+ const a=text.indexOf('{'),b=text.lastIndexOf('}');
+ if(a<0)throw Error('No JSON found. Paste the part of the reply from the first { to the last }.');
+ try{return JSON.parse(text.slice(a,b+1))}
+ catch{throw Error('This JSON is damaged or cut off. Copy the whole reply again, or ask for the JSON alone.')}
+}
 function clearReview(){
  reviewed=null;$('differences').textContent='';$('accept').disabled=true
 }
@@ -58,15 +65,15 @@ $('inspect').onclick=()=>{
  clearReview();
  try{
   const text=$('reply').value;
-  $('differences').textContent=reviewReply(JSON.parse(text));reviewed=text;$('accept').disabled=false;
+  $('differences').textContent=reviewReply(readReply(text));reviewed=text;$('accept').disabled=false;
   $('receipt').textContent='Review the changes above. The draft is untouched.'
  }catch(e){$('receipt').textContent=e.message}
 };
 $('accept').onclick=()=>{
  try{
   if(reviewed!==$('reply').value)throw Error('Preview this reply first.');
-  const x=JSON.parse(reviewed);reviewReply(x);
-  if(x.edits)$('receipt').textContent=propose(x.edits).length+' notes updated. Undo restores the previous take.';
+  const x=readReply(reviewed);reviewReply(x);
+  if(x.edits)$('receipt').textContent=notesUpdated(propose(x.edits).length)+' Undo restores the previous take.';
   else{apply(x.score);$('receipt').textContent='Performance applied. Undo restores the previous controls.'}
   // A reply that changed nothing is not a new take.
   if(revision()!==x.revision)descend(x.revision,x.edits?'edits':'score');

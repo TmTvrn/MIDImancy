@@ -68,7 +68,7 @@ The instrument stays hardware. Screws, walnut, machined dials, engraved legends 
 ### Width changes the arrangement
 
 15. The layout changes at 600, 990, 1280 and 1600 px wide, and at 800 px high. No other widths. At each one, decide what moves, stacks or folds away. A row that wraps by accident is a bug.
-16. The work area takes the spare width and the tools beside it stay put. From 991 px the bay sits beside the editor. Below that it follows it. A bigger window shows more and never just stretches.
+16. The work area takes the spare width and the tools beside it stay put. From 991 px the bay sits beside the editor. Below that it follows it. A bigger window shows more and never just stretches. Below 991 px Play stays at the bottom of the screen, and on an upright screen the note keys sit on top of it while the editor is in view.
 17. Decoration leaves first. Meters fold away before the project name does, and a feature never disappears.
 18. A dialog keeps its size when you change tabs, and Close is always at its top right.
 19. If content continues past an edge, show part of the next item.

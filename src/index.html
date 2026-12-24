@@ -5,10 +5,11 @@
 /* @include page/panel.css */
 /* @include page/library.css */
 </style><main>
+<a id="skip" href="#grid">Skip to notes</a>
 <header>
 <div class="brand" role="button" tabindex="0" id="brand" aria-label="MIDImancy Technomancy Tavern panel finish" aria-haspopup="dialog" aria-expanded="false" aria-controls="finish" title="Customize panel finish"><svg viewBox="0 0 72 72" width="58" height="58" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M25 9v24a11 11 0 0022 0V9M36 44v17"/><circle cx="36" cy="64" r="2"/><path stroke-width="2" d="M2 36h7q3-1 5-11t5 7l2 12q2 9 5 5l7-21 4-23 3 25q3 12 5 14t5-9q4-24 7-7t7 8h6"/></svg><div><strong>MIDImancy</strong> <small>Technomancy Tavern</small></div></div>
 <div class="project plate-lcd"><h1 id="projectTitle">Duath Maethor <span>V4</span></h1><small id="clipInfo">Chorus / E minor / 4⁄4</small></div>
-<div class="row transport"><button id="reset" aria-label="Rewind" title="Return to bar 17">⏮</button><button id="play">▶ Play</button></div>
+<div class="row transport"><button id="reset" aria-label="Rewind" title="Return to bar 17">⏮</button><button id="play" title="Space" aria-keyshortcuts="Space">▶ Play</button></div>
 <div class="lcd"><div id="bar"></div><div><b id="tempo">105</b> <small>BPM</small></div></div>
 <div class="levels" aria-hidden="true"><div>L<span class="meter"><i></i></span></div><div>R<span class="meter"><i></i></span></div></div>
 <div class="row keypad"><button id="files" aria-haspopup="dialog">Files</button><button id="silkOpen" title="Open the Silk sound bank">✦ Synths</button><button id="libOpen" aria-haspopup="dialog">Samples</button><button id="pdOpen" aria-haspopup="dialog">Produce</button><button id="midi">Export MIDI ↓</button><button id="ai">AI handoff</button><button id="museum">♫ Title theme</button><button id="boostOpen" aria-haspopup="dialog" title="Turn the mix engine stages on and off">Boost</button></div>
@@ -87,7 +88,7 @@
 <div class="ruler"><small>Beat</small><div id="beats"></div></div>
 <div class="keys"><div id="keyboard"></div><div id="grid" tabindex="0" role="group" aria-label="Lead notes. Arrow keys move the chosen note. Alt+Left and Alt+Right, Home and End choose another note."><i id="cursor"></i></div></div>
 <div class="velocity"><small>Vel</small><div id="vel"></div></div>
-<div class="row note"><div class="row nudge"><button id="left" aria-label="Earlier">←</button><button id="right" aria-label="Later">→</button><button id="up" aria-label="Higher">↑</button><button id="down" aria-label="Lower">↓</button><select id="step" aria-label="Time grid"><option value="30">1/64</option><option value="60">1/32</option><option value="120">1/16</option></select></div><div id="noteInfo" aria-live="polite"></div><span id="count"></span><div class="row acts"><button id="approve">Approve</button><button id="revert">Revert</button><button id="undo">Undo</button></div></div>
+<div class="row note"><div class="row nudge"><button id="left" aria-label="Earlier">←</button><button id="right" aria-label="Later">→</button><button id="up" aria-label="Higher">↑</button><button id="down" aria-label="Lower">↓</button><select id="step" aria-label="Time grid"><option value="30">1/64</option><option value="60">1/32</option><option value="120">1/16</option></select></div><div id="noteInfo" aria-live="polite"></div><span id="count"></span><div class="row acts"><button id="approve">Approve</button><button id="revert">Revert</button><button id="undo" title="Ctrl+Z or ⌘Z" aria-keyshortcuts="Control+Z Meta+Z">Undo</button></div></div>
 <div class="row foot"><span id="hint"></span></div>
 </section></div>
 <dialog id="finish" aria-label="Panel finish" closedby="any">
@@ -207,6 +208,7 @@ const Loom=typeof AudioWorkletProcessor==='undefined'?null:createLoom(sampleRate
 /* @include page/review.js */
 /* @include page/midi-write.js */
 /* @include page/handoff.js */
+/* @include page/loudness.js */
 /* @include page/compare.js */
 /* @include page/arrangement.js */
 /* @include page/cartridges.js */
@@ -222,6 +224,7 @@ const Loom=typeof AudioWorkletProcessor==='undefined'?null:createLoom(sampleRate
 /* @include page/sf2.js */
 /* @include page/library.js */
 /* @include page/polish-ui.js */
+/* @include page/shortcuts.js */
 /* @include page/autosave.js */
 /* @include page/qa.js */
 </script></html>

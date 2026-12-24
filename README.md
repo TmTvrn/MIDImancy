@@ -49,7 +49,7 @@ The same panel holds a ready-made set and two sound tools:
 - **Drum designer** has four versions each of the kick, snare, clap and hats, with dials for punch, body, click and tail.
 - **Character** adds bite, tape wobble, vinyl dust and stutter to one part or the whole mix. At zero it changes nothing.
 
-With Boost off, the sound is exactly the plain mix. That mix is also about 4 dB quieter, so match the volume when you compare them.
+With Boost off, the sound is exactly the plain mix. That mix is also about 4 dB quieter. Turn on **Match loudness** to compare them fairly. It measures both mixes, turns the louder one down while the panel is open and never touches exports or saved sessions.
 
 ## Instruments and title music
 
@@ -96,9 +96,11 @@ Six Silk instruments also fit in the cartridge tray. Choose Ember, Opal, Copper,
 
 1. Click two bars in the arrangement, then choose **Suggest riff** to try a built-in variation.
 2. Switch between **Original** and **Draft**. Dashed outlines show old positions and violet notes show changes. **Chords** reveals the keys behind the melody.
-3. Drag a note or use the arrows. **Approve** locks its pitch and timing. **Undo** steps back through edits.
+3. Drag a note or use the arrows. **Approve** locks its pitch and timing. **Undo** steps back through edits. Changed notes also show violet and thicker in the arrangement.
 
-**AI handoff** works by copy and paste. Choose a task, copy the prompt into your preferred chat and paste the returned JSON. Select **Preview changes** to inspect each pitch and tick change or the previous and proposed automation points. **Apply to draft** rechecks the revision and all edits together. An invalid or stale reply leaves the draft intact. Copy a new prompt if the take has changed. **Undo** also reverses a complete dial drag, a hold or a score update. Audio transcription requires attaching the audio to that chat. MIDImancy sends no project data automatically.
+**Space** plays and pauses, and **Ctrl+Z** or **⌘Z** undoes. Press **Tab** once after the page opens for a link straight to the notes.
+
+**AI handoff** works by copy and paste. Choose a task, copy the prompt into your preferred chat and paste the reply. A code block or a sentence around the JSON is fine. Select **Preview changes** to inspect each pitch and tick change or the previous and proposed automation points. **Apply to draft** rechecks the revision and all edits together. An invalid or stale reply leaves the draft intact. Copy a new prompt if the take has changed. **Undo** also reverses a complete dial drag, a hold or a score update. Audio transcription requires attaching the audio to that chat. MIDImancy sends no project data automatically.
 
 ## Control the app from JavaScript
 

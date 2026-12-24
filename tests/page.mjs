@@ -13,7 +13,7 @@ export function openPage(globals={},prepare=()=>{}){
  });
  const ids=Object.fromEntries([...read('MIDImancy.html').matchAll(/id="([^"]+)"/g)].map(m=>[m[1],el()]));
  const ctx=vm.createContext({structuredClone,TextDecoder,devicePixelRatio:1,addEventListener(){},clearTimeout(){},
-  document:{getElementById:id=>ids[id],createElement:el,querySelectorAll:()=>[]},...globals});
+  document:{querySelector:()=>null,getElementById:id=>ids[id],createElement:el,querySelectorAll:()=>[]},...globals});
  ctx.window=ctx;prepare(ids);
  const run=code=>vm.runInContext(code,ctx);run(ui);
  return {ids,ctx,run,studio:ctx.midimancy}

@@ -59,6 +59,29 @@
  polishWatch.push(families=>{
   if(ctx)send(polishMessage(ctx.sampleRate,families));if(preview?.node)preview.node.port.postMessage(polishMessage(preview.node.context?.sampleRate??48000,families));show()
  });
+ // Match loudness is a listening aid. It lasts as long as the panel and is never saved.
+ let matched=false,measured=null,gap=null,turn=0;
+ const info=text=>$('boostInfo').textContent=text;
+ const level=()=>trimOutput(matched&&gap!==null&&(gap>0)===polish.power?10**(-Math.abs(gap)/20):1);
+ async function match(){
+  // The two mixes only need measuring again when something other than the main switch changed.
+  const {polish:{power,...rest},...song}=mainOptions(),key=JSON.stringify([song,rest]);
+  if(key===measured){level();return}
+  const id=++turn;info('Measuring both mixes…');
+  try{
+   const found=await boostGain(()=>id===turn);if(id!==turn)return;
+   gap=found;measured=key;level();
+   info(gap===null?'Nothing to compare. This song is silent.':'Boost is '+Math.abs(gap).toFixed(1)+' dB '+(gap<0?'quieter':'louder')+'. '+(gap<0?'The plain mix':'Boost')+' is turned down to match.')
+  }catch(e){if(id===turn)info('Cannot measure. '+e.message)}
+ }
+ function setMatch(on){
+  matched=on;turn++;$('boostMatch').setAttribute('aria-checked',String(on));
+  if(on){measured=null;return match()}
+  level();info('Changes play straight away and save with the session.')
+ }
+ $('boostMatch').onclick=()=>setMatch(!matched);
+ $('boost').onclose=()=>{if(matched)setMatch(false)};
+ polishWatch.push(()=>{if(matched)match()});
  for(const k in buttons)buttons[k].onclick=()=>set({[k]:!polish[k]});
  $('boostOpen').onclick=()=>$('boost').showModal();
  $('boostEnsemble').onclick=()=>{window.midimancy.silk.skylight();$('boostInfo').textContent='Skylight set loaded. Restore V4 in Synths brings the old sounds back.'};

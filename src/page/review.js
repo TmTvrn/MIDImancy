@@ -55,6 +55,7 @@ function update(){
  notes.splice(0,notes.length,...seq);send({notes:performed(seq)});renderReview();if(typeof handoff==='function'&&$('task').selectedIndex===1)handoff();
  if(!playing)paint(beat,p,0,0)
 }
+const notesUpdated=n=>n+(n===1?' note':' notes')+' updated.';
 function propose(edits){
  if(!Array.isArray(edits)||edits.length>lead.length)throw Error('Invalid edits');
  checkpoint();let applied=[];
@@ -63,7 +64,7 @@ function propose(edits){
   let n=draft[e.id];if(revise(e.id,e.ticks-n[0],e.pitch-n[2]))applied.push(e.id)
  }
  if(applied.length){chosen=applied[0];page=Math.floor(draft[chosen][0]/3840);original=false;update()}else history.pop();
- $('hint').textContent=applied.length+' notes updated. Approved notes stay locked. Undo restores the previous take.';
+ $('hint').textContent=notesUpdated(applied.length)+' Approved notes stay locked. Undo restores the previous take.';
  return applied
 }
 function renderReview(){

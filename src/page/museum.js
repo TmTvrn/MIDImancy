@@ -44,6 +44,7 @@
    if(!ac){
     if(position>=192)display(0);
     const context=ac=new AudioContext();
+    context.onstatechange=()=>{if(ac===context&&!button.disabled)button.textContent=context.state==='running'?'Ⅱ Pause':'▶ Play'};
     await loadEngine(context);
     if(context!==ac)return;
     voice=engineNode(ac,museumOptions(song,!!$("silkFlight").checked));
