@@ -96,6 +96,8 @@ class Polish{
  }
  // Lanes are in strips[k].L and R. Mixes n samples into outL and outR.
  run(outL,outR,n){
+  // The Air filter of a silent lane would otherwise feed subnormals to every stage after it.
+  const low=this.low;for(let k=0;k<12;k++)low[k]=tiny(low[k]);
   const w=this.now,L=this.L,R=this.R,key=this.key,voice=this.voice,sl=this.sendL,sr=this.sendR;
   for(const k of polishStages){const d=this.on[k]-w[k];w[k]=Math.abs(d)<.02?this.on[k]:w[k]+.12*d}
   L.fill(0);R.fill(0);sl.fill(0);sr.fill(0);
