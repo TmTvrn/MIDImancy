@@ -149,15 +149,15 @@ function steals(){
   if(instant)Voice.prototype.off=function(s){off.call(this,s===.006?1e-6:s)};
   for(let j=0;j<32;j++){send(pads,{on:{pitch:36+j,id:'halo',velocity:80,key:j}});render(pads,128)}
   render(pads,rate);
-  const plain=rack.render;let follow=null;
-  rack.render=function(p,mix){
-   plain.call(this,p,mix);
+  const plain=rack.run;let follow=null;
+  rack.run=function(from,to){for(;from<to;from++){
+   plain.call(this,from,from+1);
    for(const v of follow??this.voices){
     const x=v.dead?0:v.L[v.age-1&15],e=seen.get(v)??{last:x,step:0,fade:0};
     if(follow)e.fade=Math.max(e.fade,Math.abs(x-e.last));else e.step=Math.max(e.step,Math.abs(x-e.last));
     e.last=x;seen.set(v,e)
    }
-  };
+  }};
   render(pads,960);
   for(let j=0;j<16;j++)send(pads,{on:{pitch:69+j,id:'halo',velocity:80,key:100+j}});
   follow=rack.retiring.filter(v=>seen.has(v));render(pads,512);
