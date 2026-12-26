@@ -98,6 +98,8 @@ class Production{
  process([l,r]){
   if(this.done)return false;
   const t=this.clock,s=this.silk,low=this.low,kit=this.kit,d=this.deck,space=this.space,P=this.players?.on||this.players?.sampler.count?this.players:null;
+  // Silk has rendered up to here: the next event, the loop point or the end of the block.
+  let ahead=0;
   for(let i=0;i<l.length;i++){
    if(this.frame>=t.frames&&!this.ended){
     if(this.once){this.ended=true;this.send=t.value('send',t.frames-1,.45);this.throw=0}
@@ -113,8 +115,12 @@ class Production{
     this.send=t.value('send',f,.45);this.throw=t.value('throw',f,0)
    }
    const bass=low.next(),voice=this.voice.next();
-   kit.next();s.render();
-   let left=s.left+voice+.84*kit.left,right=s.right+voice+.84*kit.right;
+   if(i===ahead){
+    const next=this.cursor<t.events.length?t.events[this.cursor].frame:this.ended?Infinity:t.frames;
+    ahead=Math.min(l.length,i+Math.max(1,next-f));s.run(i,ahead)
+   }
+   kit.next();
+   let left=s.outL[i]+voice+.84*kit.left,right=s.outR[i]+voice+.84*kit.right;
    if(P){const q=P.at;P.at=q+1===playerSpan?0:q+1;for(let k=2;k<5;k++)if(P.live[k]){left+=P.L[k][q];right+=P.R[k][q]}}
    // The low end stays mono and clear of the insert chain. Throw just the
    // upper mix into the spaces, allowing previous sends to decay across bars.

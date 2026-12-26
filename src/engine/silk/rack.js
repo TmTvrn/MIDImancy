@@ -8,6 +8,9 @@ const leadTrim={opal:1.1,cedar:1.33};
 // The seven workstation lanes and the keyboard use one shared voice pool.
 // A stolen note moves to a fade slot of its own so that the steal does not
 // click. There are as many fade slots as voices: a full chord can be stolen.
+// The rack renders the stretch between two note starts in one go. A block is at most
+// 128 samples, and Flight has the most lanes.
+const silkBlock=128,silkLanes=9;
 let silkWarm=false;
 class SilkRack{
  constructor(options,bpm){
@@ -21,11 +24,15 @@ class SilkRack{
   this.routes=Array(6).fill(-1);
   this.slots=silkBank.map(v=>v.settings.map(x=>x*.01));
   this.index=Object.fromEntries(silkBank.map((v,i)=>[v.id,i]));
-  this.layers={};this.forms={};this.effect=true;this.tone=-1;this.gains=new Float64Array(16);
-  // The channel strips of Polish and the sample being written, when it is on.
-  this.desk=null;this.at=0;
-  // What sampled parts send to the hall.
-  this.sentL=this.sentR=0;
+  this.layers={};this.forms={};this.effect=true;this.tone=-1;
+  // The channel strips of Polish, when it is on.
+  this.desk=null;
+  const line=()=>new Float64Array(silkBlock),pair=()=>[line(),line()];
+  // Lane gains and controls through the block, as cue sets them. knobs is what a voice reads.
+  this.gains=Array.from({length:silkLanes},line);this.morph=line();this.air=line();this.open=line();this.knobs=new Float64Array(6);
+  // What sampled parts send to the hall, while fed is set.
+  this.sentL=line();this.sentR=line();this.fed=false;
+  this.dry=pair();this.focus=pair();this.outL=line();this.outR=line();
   this.configure(options.silk??{});this.reset();
   if(!silkWarm){this.warm();this.reset()}
  }
@@ -46,18 +53,21 @@ class SilkRack{
   for(const k of Object.keys(first))if(typeof first[k]==='number'&&!ints.includes(k)){const x=first[k];first[k]=.5;first[k]=x}
   const wet=this.wet;this.wet=.5;this.wet=wet;
   this.solo=false;
+  for(let i=0;i<silkBlock;i++)this.cue(i,ps[i&1],mixes[i&3]);
+  const play=n=>{for(let i=0;i<n;i+=silkBlock)this.run(0,silkBlock)};
   for(let pass=0;pass<2;pass++){
    for(let id=0;id<silkBank.length;id++)
     this.spawn([0,0,48+id+7*pass,70+20*pass,id%6,pass?shape:null],2400.5,pass?id:null,id,.5,0,pass>0,pass?this.slots[id]:null);
-   for(let i=0;i<3600;i++)this.render(ps[i&1],mixes[i&3])
+   play(3600)
   }
   // Let every voice finish, as at the end of a phrase.
   this.message({panic:true});
-  for(let i=0;i<1600;i++)this.render(ps[i&1],mixes[i&3]);
+  play(1600);
   this.solo=solo
  }
  reset(){
   this.count=this.left=this.right=this.tick=this.serial=this.steals=this.lastLive=this.fading=this.faults=0;
+  if(this.solo){this.gains[0].fill(1);this.open.fill(1)}
   this.stopAt=0;this.hpL=this.hpR=this.sideLow=this.sideLow2=0;this.lowCut=onePole(155);this.dcCut=onePole(14);this.wet=this.effect?1:0;
   this.stage?.reset();this.fx.reset();this.cabinet.reset();
   for(const v of this.voices)v.dead=true;
@@ -189,60 +199,92 @@ class SilkRack{
   this.muster();this.fx.flush();this.wet=tiny(this.wet);
   this.hpL=tiny(this.hpL);this.hpR=tiny(this.hpR);this.sideLow=tiny(this.sideLow);this.sideLow2=tiny(this.sideLow2)
  }
- render(p,mix){
-  const now=this.tick++;
-  if(!this.stage&&now>this.stopAt&&this.count===0){this.left=this.right=0;return}
-  if((now&127)===0)this.guard();
-  let l=0,r=0,sl=this.sentL,sr=this.sentR,ul=0,ur=0,cl=0,cr=0,el=0,er=0,dl=0,dr=0,focusL=0,focusR=0;
-  const solo=this.solo,live=this.live,own=this.own,gains=this.gains,desk=this.desk,at=this.at;
-  // Lane gains once per sample rather than once per voice.
-  if(!solo)for(let k=0,n=Math.min(16,mix.length);k<n;k++)gains[k]=mix[k]*(k===0?p[1]/75:k===2?p[2]/70:k===3?p[3]/80:1);
+ // Where the controls stand at sample j of the block. A solo rack ignores them.
+ cue(j,p,mix){
+  for(let k=0,n=Math.min(mix.length,silkLanes);k<n;k++)this.gains[k][j]=mix[k]*(k===0?p[1]/75:k===2?p[2]/70:k===3?p[3]/80:1);
+  this.morph[j]=p[0];this.air[j]=p[4];this.open[j]=p[5]/55
+ }
+ // One sample into left and right, for scores that drive the rack themselves.
+ render(p,mix){if(!this.solo)this.cue(0,p,mix);this.run(0,1)}
+ // Samples from to to of the block into outL and outR. Notes start between two runs.
+ run(from,to){
+  while(from<to){
+   const now=this.tick;
+   if(!this.stage&&this.count===0&&now>this.stopAt){
+    // Asleep until something is sent to the hall.
+    let j=this.fed?from:to;while(j<to&&!this.sentL[j]&&!this.sentR[j])j++;
+    this.outL.fill(0,from,j);this.outR.fill(0,from,j);this.left=this.right=0;this.tick+=j-from;
+    if(j===to)return;
+    from=j;this.stopAt=this.tick;continue
+   }
+   if((now&127)===0)this.guard();
+   let end=Math.min(to,from+128-(now&127));
+   if(!this.stage&&this.count===0)end=Math.min(end,from+this.stopAt-now+1);
+   // Organ keys turn one cabinet, so their spans have to begin in order of time.
+   for(let k=0;k<this.lively;k++){const v=this.live[k];if(v.organ&&!v.dead)end=Math.min(end,from+SPAN-(v.age&(SPAN-1)))}
+   this.stretch(from,end);this.tick+=end-from;from=end
+  }
+ }
+ stretch(from,to){
+  const {solo,live,own,desk,stage,fx,dry:[L,R],focus:[FL,FR],outL,outR,knobs}=this,[SL,SR,UL,UR,CL,CR,EL,ER,DL,DR]=fx.input,start=this.tick-from;
+  L.fill(0,from,to);R.fill(0,from,to);for(const x of fx.input)x.fill(0,from,to);
+  // The last sample at which anything still feeds the space.
+  let last=-1;
+  if(this.fed)for(let i=from;i<to;i++){SL[i]=this.sentL[i];SR[i]=this.sentR[i];if(SL[i]||SR[i])last=i}
+  if(stage){FL.fill(0,from,to);FR.fill(0,from,to)}
   for(let k=0,n=this.lively;k<n;k++){
    const v=live[k];
    if(v.dead)continue;
-   const i=v.age&(SPAN-1);
-   if(i===0){
-    if(v.organ)this.cabinet.step(now,v.slot[1]);
-    v.fill(p,now,solo);
-    if(v.dead){if(k<own)this.count--;else this.fading--;continue}
+   const G=this.gains[solo?0:v.part],s=desk&&desk[solo?v.patch.home:Math.min(5,v.part)],X=s?s.L:L,Y=s?s.R:R,A=v.L,B=v.R;
+   const lead=stage&&(v.patch.home===0||v.patch.home===5||v.patch.family==='Acid');
+   let j=from;
+   while(j<to){
+    const o=v.age&(SPAN-1),d=j-o,end=Math.min(to,d+SPAN);
+    if(o===0){
+     if(v.organ)this.cabinet.step(start+j,v.slot[1]);
+     knobs[0]=this.morph[j];knobs[4]=this.air[j];
+     v.fill(knobs,start+j,solo);
+     if(v.dead){if(k<own)this.count--;else this.fading--;break}
+    }
+    const {fx:hall,echo,aura,wash,dub}=v;
+    for(let i=j;i<end;i++){
+     const g=G[i],a=A[i-d]*g,b=B[i-d]*g;
+     X[i]+=a;Y[i]+=b;SL[i]+=a*hall;SR[i]+=b*hall;EL[i]+=a*echo;ER[i]+=b*echo
+    }
+    if(aura)for(let i=j;i<end;i++){UL[i]+=A[i-d]*G[i]*aura;UR[i]+=B[i-d]*G[i]*aura}
+    if(wash)for(let i=j;i<end;i++){CL[i]+=A[i-d]*G[i]*wash;CR[i]+=B[i-d]*G[i]*wash}
+    if(dub)for(let i=j;i<end;i++){DL[i]+=A[i-d]*G[i]*dub;DR[i]+=B[i-d]*G[i]*dub}
+    if(lead)for(let i=j;i<end;i++){FL[i]+=A[i-d]*G[i];FR[i]+=B[i-d]*G[i]}
+    v.age+=end-j;j=end
    }
-   v.age++;
-   const f=solo?1:gains[v.part],a=v.L[i]*f,b=v.R[i]*f;
-   if(desk){const lane=solo?v.patch.home:Math.min(5,v.part),s=desk[lane];s.L[at]+=a;s.R[at]+=b}else{l+=a;r+=b}
-   sl+=a*v.fx;sr+=b*v.fx;el+=a*v.echo;er+=b*v.echo;
-   if(v.aura){ul+=a*v.aura;ur+=b*v.aura}
-   if(v.wash){cl+=a*v.wash;cr+=b*v.wash}
-   if(this.stage&&(v.patch.home===0||v.patch.home===5||v.patch.family==='Acid')){
-    focusL+=a;focusR+=b
-   }
-   if(v.dub){dl+=a*v.dub;dr+=b*v.dub}
+   if(k<own)last=Math.max(last,j-1)
   }
-  if(this.count)this.stopAt=now+sampleRate*7;
-  const send=solo?1:p[5]/55;
-  const stage=this.stage;
-  if(stage){
-   stage.next();stage.record(l,r,focusL,focusR,this.wet);
-   l*=stage.duck;r*=stage.duck;
-   sl+=stage.roomL;sr+=stage.roomR
-  }
+  if(last>=0)this.stopAt=Math.max(this.stopAt,start+last+sampleRate*7);
   // With the effect off and its return faded out, the space is skipped.
-  if(this.effect||this.wet){
-   const fx=this.fx,s=fx.input;
-   s[0]=sl;s[1]=sr;s[2]=ul;s[3]=ur;s[4]=cl;s[5]=cr;s[6]=el*send;s[7]=er*send;s[8]=dl*send;s[9]=dr*send;
-   fx.next();
-   this.wet+=.002*((this.effect?1:0)-this.wet);
-   l+=fx.left*this.wet;r+=fx.right*this.wet
+  const wide=this.effect||this.wet>0,aim=this.effect?1:0;let wet=this.wet;
+  if(stage)for(let i=from,w=wet;i<to;i++){
+   stage.next();stage.record(L[i],R[i],FL[i],FR[i],w);
+   L[i]*=stage.duck;R[i]*=stage.duck;SL[i]+=stage.roomL;SR[i]+=stage.roomR;FL[i]=stage.left;FR[i]=stage.right;
+   if(wide)w+=.002*(aim-w)
   }
-  if(stage){
-   const fade=clip((this.duration-now/stage.beat)/2);
-   stage.perspective(l+stage.left,r+stage.right,this.wet);
-   l=stage.veilL*stage.gain*fade;r=stage.veilR*stage.gain*fade
+  if(wide){
+   const open=this.open;for(let i=from;i<to;i++){const g=open[i];EL[i]*=g;ER[i]*=g;DL[i]*=g;DR[i]*=g}
+   fx.run(from,to)
   }
-  // Keep rumble and wandering pan out of the first two bass octaves.
-  this.hpL+=this.dcCut*(l-this.hpL);this.hpR+=this.dcCut*(r-this.hpR);
-  l-=this.hpL;r-=this.hpR;
-  this.sideLow+=this.lowCut*(.5*(l-r)-this.sideLow);
-  this.sideLow2+=this.lowCut*(.5*(l-r)-this.sideLow-this.sideLow2);
-  this.left=l-this.sideLow-this.sideLow2;this.right=r+this.sideLow+this.sideLow2
+  const wl=fx.outL,wr=fx.outR,dc=this.dcCut,c=this.lowCut;let {hpL,hpR,sideLow,sideLow2,left,right}=this;
+  for(let i=from;i<to;i++){
+   let l=L[i],r=R[i];
+   if(wide){wet+=.002*(aim-wet);l+=wl[i]*wet;r+=wr[i]*wet}
+   if(stage){
+    const fade=clip((this.duration-(start+i)/stage.beat)/2);
+    stage.perspective(l+FL[i],r+FR[i],wet,stage.time-to+i+1);
+    l=stage.veilL*stage.gain*fade;r=stage.veilR*stage.gain*fade
+   }
+   // Keep rumble and wandering pan out of the first two bass octaves.
+   hpL+=dc*(l-hpL);hpR+=dc*(r-hpR);l-=hpL;r-=hpR;
+   sideLow+=c*(.5*(l-r)-sideLow);sideLow2+=c*(.5*(l-r)-sideLow-sideLow2);
+   outL[i]=left=l-sideLow-sideLow2;outR[i]=right=r+sideLow+sideLow2
+  }
+  this.wet=wet;this.hpL=hpL;this.hpR=hpR;this.sideLow=sideLow;this.sideLow2=sideLow2;this.left=left;this.right=right
  }
 }

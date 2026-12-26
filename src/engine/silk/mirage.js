@@ -92,9 +92,9 @@ class Mirage{
   this.left=l;this.right=r;this.roomL=sl*.32;this.roomR=sr*.32
  }
  // Pull the band back beneath the soloist before the bass returns.
- perspective(l,r,wet){
-  if((this.time&31)===0){
-   const b=this.time/this.beat;
+ perspective(l,r,wet,time){
+  if((time&31)===0){
+   const b=time/this.beat;
    const intro=clip((14-b)/5);
    const dip=clip((b-45)/2.3)*clip((55.8-b)/2);
    const inhale=clip((b-54.5)/.9)*clip((56-b)/.32);
