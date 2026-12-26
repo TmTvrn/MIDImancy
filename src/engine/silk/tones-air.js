@@ -75,8 +75,6 @@ function ringing(v,L,R,n,s,ratios,split){
   z[o]=x;z[o+1]=y;z[o+2]=a;z[o+3]=b;z[o+4]=c;z[o+5]=d
  }
 }
-// One random step for a voice, -1 to 1.
-function roam(v){const r=v.rng[0]=Math.imul(1664525,v.rng[0])+1013904223|0;return r*4.656612873e-10}
 // The body of a pad swells a little behind its attack, by the same control.
 function swell(v,times){return 1-Math.exp(-v.time*v.attack*sampleRate/times)}
 

@@ -56,7 +56,7 @@ class SilkRack{
  }
  reset(){
   this.count=this.left=this.right=this.tick=this.serial=this.steals=this.lastLive=this.fading=this.faults=0;
-  this.stopAt=0;this.hpL=this.hpR=this.sideLow=this.sideLow2=0;this.lowCut=1-Math.exp(-TAU*155/sampleRate);this.dcCut=1-Math.exp(-TAU*14/sampleRate);this.wet=this.effect?1:0;
+  this.stopAt=0;this.hpL=this.hpR=this.sideLow=this.sideLow2=0;this.lowCut=onePole(155);this.dcCut=onePole(14);this.wet=this.effect?1:0;
   this.stage?.reset();this.fx.reset();this.cabinet.reset();
   for(const v of this.voices)v.dead=true;
   for(const v of this.retiring)v.dead=true

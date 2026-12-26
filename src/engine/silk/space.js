@@ -31,9 +31,9 @@ class SilkSpace{
   this.up=[new Float32Array(this.span+4),new Float32Array(this.span+4)];
   // Chorus delay.
   this.pool=Math.ceil(.036*sampleRate);this.choL=new Float32Array(this.pool);this.choR=new Float32Array(this.pool);
-  this.air=1-Math.exp(-TAU*8200/sampleRate);this.loopCut=1-Math.exp(-TAU*105/sampleRate);
-  this.roll=1-Math.exp(-TAU*170/sampleRate);this.tape=1-Math.exp(-TAU*4300/sampleRate);
-  this.sheen=1-Math.exp(-TAU*5200/sampleRate);
+  this.air=onePole(8200);this.loopCut=onePole(105);
+  this.roll=onePole(170);this.tape=onePole(4300);
+  this.sheen=onePole(5200);
   this.reset()
  }
  reset(){

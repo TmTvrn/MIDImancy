@@ -190,7 +190,7 @@ silkPatch.talon={
 const REEL=65536;let reelStore=null;
 function reels(){
  if(reelStore)return reelStore;
- let seed=4711;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296),base=356; // cycles of the fundamental in one reel
+ let seed=4711;const rnd=()=>((seed=scramble(seed)>>>0)/4294967296),base=356; // cycles of the fundamental in one reel
  const draw=parts=>{
   const x=new Float32Array(REEL+1);
   for(const [cycle,amp] of parts){const a=TAU*rnd(),w=TAU*Math.round(cycle)/REEL,c=2*Math.cos(w);let s0=Math.sin(a-w),s1=Math.sin(a);for(let i=0;i<REEL;i++){x[i]+=amp*s1;const s=c*s1-s0;s0=s1;s1=s}}
@@ -225,7 +225,7 @@ silkPatch.reverie={
  },
  render(v,L,R){
   const f=reverieForms[v.form],z=v.st,store=reels(),T=store.all[v.form],m=v.motion;
-  const next=()=>(v.rng[0]=Math.imul(1664525,v.rng[0])+1013904223|0)*2.3283064e-10+.5;
+  const next=()=>(v.rng[0]=scramble(v.rng[0]))*2.3283064e-10+.5;
   z[250]-=SPAN;z[251]=(z[251]+SPAN*f.scan*(1+3*m))%REEL;
   // The first grains arrive together, so a new note is there at once.
   const many=v.lite?.6:1;

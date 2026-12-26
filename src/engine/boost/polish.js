@@ -55,9 +55,9 @@ class Polish{
   const m={...polishMaster,...o.master};
   this.glue=new PolishComp(m.glue);this.tone=m.eq.map(([k,f,g,q])=>new PolishFilter(k,f,g,q));this.heat=new PolishHeat(...m.heat);
   this.side=db(m.side)-1;this.push=db(m.push);this.ceiling=db(m.ceiling);
-  this.release=1-Math.exp(-1/(.13*sampleRate));
+  this.release=settle(.13);
   this.look=96;this.dl=new Float64Array(96);this.dr=new Float64Array(96);this.att=1-Math.exp(-6/96);
-  this.lowCut=1-Math.exp(-TAU*130/sampleRate);this.sideCut=1-Math.exp(-TAU*420/sampleRate);this.follow=1-Math.exp(-1/(.012*sampleRate));this.fall=1-Math.exp(-1/(.16*sampleRate));
+  this.lowCut=onePole(130);this.sideCut=onePole(420);this.follow=settle(.012);this.fall=settle(.16);
   this.reset()
  }
  configure(o){if('power' in o)this.power=o.power?1:0;for(const k of polishStages)if(k in o)this.on[k]=o[k]?1:0;if(o.character)this.dress(o.character);if(o.pedal)this.plug(o.pedal)}

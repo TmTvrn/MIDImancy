@@ -7,7 +7,7 @@ class StepTimeline{
  }
  configure(config){
   const c=this.config={...this.config,...config};
-  const limit=(v,lo=0,hi=1)=>Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):lo;
+  const limit=(v,lo=0,hi=1)=>within(v,lo,hi,lo);
   const bars=Math.round(limit(c.bars??1,1,8)),steps=this.steps=bars*16;
   this.bpm=limit(c.bpm??96,30,300);
   this.frames=Math.round(steps*15*this.rate/this.bpm);

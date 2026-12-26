@@ -18,7 +18,7 @@ class Loom extends AudioWorkletProcessor{
   this.tone=o.tone||(o.prism===false?'glass':'prism');
   this.mix=this.concert?Array(9).fill(1):(o.mix||Array(7).fill(1)).slice();this.target=this.mix.slice();
   this.p=o.frozen?.slice()??this.curves.map(c=>c[0][1]);this.val=this.p.slice();
-  const noise=()=>{this.seed=(1664525*this.seed+1013904223)>>>0;return this.seed/2147483648-1};
+  const noise=()=>{this.seed=scramble(this.seed)>>>0;return this.seed/2147483648-1};
   this.kit=new ClassicKit(noise);
   this.band=this.concert?new ConcertVoices(noise):new ClassicVoices();
   this.hall=this.concert?new ConcertHall():null;
@@ -74,7 +74,7 @@ class Loom extends AudioWorkletProcessor{
   if(part===6&&this.polish?.power){this.polish.drum(pitch,(velocity/110)**1.4,this.at);return}
   let v=this.voices[0];for(const z of this.voices)if(z.left<v.left)v=z;
   v.part=part;v.pitch=pitch;v.phase=v.noise=v.age=0;
-  v.inc=440*2**((pitch-69)/12)/sampleRate;v.gain=(velocity/100)**1.5;
+  v.inc=noteHz(pitch)/sampleRate;v.gain=(velocity/100)**1.5;
   v.pan=this.band.pan(v);v.release=sampleRate*this.band.release(v);
   v.left=part===6?this.kit.frames(v):frames+v.release;
   this.band.begin(v,n,this.tone)

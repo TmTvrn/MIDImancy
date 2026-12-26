@@ -1,6 +1,5 @@
 // What a channel strip is built from: filters, compressor, saturation and width.
 const polishBlock=128;
-const db=x=>10**(x/20);
 // One state-variable filter section over a stereo block. The bell and shelves
 // add a scaled band to the input, so a zero gain is exactly transparent.
 class PolishFilter{
@@ -29,8 +28,8 @@ class PolishFilter{
 // samples and interpolated. mix below one keeps some of the dry signal.
 class PolishComp{
  constructor({at=-18,ratio=3,attack=12,release=120,make=0,mix=1,key=0}){
-  this.at=at;this.s=1/ratio-1;this.up=1-Math.exp(-1/(attack*.001*sampleRate));this.down=1-Math.exp(-1/(release*.001*sampleRate));
-  this.make=db(make);this.mix=mix;this.hp=key?1-Math.exp(-TAU*key/sampleRate):0;this.reset()
+  this.at=at;this.s=1/ratio-1;this.up=settle(attack*.001);this.down=settle(release*.001);
+  this.make=db(make);this.mix=mix;this.hp=key?onePole(key):0;this.reset()
  }
  reset(){this.env=0;this.g=1;this.lo=0;this.cut=0}
  run(L,R,n,amount){
@@ -43,7 +42,7 @@ class PolishComp{
    }
    const over=10*Math.log10(env+1e-12)-this.at,w=6;
    const cut=over<=-w/2?0:over>=w/2?over:(over+w/2)**2/(2*w);
-   const to=1+amount*this.mix*(db(this.s*cut)*this.make-1)+amount*(1-this.mix)*(this.make-1)*.0;
+   const to=1+amount*this.mix*(db(this.s*cut)*this.make-1);
    const step=(to-g)/(end-i);this.cut=this.s*cut;
    for(let j=i;j<end;j++){g+=step;L[j]*=g;R[j]*=g}
   }
@@ -67,7 +66,7 @@ class PolishHeat{
 // Two slowly moving taps added to the sides only. The mono sum is untouched.
 class PolishWidth{
  constructor(amount){this.g=amount;this.n=Math.ceil(.03*sampleRate);this.b=new Float32Array(this.n);this.reset()}
- reset(){this.b.fill(0);this.at=0;this.t=0;this.lo=0;this.cut=1-Math.exp(-TAU*260/sampleRate)}
+ reset(){this.b.fill(0);this.at=0;this.t=0;this.lo=0;this.cut=onePole(260)}
  run(L,R,n,amount){
   const {b,cut}=this,N=this.n,g=this.g*amount;let {at,lo}=this,t=this.t;
   const ms=sampleRate*.001,w=(9.2+2.1*sine(t*.31))*ms,z=(17.4-2.6*sine(t*.23+.3))*ms;t+=n/sampleRate;

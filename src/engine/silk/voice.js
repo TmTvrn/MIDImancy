@@ -32,12 +32,12 @@ class SilkVoice{
  begin(n,patch,slot,hold,serial,from,liveKey,offset=0,secondary=false){
   this.patch=patch;this.sound=silkPatch[patch.id];this.organ=patch.id==='orbit';this.slot=slot;this.part=n[4];this.serial=serial;
   this.note=clip(n[2]+offset,12,108);this.key=liveKey;this.secondary=secondary;
-  this.hz=440*Math.pow(2,(this.note-69)/12);
+  this.hz=noteHz(this.note);
   this.fund=this.hz/sampleRate;
   this.velocity=clip(n[3]/100,.01,1.27);
   // Pivot dynamics at a normal playing velocity, preserving the default gain.
   this.gain=this.velocity**1.66*patch.level*(this.velocity/.84)**(2*(slot[5]-.5));
-  this.driveMix=slot[6];this.warmL=this.warmR=0;this.pole=1-Math.exp(-TAU*9200/sampleRate);
+  this.driveMix=slot[6];this.warmL=this.warmR=0;this.pole=onePole(9200);
   this.hold=hold;this.age=0;this.dead=false;this.end=false;
   this.amp=this.energy=this.left=this.right=0;this.rel=1;this.release=0;
   const exp=n[5]&&typeof n[5]==='object'?n[5]:null;
@@ -79,7 +79,7 @@ class SilkVoice{
   this.lfo=sine(.158*t+this.spin);this.slow=sine(.087*t+.16+this.spin*.77);
   const lift=this.airLift=this.pressure?this.pressure*clip(t*10)*clip((this.hold-this.age)/(.12*sampleRate)):0;
   // Analog drift: a small fixed offset per note plus a slow random walk.
-  if((this.age&8191)===0){const r=this.rng[0]=Math.imul(1664525,this.rng[0])+1013904223|0;this.wanderTo=r*4.656612873e-10}
+  if((this.age&8191)===0)this.wanderTo=roam(this)
   this.wander+=(this.wanderTo-this.wander)*wanderSlew;
   let cents=(sound.drift??1.4)*(.45*(2*this.spin-1)+.55*this.wander);
   if(sound.vibrato)cents+=sound.vibrato*(.35+.9*this.motion)*this.vibrato*clip((t-.18)*2.6)*sine((5.02+.34*this.spin+.12*this.wander)*t);

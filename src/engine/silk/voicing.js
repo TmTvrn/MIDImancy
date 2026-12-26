@@ -10,8 +10,6 @@ const SPAN=16,spanStep=1/SPAN;
 const centRatio=Math.log(2)/1200;
 // Scratch pairs for patches that mix several sources before a filter.
 const busA=new Float64Array(SPAN),busB=new Float64Array(SPAN),busC=new Float64Array(SPAN),busD=new Float64Array(SPAN);
-// Bounded, smooth, unity slope at the origin. Even harmonics come from a bias.
-function soft(x){return x/Math.sqrt(1+x*x)}
 // Unison layouts for one to nine oscillators: detune position, pan and level.
 // The spacing is uneven, so the beating never lines up into a pulse, and
 // neighbours sit on opposite sides, so the stack stays centred in pitch and pan.
@@ -133,10 +131,12 @@ function tone(v,L,R,p0,c,ratio){
  }
  v.ph[p0]=p
 }
+// One random number for a voice, -1 to 1.
+function roam(v){return (v.rng[0]=scramble(v.rng[0]))*4.656612873e-10}
 // White noise, a new independent stream for every call. Adds level k[c] into X.
 function hissInto(v,X,c){
  let s=v.rng[0]|0,g=v.q[c];const dg=(v.k[c]-g)*spanStep;
- for(let i=0;i<SPAN;i++){s=Math.imul(1664525,s)+1013904223|0;g+=dg;X[i]+=g*s*4.656612873e-10}
+ for(let i=0;i<SPAN;i++){s=scramble(s);g+=dg;X[i]+=g*s*4.656612873e-10}
  v.rng[0]=s
 }
 // Filter coefficient for a frequency: tan(pi f), by a ratio within 0.03 percent.

@@ -44,7 +44,7 @@ class PhonemeVoice{
  sing(phones,midi,frames,vel,settings){
   if(!phones?.length)return;
   this.age=0;this.length=Math.max(1,Math.round(frames));this.index=0;this.phones=phones;
-  this.hz=440*2**((midi-69)/12);this.vel=vel/100;this.prev=this.out;
+  this.hz=noteHz(midi);this.vel=vel/100;this.prev=this.out;
   this.tone=2**((settings.formant-50)/145);this.breath=settings.air/100;
   this.vib=settings.vibrato/100;
   // Keep consonants short when the vowel sustains over multiple steps.
@@ -76,7 +76,7 @@ class PhonemeVoice{
    this.hiss.tune((consonants[x]||2000)*this.tone,x==='h'?.7:2);
    this.inc=this.hz/sampleRate*(1-.037*Math.exp(-36*t)+.011*this.vib*clip(t*4)*sine(5.37*t));
   }
-  this.seed=(Math.imul(1664525,this.seed)+1013904223)>>>0;
+  this.seed=scramble(this.seed)>>>0;
   const noise=this.seed/2147483648-1;
   this.phase=wrap(this.phase+this.inc);
   const glottal=.76*ramp(this.phase,this.inc)+.24*sine(this.phase);

@@ -25,7 +25,7 @@ const hatForms=[
 function bakeFamily(family,p=kitRow()){
  const R=sampleRate,{sin,exp,tanh,min,max,abs}=Math;let seed=90210+family.length*977;
  const punch=p[1]/50,bodyOf=p[2]/50,clickOf=p[3]/50,long=2**((p[4]-50)/42);
- const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296),hiss=()=>2*rnd()-1;
+ const rnd=()=>((seed=scramble(seed)>>>0)/4294967296),hiss=()=>2*rnd()-1;
  const make=(sec,f)=>{const n=Math.round(sec*R),x=new Float32Array(n);for(let i=0;i<n;i++)x[i]=f(i/R,i)*min(1,(n-i)/(.012*R));return x};
  const filt=(x,kind,hz,g,q)=>{const f=new PolishFilter(kind,hz,g,q);f.run(x,Float32Array.from(x),x.length);return x};
  // Early reflections: sparse random taps that thin out, darker with time.

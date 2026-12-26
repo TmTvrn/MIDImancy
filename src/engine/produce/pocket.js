@@ -2,26 +2,24 @@
 // Controls span 0–100, sampled at each trigger. All clocks run in samples.
 class Pocket{
  constructor(bpm,settings={}){
-  this.beat=sampleRate*60/Math.max(20,Math.min(400,bpm||140));
+  this.beat=sampleRate*60/clip(bpm||140,20,400);
   this.controls={punch:55,tail:50,duck:75,phase:50,groove:0,bite:50};
   this.configure(settings);this.reset()
  }
  configure(settings){
-  for(const k in this.controls)if(Number.isFinite(settings[k]))
-   this.controls[k]=Math.max(0,Math.min(100,settings[k]))
+  for(const k in this.controls)this.controls[k]=within(settings[k],0,100,this.controls[k])
  }
  reset(){
   this.kAge=this.kEnd=this.bAge=this.bEnd=this.pending=0;
   this.kickOut=this.bassOut=this.bDry=0;this.duck=1
  }
- hz(note){return 440*2**((Math.max(12,Math.min(84,note))-69)/12)}
  kick(midi=30,velocity=100){
   if(!(velocity>0))return;
   const c=this.controls;
   this.kStart=this.kickOut;this.kAge=0;
   this.kEnd=Math.round(Math.min(sampleRate*.44,this.beat*(.20+.004*c.tail)));
   this.kLevel=.44*Math.min(1.27,velocity*.01);
-  this.kHz=this.hz(midi);
+  this.kHz=noteHz(clip(midi,12,84));
   this.snap=.30+.018*c.punch;this.sweep=.85+.017*c.punch;
   this.depth=c.duck*.01;this.duckStart=this.duck;
   this.recover=Math.min(.32*this.beat,.87*this.kEnd)
@@ -37,7 +35,7 @@ class Pocket{
   this.bStart=this.bDry;this.bAge=0;
   this.bEnd=Math.max(1,Math.round(this.beat*lengthBeats));
   this.bRelease=Math.min(.009*sampleRate,.33*this.bEnd);
-  this.bHz=this.hz(midi);
+  this.bHz=noteHz(clip(midi,12,84));
   this.bLevel=.32*Math.min(1.27,velocity*.01);
   this.bite=this.controls.bite*.01;
   // Align just past the bass attack. The phase knob shifts ±180°.
@@ -61,7 +59,7 @@ class Pocket{
   if(this.pending>0&&--this.pending===0)this.bass(this.pitch,this.velocity,this.length);
   if(this.kAge<this.kEnd){
    const n=this.kAge++,t=n/sampleRate,u=n/this.kEnd;
-   const s=Math.sin(2*Math.PI*this.turns(t));
+   const s=Math.sin(TAU*this.turns(t));
    const amp=this.kLevel*(1-u*u*(3-2*u));
    const attack=Math.min(1,t*3800);
    this.kickOut=this.kStart*(1-attack)+attack*amp*s*(1.32-.32*s*s);
@@ -71,7 +69,7 @@ class Pocket{
   }else{this.kickOut=0;this.duck=1}
   if(this.bAge<this.bEnd){
    const n=this.bAge++,t=n/sampleRate;
-   const ph=2*Math.PI*(this.bPhase+this.bHz*t);
+   const ph=TAU*(this.bPhase+this.bHz*t);
    // A short bright edge collapses into the fundamental. Each successive
    // harmonic decays faster, with no resonant filter to rotate the sub.
    const snap=Math.exp(-t*(38-21*this.bite));

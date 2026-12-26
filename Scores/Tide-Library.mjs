@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {source} from '../tools/source.mjs';
 const R=48000,BPM=105,N=R*40,step=R*15/BPM,T=x=>Math.round(x*step);
-const src=source('osc','bank','voicing','voice','tones-keys','tones-air','tones-low','pocket','orbit-space','rework','phonemes');
+const src=source('dsp','bank','voicing','voice','tones-keys','tones-air','tones-low','pocket','orbit-space','rework','phonemes');
 const {SilkVoice,silkBank,PhonemeVoice,Pocket,Band,OrbitSpace,Rework,ramp,clip}=new Function('sampleRate',src+';return {SilkVoice,silkBank,PhonemeVoice,Pocket,Band,OrbitSpace,Rework,ramp,clip}')(R);
 const {sin,cos,exp,PI,tanh,sqrt}=Math,tau=2*PI,hz=m=>440*2**((m-69)/12);
 let seed=57119,serial=0;

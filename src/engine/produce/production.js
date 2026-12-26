@@ -35,7 +35,7 @@ class Production{
   }
  }
  update(c){
-  this.low.beat=sampleRate*60/Math.max(20,Math.min(400,c.bpm||96));
+  this.low.beat=sampleRate*60/clip(c.bpm||96,20,400);
   this.silk.bpm=c.bpm;
   this.low.configure(c.low);this.deck.configure(c.fx);this.space.configure(c.space,c.bpm);
   this.silk.configure({settings:c.settings,forms:c.forms??{}});

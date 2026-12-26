@@ -1,5 +1,5 @@
 // Percussion and tape returns for the Astral performance. All delays in beats.
-class Mirage {
+class Mirage{
  constructor(bpm){
   this.beat=sampleRate*60/bpm;
   this.splice=new Splice(this.beat);
@@ -12,7 +12,7 @@ class Mirage {
  // Once per block: flush decayed filter state. If anything is not finite,
  // clear the returns and tapes but keep the clock so the arrangement holds.
  flush(){
-  this.veilL=quiet(this.veilL);this.veilR=quiet(this.veilR);this.low=quiet(this.low);
+  this.veilL=tiny(this.veilL);this.veilR=tiny(this.veilR);this.low=tiny(this.low);
   const sum=this.colorL.flush()+this.colorR.flush()+this.veilL+this.veilR+this.low
    +this.left+this.right+this.roomL+this.roomR+this.duck+this.target;
   if(Number.isFinite(sum))return;
@@ -63,7 +63,7 @@ class Mirage {
   for(const h of this.hits){
    if(h.i>=h.end)continue;
    const t=h.i/sampleRate,k=h.n;
-   this.seed=(1664525*this.seed+1013904223)>>>0;
+   this.seed=scramble(this.seed)>>>0;
    const w=this.seed/2147483648-1,noise=w-h.z;h.z=w;
    const ring=h.filter.sample(w);
    let x=0;
@@ -80,7 +80,7 @@ class Mirage {
     x=env*(.17*noise+.22*ring+(k===70?0:.054*metal))
    }else{
     // Membrane fundamental, inharmonic rim and fingertip transient.
-    const f=440*2**((k-69)/12),u=f*t+.32*(1-Math.exp(-80*t));
+    const f=noteHz(k),u=f*t+.32*(1-Math.exp(-80*t));
     x=.26*(sine(u)+.44*sine(1.59*u)*Math.exp(-18*t)+.25*sine(2.18*u))*Math.exp(-14*t)
      +.33*ring*Math.exp(-90*t)
    }

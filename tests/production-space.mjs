@@ -1,7 +1,7 @@
 // Processor-only tests. Exercise the same unbundled sources as the worklet.
 import assert from 'node:assert/strict';
 import {read} from './lib/engine.mjs';
-const {StepTimeline,OrbitSpace}=new Function(read('src/engine/produce/timeline.js')+read('src/engine/produce/orbit-space.js')+';return {StepTimeline,OrbitSpace}')();
+const {StepTimeline,OrbitSpace}=new Function(read('src/engine/dsp.js')+read('src/engine/produce/timeline.js')+read('src/engine/produce/orbit-space.js')+';return {StepTimeline,OrbitSpace}')();
 
 const rows=[Array(32).fill(80),new Uint8Array(32).fill(80),Array(32).fill(80)];
 const timing=new Int8Array(32);

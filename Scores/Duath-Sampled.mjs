@@ -10,7 +10,7 @@ import {fileURLToPath} from 'node:url';
 import {source} from '../tools/source.mjs';
 const R=48000,BPM=105,S=R*15/BPM,root=fileURLToPath(new URL('..',import.meta.url)),{min,max,abs,round,sin,PI,sqrt}=Math;
 const clamp=(x,a,b)=>min(b,max(a,x)),smooth=(x,a,b)=>{const k=clamp((x-a)/(b-a),0,1);return k*k*(3-2*k)};
-const names=['osc','bank','boost','voicing','voice','tones-keys','tones-air','tones-low','tones-foundry','space','sampler','players','rack','orbit-space','strip-parts','pedal','kit','character','polish'];
+const names=['dsp','bank','boost','voicing','voice','tones-keys','tones-air','tones-low','tones-foundry','space','sampler','players','rack','orbit-space','strip-parts','pedal','kit','character','polish'];
 const {SilkRack,Polish,Sampler}=new Function('sampleRate',source(...names)+';return {SilkRack,Polish,Sampler}')(R);
 const {parseSfz,decodeFlac,sampleZones}=new Function(source('flac','sfz')+';return {parseSfz,decodeFlac,sampleZones}')();
 const index=JSON.parse(fs.readFileSync(root+'Samples/Packs/index.json')).packs;

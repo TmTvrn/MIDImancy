@@ -63,7 +63,7 @@ class SilkCourse{
    this.size[k]=n;this.at[k]=0;this.s.fill(0,o,o+8);this.s[o]=period-1-n;
    let r=v.rng[0]+k*7919|0,mean=0,y=0;const p=clip(spot+(k?.013:0),.03,.5),c=.12+.88*hard*hard;
    for(let i=0;i<n;i++){
-    const u=i/n;r=Math.imul(1664525,r)+1013904223|0;
+    const u=i/n;r=scramble(r);
     const tri=u<p?u/p:(1-u)/(1-p);
     y+=c*(tri*1.7+grit*r*4.656612873e-10-y);buf[i]=y;mean+=y
    }
@@ -321,12 +321,12 @@ silkPatch.spring={
    // One of seven satellites. Reuse the oldest once it has faded.
    const n=z[61]|0,o=7*(1+n%7);
    if(z[o+3]<.0006){
-    const r=v.rng[0]=Math.imul(1664525,v.rng[0])+1013904223|0,u=r*4.656612873e-10,s=v.rng[0]=Math.imul(1664525,r)+1013904223|0,pan=s*4.656612873e-10*.92;
+    const u=roam(v),r=v.rng[0],pan=roam(v)*.92;
     const {scale,small,ring}=dropForms[v.form],ratio=dropRatio[(r>>>5)&7]*scale,f=v.fund*ratio;
     z[o]=0;z[o+1]=f;z[o+2]=1;z[o+3]=f>.42?0:m*(.42+.6*b)*(.7+.3*u)/ratio**.35*small;z[o+4]=Math.sqrt(1-pan);z[o+5]=Math.sqrt(1+pan);
     z[o+6]=Math.exp(-1/(sampleRate*(.05+.16/ratio)*ring));z[61]=n+1
    }
-   z[60]=t+(.045+.3*(1-m)**1.5)*(1+.5*u01(v))*dropForms[v.form].wait
+   z[60]=t+(.045+.3*(1-m)**1.5)*(1+.5*(.5+(v.rng[0]=scramble(v.rng[0]))*2.328306437e-10))*dropForms[v.form].wait
   }
  },
  render(v,L,R){
@@ -342,4 +342,3 @@ silkPatch.spring={
   for(let i=0;i<SPAN;i++){L[i]+=busA[i];R[i]+=busB[i]}
  }
 };
-function u01(v){const r=v.rng[0]=Math.imul(1664525,v.rng[0])+1013904223|0;return .5+r*2.328306437e-10}

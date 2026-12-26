@@ -1,6 +1,5 @@
 // Stereo slice player and insert rack. All playback positions are relative
 // to the selection. Even the resampling kernel cannot read a neighbouring chop.
-const reworkRange=(x,min,max,fallback)=>Number.isFinite(x)?Math.min(max,Math.max(min,x)):fallback;
 class ReworkSlice{
  constructor(rate){
   this.rate=rate;this.sinc=new Float32Array(128*16);this.match=new Float64Array(36);this.reset()
@@ -8,17 +7,17 @@ class ReworkSlice{
  reset(){this.left=this.right=this.frames=this.age=0}
  begin(sample,o){
   const n=sample.left.length;
-  this.lo=Math.round(reworkRange(o.start,0,1,0)*n);
-  this.span=Math.round(reworkRange(o.end,0,1,1)*n)-this.lo;
+  this.lo=Math.round(within(o.start,0,1,0)*n);
+  this.span=Math.round(within(o.end,0,1,1)*n)-this.lo;
   this.reset();
   if(this.span<2)return;
   this.sample=sample;this.reverse=!!o.reverse;
-  const ratio=sample.rate/this.rate,stretch=reworkRange(o.stretch,.25,4,1);
+  const ratio=sample.rate/this.rate,stretch=within(o.stretch,.25,4,1);
   this.frames=Math.max(1,Math.round(this.span*stretch/ratio));
-  this.speed=ratio*2**(reworkRange(o.pitch,-24,24,0)/12);
+  this.speed=ratio*2**(within(o.pitch,-24,24,0)/12);
   this.scan=ratio/stretch;
-  this.gain=reworkRange(o.gain,0,4,1);
-  this.hop=Math.max(1,Math.min(Math.round(this.rate*reworkRange(o.grain,10,200,70)/2000),Math.floor(this.span/(2*this.speed))));
+  this.gain=within(o.gain,0,4,1);
+  this.hop=Math.max(1,Math.min(Math.round(this.rate*within(o.grain,10,200,70)/2000),Math.floor(this.span/(2*this.speed))));
   this.single=Math.abs(this.scan-this.speed)<1e-8;
   this.upcoming=0;
   // Hann-windowed sinc, with a reduced cutoff on upward transpositions.
@@ -104,14 +103,11 @@ class ReworkSlice{
 
 // Two fourth-order allpass cascades in z^-2 with a one-sample offset
 // form a quadrature pair for single-sideband frequency translation.
-// Feedback state below this is inaudible and would decay into subnormals,
-// which run several times slower. NaN passes through for the caller to catch.
-const reworkTiny=v=>v<1e-15&&v>-1e-15?0:v;
 const reworkAllpass=[.479400866,.876218494,.97659759,.997499256,.161758498,.733028932,.9453497,.990599157];
 class ReworkChannel{
  constructor(rate){
-  this.low=1-Math.exp(-2*Math.PI*162/rate);this.high=1-Math.exp(-2*Math.PI*3400/rate);
-  this.damp=1-Math.exp(-2*Math.PI*5400/rate);
+  this.low=onePole(162,rate);this.high=onePole(3400,rate);
+  this.damp=onePole(5400,rate);
   this.line=new Float32Array(Math.ceil(.016*rate)+2);
   this.stages=new Float64Array(6);this.quad=new Float64Array(16);
   this.reset()
@@ -124,14 +120,14 @@ class ReworkChannel{
  // finite. The delay line holds float32, so it is only swept while its
  // damping filter is already silent, over the block just written.
  flush(comb){
-  const f=reworkTiny,s=this.stages,q=this.quad;
-  let sum=(this.lo=f(this.lo))+(this.hi=f(this.hi))+(this.mid0=f(this.mid0))+(this.top0=f(this.top0))
-   +(this.dc=f(this.dc))+(this.fb=f(this.fb))+(this.memory=f(this.memory))+(this.delay=f(this.delay));
-  for(let j=0;j<6;j++)sum+=s[j]=f(s[j]);
-  for(let j=0;j<16;j++)sum+=q[j]=f(q[j]);
+  const s=this.stages,q=this.quad;
+  let sum=(this.lo=tiny(this.lo))+(this.hi=tiny(this.hi))+(this.mid0=tiny(this.mid0))+(this.top0=tiny(this.top0))
+   +(this.dc=tiny(this.dc))+(this.fb=tiny(this.fb))+(this.memory=tiny(this.memory))+(this.delay=tiny(this.delay));
+  for(let j=0;j<6;j++)sum+=s[j]=tiny(s[j]);
+  for(let j=0;j<16;j++)sum+=q[j]=tiny(q[j]);
   if(comb&&!this.memory){
    const b=this.line,n=b.length;
-   for(let j=1,i=this.tap;j<=128;j++){i=i?i-1:n-1;b[i]=f(b[i])}
+   for(let j=1,i=this.tap;j<=128;j++){i=i?i-1:n-1;b[i]=tiny(b[i])}
   }
   return Number.isFinite(sum)
  }
@@ -201,7 +197,7 @@ class Rework{
  configure(o){
   for(const k of reworkModules){
    const shift=k==='shift';
-   this.fx[k]=reworkRange(o[k],shift?-400:0,shift?400:1,this.fx[k])
+   this.fx[k]=within(o[k],shift?-400:0,shift?400:1,this.fx[k])
   }
   if(Array.isArray(o.order))this.fx.order=[...new Set([...o.order,...reworkModules])].filter(k=>reworkModules.includes(k))
  }
@@ -236,7 +232,7 @@ class Rework{
     this[k]=Math.abs(diff)<1e-5?this.fx[k]:this[k]+diff*(1-Math.exp(-16/(.006*this.rate)))
    }
    if(this.phaser){
-    const p=2*Math.PI*.19*t;
+    const p=TAU*.19*t;
     a.pole=Math.tan(Math.PI*660*2**(1.9*Math.sin(p))/this.rate);
     b.pole=Math.tan(Math.PI*660*2**(1.9*Math.sin(p+.72))/this.rate);
     a.pole=(1-a.pole)/(1+a.pole);b.pole=(1-b.pole)/(1+b.pole)
@@ -255,7 +251,7 @@ class Rework{
     this.wet+=Math.max(-180/this.rate,Math.min(180/this.rate,(this.fx.shift?1:0)-this.wet));
     if(this.wet){
      const c=Math.cos(this.phase),s=Math.sin(this.phase);
-     this.phase=(this.phase+2*Math.PI*this.shift/this.rate)%(2*Math.PI);
+     this.phase=(this.phase+TAU*this.shift/this.rate)%(TAU);
      l+=this.wet*(a.translate(l,c,s)-l);r+=this.wet*(b.translate(r,c,s)-r)
     }
   }
@@ -265,7 +261,7 @@ class Rework{
  print(o={}){
   const deck=new Rework(this.fx,this.rate);
   deck.load(this.sample);
-  const frames=deck.trigger(o),total=frames?frames+Math.round(reworkRange(o.tail,0,5,0)*this.rate):0;
+  const frames=deck.trigger(o),total=frames?frames+Math.round(within(o.tail,0,5,0)*this.rate):0;
   const n=Math.min(total,30*this.rate,2880000);
   const fade=n<total||reworkModules.some(k=>this.fx[k]);
   const left=new Float32Array(n),right=new Float32Array(n);

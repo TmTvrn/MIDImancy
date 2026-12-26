@@ -1,9 +1,7 @@
 // Resample the featured instrument before its room send. Cue each splice
 // with a lookback and a score of [length, pitch ratio, pan, grit, accent].
 // Lengths and lookbacks are sixteenths. Negative speed reads backwards.
-// Below this a decaying filter is inaudible and about to go subnormal.
-function quiet(v){return v<1e-15&&v>-1e-15?0:v}
-class Splice {
+class Splice{
  constructor(beat){
   this.faults=0;
   this.unit=beat/4;
@@ -27,7 +25,7 @@ class Splice {
  // anything stopped being finite, since a NaN would stay in the comb.
  flush(){
   const c=this.color;
-  this.low=quiet(this.low);this.smooth=quiet(this.smooth);c.x=quiet(c.x);c.y=quiet(c.y);
+  this.low=tiny(this.low);this.smooth=tiny(this.smooth);c.x=tiny(c.x);c.y=tiny(c.y);
   if(Number.isFinite(this.low+this.smooth+this.held+c.x+c.y+this.left+this.right))return;
   this.reset();this.faults++
  }
@@ -73,12 +71,12 @@ class Splice {
 
 // Parallel return. Slow input gain compensation brings up pick noise,
 // filter tails and ghost strokes without flattening the dry transients.
-class Patina {
+class Patina{
  constructor(){this.reset()}
  reset(){this.bass=this.high=this.env=this.last=0;this.dc=drive(.18)}
  // Per block. Returns a sum that is not finite if any state is not.
  flush(){
-  this.bass=quiet(this.bass);this.high=quiet(this.high);this.env=quiet(this.env);this.last=quiet(this.last);
+  this.bass=tiny(this.bass);this.high=tiny(this.high);this.env=tiny(this.env);this.last=tiny(this.last);
   return this.bass+this.high+this.env+this.last+this.dc
  }
  sample(x,amount){

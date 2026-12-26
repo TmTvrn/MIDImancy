@@ -46,7 +46,7 @@ class PolishCharacter{
    for(let i=0;i<n;i++){
     // Crackle only while the lane is playing, and for a second after.
     const x=Math.min(1,20*(Math.abs(L[i])+Math.abs(R[i])));live+=(x-live)*(x>live?.002:1/(.5*sampleRate));
-    seed=Math.imul(1664525,seed)+1013904223|0;const u=(seed>>>0)/4294967296;
+    seed=scramble(seed);const u=(seed>>>0)/4294967296;
     if(u<dust*9/sampleRate){const g=.02+.16*(u*sampleRate/(dust*9))**5;popL=g*(seed&256?1:-1);popR=popL*(seed&4096?.35:1)}
     popL*=.88;popR*=.88;hiss+=.35*((u-.5)*.012-hiss);const g=dust*live;L[i]+=g*(popL+hiss);R[i]+=g*(popR+hiss*.8)
    }

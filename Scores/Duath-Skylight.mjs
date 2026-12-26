@@ -14,7 +14,7 @@ import {make} from '../tests/lib/engine.mjs';
 const R=48000,BPM=105,S=R*15/BPM,END=576,N=Math.round((END+30)*S);
 const root=fileURLToPath(new URL('..',import.meta.url)),{sin,exp,PI,abs,max,min,sqrt}=Math,tau=2*PI;
 const clamp=(x,a=0,b=1)=>min(b,max(a,x)),smooth=(x,a,b)=>{const k=clamp((x-a)/(b-a));return k*k*(3-2*k)};
-const names=['osc','bank','boost','voicing','voice','tones-keys','tones-air','tones-low','tones-foundry','space','rack','orbit-space','strip-parts','kit','character','polish'];
+const names=['dsp','bank','boost','voicing','voice','tones-keys','tones-air','tones-low','tones-foundry','space','rack','orbit-space','strip-parts','kit','character','polish'];
 const {SilkRack,Polish,PolishCharacter,kitDefault,Band}=new Function('sampleRate',source(...names)+';return {SilkRack,Polish,PolishCharacter,kitDefault,Band}')(R);
 let seed=20261;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296),noise=()=>2*rnd()-1;
 

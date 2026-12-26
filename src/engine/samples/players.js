@@ -9,7 +9,7 @@ class Players{
  constructor(o){
   this.sampler=new Sampler(48);this.routes=Array(playerParts).fill(null);this.gain=new Float64Array(playerParts).fill(1);
   this.L=Array.from({length:playerParts},()=>new Float32Array(playerSpan));this.R=Array.from({length:playerParts},()=>new Float32Array(playerSpan));
-  this.live=new Uint8Array(playerParts);this.at=0;this.quiet=0;this.on=false;
+  this.live=new Uint8Array(playerParts);this.at=0;this.on=false;
   if(o)this.configure(o)
  }
  // {load:{id:zones}, unload:[ids], routes:[{id,gain}|null × 7]}
@@ -19,19 +19,19 @@ class Players{
   if(Array.isArray(o.routes))for(let k=0;k<playerParts;k++){
    const r=o.routes[k],id=r?.id??null;
    if(id!==this.routes[k])this.hush(k);
-   this.routes[k]=id;this.gain[k]=10**(((r?.gain??0)+playerTrim[k])/20)
+   this.routes[k]=id;this.gain[k]=db((r?.gain??0)+playerTrim[k])
   }
   this.on=this.routes.some(id=>id!==null&&this.sampler.instruments.has(id))
  }
  hush(part){for(const v of this.sampler.voices)if(!v.dead&&v.lane===part)v.stop(.02)}
- reset(){this.sampler.reset();this.live.fill(0);this.at=0;this.quiet=0;for(let k=0;k<playerParts;k++){this.L[k].fill(0);this.R[k].fill(0)}}
+ reset(){this.sampler.reset();this.live.fill(0);this.at=0;for(let k=0;k<playerParts;k++){this.L[k].fill(0);this.R[k].fill(0)}}
  // True when a sample answers the note.
  note(n,frames){
   const part=n[4],id=this.routes[part];if(id==null)return false;
   const s=this.sampler,from=s.serial,vel=Math.max(1,Math.min(127,Math.round(n[3])));
   if(!s.note(id,n[2],vel,frames/s.rate,this.gain[part]))return s.instruments.get(id)?.covers(n[2],vel)??false;
   const bend=n[5]?.bend?2**(n[5].bend/1200):1,at=this.at,L=this.L[part],R=this.R[part];
-  this.live[part]=1;this.quiet=0;
+  this.live[part]=1;
   for(let i=0;i<s.voices.length;i++){
    const v=s.voices[i];if(v.dead||v.serial<=from)continue;
    v.lane=part;v.step*=bend;
