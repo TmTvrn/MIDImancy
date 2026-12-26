@@ -154,7 +154,7 @@
    if(k>0)silkTitles[k].textContent=byId(id)?.name??parts[k]
   });
   if(lead&&lead!==library[installed].id)window.midimancy.insert(lead);
-  broadcast();refresh();
+  nameParts();broadcast();refresh();
   if(player?.mode==='mix')play()
  }
  const keep=()=>initial??={lead:library[installed].id,routes:silkRoutes.slice(),forms:{...silkForms},kit:structuredClone(polish.kit)};

@@ -187,7 +187,7 @@ function excerpt(song,index,bar,title,backing=defaultParts(song,index)){
   for(const [a,b,pitch,v,review] of lane.events){
    if(b<=origin||a>=origin+division*32)continue;
    const start=Math.max(0,Math.min(15359,toTick(a))),row=[start,Math.max(1,Math.min(15360,toTick(b))-start),pitch,v];
-   if(review&&!part)marks.set(row,review);rows.push(row)
+   if(review)marks.set(row,review);rows.push(row)
   }
   if(!rows.length){if(lane===melody)throw Error('The selected lead is silent here. Try another bar.');continue}
   if(events.length+rows.length>4096)throw Error('Choose a less dense excerpt (4,096 notes maximum).');

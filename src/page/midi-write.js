@@ -33,7 +33,7 @@ function draftMidi(builtin){
  const conductor=[named(clip.file?.name||clip.title),[0,1,255,88,4,4,2,24,8],
   ...(clip.tempos||[[0,clip.us]]).map(([t,us])=>[t,2,255,81,3,us>>16,us>>8&255,us&255])],tracks=[];
  for(let k=0;k<7;k++){
-  const own=draft.filter(n=>n[4]===k);if(!own.length)continue;
+  if(!draft.some((n,i)=>n[4]===k&&!gone.has(i)))continue;
   const ch=k===6?9:k,from=clip.parts?.[k],program=from?.program??builtin[k],c=clip.controls?.[k]||{};
   const events=[named(from?.title||partNames[k])];
   if(program!==undefined)events.push([0,1,192+ch,program]);
@@ -42,7 +42,7 @@ function draftMidi(builtin){
   // Review flags go back out as the text markers trace.py writes, each just before its own
   // note-on, so the flags of a chord stay on their own notes. The sort keeps this order.
   draft.forEach(([t,d,n,v,part],i)=>{
-   if(part!==k)return;const f=!k&&flags?.[i];
+   if(part!==k||gone.has(i))return;const f=flags?.[i];
    if(f&&f.sourceSeconds!==null)events.push([t,4,...meta(1,(f.reason?'flag: '+f.reason:'source')+' @'+f.sourceSeconds.toFixed(4))]);
    events.push([t,4,144+ch,n,v],[t+d,2,128+ch,n,0])
   });
@@ -52,4 +52,4 @@ function draftMidi(builtin){
  return new Uint8Array([77,84,104,100,0,0,0,6,0,one?0:1,0,all.length,1,224,...all.flatMap(chunk)])
 }
 $('midi').onclick=()=>download(midiBytes(),'audio/midi',fileStem()+'-draft.mid');
-window.midimancy={revision,propose,apply,set:(name,v)=>hold(names.indexOf(name),v),read:()=>structuredClone({silk:silkState(),lead:lead.map(id=>({id,ticks:draft[id][0],pitch:draft[id][2],locked:locks.has(id),flag:flagOf(id),sourceSeconds:flags?.[id]?.sourceSeconds??null})),original,beat,playing,auto,controls:Object.fromEntries(names.map((n,i)=>[n,p[i]])),held,muted:[...muted],solo:[...solo],tone:library[installed].id,previewTone:trial===null?null:currentCart().id,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]]))})};
+window.midimancy={revision,propose,apply,set:(name,v)=>hold(names.indexOf(name),v),read:()=>structuredClone({silk:silkState(),part:editing,lead:lead.map(id=>({id,ticks:draft[id][0],pitch:draft[id][2],locked:locks.has(id),flag:flagOf(id),sourceSeconds:flags?.[id]?.sourceSeconds??null})),original,beat,playing,auto,controls:Object.fromEntries(names.map((n,i)=>[n,p[i]])),held,muted:[...muted],solo:[...solo],tone:library[installed].id,previewTone:trial===null?null:currentCart().id,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]]))})};

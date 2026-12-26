@@ -1,6 +1,6 @@
 # MIDImancy
 
-A browser music workstation by **Technomancy Tavern**. Play a seven-part synth arrangement, audition eleven lead cartridges and edit individual notes against the original performance. The app fits in one HTML file and runs locally without an account, sample packs or a build step.
+A browser music workstation by **Technomancy Tavern**. Play a seven-part synth arrangement, audition eleven lead cartridges and edit individual notes in every part against the original performance. The app fits in one HTML file and runs locally without an account, sample packs or a build step.
 
 **[Play MIDImancy in your browser](https://tmtvrn.github.io/MIDImancy/)** · [Download MIDImancy.html](https://raw.githubusercontent.com/TmTvrn/MIDImancy/main/MIDImancy.html) · [Hear the four cartridges](Studio/Cartridge-tour.mp3) · [Roadmap](Roadmap.md)
 
@@ -67,7 +67,7 @@ The sampler plays key and velocity ranges, root and tuning, gain, pan, offsets, 
 
 1. Choose **Files** and select a .mid or .midi file. Pick a lead track and the first bar of an eight-bar excerpt. The editor expands its pitch range to fit the melody.
 2. Check the backing assignments. The first five other melodic parts and first drum part are selected by default. Choose a different track for any slot or choose **Silent**. Unselected parts stay in the original file.
-3. Save any current work, then choose **Replace current session**. Press **Play**. The arrangement retains the source bar numbers. Click a two-bar region to edit its lead. **Suggest riff** is specific to the V4 demo.
+3. Save any current work, then choose **Replace current session**. Press **Play**. The arrangement retains the source bar numbers. Click a two-bar region to see its notes, and a part's name to choose which part you edit. **Suggest riff** is specific to the V4 demo.
 4. Use **Save session** to keep both takes, approvals, the installed cartridge, Silk bank and routing, mixer, manual holds and all six automation lanes. Reopen the .midimancy.json file through **Files**. Playback starts paused at the first bar. Unsaved edits are also copied to this browser as you work, and the page offers them back the next time it opens. The copy never leaves the browser and goes once you save, so a session file is still the one to keep. Undo history, temporary cartridge previews and unsaved text fields are excluded. Older read-only JSON snapshots lack the source notes required to reopen.
 5. **Export MIDI** writes the draft at 480 ticks per quarter as format 1: a conductor track with the tempo map and 4/4, then one track per part with its source track name, program, pedal, modulation, expression and bends. A clip imported from a format 0 file exports as format 0. Use a session for the full editing state. **Select V4 demo** followed by **Replace current session** returns to the original example.
 
@@ -92,11 +92,32 @@ Drag dials vertically to take control. Hold Shift for fine adjustments or double
 
 Six Silk instruments also fit in the cartridge tray. Choose Ember, Opal, Copper, Cedar, Mistral or Tachyon. Scroll the tray to reach the additional sounds.
 
+## Correct notes in any part
+
+Click a part's name in the arrangement, or pick it at the top left of the note editor. The rows fit the notes of that part. The drum part shows drum names instead of piano keys. **Original** and **Draft**, **Approve**, **Revert** and 64 steps of **Undo** cover every part, and edited notes turn violet in the editor and the arrangement.
+
+| To | With the mouse or a finger | Key, while a note is selected |
+| --- | --- | --- |
+| Choose a note | Click it | Alt+← and Alt+→, Home, End |
+| Move it | Drag it, or use the arrow buttons | ← → ↑ ↓ |
+| Change its length | Drag its right edge | Shift+← and Shift+→ |
+| Change its velocity | Drag up or down in the Vel lane | Shift+↑ and Shift+↓ |
+| Shift it an octave | **8va ↑** and **8va ↓** | O and L |
+| Add a note | Double-click the grid, or **Add** | N |
+| Delete it | **Delete** | Delete or Backspace |
+| Move it to another part | **Move to…** | |
+| Approve it | **Approve** | A |
+| Go to the next flagged note | **Next flag** | F |
+
+The menu beside the arrow buttons sets the step for moves and lengths. **Add** puts a note after the chosen one at the same pitch. A deleted note stays as a dashed outline. Choose it and press **Revert** to bring it back, however long ago it was deleted. One part can't hold two overlapping notes of the same pitch, so an edit that would cause that is refused with a message.
+
+Notes that [Spectrum](spectrum/README.md) was unsure about have a dashed amber frame, in every part of `Parts.mid`. **Next flag** goes through them part by part and shows the reason and the time in the recording. **Approve** settles a flag, and so does deleting the note.
+
 ## Review a variation
 
 1. Click two bars in the arrangement, then choose **Suggest riff** to try a built-in variation.
-2. Switch between **Original** and **Draft**. Dashed outlines show old positions and violet notes show changes. **Chords** reveals the keys behind the melody.
-3. Drag a note or use the arrows. **Approve** locks its pitch and timing. **Undo** steps back through edits. Changed notes also show violet and thicker in the arrangement.
+2. Switch between **Original** and **Draft**. Dashed outlines show old positions and violet notes show changes. **Chords** reveals the keyboard part behind the notes.
+3. Drag a note or use the arrows. **Approve** protects it from every edit. **Undo** steps back through edits. Changed notes also show violet and thicker in the arrangement.
 
 **Space** plays and pauses, and **Ctrl+Z** or **⌘Z** undoes. Press **Tab** once after the page opens for a link straight to the notes.
 
@@ -118,7 +139,7 @@ console.table(state.lead)
 
 The first dial always uses the automation key `Morph`. The other keys are `Lead`, `Bass`, `Bells`, `Cutoff` and `Delay`. Pass all six lanes to `apply(score)` as ascending [beat, value] pairs spanning beats 0–32 with values from 0 to 100.
 
-`propose([{id: 17, ticks: 342, pitch: 74}])` returns changed IDs. Use stable IDs from `read().lead`, absolute start times at 480 ticks per beat and MIDI pitches 60–84 for V4. Imported clips use the range shown in the piano roll. Locked notes and invalid moves are skipped.
+`propose([{id: 17, ticks: 342, pitch: 74}])` returns changed IDs. Use stable IDs from `read().lead`, absolute start times at 480 ticks per beat and MIDI pitches 60–84 for V4. Imported clips use the range of the source lead, plus three semitones. Locked notes and invalid moves are skipped.
 
 Use `session()` and `restoreSession(object)` for versioned project data. The handoff dialog accepts an object containing the current `revision()` string and either `edits` or `score`. The direct JavaScript methods above remain available for manual scripting.
 

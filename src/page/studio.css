@@ -42,8 +42,11 @@ button[aria-pressed=true]{color:#a6f1ff;border-color:#47859a;background:linear-g
 #status,.foot{font:12px/1.35 -apple-system,Arial;letter-spacing:0;text-transform:none}
 #screen{display:grid;grid-template-columns:155px minmax(0,1fr)}
 #tracks{display:grid;grid-template:22px repeat(7,1fr)/minmax(0,1fr);padding-right:8px}
-#tracks small{padding:4px 0}#tracks div{min-width:0;border-bottom:1px solid #ffffff10;gap:4px;font-size:12px}#tracks b{flex:1;font-weight:500;border-left:3px solid var(--c);padding-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tracks small{padding:4px 0}#tracks div{min-width:0;border-bottom:1px solid #ffffff10;gap:4px;font-size:12px}#tracks b{display:block;font-weight:500;border-left:3px solid var(--c);padding-left:6px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tracks button{flex:none;padding:0;width:var(--mute,24px);height:var(--mute,24px);min-height:0;border-radius:4px;font-size:11px}
+/* The name of a row opens that part in the note editor. */
+#tracks button.open{flex:1;min-width:0;width:auto;min-height:24px;text-align:left;font-size:12px;color:inherit;border-color:transparent;background:none;box-shadow:none;text-shadow:inherit}
+#tracks button.open[aria-current=true] b{color:var(--ice);font-weight:700}
 .map{position:relative;overflow:hidden}
 #roll{position:absolute;width:100%;height:calc(100% - 22px);bottom:0;left:0;cursor:pointer}
 #bars,#beats{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));font:11px Menlo,monospace;letter-spacing:0;height:22px}
@@ -53,17 +56,19 @@ button[aria-pressed=true]{color:#a6f1ff;border-color:#47859a;background:linear-g
 h2{margin:0;font-size:15px}
 /* Tool rows. Each group stays packed and one gap takes the spare width. */
 .strip,.note{gap:16px;padding-bottom:4px}.note{padding:8px 0 0}
-.strip h2{white-space:nowrap}
+.strip h2{position:absolute;clip-path:inset(50%);pointer-events:none}
+#partPick{width:148px;font-size:13px;text-overflow:ellipsis}#moveTo{width:104px}
+.edits{flex:none;gap:4px}#hint{flex:1;min-width:0}
 .pager,.nudge{gap:4px}
 #prev,#next,.nudge button{width:var(--control);padding:0}.nudge button{font-size:15px}
-.tools,#count{margin-left:auto}
+.tools,.note .acts,#count{margin-left:auto}
 #page,#noteInfo{font:12px/1.25 Menlo,monospace;color:#dfeaf5}#page{white-space:nowrap;padding-inline:4px}
 #count{font-size:12px;line-height:1.25;color:#b6c5d5;text-align:right}
-@media(max-width:1280px){.strip,.note{gap:12px}#review button,#review select{padding-inline:8px}#count{max-width:76px}}
+@media(max-width:1280px){.strip,.note{gap:12px}#review button,#review select{padding-inline:8px}#count{max-width:140px}}
 #suggest{color:#dccbff;border-color:#6d5f8c}
 #approve{color:#a0ffcb;border-color:#3d7560}
 #approve:before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;vertical-align:-.5px;background:radial-gradient(circle at 40% 30%,#6f9d88,#2c5043 60%);box-shadow:0 0 0 1px #0a120e,0 1px 0 1px #fff3}
-#approve:has(+#revert:disabled):before{background:#a5ffd0;box-shadow:0 0 0 1px #0a120e,0 0 7px 1px #82efbe}
+#approve:not(:disabled):has(+#revert:disabled):before{background:#a5ffd0;box-shadow:0 0 0 1px #0a120e,0 0 7px 1px #82efbe}
 .ruler,.keys,.velocity{gap:0;align-items:stretch}.ruler small,.velocity small,#keyboard{width:55px;text-align:center;align-content:center}
 #beats,#grid,#vel{flex:1}#beats span:nth-child(4n+1){color:var(--ice)}
 .keys{flex:1;min-height:210px}#keyboard{display:grid;grid-template-rows:repeat(25,1fr);background:#d5dae0;border-radius:6px 0 0 6px;overflow:hidden}
@@ -76,11 +81,12 @@ h2{margin:0;font-size:15px}
 #grid .event{position:absolute;height:var(--rowHeight,4%);min-width:4px;border-radius:4px;padding:0;color:#8ce3ff;--fill:#277ba6;background:linear-gradient(#dcfaffaa,transparent 45%,#0003 55%,transparent),var(--fill);border:1px solid currentColor;box-shadow:0 0 6px #62d9ff44,inset 0 0 4px #fff6;touch-action:none;cursor:grab}
 #grid .ghost{border:1px dashed #c7c0da;background:#9991aa36;pointer-events:none;box-shadow:none}
 #grid .moved{--fill:#895ecd;color:#dfbdff}
+#grid .deleted{--fill:transparent;color:#c7c0da}
 #grid .locked{--fill:#238c73;color:#a0ffcb}
 #grid .chosen{z-index:1}
 #cursor{position:absolute;background:white;width:1px;top:0;bottom:0;z-index:2;pointer-events:none}
 #vel{height:clamp(36px,6vh,73px)}#vel i{position:absolute;bottom:0;width:4px;border-radius:2px;background:linear-gradient(white,currentColor 10%,transparent 145%)}
-.foot{min-height:18px}
+.foot{gap:12px;min-height:var(--control)}
 dialog{max-width:min(640px,95vw);color:inherit;line-height:1.5}dialog::backdrop{background:#060a12aa}form{float:right}#assist{background:none;box-shadow:none;border:none}#assist .row{justify-content:flex-start}textarea{width:100%;color:white}details{border-top:1px solid #495461;padding:12px 0}summary{cursor:pointer}a,#io{color:var(--ice)}
 .noBay #module,.focus #screen,.focus #module{display:none}.noBay #studio,.focus #studio{grid-template-columns:1fr}.focus #studio{grid-template-rows:1fr}
 @media(max-width:990px){:root{--control:40px}}
@@ -155,12 +161,16 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
 #grid button.event:before,#grid button.event:after{content:"";position:absolute;inset:var(--reach) var(--reach-x);border-radius:4px;pointer-events:none}
 #grid button.event:before{border:1px solid currentColor;background:linear-gradient(#f8ffff66,transparent 44%,#0416212b 66%,#fff3),var(--fill);box-shadow:0 0 6px color-mix(in srgb,currentColor 32%,transparent),inset 0 0 4px #fff8,inset 0 0 0 1px #ffffff30}
 #grid button.event:after{inset:calc(var(--reach) + 2px) calc(var(--reach-x) + 3px);border-radius:2px;border-top:1px solid #ffffff45}
+#grid button.deleted:before{border-style:dashed;background:#9991aa24;box-shadow:none}#grid button.deleted:after{border:0}
+#grid .edge{position:absolute;inset:0 0 0 auto;width:min(calc(var(--reach-x) + 8px),40%);cursor:ew-resize;touch-action:none}
 /* Selected is a solid white frame. Keyboard focus adds a separate ice halo outside it. */
 #grid button.chosen:before{outline:2px solid white;outline-offset:2px}
 #grid button.event:focus-visible:before{box-shadow:inset 0 0 4px #fff8,inset 0 0 0 1px #ffffff30,0 0 0 4px #0b1118,0 0 0 7px var(--ice),0 0 14px 6px #88e3ff70}
 @media(max-width:990px){#grid button.event{--reach-x:9px}}
 @media(forced-colors:active){#grid button.event:focus-visible:before{outline:3px solid Highlight;outline-offset:4px}}
 #grid .context{background:#75c6cf14;border-color:#9ad9e255}
+#vel{cursor:ns-resize;touch-action:none}#vel i{pointer-events:none}#vel .chosen{z-index:1;outline:1px solid white;outline-offset:1px}
+.kit :is(.ruler small,.velocity small,#keyboard){width:80px}.kit #keyboard i{background:linear-gradient(90deg,#a9b0b9,#e7e9ee)}
 #vel i{box-shadow:0 0 6px color-mix(in srgb,currentColor 38%,transparent)}
 /* A single sliding audition switch, still operable as two buttons */
 #compare{position:relative;flex:none;align-items:stretch;height:var(--control);gap:0;background:linear-gradient(#11151b,#21272e);padding:2px;border-radius:8px;border:1px solid #0b0f15;box-shadow:inset 0 2px 5px #0009,0 1px #ffffff30;touch-action:pan-y;user-select:none;-webkit-user-select:none}

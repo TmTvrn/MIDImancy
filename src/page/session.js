@@ -5,7 +5,9 @@ let silkSession=null;
 let produceChanged=()=>false;
 function session(){
  return structuredClone({format:'MIDImancy',version:1,silk:silkSession?.capture(),clip,source,draft,locks:[...locks],chosen,page,original,variant,
-  tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]])),...flags&&{flags},...lineage.length&&{lineage},...polishSaved()&&{polish:polishSaved()}})
+  tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]])),...flags&&{flags},...lineage.length&&{lineage},
+  // Written only when used, so a session with plain lead edits keeps its older form.
+  ...editing&&{part:editing},...!leadOnly(source,draft,gone,leadSpan(source,clip.imported))&&{noteEdits:{deleted:[...gone].sort((a,b)=>a-b)}},...polishSaved()&&{polish:polishSaved()}})
 }
 function validateSession(s){
  const integer=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
@@ -26,18 +28,23 @@ function validateSession(s){
     Object.keys(x).length&&Object.entries(x).every(([kind,list])=>Object.hasOwn(controlRest,kind)&&Array.isArray(list)&&list.length&&(controlled+=list.length)<=16384&&
     list.every((e,i)=>Array.isArray(e)&&e.length===2&&integer(e[0],0,15360)&&(kind==='bend'?integer(e[1],-8192,8191):integer(e[1],0,127))&&(!i||e[0]>=list[i-1][0]))))))
   throw Error('Invalid controller data.');
- if(!Array.isArray(s.source)||!integer(s.source.length,1,4096)||!Array.isArray(s.draft)||s.draft.length!==s.source.length)
+ if(!Array.isArray(s.source)||!integer(s.source.length,1,4096)||!Array.isArray(s.draft)||
+    (s.noteEdits===undefined?s.draft.length!==s.source.length:!integer(s.draft.length,s.source.length,maxRows)))
   throw Error('Invalid note count.');
  const valid=n=>Array.isArray(n)&&n.length===5&&integer(n[0],0,15359)&&integer(n[1],1,15360-n[0])&&
   integer(n[2],0,127)&&integer(n[3],1,127)&&integer(n[4],0,6);
- const ids=[];
- for(let i=0;i<s.source.length;i++){
-  const n=s.source[i],d=s.draft[i];
-  if(!valid(n)||!valid(d)||(i&&s.source[i-1][0]>n[0])||n[1]!==d[1]||n[3]!==d[3]||n[4]!==d[4]||
-     (n[4]&&(n[0]!==d[0]||n[2]!==d[2])))throw Error('Invalid note at ID '+i+'.');
-  if(!n[4])ids.push(i)
+ // noteEdits opens every part to every edit and lists the deleted IDs. Rows after the source are added notes.
+ const free=s.noteEdits!==undefined,ids=[];
+ if(free&&!(s.noteEdits&&typeof s.noteEdits==='object'&&list(s.noteEdits.deleted,s.draft.length,i=>integer(i,0,s.draft.length-1))))throw Error('Invalid note edits.');
+ const off=new Set(free?s.noteEdits.deleted:[]);
+ for(let i=0;i<s.draft.length;i++){
+  const n=s.source[i],d=s.draft[i],own=i<s.source.length;
+  if(!valid(d)||own&&(!valid(n)||i&&s.source[i-1][0]>n[0]))throw Error('Invalid note at ID '+i+'.');
+  if(!free&&(n[1]!==d[1]||n[3]!==d[3]||n[4]!==d[4]||(n[4]&&(n[0]!==d[0]||n[2]!==d[2]))))throw Error('Invalid note at ID '+i+'.');
+  if(own&&!n[4])ids.push(i)
  }
- for(const seq of [s.source,s.draft]){
+ if(!ids.length||s.draft.length-off.size>maxNotes)throw Error('Invalid note count.');
+ for(const seq of [s.source,s.draft.filter((_,i)=>!off.has(i))]){
   const ends=new Map();
   for(const [t,d,n,,k] of seq.slice().sort(order)){
    const key=k*128+n;
@@ -45,24 +52,25 @@ function validateSession(s){
    ends.set(key,t+d)
   }
  }
- if(!c.imported&&(c.us!==571429||c.bar!==17||JSON.stringify(s.source)!==JSON.stringify(factoryNotes)||ids.some(i=>s.draft[i][2]<60||s.draft[i][2]>84)))throw Error('The original V4 notes have changed.');
- if(ids.some((id,j)=>j&&s.draft[id][0]<s.draft[ids[j-1]][0]))throw Error('Lead notes are out of order.');
- if(c.imported){
-  const pitches=ids.map(i=>s.source[i][2]),[min,max]=pitchRange(pitches);
+ if(!c.imported&&(c.us!==571429||c.bar!==17||JSON.stringify(s.source)!==JSON.stringify(factoryNotes)||!free&&ids.some(i=>s.draft[i][2]<60||s.draft[i][2]>84)))throw Error('The original V4 notes have changed.');
+ if(!free&&ids.some((id,j)=>j&&s.draft[id][0]<s.draft[ids[j-1]][0]))throw Error('Lead notes are out of order.');
+ if(c.imported&&!free){
+  const [min,max]=leadSpan(s.source,true);
   if(ids.some(i=>s.draft[i][2]<min||s.draft[i][2]>max))throw Error('Draft outside lead range.');
  }
- const idSet=new Set(ids);
  const hex=v=>typeof v==='string'&&/^[0-9a-f]{16}$/.test(v);
  if(s.lineage!==undefined&&!(Array.isArray(s.lineage)&&s.lineage.length<=256&&s.lineage.every(e=>e&&typeof e==='object'&&hex(e.id)&&hex(e.parent)&&
     (e.seed===null||integer(e.seed,0,Number.MAX_SAFE_INTEGER))&&['edits','score','suggest'].includes(e.kind))))throw Error('Invalid revision lineage.');
  if(s.flags!==undefined){
   const entries=s.flags&&typeof s.flags==='object'&&!Array.isArray(s.flags)?Object.entries(s.flags):[null];
-  if(!entries.every(e=>e&&idSet.has(+e[0])&&String(+e[0])===e[0]&&e[1]&&typeof e[1]==='object'&&
+  if(!entries.every(e=>e&&integer(+e[0],0,s.source.length-1)&&String(+e[0])===e[0]&&e[1]&&typeof e[1]==='object'&&
      (e[1].reason===null||typeof e[1].reason==='string'&&/^[\w .,:;()+#'-]{1,40}$/.test(e[1].reason))&&
      (e[1].sourceSeconds===null||Number.isFinite(e[1].sourceSeconds)&&e[1].sourceSeconds>=0)))throw Error('Invalid review flags.')
  }
- if(!idSet.has(s.chosen)||!list(s.locks,ids.length,i=>idSet.has(i))||!integer(s.variant,0,Number.MAX_SAFE_INTEGER)||
-    !integer(s.page,0,3)||typeof s.original!=='boolean')throw Error('Invalid lead selection or locks.');
+ const part=s.part??0;
+ if(!integer(part,0,6)||!(s.chosen===-1?!s.draft.some(n=>n[4]===part):integer(s.chosen,0,s.draft.length-1)&&s.draft[s.chosen][4]===part))throw Error('Invalid note selection.');
+ if(!list(s.locks,s.draft.length,i=>integer(i,0,s.draft.length-1)&&!off.has(i))||!integer(s.variant,0,Number.MAX_SAFE_INTEGER)||
+    !integer(s.page,0,3)||typeof s.original!=='boolean')throw Error('Invalid approvals or page.');
  if(s.auto?s.frozen!==null:!Array.isArray(s.frozen)||s.frozen.length!==6||
     !s.frozen.every(v=>Number.isFinite(v)&&v>=0&&v<=100))throw Error('Invalid paused automation.');
  const tone=silkSession?.resolve(s.tone)??s.tone;
@@ -74,10 +82,10 @@ function validateSession(s){
   if(s.silk.lead!==s.tone)throw Error('Inconsistent Silk lead cartridge.')
  }
  if(s.polish!==undefined&&!validPolish(s.polish))throw Error('Invalid Boost settings.');
- return {ids,tone,lanes:validateScore(s.score)}
+ return {tone,lanes:validateScore(s.score)}
 }
 function restoreSession(input){
- const s=structuredClone(input),{ids,lanes,tone}=validateSession(s);
+ const s=structuredClone(input),{lanes,tone}=validateSession(s);
  if($('play').disabled)throw Error('Wait for playback to finish starting.');
  stopPreview();playing=false;
  if(node){node.port.onmessage=null;node.port.postMessage({dispose:true});node.disconnect();node=null}
@@ -85,9 +93,10 @@ function restoreSession(input){
  $('play').textContent='▶ Play';beat=0;
  // Keep only known fields, so unknown data in a file is not carried into later saves.
  const pick=(o,keys)=>Object.fromEntries(keys.filter(k=>o[k]!==undefined).map(k=>[k,o[k]]));
- clip=pick(s.clip,['title','bar','us','imported','tempos','parts','file','controls']);source=s.source;draft=s.draft.map(n=>n.slice());lead=ids;locks=new Set(s.locks);
+ clip=pick(s.clip,['title','bar','us','imported','tempos','parts','file','controls']);source=s.source;draft=s.draft.map(n=>n.slice());gone=new Set(s.noteEdits?.deleted);editing=s.part??0;locks=new Set(s.locks);
  chosen=s.chosen;page=s.page;original=s.original;variant=s.variant;history=[];
  flags=s.flags?Object.fromEntries(Object.entries(s.flags).map(([id,f])=>[id,pick(f,['reason','sourceSeconds'])])):null;
+ regroup();
  lineage=(s.lineage??[]).map(e=>pick(e,['id','parent','seed','kind']));
  polishRestore(s.polish);
  curves=lanes;held=s.held;auto=s.auto;frozen=s.frozen;p=targets(0);
