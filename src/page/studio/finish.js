@@ -64,6 +64,3 @@ function finishes(){
  style.setProperty('--filing','url('+tile.toDataURL()+')')
 }
 if(document.documentElement)finishes();
-
-knobs[0][0].querySelector('small').textContent='Detune';knobs[0][1].setAttribute('aria-label','Detune (Morph)');
-handoff();renderReview();edit();paint(0,p,0,0);window.onresize=()=>paint(beat,p,0,0)

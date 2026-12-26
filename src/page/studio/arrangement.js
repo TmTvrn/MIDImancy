@@ -10,6 +10,7 @@ function labelParts(){
 }
 const partButtons=[],monitorButtons=[],muted=new Set(),solo=new Set();
 const audible=k=>!muted.has(k)&&(!solo.size||solo.has(k));
+const mixLevels=()=>parts.map((_,k)=>+audible(k));
 // What each row is called on screen, for the two part pickers. Silk and imports rename rows.
 const partName=k=>partLabels[k]?.textContent||parts[k];
 let pickerNames='';
@@ -43,18 +44,9 @@ parts.forEach((part,k)=>{
  const open=document.createElement('button');open.className='open';open.title='Edit this part';open.onclick=()=>showPart(k);open.append(title);row.append(open);partButtons.push(open);
  for(let [label,set] of [['Mute',muted],['Solo',solo]]){
   let btn=document.createElement('button');btn.textContent=label[0];btn.title=label+' '+part;btn.id=label.toLowerCase()+k;btn.setAttribute('aria-label',label);btn.setAttribute('aria-labelledby',btn.id+' part'+k);btn.setAttribute('aria-pressed',false);
-  monitorButtons.push([btn,set,k]);btn.onclick=()=>{if(set.has(k))set.delete(k);else set.add(k);btn.setAttribute('aria-pressed',set.has(k));send({mix:parts.map((_,i)=>+audible(i))});arrangement();if(trial!==null)previewControls()};row.append(btn)
+  monitorButtons.push([btn,set,k]);btn.onclick=()=>{if(set.has(k))set.delete(k);else set.add(k);btn.setAttribute('aria-pressed',set.has(k));send({mix:mixLevels()});arrangement();if(trial!==null)previewControls()};row.append(btn)
  }
  partLabels.push(title);$('tracks').append(row)
 });
 $('bars').innerHTML=Array.from({length:8},(_,i)=>'<span>'+(17+i)+'</span>').join('');
 $('roll').onclick=e=>{page=Math.min(3,Math.floor(e.offsetX*4/$('roll').clientWidth));chosen=onPage();renderReview()};
-knobs.forEach(([box,s],k)=>{
- const dial=box.querySelector('.dial');
- dial.onpointerdown=e=>{
-  let y=e.clientY,v=p[k],gesture={};dial.setPointerCapture(e.pointerId);
-  dial.onpointermove=m=>{s.value=Math.max(0,Math.min(100,Math.round(v+(y-m.clientY)*(m.shiftKey?.2:.8))));hold(k,+s.value,gesture)};
-  dial.onpointerup=dial.onpointercancel=()=>dial.onpointermove=null
- };
- dial.ondblclick=()=>hold(k,null)
-});
