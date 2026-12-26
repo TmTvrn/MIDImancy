@@ -28,15 +28,15 @@ class Players{
  // True when a sample answers the note.
  note(n,frames){
   const part=n[4],id=this.routes[part];if(id==null)return false;
-  const s=this.sampler,from=s.serial;
-  if(!s.note(id,n[2],Math.max(1,Math.min(127,Math.round(n[3]))),frames/s.rate,this.gain[part]))return false;
+  const s=this.sampler,from=s.serial,vel=Math.max(1,Math.min(127,Math.round(n[3])));
+  if(!s.note(id,n[2],vel,frames/s.rate,this.gain[part]))return s.instruments.get(id)?.covers(n[2],vel)??false;
   const bend=n[5]?.bend?2**(n[5].bend/1200):1,at=this.at,L=this.L[part],R=this.R[part];
   this.live[part]=1;this.quiet=0;
   for(let i=0;i<s.voices.length;i++){
    const v=s.voices[i];if(v.dead||v.serial<=from)continue;
    v.lane=part;v.step*=bend;
-   // The rest of this span. Later spans start in turn.
-   if(at)v.render(L,R,at,playerSpan-at)
+   // The rest of this span, which fill() has already begun. Later spans follow in turn.
+   v.render(L,R,at,playerSpan-at)
   }
   return true
  }

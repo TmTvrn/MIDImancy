@@ -117,7 +117,7 @@ function restoreSession(input){
  labelParts();silkSession.restore(s.silk);
  setRecording(null);
  drawKeys();edit();window.midimancy.insert(tone);
- (s.samples??sampled.map(()=>null)).forEach((r,k)=>sampled[k]=r&&{id:r.id,name:r.name,gain:r.gain});nameRows();syncSampled();update();handoff();
+ restoreSampled((s.samples??sampled.map(()=>null)).map(r=>r&&{id:r.id,name:r.name,gain:r.gain}));update();handoff();
  $('status').textContent='Loaded '+clip.title+' · '+source.length+' notes. Press Play to listen.';
  recovery.markClean()
 }
@@ -152,6 +152,7 @@ function importSummary(song,s){
 function describeFile(){
  const info=$('fileStatus');$('unsupported').textContent='';
  try{
+  if(pending.invalid)throw Error(pending.invalid);
   const s=pending.saved||excerpt(pending.song,+$('melody').value,+$('startBar').value,pending.title,pending.selectors.map(el=>+el.value));
   validateSession(s);
   info.textContent=s.clip.title+' · '+tempoText(s.clip)+' · '+s.source.length+' notes · '+s.locks.length+' approved';
@@ -191,7 +192,7 @@ async function openRecordings(files,id){
    // A timing change keeps the chosen parts, unless it changed which files have notes.
    if(was!==null){$('startBar').value=bar;if(was===shape(pending.song)){$('melody').value=lead;mapParts();pending.selectors.forEach((el,k)=>{el.value=parts[k]})}}
    describeFile()
-  }catch(e){$('fileStatus').textContent=e.message;$('loadClip').disabled=true}
+  }catch(e){if(pending)pending.invalid=e.message;$('fileStatus').textContent=e.message;$('loadClip').disabled=true}
  };
  for(const x of ['listenBpm','listenFirst','listenClean','listenSnap'])$(x).onchange=build;
  build();$('listenOptions').hidden=false;$('importOptions').hidden=false

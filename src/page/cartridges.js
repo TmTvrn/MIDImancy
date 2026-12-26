@@ -74,7 +74,7 @@ function displayCart(){
  nameRows();
  knobs[0][0].querySelector('small').textContent=c.control;
  knobs[0][1].setAttribute('aria-label',c.control+' (Morph)');
- send({tone:c.id});paint(beat,p,0,0);
+ send({tone:c.id});if(sampled[0])send({samples:{routes:sampledOption([]).routes}});paint(beat,p,0,0);
 }
 function chooseCart(index){
  const restart=!!preview;stopPreview();trial=index;

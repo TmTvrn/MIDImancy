@@ -73,7 +73,7 @@ async function toggle(){
  if(!node){
  ctx=new AudioContext();followAudio();await ctx.resume();await loadEngine(ctx);
  node=engineNode(ctx,{...mainOptions(),lite:slowDevice()});playedBefore([]);
- node.port.onmessage=e=>{if(playing){paint(...e.data);followRecording(e.data[0])}};
+ node.port.onmessage=e=>{if(playing){paint(...e.data);followRecording(e.data[0],e.data[5])}};
  speaker=ctx.createGain();speaker.gain.value=trim;node.connect(speaker);monitor=ctx.createGain();speaker.connect(monitor);monitor.connect(ctx.destination);levelRecording()
  }
  if(playing){await ctx.suspend();playing=false;paint(beat,p,0,0)}else{await ctx.resume();playing=true}

@@ -7,7 +7,8 @@ const validSampled=a=>Array.isArray(a)&&a.length===7&&Array.from(a).every(r=>r==
 const sampledSaved=()=>sampled.some(Boolean)?structuredClone(sampled):null;
 // The engine's option. Shared by reference: only the audio thread needs a copy.
 function sampledOption(ids=[...sampledZones.keys()]){
- const routes=sampled.map(r=>r&&sampledZones.has(r.id)?{id:r.id,gain:r.gain}:null);
+ // While cartridges are being tried, the lead plays the cartridge.
+ const routes=sampled.map((r,k)=>r&&sampledZones.has(r.id)&&(k||trial===null)?{id:r.id,gain:r.gain}:null);
  return {routes,load:Object.fromEntries(ids.map(id=>[id,sampledZones.get(id)]))}
 }
 const sampledPlay=()=>sampledZones.size?{samples:sampledOption()}:{};
@@ -20,8 +21,14 @@ function nameRows(){
  nameParts()
 }
 // Decode what the parts need, let go of the rest and tell the running engine.
-let sampledTurn=0;
-async function syncSampled(){
+let sampledTurn=0,sampledJob=Promise.resolve();
+const syncSampled=()=>sampledJob=loadSampled();
+// Waits for the instruments in use. Returns the names of those that cannot play.
+async function sampledSettled(){
+ let job;do{job=sampledJob;await job}while(job!==sampledJob);
+ return [...new Set(sampled.filter(r=>r&&!sampledZones.has(r.id)).map(r=>r.name))]
+}
+async function loadSampled(){
  const turn=++sampledTurn,want=[...new Set(sampled.filter(Boolean).map(r=>r.id))],fresh=[],missing=[];
  for(const id of want)if(!sampledZones.has(id)){
   try{const zones=await sampleLibrary.zones(id);if(turn!==sampledTurn)return;sampledZones.set(id,zones);fresh.push(id)}
@@ -29,7 +36,7 @@ async function syncSampled(){
  }
  const unload=[...sampledZones.keys()].filter(id=>!want.includes(id));for(const id of unload)sampledZones.delete(id);
  send({samples:{...sampledOption(playedBefore(fresh)),unload}});
- nameRows();for(const f of sampledWatch)f();
+ nameRows();if(fresh.length)for(const f of sampledWatch)f();
  if(missing.length)$('status').textContent=missing.join(', ')+(missing.length>1?' are':' is')+' not installed on this device. Install '+(missing.length>1?'them':'it')+' from Samples. The synth plays until then.'
 }
 // An engine started later gets everything from mainOptions. A running one needs only what is new to it.
@@ -43,6 +50,7 @@ function setSampled(part,row){
  if(!Number.isInteger(part)||part<0||part>6||!validSampled(sampled.map((r,k)=>k===part?row:r)))throw Error('Invalid sampled part.');
  sampled[part]=row&&{id:row.id,name:row.name,gain:row.gain};nameRows();return syncSampled()
 }
+function restoreSampled(rows){rows.forEach((r,k)=>{sampled[k]=r&&{...r}});nameRows();return syncSampled()}
 function clearSampled(ks=[0,1,2,3,4,5,6]){
  let any=false;for(const k of ks)if(sampled[k]){sampled[k]=null;any=true}
  if(any){nameRows();syncSampled()}

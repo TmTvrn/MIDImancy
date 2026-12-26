@@ -143,7 +143,7 @@ class Loom extends AudioWorkletProcessor{
    const a=this.head%e0.length,b=this.head%e1.length,u=e0[a],w=e1[b];this.head++;
    e0[a]=this.ro+.33*w+sentR;e1[b]=this.lo+.33*u+sentL;
    let mainL=(desk?0:this.lo)+sampleL+drums+u*p[5]*.006,mainR=(desk?0:this.ro)+sampleR+drums+w*p[5]*.006;
-   if(silk.serial||silk.stage||players){silk.render(p,mix);mainL+=silk.left*tail;mainR+=silk.right*tail}
+   if(silk.serial||silk.stage||this.players){silk.render(p,mix);mainL+=silk.left*tail;mainR+=silk.right*tail}
    if(desk){desk.backL[j]=mainL;desk.backR[j]=mainR}
    else{L[j]=.92*Math.tanh(mainL);R[j]=.92*Math.tanh(mainR);this.meter(L[j],R[j])}
    this.beat+=this.step;
@@ -152,7 +152,8 @@ class Loom extends AudioWorkletProcessor{
   }
   if(desk){desk.run(L,R,L.length);for(let j=0;j<L.length;j++)this.meter(L[j],R[j])}
   this.count+=L.length;
-  if(this.count>=sampleRate/30){this.port.postMessage([this.beat,p,this.l,this.r]);this.count=0;this.l=this.r=0}
+  if(this.count>=sampleRate/30){// The audio clock at this beat, for whoever plays along and reads the message late.
+   this.port.postMessage([this.beat,p,this.l,this.r,null,(globalThis.currentTime??NaN)+L.length/sampleRate]);this.count=0;this.l=this.r=0}
   return true
  }
 }

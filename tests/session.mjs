@@ -50,6 +50,10 @@ assert(!('samples' in session()));
  with_.polish={...with_.polish,pedal:{lead:[2,60,50,50,1]}};
  restoreSession(with_);assert.deepEqual(structuredClone(session().samples),with_.samples);assert.deepEqual(structuredClone(session().polish.pedal),with_.polish.pedal);
  assert.equal(run('partLabels[4].textContent'),'Nylon Guitar');assert.deepEqual(structuredClone(run('Object.keys(mainOptions())')).includes('samples'),false,'the synth plays until it is installed');
+ // Trying a cartridge does not lose a sampled lead, and one synth leaves the other parts alone.
+ run('restoreSampled(sampled.map((r,k)=>k<2?{id:"pack-harp",name:"Folk Harp",gain:-2}:null))');
+ const kept=structuredClone(session().samples),silk=run('window.midimancy.silk');
+ silk.ensemble();assert.equal(session().samples,undefined);silk.restore();assert.deepEqual(structuredClone(session().samples),kept);
  restoreSession(plain);assert.deepEqual(session(),plain)
 }
 const baseline=session();

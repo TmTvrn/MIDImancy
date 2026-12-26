@@ -1,6 +1,6 @@
 // Listen: recordings to an editable draft, inside this browser. Each file becomes one
 // track, so separated stems land on separate parts. The model runs in a worker.
-const listenLimit=8*60,listenFiles=6,isDrums=name=>/drum|perc|\bkit\b|\bbeat/i.test(name);
+const listenLimit=8*60,listenFiles=6,isDrums=name=>/(^|[^a-z])(drum|perc|beat|kit(?![a-z]))/i.test(name)&&!/(^|[^a-z])(no|without|minus)[^a-z]*drum|drumless/i.test(name);
 let listening=null;
 const isRecording=file=>/^audio\//.test(file.type||'')&&!/midi?/i.test(file.type)||/\.(wav|wave|mp3|flac|m4a|aac|ogg|opus|aif|aiff)$/i.test(file.name);
 // The steady tempo and beat that the attacks agree on best: they should fall near beats,

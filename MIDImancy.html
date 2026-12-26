@@ -3871,6 +3871,8 @@ class SampleInstrument{
   }
   return n
  }
+ // True when the instrument has the key, even if this turn of a round robin is a rest.
+ covers(pitch,vel){for(let i=0;i<this.zones.length;i++){const z=this.zones[i];if(pitch>=z.lokey&&pitch<=z.hikey&&vel>=z.lovel&&vel<=z.hivel)return true}return false}
  find(pitch,vel){return this.hits.slice(0,this.match(pitch,vel))}
  // Decoded bytes actually held. Zones that share one recording count it once.
  get bytes(){
@@ -4132,15 +4134,15 @@ class Players{
  // True when a sample answers the note.
  note(n,frames){
   const part=n[4],id=this.routes[part];if(id==null)return false;
-  const s=this.sampler,from=s.serial;
-  if(!s.note(id,n[2],Math.max(1,Math.min(127,Math.round(n[3]))),frames/s.rate,this.gain[part]))return false;
+  const s=this.sampler,from=s.serial,vel=Math.max(1,Math.min(127,Math.round(n[3])));
+  if(!s.note(id,n[2],vel,frames/s.rate,this.gain[part]))return s.instruments.get(id)?.covers(n[2],vel)??false;
   const bend=n[5]?.bend?2**(n[5].bend/1200):1,at=this.at,L=this.L[part],R=this.R[part];
   this.live[part]=1;this.quiet=0;
   for(let i=0;i<s.voices.length;i++){
    const v=s.voices[i];if(v.dead||v.serial<=from)continue;
    v.lane=part;v.step*=bend;
-   // The rest of this span. Later spans start in turn.
-   if(at)v.render(L,R,at,playerSpan-at)
+   // The rest of this span, which fill() has already begun. Later spans follow in turn.
+   v.render(L,R,at,playerSpan-at)
   }
   return true
  }
@@ -4776,7 +4778,9 @@ class PolishWidth{
 const halfA=[.07986642623635751,.5453536510711322,.9002437255867498],halfB=[.28382934487410993,.7407930229230198,.9672218655150022];
 class Halfband{
  constructor(){this.a=new Float64Array(7);this.b=new Float64Array(7);this.reset()}
- reset(){this.a.fill(0);this.b.fill(0);this.last=0}
+ reset(){this.a.fill(0);this.b.fill(0)}
+ // Without this the filters ring on numbers so small that they slow the processor.
+ flush(){for(let k=0;k<4;k++){this.a[k]=tiny(this.a[k]);this.b[k]=tiny(this.b[k])}}
  // s[k] holds the input and s[k+1] the output of section k, one step ago.
  path(s,c,x){for(let k=0;k<3;k++){const y=s[k]+c[k]*(x-s[k+1]);s[k]=x;x=y}s[3]=x;return x}
  up(x,out){out[0]=this.path(this.a,halfA,x);out[1]=this.path(this.b,halfB,x)}
@@ -4794,15 +4798,22 @@ class PedalSide{
 }
 class Pedal{
  constructor(){
-  this.row=[0,50,50,50,1];this.sides=[new PedalSide(),new PedalSide()];this.wet=0;this.to=0;this.form=1;
+  this.row=[0,50,50,50,1];this.sides=[new PedalSide(),new PedalSide()];this.wet=0;this.to=0;this.form=1;this.next=0;
   this.drive=this.pre=1;this.level=1;this.now=new Float64Array(3).fill(-1);
   this.box=[new PolishFilter('hp',85,0,.9),new PolishFilter('bell',125,3,1.1),new PolishFilter('bell',420,-4,.8),new PolishFilter('bell',2700,4.5,1),new PolishFilter('lp',4700,0,.9),new PolishFilter('lp',5200,0,.62)];
   this.L=new Float64Array(polishBlock);this.R=new Float64Array(polishBlock);this.lp=[0,0];this.cab=1
  }
  // [circuit, drive, tone, level, cabinet]
- set(row){this.to=row[0]?1:0;if(row[0]){if(row[0]!==this.form&&!this.wet)this.reset();this.form=row[0]}this.row=row}
- reset(){for(const s of this.sides)s.reset();for(const f of this.box)f.reset();this.lp.fill(0);this.now.fill(-1);this.wet=this.to}
- get idle(){return !this.to&&!this.wet}
+ // Another circuit waits until the present one has faded out.
+ set(row){
+  this.row=row;this.next=0;this.to=row[0]?1:0;
+  if(row[0]&&row[0]!==this.form){this.next=row[0];this.to=0;if(!this.wet)this.swap()}
+ }
+ swap(){this.form=this.next;this.next=0;this.clear();this.to=1}
+ // A transport reset starts with the pedal fully in.
+ reset(){if(this.next)this.swap();this.clear();this.wet=this.to}
+ clear(){for(const s of this.sides)s.reset();for(const f of this.box)f.reset();this.lp.fill(0);this.now.fill(-1)}
+ get idle(){return !this.to&&!this.wet&&!this.next}
  run(L,R,n){
   const [,drive,tone,level,cab]=this.row,now=this.now,form=this.form;
   for(let i=0;i<3;i++){const t=this.row[i+1];now[i]=now[i]<0?t:Math.abs(t-now[i])<.05?t:now[i]+.18*(t-now[i])}
@@ -4827,11 +4838,12 @@ class Pedal{
     let z=down.down(pair[0],pair[1]);
     dc+=block*(z-dc);z-=dc;lp+=bright*(z-lp);y[i]=lp*make
    }
-   s.low=tiny(low);s.mid=tiny(mid);s.dc=tiny(dc);s.env=tiny(env);s.gate=tiny(gate);this.lp[c]=tiny(lp)
+   s.low=tiny(low);s.mid=tiny(mid);s.dc=tiny(dc);s.env=tiny(env);s.gate=tiny(gate);this.lp[c]=tiny(lp);up.flush();down.flush()
   }
   const was=this.cab;this.cab=Math.abs(cab-was)<.02?cab:was+.16*(cab-was);
-  if(this.cab)for(const f of this.box)f.run(this.L,this.R,n,f.kind==='lp'||f.kind==='hp'?this.cab:this.cab);
+  if(this.cab)for(const f of this.box)f.run(this.L,this.R,n,this.cab);
   for(let i=0;i<n;i++){const w=from+(to-from)*(i+1)/n;L[i]+=w*(this.L[i]-L[i]);R[i]+=w*(this.R[i]-R[i])}
+  if(this.next&&!this.wet)this.swap()
  }
 }
 // Drums. Every hit is synthesized once, with its layers, saturation and room,
@@ -5987,7 +5999,7 @@ class Loom extends AudioWorkletProcessor{
    const a=this.head%e0.length,b=this.head%e1.length,u=e0[a],w=e1[b];this.head++;
    e0[a]=this.ro+.33*w+sentR;e1[b]=this.lo+.33*u+sentL;
    let mainL=(desk?0:this.lo)+sampleL+drums+u*p[5]*.006,mainR=(desk?0:this.ro)+sampleR+drums+w*p[5]*.006;
-   if(silk.serial||silk.stage||players){silk.render(p,mix);mainL+=silk.left*tail;mainR+=silk.right*tail}
+   if(silk.serial||silk.stage||this.players){silk.render(p,mix);mainL+=silk.left*tail;mainR+=silk.right*tail}
    if(desk){desk.backL[j]=mainL;desk.backR[j]=mainR}
    else{L[j]=.92*Math.tanh(mainL);R[j]=.92*Math.tanh(mainR);this.meter(L[j],R[j])}
    this.beat+=this.step;
@@ -5996,7 +6008,8 @@ class Loom extends AudioWorkletProcessor{
   }
   if(desk){desk.run(L,R,L.length);for(let j=0;j<L.length;j++)this.meter(L[j],R[j])}
   this.count+=L.length;
-  if(this.count>=sampleRate/30){this.port.postMessage([this.beat,p,this.l,this.r]);this.count=0;this.l=this.r=0}
+  if(this.count>=sampleRate/30){// The audio clock at this beat, for whoever plays along and reads the message late.
+   this.port.postMessage([this.beat,p,this.l,this.r,null,(globalThis.currentTime??NaN)+L.length/sampleRate]);this.count=0;this.l=this.r=0}
   return true
  }
 }
@@ -6642,7 +6655,8 @@ const validSampled=a=>Array.isArray(a)&&a.length===7&&Array.from(a).every(r=>r==
 const sampledSaved=()=>sampled.some(Boolean)?structuredClone(sampled):null;
 // The engine's option. Shared by reference: only the audio thread needs a copy.
 function sampledOption(ids=[...sampledZones.keys()]){
- const routes=sampled.map(r=>r&&sampledZones.has(r.id)?{id:r.id,gain:r.gain}:null);
+ // While cartridges are being tried, the lead plays the cartridge.
+ const routes=sampled.map((r,k)=>r&&sampledZones.has(r.id)&&(k||trial===null)?{id:r.id,gain:r.gain}:null);
  return {routes,load:Object.fromEntries(ids.map(id=>[id,sampledZones.get(id)]))}
 }
 const sampledPlay=()=>sampledZones.size?{samples:sampledOption()}:{};
@@ -6655,8 +6669,14 @@ function nameRows(){
  nameParts()
 }
 // Decode what the parts need, let go of the rest and tell the running engine.
-let sampledTurn=0;
-async function syncSampled(){
+let sampledTurn=0,sampledJob=Promise.resolve();
+const syncSampled=()=>sampledJob=loadSampled();
+// Waits for the instruments in use. Returns the names of those that cannot play.
+async function sampledSettled(){
+ let job;do{job=sampledJob;await job}while(job!==sampledJob);
+ return [...new Set(sampled.filter(r=>r&&!sampledZones.has(r.id)).map(r=>r.name))]
+}
+async function loadSampled(){
  const turn=++sampledTurn,want=[...new Set(sampled.filter(Boolean).map(r=>r.id))],fresh=[],missing=[];
  for(const id of want)if(!sampledZones.has(id)){
   try{const zones=await sampleLibrary.zones(id);if(turn!==sampledTurn)return;sampledZones.set(id,zones);fresh.push(id)}
@@ -6664,7 +6684,7 @@ async function syncSampled(){
  }
  const unload=[...sampledZones.keys()].filter(id=>!want.includes(id));for(const id of unload)sampledZones.delete(id);
  send({samples:{...sampledOption(playedBefore(fresh)),unload}});
- nameRows();for(const f of sampledWatch)f();
+ nameRows();if(fresh.length)for(const f of sampledWatch)f();
  if(missing.length)$('status').textContent=missing.join(', ')+(missing.length>1?' are':' is')+' not installed on this device. Install '+(missing.length>1?'them':'it')+' from Samples. The synth plays until then.'
 }
 // An engine started later gets everything from mainOptions. A running one needs only what is new to it.
@@ -6678,6 +6698,7 @@ function setSampled(part,row){
  if(!Number.isInteger(part)||part<0||part>6||!validSampled(sampled.map((r,k)=>k===part?row:r)))throw Error('Invalid sampled part.');
  sampled[part]=row&&{id:row.id,name:row.name,gain:row.gain};nameRows();return syncSampled()
 }
+function restoreSampled(rows){rows.forEach((r,k)=>{sampled[k]=r&&{...r}});nameRows();return syncSampled()}
 function clearSampled(ks=[0,1,2,3,4,5,6]){
  let any=false;for(const k of ks)if(sampled[k]){sampled[k]=null;any=true}
  if(any){nameRows();syncSampled()}
@@ -6757,7 +6778,7 @@ async function toggle(){
  if(!node){
  ctx=new AudioContext();followAudio();await ctx.resume();await loadEngine(ctx);
  node=engineNode(ctx,{...mainOptions(),lite:slowDevice()});playedBefore([]);
- node.port.onmessage=e=>{if(playing){paint(...e.data);followRecording(e.data[0])}};
+ node.port.onmessage=e=>{if(playing){paint(...e.data);followRecording(e.data[0],e.data[5])}};
  speaker=ctx.createGain();speaker.gain.value=trim;node.connect(speaker);monitor=ctx.createGain();speaker.connect(monitor);monitor.connect(ctx.destination);levelRecording()
  }
  if(playing){await ctx.suspend();playing=false;paint(beat,p,0,0)}else{await ctx.resume();playing=true}
@@ -7808,7 +7829,7 @@ function displayCart(){
  nameRows();
  knobs[0][0].querySelector('small').textContent=c.control;
  knobs[0][1].setAttribute('aria-label',c.control+' (Morph)');
- send({tone:c.id});paint(beat,p,0,0);
+ send({tone:c.id});if(sampled[0])send({samples:{routes:sampledOption([]).routes}});paint(beat,p,0,0);
 }
 function chooseCart(index){
  const restart=!!preview;stopPreview();trial=index;
@@ -8225,7 +8246,7 @@ function decodeDrums(h){
 }
 // Listen: recordings to an editable draft, inside this browser. Each file becomes one
 // track, so separated stems land on separate parts. The model runs in a worker.
-const listenLimit=8*60,listenFiles=6,isDrums=name=>/drum|perc|\bkit\b|\bbeat/i.test(name);
+const listenLimit=8*60,listenFiles=6,isDrums=name=>/(^|[^a-z])(drum|perc|beat|kit(?![a-z]))/i.test(name)&&!/(^|[^a-z])(no|without|minus)[^a-z]*drum|drumless/i.test(name);
 let listening=null;
 const isRecording=file=>/^audio\//.test(file.type||'')&&!/midi?/i.test(file.type)||/\.(wav|wave|mp3|flac|m4a|aac|ogg|opus|aif|aiff)$/i.test(file.name);
 // The steady tempo and beat that the attacks agree on best: they should fall near beats,
@@ -8305,22 +8326,28 @@ const earFrame=t=>{const x=t*22050+2048,w=Math.floor(x/36164);return Math.min((w
 function setRecording(next){
  stopRecording();recording=next;hearing=false;const b=$('hearRecording');b.hidden=!next;b.setAttribute('aria-pressed','false');levelRecording();drawRecording()
 }
-const stopRecording=()=>{for(const s of recordingSound.splice(0)){try{s.source.stop()}catch{}s.source.disconnect();s.gain.disconnect()}};
+// Each one fades before it ends, so a stop or a jump does not click.
+const stopRecording=()=>{for(const s of recordingSound.splice(0)){s.gain.gain.cancelScheduledValues(ctx.currentTime);s.gain.gain.setTargetAtTime(0,ctx.currentTime,.005);s.source.stop(ctx.currentTime+.03)}};
 // Mute and Solo work on the recordings too, so one part can be compared alone.
 function levelRecording(){
  if(ctx&&monitor)monitor.gain.setTargetAtTime(hearing?0:1,ctx.currentTime,.01);
  for(const s of recordingSound)s.gain.gain.setTargetAtTime(hearing&&audible(s.part)?1:0,ctx.currentTime,.01)
 }
-// Called with every playhead message. Starts the recordings, and again after a jump.
-function followRecording(at){
+// Called with every playhead message: the beat, and the audio clock when it sounded.
+// Starts the recordings together, and again after a jump.
+function followRecording(at,time){
  if(!recording||!hearing||!ctx){if(recordingSound.length)stopRecording();return}
- const want=recording.origin+at*recording.beat,s=recordingSound[0];
- if(!s||Math.abs(ctx.currentTime-s.began-want)>.06){
+ if(!Number.isFinite(time))time=ctx.currentTime;
+ const began=time-recording.origin-at*recording.beat;
+ if(!recordingSound.length||Math.abs(recordingSound[0].began-began)>.06){
   stopRecording();
-  for(const [part,{sound}] of recording.parts){
-   const buffer=ctx.createBuffer(1,sound.length,22050),source=ctx.createBufferSource(),gain=ctx.createGain();
-   buffer.copyToChannel(sound,0);source.buffer=buffer;gain.gain.value=0;source.connect(gain);gain.connect(ctx.destination);
-   source.start(0,Math.max(0,want));recordingSound.push({source,gain,part,began:ctx.currentTime-want})
+  for(const p of recording.parts.values())if(!p.buffer){p.buffer=ctx.createBuffer(1,p.sound.length,22050);p.buffer.copyToChannel(p.sound,0);p.sound=null}
+  const when=ctx.currentTime+.03,from=when-began;
+  for(const [part,{buffer}] of recording.parts){
+   const source=ctx.createBufferSource(),gain=ctx.createGain();
+   source.buffer=buffer;gain.gain.value=0;source.connect(gain);gain.connect(ctx.destination);
+   source.onended=()=>{source.disconnect();gain.disconnect()};
+   source.start(when+Math.max(0,-from),Math.max(0,from));recordingSound.push({source,gain,part,began})
   }
  }
  levelRecording()
@@ -8348,7 +8375,7 @@ function recordingFor({tracks,bpm,first},song,bar,picks){
  });
  return {parts,beat:60/bpm,origin:first+(bar-1)*240/bpm}
 }
-$('hearRecording').onclick=()=>{hearing=!hearing;$('hearRecording').setAttribute('aria-pressed',String(hearing));if(hearing)followRecording(beat);else stopRecording();levelRecording();
+$('hearRecording').onclick=()=>{hearing=!hearing;$('hearRecording').setAttribute('aria-pressed',String(hearing));if(!hearing)stopRecording();levelRecording();
  $('status').textContent=hearing?'Playing your recording. Press Recording again for the synths.':'Playing the synths.'};
 // The source array defines stable IDs. Never sort it when editing the draft.
 // The initial V4 snapshot is taken before the panel is mounted.
@@ -8469,7 +8496,7 @@ function restoreSession(input){
  labelParts();silkSession.restore(s.silk);
  setRecording(null);
  drawKeys();edit();window.midimancy.insert(tone);
- (s.samples??sampled.map(()=>null)).forEach((r,k)=>sampled[k]=r&&{id:r.id,name:r.name,gain:r.gain});nameRows();syncSampled();update();handoff();
+ restoreSampled((s.samples??sampled.map(()=>null)).map(r=>r&&{id:r.id,name:r.name,gain:r.gain}));update();handoff();
  $('status').textContent='Loaded '+clip.title+' · '+source.length+' notes. Press Play to listen.';
  recovery.markClean()
 }
@@ -8504,6 +8531,7 @@ function importSummary(song,s){
 function describeFile(){
  const info=$('fileStatus');$('unsupported').textContent='';
  try{
+  if(pending.invalid)throw Error(pending.invalid);
   const s=pending.saved||excerpt(pending.song,+$('melody').value,+$('startBar').value,pending.title,pending.selectors.map(el=>+el.value));
   validateSession(s);
   info.textContent=s.clip.title+' · '+tempoText(s.clip)+' · '+s.source.length+' notes · '+s.locks.length+' approved';
@@ -8543,7 +8571,7 @@ async function openRecordings(files,id){
    // A timing change keeps the chosen parts, unless it changed which files have notes.
    if(was!==null){$('startBar').value=bar;if(was===shape(pending.song)){$('melody').value=lead;mapParts();pending.selectors.forEach((el,k)=>{el.value=parts[k]})}}
    describeFile()
-  }catch(e){$('fileStatus').textContent=e.message;$('loadClip').disabled=true}
+  }catch(e){if(pending)pending.invalid=e.message;$('fileStatus').textContent=e.message;$('loadClip').disabled=true}
  };
  for(const x of ['listenBpm','listenFirst','listenClean','listenSnap'])$(x).onchange=build;
  build();$('listenOptions').hidden=false;$('importOptions').hidden=false
@@ -9105,16 +9133,17 @@ function unpackSlice(s){
   if(wasPlaying&&replay)play();
   else if(!player)now(active.voice)
  }
- function applyRoutes(routes,lead){
+ // The parts in clear give up their sampled instruments.
+ function applyRoutes(routes,lead,clear=[0,1,2,3,4,5]){
   routes.forEach((id,k)=>{
    silkRoutes[k]=id
   });
-  clearSampled(routes.flatMap((id,k)=>id&&k?[k]:[]));nameRows();
+  clearSampled(clear);nameRows();
   if(lead&&lead!==library[installed].id)window.midimancy.insert(lead);
   nameParts();broadcast();refresh();
   if(player?.mode==='mix')play()
  }
- const keep=()=>initial??={lead:library[installed].id,routes:silkRoutes.slice(),forms:{...silkForms},kit:structuredClone(polish.kit)};
+ const keep=()=>initial??={lead:library[installed].id,routes:silkRoutes.slice(),forms:{...silkForms},kit:structuredClone(polish.kit),samples:structuredClone(sampled)};
  function install(all){
   keep();
   const page=pageOf(active);
@@ -9129,7 +9158,7 @@ function unpackSlice(s){
   const routes=all?ensembles[page].slice():silkRoutes.slice();
   if(!all&&active.home!==0)routes[active.home]=active.id;
   const lead=all?leads[page]:active.home===0?active.id:library[installed].id;
-  applyRoutes(routes,lead);
+  applyRoutes(routes,lead,all?undefined:[active.home]);
   status((all?'Ensemble loaded':active.name+' on '+lanes[active.home])+'. Close and press Play.')
  }
  // The versions that stay clearest of each other, with drums to match.
@@ -9144,7 +9173,7 @@ function unpackSlice(s){
   const saved=initial;initial=null;
   for(const id in silkForms)silkForms[id]=saved.forms[id]??0;
   if(JSON.stringify(polish.kit)!==JSON.stringify(saved.kit)){Object.assign(polish.kit,saved.kit);polishChanged(kitFamilies)}
-  applyRoutes(saved.routes,saved.lead);status('Previous instruments restored.')
+  applyRoutes(saved.routes,saved.lead);restoreSampled(saved.samples);status('Previous instruments restored.')
  }
  function failure(e){
   now('Audio unavailable. '+e.message);
@@ -9329,7 +9358,7 @@ function unpackSlice(s){
  $('silkReset').onclick=()=>{remember();silkControls[active.id]=active.settings.slice();silkLayers[active.id]=false;silkForms[active.id]=0;silkWet=true;broadcast();refresh()};
  $('silkUndo').onclick=()=>{
   const last=previous.pop();if(!last)return;
-  if(last.bank){initial=last.original;recall(last.bank,false);return}
+  if(last.bank){initial=last.original;recall(last.bank,false);restoreSampled(last.samples);return}
   silkControls[last.id]=last.values;silkWet=last.wet;silkLayers[last.id]=last.layer;silkForms[last.id]=last.form;broadcast();
   if(last.id!==active.id)patch(last.id);else refresh()
  };
@@ -9337,18 +9366,20 @@ function unpackSlice(s){
   const btn=$('silkExport');
   if(exporting){renderId++;exporting=false;btn.textContent='WAV ↓';status('Render cancelled.');return}
   const token=++renderId,scene=mode(),id=active.id;
-  const options=auditionOptions(id,scene);
   exporting=true;btn.textContent='Cancel';
   try{
+   const missing=scene==='mix'?await sampledSettled():[];if(token!==renderId)return;
+   const options=auditionOptions(id,scene);
    const wave=await silkWave(options,f=>{
     if(renderId!==token)return false;
     status('Rendering 24-bit WAV · '+Math.floor(100*f)+'%');return true
    });
    if(!wave||token!==renderId)return;
-   download(wave,'audio/wav',(scene==='mix'?'V4-Mix':scene==='song'?'Glasshouse-Express':scene==='astral'?'The-Listening-Tree':'Silk-'+byId(id).name+'-'+scene)+'.wav');status('WAV ready · 48 kHz stereo')
+   download(wave,'audio/wav',(scene==='mix'?'V4-Mix':scene==='song'?'Glasshouse-Express':scene==='astral'?'The-Listening-Tree':'Silk-'+byId(id).name+'-'+scene)+'.wav');status('WAV ready · 48 kHz stereo'+(missing.length?'. The synth plays for '+missing.join(', ')+', not installed here':''))
   }catch(e){status('Render failed. '+e.message)}
   finally{if(token===renderId){exporting=false;btn.textContent='WAV ↓'}}
  };
+ sampledWatch.push(()=>{if(player?.mode==='mix')play()});
  polishWatch.push(families=>{if(live||player)for(const h of [live,player])sendTo(h,polishMessage(context.sampleRate,families))});
  // Share Silk's worklet, offline renderer and local-file audio fallback.
  ;(()=>{
@@ -9751,7 +9782,7 @@ function unpackSlice(s){
  function recall(raw,record=true){
   raw=checkBank(raw);
   if(record){
-   previous.push({bank:capture(),original:initial&&structuredClone(initial)});
+   previous.push({bank:capture(),original:initial&&structuredClone(initial),samples:structuredClone(sampled)});
    if(previous.length>64)previous.shift();
    keep()
   }
@@ -9810,7 +9841,7 @@ function unpackSlice(s){
    if(active.id!==id)patch(id);version(n)
   },
   ensemble:()=>install(true),skylight,restore,
-  render:(id,scene='solo')=>silkWave(auditionOptions(id,scene),()=>true)
+  render:async(id,scene='solo')=>{if(scene==='mix')await sampledSettled();return silkWave(auditionOptions(id,scene),()=>true)}
  };
  if(window.location?.hash==='#silk'||/MIDImancy-Silk(?:-02)?\.html$/i.test(window.location?.pathname||'')&&window.location.hash!=='#theme')$('silkOpen').onclick()
 })();
@@ -10624,7 +10655,8 @@ const sampleLibrary=(()=>{
  }
  // The same zones for the arrangement. They do not replace the audition's.
  async function zones(id){
-  await connect();if(!items.length)await refresh();
+  // Another tab may have installed it since this list was read.
+  await connect();if(!items.some(m=>m.id===id))await refresh();
   const meta=items.find(m=>m.id===id);if(!meta)throw Error('Not installed.');
   if(!ready(meta))throw Error('Add a source and license before use.');
   if(loaded?.id===id)return loaded.zones;
@@ -10650,24 +10682,26 @@ const sampleLibrary=(()=>{
   const pack=(await findPacks()).find(p=>p.id===id);if(!pack)throw Error('No such pack.');
   if(items.some(m=>m.id==='pack-'+id))return items.find(m=>m.id==='pack-'+id);
   if(packBusy)throw Error('Another pack is still installing.');
-  packBusy={id,done:0};draw();
+  const job=packBusy={id,done:0},stop=new AbortController();draw();
   try{
    const files=[],queue=pack.files.slice();
    const worker=async()=>{
     for(let f;f=queue.shift();){
-     const r=await fetch(packBase+pack.folder+'/'+encodeURIComponent(f.name));if(!r.ok)throw Error(f.name+' could not be downloaded ('+r.status+').');
+     const r=await fetch(packBase+pack.folder+'/'+encodeURIComponent(f.name),{signal:stop.signal});if(!r.ok)throw Error(f.name+' could not be downloaded ('+r.status+').');
      const bytes=new Uint8Array(await r.arrayBuffer()),sum=await digest(bytes);
      if(bytes.byteLength!==f.size||sum&&sum!==f.sha256)throw Error(f.name+' arrived damaged. Try again.');
-     files.push({name:f.name,path:pack.id+'/'+f.name,size:f.size,bytes});packBusy.done+=f.size;drawPacks();
-     say('Installing '+pack.name+' · '+Math.round(100*packBusy.done/pack.bytes)+'%')
+     files.push({name:f.name,path:pack.id+'/'+f.name,size:f.size,bytes});job.done+=f.size;drawPacks();
+     say('Installing '+pack.name+' · '+Math.round(100*job.done/pack.bytes)+'%')
     }
    };
    await Promise.all(Array.from({length:6},worker));
+   // Files the user is importing meanwhile go first.
+   while(busy)await new Promise(r=>setTimeout(r,100));
    const out=await importFiles(files,{pack:{id:pack.id,name:pack.name,kind:pack.kind,revision:pack.revision},source:pack.author+' · '+pack.source,license:pack.license});
    if(!out.instruments.length)throw Error(out.errors.join(' ')||'The pack could not be stored.');
    if(sampled.some(r=>r?.id==='pack-'+id))syncSampled();
    return items.find(m=>m.id==='pack-'+id)
-  }finally{packBusy=null;draw()}
+  }finally{stop.abort();packBusy=null;draw()}
  }
  async function installAll(){
   for(const p of missingPacks())await installPack(p.id);
@@ -10686,15 +10720,16 @@ const sampleLibrary=(()=>{
  // Which parts play the selected instrument. Pressing a part again gives it back to its synth.
  function drawUse(m){
   const box=byId('libParts');
-  if(!box.children.length)partNames.forEach((name,k)=>{const b=document.createElement('button');b.onclick=()=>use(k);box.append(b)});
+  if(!box.children.length)partNames.forEach((name,k)=>{const b=document.createElement('button');b.onclick=()=>use(k).catch(e=>say(why(e),true));box.append(b)});
   const kind=m?.pack?.kind,mine=m?sampled.map((r,k)=>r?.id===m.id?k:-1).filter(k=>k>=0):[];
   [...box.children].forEach((b,k)=>{b.textContent=['Lead','Keys','Bass','Reply','Pad','Pluck','Drums'][k];b.setAttribute('aria-pressed',String(mine.includes(k)));b.disabled=!m||!ready(m)||busy||!!kind&&(kind==='drums')!==(k===6)});
   const level=byId('libLevel');level.disabled=!mine.length;const v=mine.length?sampled[mine[0]].gain:0;level.value=v;byId('libLevelValue').textContent=(v>0?'+':'')+v+' dB'
  }
  async function use(k){
   const m=current();if(!m)return;
-  const on=sampled[k]?.id===m.id;
+  const was=sampled[k],on=was?.id===m.id;
   await setSampled(k,on?null:{id:m.id,name:m.name.slice(0,160),gain:0});
+  if(!on&&(await sampledSettled(),sampled[k]?.id===m.id&&!sampledZones.has(m.id))){await setSampled(k,was);await refresh();throw Error(m.name+' could not be loaded. Uninstall it and install it again.')}
   byId('libUseNote').textContent=on?partNames[k]+' is back on its synth.':m.name+' plays the '+['lead','keys','bass','reply','pad','pluck','drums'][k]+' part.';draw()
  }
  async function select(id){
@@ -10953,7 +10988,9 @@ ${regions.filter((r,i)=>i%2).join('\n')}
  async function open(){
   if(!dialog)return;
   if(!dialog.open)dialog.showModal();
-  draw();await refresh();findPacks().catch(()=>{});
+  draw();await refresh();
+  if(sampled.some(r=>r&&!sampledZones.has(r.id)&&items.some(m=>m.id===r.id)))syncSampled();
+  findPacks().catch(()=>{});
   if(!items.length)byId('libImport').focus()
  }
  const api={open,zones,packs:findPacks,installPack,use,list:()=>items.map(summary),import:importFiles,uninstall,audition,select,setRights,message,demo,

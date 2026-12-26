@@ -7,7 +7,9 @@
 const halfA=[.07986642623635751,.5453536510711322,.9002437255867498],halfB=[.28382934487410993,.7407930229230198,.9672218655150022];
 class Halfband{
  constructor(){this.a=new Float64Array(7);this.b=new Float64Array(7);this.reset()}
- reset(){this.a.fill(0);this.b.fill(0);this.last=0}
+ reset(){this.a.fill(0);this.b.fill(0)}
+ // Without this the filters ring on numbers so small that they slow the processor.
+ flush(){for(let k=0;k<4;k++){this.a[k]=tiny(this.a[k]);this.b[k]=tiny(this.b[k])}}
  // s[k] holds the input and s[k+1] the output of section k, one step ago.
  path(s,c,x){for(let k=0;k<3;k++){const y=s[k]+c[k]*(x-s[k+1]);s[k]=x;x=y}s[3]=x;return x}
  up(x,out){out[0]=this.path(this.a,halfA,x);out[1]=this.path(this.b,halfB,x)}
@@ -25,15 +27,22 @@ class PedalSide{
 }
 class Pedal{
  constructor(){
-  this.row=[0,50,50,50,1];this.sides=[new PedalSide(),new PedalSide()];this.wet=0;this.to=0;this.form=1;
+  this.row=[0,50,50,50,1];this.sides=[new PedalSide(),new PedalSide()];this.wet=0;this.to=0;this.form=1;this.next=0;
   this.drive=this.pre=1;this.level=1;this.now=new Float64Array(3).fill(-1);
   this.box=[new PolishFilter('hp',85,0,.9),new PolishFilter('bell',125,3,1.1),new PolishFilter('bell',420,-4,.8),new PolishFilter('bell',2700,4.5,1),new PolishFilter('lp',4700,0,.9),new PolishFilter('lp',5200,0,.62)];
   this.L=new Float64Array(polishBlock);this.R=new Float64Array(polishBlock);this.lp=[0,0];this.cab=1
  }
  // [circuit, drive, tone, level, cabinet]
- set(row){this.to=row[0]?1:0;if(row[0]){if(row[0]!==this.form&&!this.wet)this.reset();this.form=row[0]}this.row=row}
- reset(){for(const s of this.sides)s.reset();for(const f of this.box)f.reset();this.lp.fill(0);this.now.fill(-1);this.wet=this.to}
- get idle(){return !this.to&&!this.wet}
+ // Another circuit waits until the present one has faded out.
+ set(row){
+  this.row=row;this.next=0;this.to=row[0]?1:0;
+  if(row[0]&&row[0]!==this.form){this.next=row[0];this.to=0;if(!this.wet)this.swap()}
+ }
+ swap(){this.form=this.next;this.next=0;this.clear();this.to=1}
+ // A transport reset starts with the pedal fully in.
+ reset(){if(this.next)this.swap();this.clear();this.wet=this.to}
+ clear(){for(const s of this.sides)s.reset();for(const f of this.box)f.reset();this.lp.fill(0);this.now.fill(-1)}
+ get idle(){return !this.to&&!this.wet&&!this.next}
  run(L,R,n){
   const [,drive,tone,level,cab]=this.row,now=this.now,form=this.form;
   for(let i=0;i<3;i++){const t=this.row[i+1];now[i]=now[i]<0?t:Math.abs(t-now[i])<.05?t:now[i]+.18*(t-now[i])}
@@ -58,10 +67,11 @@ class Pedal{
     let z=down.down(pair[0],pair[1]);
     dc+=block*(z-dc);z-=dc;lp+=bright*(z-lp);y[i]=lp*make
    }
-   s.low=tiny(low);s.mid=tiny(mid);s.dc=tiny(dc);s.env=tiny(env);s.gate=tiny(gate);this.lp[c]=tiny(lp)
+   s.low=tiny(low);s.mid=tiny(mid);s.dc=tiny(dc);s.env=tiny(env);s.gate=tiny(gate);this.lp[c]=tiny(lp);up.flush();down.flush()
   }
   const was=this.cab;this.cab=Math.abs(cab-was)<.02?cab:was+.16*(cab-was);
-  if(this.cab)for(const f of this.box)f.run(this.L,this.R,n,f.kind==='lp'||f.kind==='hp'?this.cab:this.cab);
+  if(this.cab)for(const f of this.box)f.run(this.L,this.R,n,this.cab);
   for(let i=0;i<n;i++){const w=from+(to-from)*(i+1)/n;L[i]+=w*(this.L[i]-L[i]);R[i]+=w*(this.R[i]-R[i])}
+  if(this.next&&!this.wet)this.swap()
  }
 }

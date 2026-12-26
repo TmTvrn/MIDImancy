@@ -148,16 +148,17 @@
   if(wasPlaying&&replay)play();
   else if(!player)now(active.voice)
  }
- function applyRoutes(routes,lead){
+ // The parts in clear give up their sampled instruments.
+ function applyRoutes(routes,lead,clear=[0,1,2,3,4,5]){
   routes.forEach((id,k)=>{
    silkRoutes[k]=id
   });
-  clearSampled(routes.flatMap((id,k)=>id&&k?[k]:[]));nameRows();
+  clearSampled(clear);nameRows();
   if(lead&&lead!==library[installed].id)window.midimancy.insert(lead);
   nameParts();broadcast();refresh();
   if(player?.mode==='mix')play()
  }
- const keep=()=>initial??={lead:library[installed].id,routes:silkRoutes.slice(),forms:{...silkForms},kit:structuredClone(polish.kit)};
+ const keep=()=>initial??={lead:library[installed].id,routes:silkRoutes.slice(),forms:{...silkForms},kit:structuredClone(polish.kit),samples:structuredClone(sampled)};
  function install(all){
   keep();
   const page=pageOf(active);
@@ -172,7 +173,7 @@
   const routes=all?ensembles[page].slice():silkRoutes.slice();
   if(!all&&active.home!==0)routes[active.home]=active.id;
   const lead=all?leads[page]:active.home===0?active.id:library[installed].id;
-  applyRoutes(routes,lead);
+  applyRoutes(routes,lead,all?undefined:[active.home]);
   status((all?'Ensemble loaded':active.name+' on '+lanes[active.home])+'. Close and press Play.')
  }
  // The versions that stay clearest of each other, with drums to match.
@@ -187,7 +188,7 @@
   const saved=initial;initial=null;
   for(const id in silkForms)silkForms[id]=saved.forms[id]??0;
   if(JSON.stringify(polish.kit)!==JSON.stringify(saved.kit)){Object.assign(polish.kit,saved.kit);polishChanged(kitFamilies)}
-  applyRoutes(saved.routes,saved.lead);status('Previous instruments restored.')
+  applyRoutes(saved.routes,saved.lead);restoreSampled(saved.samples);status('Previous instruments restored.')
  }
  function failure(e){
   now('Audio unavailable. '+e.message);
@@ -372,7 +373,7 @@
  $('silkReset').onclick=()=>{remember();silkControls[active.id]=active.settings.slice();silkLayers[active.id]=false;silkForms[active.id]=0;silkWet=true;broadcast();refresh()};
  $('silkUndo').onclick=()=>{
   const last=previous.pop();if(!last)return;
-  if(last.bank){initial=last.original;recall(last.bank,false);return}
+  if(last.bank){initial=last.original;recall(last.bank,false);restoreSampled(last.samples);return}
   silkControls[last.id]=last.values;silkWet=last.wet;silkLayers[last.id]=last.layer;silkForms[last.id]=last.form;broadcast();
   if(last.id!==active.id)patch(last.id);else refresh()
  };
@@ -380,18 +381,20 @@
   const btn=$('silkExport');
   if(exporting){renderId++;exporting=false;btn.textContent='WAV ↓';status('Render cancelled.');return}
   const token=++renderId,scene=mode(),id=active.id;
-  const options=auditionOptions(id,scene);
   exporting=true;btn.textContent='Cancel';
   try{
+   const missing=scene==='mix'?await sampledSettled():[];if(token!==renderId)return;
+   const options=auditionOptions(id,scene);
    const wave=await silkWave(options,f=>{
     if(renderId!==token)return false;
     status('Rendering 24-bit WAV · '+Math.floor(100*f)+'%');return true
    });
    if(!wave||token!==renderId)return;
-   download(wave,'audio/wav',(scene==='mix'?'V4-Mix':scene==='song'?'Glasshouse-Express':scene==='astral'?'The-Listening-Tree':'Silk-'+byId(id).name+'-'+scene)+'.wav');status('WAV ready · 48 kHz stereo')
+   download(wave,'audio/wav',(scene==='mix'?'V4-Mix':scene==='song'?'Glasshouse-Express':scene==='astral'?'The-Listening-Tree':'Silk-'+byId(id).name+'-'+scene)+'.wav');status('WAV ready · 48 kHz stereo'+(missing.length?'. The synth plays for '+missing.join(', ')+', not installed here':''))
   }catch(e){status('Render failed. '+e.message)}
   finally{if(token===renderId){exporting=false;btn.textContent='WAV ↓'}}
  };
+ sampledWatch.push(()=>{if(player?.mode==='mix')play()});
  polishWatch.push(families=>{if(live||player)for(const h of [live,player])sendTo(h,polishMessage(context.sampleRate,families))});
  /* @include page/desk.js */
  /* @include page/presets.js */
@@ -412,7 +415,7 @@
    if(active.id!==id)patch(id);version(n)
   },
   ensemble:()=>install(true),skylight,restore,
-  render:(id,scene='solo')=>silkWave(auditionOptions(id,scene),()=>true)
+  render:async(id,scene='solo')=>{if(scene==='mix')await sampledSettled();return silkWave(auditionOptions(id,scene),()=>true)}
  };
  if(window.location?.hash==='#silk'||/MIDImancy-Silk(?:-02)?\.html$/i.test(window.location?.pathname||'')&&window.location.hash!=='#theme')$('silkOpen').onclick()
 })();

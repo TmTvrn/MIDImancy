@@ -75,6 +75,8 @@ class SampleInstrument{
   }
   return n
  }
+ // True when the instrument has the key, even if this turn of a round robin is a rest.
+ covers(pitch,vel){for(let i=0;i<this.zones.length;i++){const z=this.zones[i];if(pitch>=z.lokey&&pitch<=z.hikey&&vel>=z.lovel&&vel<=z.hivel)return true}return false}
  find(pitch,vel){return this.hits.slice(0,this.match(pitch,vel))}
  // Decoded bytes actually held. Zones that share one recording count it once.
  get bytes(){

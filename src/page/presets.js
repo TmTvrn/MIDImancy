@@ -43,7 +43,7 @@
  function recall(raw,record=true){
   raw=checkBank(raw);
   if(record){
-   previous.push({bank:capture(),original:initial&&structuredClone(initial)});
+   previous.push({bank:capture(),original:initial&&structuredClone(initial),samples:structuredClone(sampled)});
    if(previous.length>64)previous.shift();
    keep()
   }

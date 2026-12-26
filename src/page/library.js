@@ -196,7 +196,8 @@ const sampleLibrary=(()=>{
  }
  // The same zones for the arrangement. They do not replace the audition's.
  async function zones(id){
-  await connect();if(!items.length)await refresh();
+  // Another tab may have installed it since this list was read.
+  await connect();if(!items.some(m=>m.id===id))await refresh();
   const meta=items.find(m=>m.id===id);if(!meta)throw Error('Not installed.');
   if(!ready(meta))throw Error('Add a source and license before use.');
   if(loaded?.id===id)return loaded.zones;
@@ -222,24 +223,26 @@ const sampleLibrary=(()=>{
   const pack=(await findPacks()).find(p=>p.id===id);if(!pack)throw Error('No such pack.');
   if(items.some(m=>m.id==='pack-'+id))return items.find(m=>m.id==='pack-'+id);
   if(packBusy)throw Error('Another pack is still installing.');
-  packBusy={id,done:0};draw();
+  const job=packBusy={id,done:0},stop=new AbortController();draw();
   try{
    const files=[],queue=pack.files.slice();
    const worker=async()=>{
     for(let f;f=queue.shift();){
-     const r=await fetch(packBase+pack.folder+'/'+encodeURIComponent(f.name));if(!r.ok)throw Error(f.name+' could not be downloaded ('+r.status+').');
+     const r=await fetch(packBase+pack.folder+'/'+encodeURIComponent(f.name),{signal:stop.signal});if(!r.ok)throw Error(f.name+' could not be downloaded ('+r.status+').');
      const bytes=new Uint8Array(await r.arrayBuffer()),sum=await digest(bytes);
      if(bytes.byteLength!==f.size||sum&&sum!==f.sha256)throw Error(f.name+' arrived damaged. Try again.');
-     files.push({name:f.name,path:pack.id+'/'+f.name,size:f.size,bytes});packBusy.done+=f.size;drawPacks();
-     say('Installing '+pack.name+' · '+Math.round(100*packBusy.done/pack.bytes)+'%')
+     files.push({name:f.name,path:pack.id+'/'+f.name,size:f.size,bytes});job.done+=f.size;drawPacks();
+     say('Installing '+pack.name+' · '+Math.round(100*job.done/pack.bytes)+'%')
     }
    };
    await Promise.all(Array.from({length:6},worker));
+   // Files the user is importing meanwhile go first.
+   while(busy)await new Promise(r=>setTimeout(r,100));
    const out=await importFiles(files,{pack:{id:pack.id,name:pack.name,kind:pack.kind,revision:pack.revision},source:pack.author+' · '+pack.source,license:pack.license});
    if(!out.instruments.length)throw Error(out.errors.join(' ')||'The pack could not be stored.');
    if(sampled.some(r=>r?.id==='pack-'+id))syncSampled();
    return items.find(m=>m.id==='pack-'+id)
-  }finally{packBusy=null;draw()}
+  }finally{stop.abort();packBusy=null;draw()}
  }
  async function installAll(){
   for(const p of missingPacks())await installPack(p.id);
@@ -258,15 +261,16 @@ const sampleLibrary=(()=>{
  // Which parts play the selected instrument. Pressing a part again gives it back to its synth.
  function drawUse(m){
   const box=byId('libParts');
-  if(!box.children.length)partNames.forEach((name,k)=>{const b=document.createElement('button');b.onclick=()=>use(k);box.append(b)});
+  if(!box.children.length)partNames.forEach((name,k)=>{const b=document.createElement('button');b.onclick=()=>use(k).catch(e=>say(why(e),true));box.append(b)});
   const kind=m?.pack?.kind,mine=m?sampled.map((r,k)=>r?.id===m.id?k:-1).filter(k=>k>=0):[];
   [...box.children].forEach((b,k)=>{b.textContent=['Lead','Keys','Bass','Reply','Pad','Pluck','Drums'][k];b.setAttribute('aria-pressed',String(mine.includes(k)));b.disabled=!m||!ready(m)||busy||!!kind&&(kind==='drums')!==(k===6)});
   const level=byId('libLevel');level.disabled=!mine.length;const v=mine.length?sampled[mine[0]].gain:0;level.value=v;byId('libLevelValue').textContent=(v>0?'+':'')+v+' dB'
  }
  async function use(k){
   const m=current();if(!m)return;
-  const on=sampled[k]?.id===m.id;
+  const was=sampled[k],on=was?.id===m.id;
   await setSampled(k,on?null:{id:m.id,name:m.name.slice(0,160),gain:0});
+  if(!on&&(await sampledSettled(),sampled[k]?.id===m.id&&!sampledZones.has(m.id))){await setSampled(k,was);await refresh();throw Error(m.name+' could not be loaded. Uninstall it and install it again.')}
   byId('libUseNote').textContent=on?partNames[k]+' is back on its synth.':m.name+' plays the '+['lead','keys','bass','reply','pad','pluck','drums'][k]+' part.';draw()
  }
  async function select(id){
@@ -525,7 +529,9 @@ ${regions.filter((r,i)=>i%2).join('\n')}
  async function open(){
   if(!dialog)return;
   if(!dialog.open)dialog.showModal();
-  draw();await refresh();findPacks().catch(()=>{});
+  draw();await refresh();
+  if(sampled.some(r=>r&&!sampledZones.has(r.id)&&items.some(m=>m.id===r.id)))syncSampled();
+  findPacks().catch(()=>{});
   if(!items.length)byId('libImport').focus()
  }
  const api={open,zones,packs:findPacks,installPack,use,list:()=>items.map(summary),import:importFiles,uninstall,audition,select,setRights,message,demo,

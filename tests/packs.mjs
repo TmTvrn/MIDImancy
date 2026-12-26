@@ -70,4 +70,31 @@ for(const choke of [true,false]){
  const lead=with_({lead:[2,80,50,50,1]});let d=0;for(let i=0;i<lead.length;i++)d+=(lead[i]-plain[i])**2;assert(10*Math.log10(d/lead.length)>-40);
  const e=instantiate({...opts,polish:on}),x=render(e,R*2,i=>{if(i%9600===0)send(e,{polish:{...on,pedal:i/9600%2?{bass:[1+i/9600%3,90,60,50,i/19200%2|0]}:{}}})});assert(x.data.every(Number.isFinite)&&x.peak<=.86)
 }
+// Pedal circuits fade in and out, and idle filters settle to true zero.
+{
+ const step=x=>{let m=0;for(let i=1;i<x.length;i++)m=Math.max(m,Math.abs(x[i]-x[i-1]));return m};
+ const go=(p,n,o=[],amp=.3)=>{for(let k=0;k<n;k++){const L=Float64Array.from({length:128},()=>amp*Math.sin(2*Math.PI*110*go.t++/R)),Q=L.slice();if(!p.idle)p.run(L,Q,128);o.push(...L)}return o};go.t=0;
+ for(const [a,b] of [[0,2],[0,3],[1,2],[2,1],[3,1],[2,0]]){
+  const p=new Pedal();go.t=0;p.set([a,50,50,50,0]);p.reset();const before=step(go(p,200)),during=go(p,2),x=(p.set([b,50,50,50,0]),go(p,80,during)),after=step(go(p,100));
+  assert(step(x)<1.6*Math.max(before,after),`circuit ${a} to ${b} clicks: ${step(x)} ${before} ${after}`);assert.equal(p.idle,!b);if(b)assert.equal(p.form,b)
+ }
+ const p=new Pedal();p.set([2,50,50,50,1]);p.reset();go(p,100);go(p,3000,[],0);
+ for(const s of p.sides)for(const h of [s.up,s.down])for(const v of [...h.a,...h.b])assert(v===0||Math.abs(v)>1e-300,'subnormal '+v)
+}
+// A sampled note starts on its frame wherever that falls in a span.
+{
+ const click=zone({attack:0}),first=ticks=>{const x=render(instantiate({...opts,notes:[[ticks,480,60,110,4]],polish:null,samples:samples(4,[click])}),R*2.4).data;let i=0;while(i<x.length&&Math.abs(x[i])<1e-5)i++;return (i>>1)-Math.ceil(ticks*60/105/480*R)};
+ const late=[0,480,840,960].map(first);assert(Math.max(...late)-Math.min(...late)<=1,'late by '+late)
+}
+// A round robin may rest. Only a key the instrument lacks goes to the synth.
+{
+ const run=notes=>render(instantiate({...opts,notes,polish:null,samples:samples(4,[zone({seqLength:2,seqPosition:1})])}),R*1.2).data,one=[0,240,60,100,4],two=[480,240,60,100,4];
+ assert.deepEqual(run([one,two]),run([one]),'the resting turn stays silent')
+}
+// Taking the sampled sound off a part lets the hall ring out instead of freezing it.
+{
+ const e=instantiate({...opts,notes:[[0,960,60,120,4]],polish:null,samples:samples(4,[zone()])});
+ const x=render(e,R*6,i=>{if(Math.abs(i-R)<64)send(e,{samples:{routes:Array(7).fill(null)}});if(Math.abs(i-R*5)<64)send(e,{samples:samples(4,[zone()])})}).data;
+ assert(level(x,R*5+4000,R*5.5)<-60,'no burst '+level(x,R*5+4000,R*5.5))
+}
 console.log('Sampled parts, FLAC, choke groups and the pedal passed.');
