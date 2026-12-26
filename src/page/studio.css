@@ -283,6 +283,9 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
 #filePanel label{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;min-width:0}
 #filePanel small{margin-bottom:-4px;font-weight:400;font-size:12px;letter-spacing:0;text-transform:none;color:#cdbfeb}
 #importOptions:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:12px}
+#listenOptions:not([hidden]){grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#filePanel .check{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:13px;color:#d5dfe8}
+#filePanel .check input{min-height:0;width:18px;height:18px;margin:0;accent-color:var(--ice);box-shadow:none}
 #backing{grid-column:1/-1;display:grid;gap:8px}
 #backing label{grid-template-columns:104px minmax(0,1fr);align-items:center}
 #backing select{width:100%}

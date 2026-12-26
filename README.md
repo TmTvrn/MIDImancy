@@ -71,6 +71,16 @@ With Boost off, the sound is exactly the plain mix. That mix is also about 4 dB 
 
 The sampler plays key and velocity ranges, root and tuning, gain, pan, offsets, loops, an amplitude envelope, round robins, choke groups and a two-pole low-pass filter.
 
+## Turn a recording into notes
+
+**Files** also opens recordings: WAV, MP3, FLAC and whatever else your browser can decode. Choose one file for each instrument, up to six, each up to eight minutes. MIDImancy finds the notes, tempo and first beat on your device and nothing is uploaded. An 18-second file takes about six seconds.
+
+Check **Tempo** and **Bar 1 starts at**, then choose the lead and the first bar as for MIDI. Slow or fast songs can read as half or double tempo, so type the right one if needed. **Leave out likely echoes and overtones** drops repeats of a louder note and harmonics that sit on one. Turn it off to keep them, marked for review. **Snap to sixteenths** tidies the timing.
+
+How well it hears depends on the recording. On eight bars of our own V4, where every note is known, separated lead, reply and pluck parts scored 0.90 to 0.96 (F1), keys and bass about 0.8 to 0.9. The soft pad was mostly missed, and the full mix reached only about 0.4. So separate a song into stems first. Drums are not read.
+
+The model is [Basic Pitch](https://github.com/spotify/basic-pitch) by Spotify, under the [Apache License 2.0](LICENSES/Basic-Pitch.txt). The [Spectrum](spectrum/README.md) tools remain the way to check doubtful notes against the sound.
+
 ## Bring in a song
 
 1. Choose **Files** and select a .mid or .midi file. Pick a lead track and the first bar of an eight-bar excerpt. The editor expands its pitch range to fit the melody.

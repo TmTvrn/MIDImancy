@@ -20,6 +20,8 @@ Resolved on December 15, 2026:
 | Path | Author | Source | License | Status |
 | --- | --- | --- | --- | --- |
 | `src/**` | Technomancy Tavern | Written for MIDImancy | Not chosen | Project |
+| `src/page/ear-model.js` | Spotify AB | Basic Pitch model weights (ICASSP 2022), stored as 16-bit floats by `tools/ear-model.py`. `src/page/ear.js` runs it and follows its published note decoder. | Apache 2.0 | Cleared |
+| `LICENSES/*` | Spotify AB | License and notices for Basic Pitch | Apache 2.0 | Cleared |
 | `src/page/phrases.js` | Technomancy Tavern. The "mix" audition plays the Duath V4 notes; the showcase phrases have no recorded author. | Written for MIDImancy | Not chosen | Open (authorship) |
 | `src/page/song.js` | Technomancy Tavern. It contains the Duath Maethor V4 chorus notes (`const notes=`). | Written for MIDImancy, with a V4 transcription | Not chosen | Open (authorship) |
 | `src/page/museum-score.js` | Technomancy Tavern. The Flight arrangement. | Written for MIDImancy | Not chosen | Open (authorship) |
@@ -45,6 +47,7 @@ Resolved on December 15, 2026:
 | `Studio/Cartridge-swap.gif` | Technomancy Tavern | Screen capture of the cartridge bay | Not chosen | Project |
 | `Studio/Cartridge-tour.mp3` | Technomancy Tavern | Render of the V4 lead on four cartridges (unverified, inferred from `tests/cartridges.mjs`) | Not chosen | Project |
 | `Studio/Gauntlet-log.md` | Technomancy Tavern | Gauntlet round log | Not chosen | Project |
+| `Samples/Packs/*` | Technomancy Tavern | Pack format and generated list | Not chosen | Project |
 | `Samples/Glasshouse/*` | Technomancy Tavern | Audition page, ledger and checksums | Not chosen | Project |
 | `Samples/Glasshouse/WAV/01 *` | Ben Burnes | Two Hour Track Challenge Vol. 4, *Ripples in the Pond*, varispeed edit. See [Sources.md](Samples/Glasshouse/Sources.md) | CC0 1.0 | Cleared |
 | `Samples/Glasshouse/WAV/02 *` | Ben Burnes | *Books, Paper, Writing (Jan 2021)* pack, *Page Turn 1*, reversed edit, via Lavender's CC0 collection. See [Sources.md](Samples/Glasshouse/Sources.md) | CC0 1.0 | Cleared |

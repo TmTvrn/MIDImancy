@@ -104,14 +104,21 @@
 <p>Keep both takes, approvals, the installed cartridge, mixer and automation. Sessions reopen paused at the start.</p>
 <button id="saveProject">Save session ↓</button>
 <section>
-<label>Open a session or import MIDI<input type="file" id="songFile" accept=".json,.mid,.midi"></label>
+<label>Open a session, MIDI or recordings<input type="file" id="songFile" multiple accept=".json,.mid,.midi,audio/*,.flac,.m4a"></label>
 <div id="importOptions" hidden>
 <label>Lead track<select id="melody"></select></label>
 <label>First bar<input id="startBar" type="number" min="1" max="99992" value="1"></label>
+<div id="listenOptions" hidden>
+<label>Tempo (BPM)<input id="listenBpm" type="number" min="20" max="400" step="0.01"></label>
+<label>Bar 1 starts at (seconds)<input id="listenFirst" type="number" min="0" step="0.001"></label>
+<label class="check"><input id="listenClean" type="checkbox" checked>Leave out likely echoes and overtones</label>
+<label class="check"><input id="listenSnap" type="checkbox">Snap to sixteenths</label>
+</div>
 <div id="backing"></div>
 <p id="unsupported" role="status"></p>
 </div>
 <p>Only the selected tracks will be loaded. MIDI imports eight bars in 4/4 with tempo changes, programs, track names, pedal, modulation, expression and bends. Notes are trimmed at the edges. Up to six melodic parts and channel 10 drums play through the built-in synths.</p>
+<p>Recordings are turned into notes on this device and nothing is uploaded. Choose one file for each instrument, up to six. Separated stems work well. A full mix gives only a rough draft, and drums are not read. Doubtful notes are marked for review.</p>
 <p id="fileStatus" role="status"></p>
 <small>Save first to keep your edits. Loading clears undo history.</small>
 <div class="row"><button id="loadDemo">Select V4 demo</button><button id="loadClip" disabled>Replace current session</button></div>
@@ -217,6 +224,9 @@ const Loom=typeof AudioWorkletProcessor==='undefined'?null:createLoom(sampleRate
 /* @include page/cartridges.js */
 /* @include page/layout.js */
 /* @include page/midi-read.js */
+/* @include page/ear-model.js */
+/* @include page/ear.js */
+/* @include page/listen.js */
 /* @include page/session.js */
 /* @include page/finish.js */
 /* @include page/museum-score.js */

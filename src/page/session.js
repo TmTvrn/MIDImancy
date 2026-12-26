@@ -120,7 +120,7 @@ function saveSession(){download(JSON.stringify(session()),'application/json',fil
 const demoSession=session();
 let pending=null,readID=0;
 function clearFile(){
- pending=null;readID++;$('loadClip').disabled=true;$('importOptions').hidden=true;
+ pending=null;readID++;stopListening();$('listenOptions').hidden=true;$('loadClip').disabled=true;$('importOptions').hidden=true;
  $('fileStatus').textContent=$('unsupported').textContent='';$('songFile').value=''
 }
 $('files').onclick=()=>{clearFile();$('filePanel').showModal()};
@@ -155,28 +155,53 @@ function describeFile(){
 }
 $('melody').onchange=()=>{mapParts();describeFile()};
 $('startBar').oninput=()=>{if(pending)describeFile()};
+function offerSong(song,title){
+ const select=$('melody');
+ select.innerHTML='';
+ song.lanes.forEach((lane,i)=>{
+  if(lane.channel!==9){const option=document.createElement('option');option.value=i;option.textContent=lane.label;select.append(option)}
+ });
+ pending={song,title};
+ select.value=song.lanes.findIndex(l=>l.channel!==9);
+ mapParts();$('startBar').value=openingBar(song);$('importOptions').hidden=false
+}
+// Recordings: listen once, then rebuild the song whenever a timing choice changes.
+async function openRecordings(files,id){
+ const say=x=>{if(id===readID)$('fileStatus').textContent='Listening · '+Math.round(100*x)+'%'};say(0);
+ const tracks=await listenTo(files,say);if(id!==readID)return;
+ const beat=findBeat(tracks.flatMap(t=>t.notes.filter(n=>!n.doubt)).sort((a,b)=>a.start-b.start));
+ $('listenBpm').value=beat.bpm;$('listenFirst').value=+beat.first.toFixed(3);$('listenClean').checked=true;$('listenSnap').checked=false;
+ const title=files.length>1?'Recordings':tracks[0].name;
+ const build=()=>{
+  const bpm=+$('listenBpm').value,first=+$('listenFirst').value,bar=$('startBar').value,lead=$('melody').value,again=!!pending;
+  try{
+   if(!(bpm>=20&&bpm<=400)||!(first>=0))throw Error('Set a tempo from 20 to 400 BPM and a start time of zero or later.');
+   offerSong(listenSong(tracks,{bpm,first,clean:$('listenClean').checked,snap:$('listenSnap').checked}),title);
+   if(again){$('startBar').value=bar;if(pending.song.lanes[lead]){$('melody').value=lead;mapParts()}}
+   describeFile()
+  }catch(e){$('fileStatus').textContent=e.message;$('loadClip').disabled=true}
+ };
+ for(const x of ['listenBpm','listenFirst','listenClean','listenSnap'])$(x).onchange=build;
+ build();$('listenOptions').hidden=false;$('importOptions').hidden=false
+}
 $('songFile').onchange=async e=>{
- const file=e.target.files[0];clearFile();if(!file)return;
+ const files=[...e.target.files],file=files[0];clearFile();if(!file)return;
  const id=readID;
  try{
+  if(files.every(isRecording))return await openRecordings(files,id);
+  if(files.length>1)throw Error('Choose one session or MIDI file, or only recordings.');
   if(file.size>8*1024*1024)throw Error('Choose a file under 8 MB.');
   const bytes=new Uint8Array(await file.arrayBuffer());
   if(id!==readID)return;
   if(/\.json$/i.test(file.name)){
    const saved=JSON.parse(new TextDecoder().decode(bytes));validateSession(saved);pending={saved}
   }else{
-   const song=parseMidi(bytes),select=$('melody');
-   select.innerHTML='';
-   song.lanes.forEach((lane,i)=>{
-    if(lane.channel!==9){const option=document.createElement('option');option.value=i;option.textContent=lane.label;select.append(option)}
-   });
-   pending={song,title:file.name.replace(/\.midi?$/i,'').slice(0,160)||'Imported MIDI'};
-   select.value=song.lanes.findIndex(l=>l.channel!==9);
-   mapParts();$('startBar').value=openingBar(song);$('importOptions').hidden=false
+   offerSong(parseMidi(bytes),file.name.replace(/\.midi?$/i,'').slice(0,160)||'Imported MIDI')
   }
   describeFile()
- }catch(err){$('fileStatus').textContent=err.message}
+ }catch(err){if(id===readID)$('fileStatus').textContent=err.message}
 };
+$('filePanel').addEventListener('close',stopListening);
 $('loadClip').onclick=()=>{
  if(!pending)return;
  const s=describeFile();if(!s)return;
