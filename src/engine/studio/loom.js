@@ -3,6 +3,14 @@
 // rack, and Boost when it is on. A production score has a processor of its own.
 // How much of each sampled part reaches the hall and the echo.
 const playerSend=[.2,.14,0,.26,.24,.22,.05];
+// Before a block, clear values that are fading out of hearing, because a level that
+// settles on a subnormal slows every filter after it. Returns whether any value would
+// still move toward its aim, so that a block with settled controls can skip the glide.
+function gliding(x,aim,rate){
+ let moving=false;
+ for(let i=0;i<x.length;i++){const v=x[i]=tiny(x[i]);if(v+(aim[i]-v)*rate!==v)moving=true}
+ return moving
+}
 const loomEnd=192; // Flight's last beat. It fades over the five before.
 class Loom extends AudioWorkletProcessor{
  constructor({processorOptions:o}){
@@ -17,12 +25,14 @@ class Loom extends AudioWorkletProcessor{
   this.tempos=o.tempos?.length>1?o.tempos:null;
   this.tone=o.tone||(o.prism===false?'glass':'prism');
   this.mix=this.concert?Array(9).fill(1):(o.mix||Array(7).fill(1)).slice();this.target=this.mix.slice();
-  this.p=o.frozen?.slice()??this.curves.map(c=>c[0][1]);this.val=this.p.slice();
+  this.p=o.frozen?.slice()??this.curves.map(c=>c[0][1]);this.val=this.p.slice();this.aim=this.p.slice();
   const noise=()=>{this.seed=scramble(this.seed)>>>0;return this.seed/2147483648-1};
   this.kit=new ClassicKit(noise);
   this.band=this.concert?new ConcertVoices(noise):new ClassicVoices();
   this.hall=this.concert?new ConcertHall():null;
   this.voices=Array.from({length:32},()=>({saws:new Float64Array(7),hp:0,phase:0,left:0,gain:0,age:0,inc:0,part:0,pitch:0,noise:0,pan:0,release:0,band:0,expr:0,tone:''}));
+  // The voices that sound, in the order of the pool, and how many there are.
+  this.live=this.voices.slice();this.lively=0;
   this.pair=new Float64Array(2);
   this.echo=[45,30].map(s=>new Float32Array(Math.round(sampleRate*s/bpm)));
   this.silk=new SilkRack(o,bpm);this.silk.changeTone(o.tone);
@@ -63,6 +73,7 @@ class Loom extends AudioWorkletProcessor{
   const t=this.tempos,tick=this.beat*480;let i=0;while(i+1<t.length&&t[i+1][0]<=tick)i++;
   this.step=1e6/(t[i][1]*sampleRate);this.from=t[i][0]/480;this.until=i+1<t.length?t[i+1][0]/480:Infinity
  }
+ muster(){let n=0;for(const v of this.voices)if(v.left>0)this.live[n++]=v;this.lively=n}
  // A note is [tick, length, pitch, velocity, part, expression, instrument].
  start(n){
   const [,length,pitch,velocity,part,,own]=n,frames=length/480/this.step;
@@ -77,7 +88,7 @@ class Loom extends AudioWorkletProcessor{
   v.inc=noteHz(pitch)/sampleRate;v.gain=(velocity/100)**1.5;
   v.pan=this.band.pan(v);v.release=sampleRate*this.band.release(v);
   v.left=part===6?this.kit.frames(v):frames+v.release;
-  this.band.begin(v,n,this.tone)
+  this.band.begin(v,n,this.tone);this.muster()
  }
  // Where the score puts each control at the playhead.
  follow(){
@@ -97,8 +108,10 @@ class Loom extends AudioWorkletProcessor{
  process(_,outputs){
   if(this.production)return this.production.process(outputs[0]);
   if(this.done)return false;
-  const [L,R]=outputs[0],[e0,e1]=this.echo,{p,pair,mix,silk,voices,band,kit,hall}=this;
-  this.follow();
+  const [L,R]=outputs[0],[e0,e1]=this.echo,{p,aim,pair,mix,target,silk,live,band,kit,hall}=this;
+  this.follow();this.muster();this.lo=tiny(this.lo);this.ro=tiny(this.ro);
+  for(let k=0;k<6;k++){const h=this.held[k];aim[k]=h==null?this.val[k]:+h}
+  const turning=gliding(p,aim,.0016),fading=gliding(mix,target,.005);let cut=0;
   const desk=this.polish?.power?this.polish:null,sum=desk?.sum;
   silk.desk=desk?.strips??null;
   const players=this.players?.on||this.players?.sampler.count?this.players:null,played=players?.live;
@@ -107,9 +120,9 @@ class Loom extends AudioWorkletProcessor{
   for(let j=0;j<L.length;j++){
    if(desk)this.at=silk.at=j;
    if(players&&players.at===0)players.fill();
-   for(let k=0;k<6;k++){const h=this.held[k];p[k]+=((h==null?this.val[k]:+h)-p[k])*.0016}
+   if(turning)for(let k=0;k<6;k++)p[k]+=(aim[k]-p[k])*.0016;
    while(this.idx<this.notes.length&&this.notes[this.idx][0]<=this.beat*480)this.start(this.notes[this.idx++]);
-   for(let i=0;i<mix.length;i++)mix[i]+=(this.target[i]-mix[i])*.005;
+   if(fading)for(let i=0;i<mix.length;i++)mix[i]+=(target[i]-mix[i])*.005;
    let sampleL=0,sampleR=0,sentL=0,sentR=0;
    if(players){
     const q=players.at;players.at=q+1===playerSpan?0:q+1;
@@ -122,8 +135,8 @@ class Loom extends AudioWorkletProcessor{
     silk.sentL=sentL;silk.sentR=sentR;if(sentL||sentR)silk.stopAt=silk.tick+sampleRate*7
    }
    let l=0,r=0,drums=0;
-   for(const v of voices){
-    if(v.left<=0)continue;
+   for(let i=0;i<this.lively;i++){
+    const v=live[i];if(v.left<=0)continue;
     if(v.part===6)drums+=kit.play(v)*mix[6]*v.gain*Math.min(1,v.age/sampleRate*1700,v.left/v.release);
     else{
      band.play(v,pair,p,mix);
@@ -137,7 +150,7 @@ class Loom extends AudioWorkletProcessor{
     if(this.beat>loomEnd-5){tail=Math.max(0,(loomEnd-this.beat)/5);l*=tail;r*=tail;drums*=tail}
    }
    // The Air control closes a gentle low-pass. Boost needs it on every lane.
-   const cut=.026+.86*(p[4]*.01)**2;
+   if(turning||!j)cut=.026+.86*(p[4]*.01)**2;
    if(desk){desk.gather(j,cut);this.lo=desk.lo;this.ro=desk.ro}
    else{this.lo+=cut*(l-this.lo);this.ro+=cut*(r-this.ro)}
    const a=this.head%e0.length,b=this.head%e1.length,u=e0[a],w=e1[b];this.head++;

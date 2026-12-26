@@ -67,6 +67,8 @@ class PolishHeat{
 class PolishWidth{
  constructor(amount){this.g=amount;this.n=Math.ceil(.03*sampleRate);this.b=new Float32Array(this.n);this.reset()}
  reset(){this.b.fill(0);this.at=0;this.t=0;this.lo=0;this.cut=onePole(260)}
+ // A silent block only moves the taps.
+ skip(n){this.t+=n/sampleRate}
  run(L,R,n,amount){
   const {b,cut}=this,N=this.n,g=this.g*amount;let {at,lo}=this,t=this.t;
   const ms=sampleRate*.001,w=(9.2+2.1*sine(t*.31))*ms,z=(17.4-2.6*sine(t*.23+.3))*ms;t+=n/sampleRate;

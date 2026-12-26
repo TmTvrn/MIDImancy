@@ -29,9 +29,14 @@ class PolishStrip{
   this.eq=(o.eq??[]).map(([k,f,g,q])=>new PolishFilter(k,f,g,q));
   this.dip=o.yield?new PolishFilter('bell',o.yieldAt??1900,-o.yield,.75):null;
   this.comp=o.comp?new PolishComp(o.comp):null;this.heat=o.heat?new PolishHeat(...o.heat):null;this.width=o.wide?new PolishWidth(o.wide):null;
-  this.L=new Float64Array(polishBlock);this.R=new Float64Array(polishBlock);this.idle=true
+  this.L=new Float64Array(polishBlock);this.R=new Float64Array(polishBlock);this.still=0
  }
- reset(){for(const x of [...this.eq,this.dip,this.comp,this.heat,this.width])x?.reset();this.L.fill(0);this.R.fill(0)}
+ reset(){for(const x of [...this.eq,this.dip,this.comp,this.heat,this.width])x?.reset();this.L.fill(0);this.R.fill(0);this.still=0}
+ // Seconds after a lane goes silent every stage has settled and gives exactly zero.
+ rests(n){
+  const {L,R}=this;for(let i=0;i<n;i++)if(L[i]||R[i]){this.still=0;return false}
+  this.still+=n;return this.still>6*sampleRate
+ }
 }
 const polishMaster={glue:{at:-15,ratio:1.7,attack:35,release:140,make:1,key:110},eq:[['hp',29],['bell',1200,1,.6],['bell',4200,-1.5,.9],['high',9500,2.5]],side:2.5,push:1.6,heat:[2,.05,.3],ceiling:-1.4};
 class Polish{
@@ -117,6 +122,7 @@ class Polish{
   for(let i=0;i<n;i++){const x=Math.min(1,7*(Math.abs(lead.L[i])+Math.abs(lead.R[i])));env+=(x-env)*(x>env?this.follow:this.fall);voice[i]=env}
   this.env=tiny(env);
   for(const s of this.strips){
+   if(s.rests(n)){s.width?.skip(n);continue}
    const A=s.L,B=s.R;
    if(w.carve){for(const f of s.eq)f.run(A,B,n,w.carve);s.dip?.run(A,B,n,w.carve,voice)}
    if(w.punch){s.comp?.run(A,B,n,w.punch);s.heat?.run(A,B,n,w.punch)}

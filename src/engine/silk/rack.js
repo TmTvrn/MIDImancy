@@ -16,6 +16,8 @@ class SilkRack{
   this.lite=!!options.lite;this.fx=new SilkSpace(this.bpm,this.lite);this.cabinet=new SilkCabinet();
   this.voices=Array.from({length:32},()=>new SilkVoice());
   this.retiring=Array.from({length:32},()=>new SilkVoice());
+  // The voices that sound, in slot order: own of them from voices, the rest fading.
+  this.live=[...this.voices,...this.retiring];this.lively=this.own=0;
   this.routes=Array(6).fill(-1);
   this.slots=silkBank.map(v=>v.settings.map(x=>x*.01));
   this.index=Object.fromEntries(silkBank.map((v,i)=>[v.id,i]));
@@ -149,8 +151,14 @@ class SilkRack{
   v.gain*=gain*(patch.forms?patch.forms[v.form][1]:1);v.pan=this.solo&&!Number.isFinite(n[7])?0:silkPan[patch.id];
   if(this.stage&&Number.isFinite(n[5]?.pan))v.pan=n[5].pan;
   if(free)this.count++;
+  this.muster();
   this.stopAt=this.tick+sampleRate*7;
   return true
+ }
+ muster(){
+  let n=0;const live=this.live;
+  for(const v of this.voices)if(!v.dead)live[n++]=v;this.own=n;
+  for(const v of this.retiring)if(!v.dead)live[n++]=v;this.lively=n
  }
  message(m){
   if(m.silk)this.configure(m.silk);
@@ -178,7 +186,7 @@ class SilkRack{
    this.faults++;this.fx.reset();this.left=this.right=0;
    this.hpL=this.hpR=this.sideLow=this.sideLow2=0
   }
-  this.fx.flush();this.wet=tiny(this.wet);
+  this.muster();this.fx.flush();this.wet=tiny(this.wet);
   this.hpL=tiny(this.hpL);this.hpR=tiny(this.hpR);this.sideLow=tiny(this.sideLow);this.sideLow2=tiny(this.sideLow2)
  }
  render(p,mix){
@@ -186,17 +194,17 @@ class SilkRack{
   if(!this.stage&&now>this.stopAt&&this.count===0){this.left=this.right=0;return}
   if((now&127)===0)this.guard();
   let l=0,r=0,sl=this.sentL,sr=this.sentR,ul=0,ur=0,cl=0,cr=0,el=0,er=0,dl=0,dr=0,focusL=0,focusR=0;
-  const solo=this.solo,voices=this.voices,gains=this.gains,desk=this.desk,at=this.at;
+  const solo=this.solo,live=this.live,own=this.own,gains=this.gains,desk=this.desk,at=this.at;
   // Lane gains once per sample rather than once per voice.
   if(!solo)for(let k=0,n=Math.min(16,mix.length);k<n;k++)gains[k]=mix[k]*(k===0?p[1]/75:k===2?p[2]/70:k===3?p[3]/80:1);
-  for(let k=0,n=this.fading?64:32;k<n;k++){
-   const v=k<32?voices[k]:this.retiring[k-32];
+  for(let k=0,n=this.lively;k<n;k++){
+   const v=live[k];
    if(v.dead)continue;
    const i=v.age&(SPAN-1);
    if(i===0){
     if(v.organ)this.cabinet.step(now,v.slot[1]);
     v.fill(p,now,solo);
-    if(v.dead){if(k<32)this.count--;else this.fading--;continue}
+    if(v.dead){if(k<own)this.count--;else this.fading--;continue}
    }
    v.age++;
    const f=solo?1:gains[v.part],a=v.L[i]*f,b=v.R[i]*f;
