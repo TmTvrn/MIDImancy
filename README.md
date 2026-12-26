@@ -2,7 +2,7 @@
 
 A browser music workstation by **Technomancy Tavern**. Play a seven-part synth arrangement, audition eleven lead cartridges and edit individual notes in every part against the original performance. The app fits in one HTML file and runs locally without an account, sample packs or a build step.
 
-**[Play MIDImancy in your browser](https://tmtvrn.github.io/MIDImancy/)** · [Download MIDImancy.html](https://raw.githubusercontent.com/TmTvrn/MIDImancy/main/MIDImancy.html) · [Hear the four cartridges](Studio/Cartridge-tour.mp3) · [Roadmap](Roadmap.md)
+**[Play MIDImancy in your browser](https://tmtvrn.github.io/MIDImancy/)** · [Download MIDImancy.html](https://raw.githubusercontent.com/TmTvrn/MIDImancy/main/MIDImancy.html) · [Hear the four cartridges](Studio/Cartridge-tour.mp3) · [Roadmap](docs/Roadmap.md)
 
 ![MIDImancy with the cartridge picker open and a proposed melody overlaid on the piano roll](Studio/Workstation.png)
 
@@ -13,9 +13,9 @@ MIDImancy began with the Duath Maethor waveform study. [Spectrum](spectrum/READM
 | Area | Start here |
 | --- | --- |
 | Trace a performance | [Spectrum guide](spectrum/README.md) · [Original Duath V3 score](spectrum/duath/v3/score.py) |
-| Play and edit | [Standalone workstation](MIDImancy.html) · [Silk instruments](SILK.md) · [Production tools](PRODUCE.md) |
+| Play and edit | [Standalone workstation](MIDImancy.html) · [Silk instruments](docs/SILK.md) · [Production tools](docs/PRODUCE.md) |
 | Explore sounds | [Glasshouse audition page](Samples/Glasshouse/Audition.html) · [Music credits](CREDITS.md) |
-| Build and plan | [Design principles](DESIGN.md) · [Roadmap](Roadmap.md) · [Tests](#tests) |
+| Build and plan | [Design principles](DESIGN.md) · [Roadmap](docs/Roadmap.md) · [Tests](#tests) |
 
 ## Play your first loop
 
@@ -29,7 +29,7 @@ python3 -m http.server 8174 --bind 127.0.0.1
 
 [Music credits and sources](CREDITS.md) · [The Tide Library score](Scores/Tide-Library.mjs) · [Skylight score](Scores/Duath-Skylight.mjs) · [Sampled Duath V3 score](Scores/Duath-Sampled.mjs) · [Glasshouse sample ledger](Samples/Glasshouse/Sources.md)
 
-Choose **Produce** for the [production workspace and first reference study](PRODUCE.md). Edit up to eight bars of kick, bass, percussion, Silk melody and harmony, synthetic vocals and stereo samples. Save Produce projects separately from MIDI sessions. They have no recovery copy, so the browser asks before you leave with unsaved changes.
+Choose **Produce** for the [production workspace and first reference study](docs/PRODUCE.md). Edit up to eight bars of kick, bass, percussion, Silk melody and harmony, synthetic vocals and stereo samples. Save Produce projects separately from MIDI sessions. They have no recovery copy, so the browser asks before you leave with unsaved changes.
 
 ## Boost
 
@@ -55,7 +55,7 @@ With Boost off, the sound is exactly the plain mix. That mix is also about 4 dB 
 
 ## Instruments and title music
 
-**Synths** opens the [Silk instrument panel](SILK.md). Choose Originals, Resonance, Astral, Acoustics or Foundry to reach all 28 Silk instruments. Twelve of them have up to four versions each. Try Acoustics for water drops, singing wind and a steel pan. Press **The Listening Tree** for the 40-second Astral showcase. Load an ensemble to assign six parts. Save session stores the project and sounds together. Save bank exports only the sound settings and assignments. Twelve [bank files](Banks) are included.
+**Synths** opens the [Silk instrument panel](docs/SILK.md). Choose Originals, Resonance, Astral, Acoustics or Foundry to reach all 28 Silk instruments. Twelve of them have up to four versions each. Try Acoustics for water drops, singing wind and a steel pan. Press **The Listening Tree** for the 40-second Astral showcase. Load an ensemble to assign six parts. Save session stores the project and sounds together. Save bank exports only the sound settings and assignments. Twelve [bank files](Banks) are included.
 
 **Title theme** opens Flight with chapter controls, wildlife and an optional Silk backing. The player has its own transport and leaves the MIDI draft intact. The [original score](Scores/Thirteenth-Room.mjs) preserves the longer composition.
 
@@ -178,14 +178,16 @@ Use `session()` and `restoreSession(object)` for versioned project data. The han
 
 ## How the code is organized
 
-`src/index.html` holds the page markup and lists every source file in order. `python3 build.py` puts them together into `MIDImancy.html`. A file goes in with a line such as `/* @include engine/rack.js */`.
+`src/index.html` holds the page markup and lists every source file in order. `python3 build.py` puts them together into `MIDImancy.html`. A file goes in with a line such as `/* @include engine/silk/rack.js */`.
 
 | Place | What it holds |
 | --- | --- |
-| `src/bank.js`, `src/boost.js` | The instruments, the drum versions and the lanes of the mix. The engine and the page both read these. |
-| `src/engine/` | Everything that makes sound. `loom.js` keeps time and joins the parts. `classic.js` plays the V4 tones, `concert.js` plays Flight, `rack.js` plays Silk, `sampler.js` and `players.js` play sampled parts, `pedal.js` is the guitar pedal, `kit.js` is the drum machine and `polish.js` is the Boost mixer. |
-| `src/page/` | The editor, the panels, and MIDI, session and sample files. `audio.js` is the only place that starts the engine. |
-| `tests/` | One file per subject. `engine.mjs`, `page.mjs` and `measure.mjs` hold what they share. |
+| `src/shared/` | The instruments, the drum versions and the lanes of the mix. The engine and the page both read these. |
+| `src/engine/` | Everything that makes sound. `studio/` keeps time, joins the parts and plays the V4 tones and Flight. `silk/`, `samples/`, `boost/` and `produce/` hold the synths, sampled parts, mixer and Produce. |
+| `src/page/` | One folder per part of the app: `studio/` (the main screen, editor and sessions), `silk/`, `samples/`, `boost/`, `produce/`, `midi/`, `listen/` (recordings to notes) and `museum/` (the title theme). `studio/audio.js` is the only place that starts the engine. |
+| `tests/` | One file per subject. `lib/` holds what they share. |
+| `tools/` | The sample pack builders and checks. `source.mjs` finds a source file by name for scores and tests. |
+| `docs/` | Guides to Silk and Produce, the roadmap and the review loop. |
 
 The engine never touches the page, and the page reaches the engine only through its options and messages.
 

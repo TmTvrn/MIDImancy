@@ -2,7 +2,7 @@
 // Run after adding or changing an instrument.
 //   node tests/banks.mjs            check that every file is current
 //   node tests/banks.mjs --write    write them
-import {make,pageValue} from './engine.mjs';
+import {make,pageValue} from './lib/engine.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const write=process.argv.includes('--write'),bank=pageValue(make().ui,'silkBank');

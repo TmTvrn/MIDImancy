@@ -1,5 +1,5 @@
 // Direct numerical pitch, roughness, tail and dynamic-range tests. No file audio.
-import {make,render,pageValue} from './engine.mjs';
+import {make,render,pageValue} from './lib/engine.mjs';
 import assert from 'node:assert/strict';
 const rates=process.argv.includes('--full')?[44100,48000,96000]:[48000];
 for(const rate of rates){

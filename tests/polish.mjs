@@ -1,7 +1,7 @@
 // The Boost mix engine: exact bypass, safe output, and proof that each switch
 // does what its label says.
 import assert from 'node:assert/strict';
-import {make,render,send,pageValue} from './engine.mjs';
+import {make,render,send,pageValue} from './lib/engine.mjs';
 const on={power:true,carve:true,pump:true,punch:true,wide:true,master:true},off={...on,power:false};
 const level=(x,a,b)=>{let s=0;for(let i=2*a;i<2*b;i++)s+=x[i]*x[i];return 10*Math.log10(s/(2*(b-a))+1e-12)};
 for(const rate of [48000,44100]){

@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {make,render,send,split,read} from './engine.mjs';
+import {make,render,send,split,read} from './lib/engine.mjs';
 const root=fileURLToPath(new URL('..',import.meta.url)),R=48000;
 execFileSync('node',[root+'tools/packs.mjs','--check'],{stdio:'inherit'});
-const {parseSfz,decodeFlac,sampleZones}=new Function(read('src/page/flac.js')+read('src/page/sfz.js')+';return {parseSfz,decodeFlac,sampleZones}')();
+const {parseSfz,decodeFlac,sampleZones}=new Function(read('src/page/samples/flac.js')+read('src/page/samples/sfz.js')+';return {parseSfz,decodeFlac,sampleZones}')();
 // Exact against FFmpeg for every bit depth and block type FLAC packs may use.
 const tmp=fs.mkdtempSync(root+'renders/.packs-');
 try{

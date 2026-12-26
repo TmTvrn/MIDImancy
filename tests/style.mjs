@@ -14,7 +14,7 @@ const scales={
 };
 const kinds=[[/^(padding|margin)(-.+)?$|^(row-|column-)?gap$/,'space'],[/^font(-size)?$/,'type'],[/^border(-.+)?-radius$/,'corner']];
 const wrong=[];let checked=0;
-for(const file of fs.readdirSync(folder).filter(f=>/\.(css|html)$/.test(f)&&(!only.length||only.includes(f)))){
+for(const file of fs.readdirSync(folder,{recursive:true}).filter(f=>/\.(css|html)$/.test(f)&&(!only.length||only.includes(f.split('/').at(-1))))){
  const source=fs.readFileSync(new URL(file,folder),'utf8'),text=file.endsWith('.css')?source:source.replace(/^[\s\S]*?(?=<style|$)|<\/style>[\s\S]*?(?=<style|$)/g,s=>s.replace(/[^\n]/g,' '));
  const report=(at,what)=>wrong.push(`${file}:${source.slice(0,at).split('\n').length}  ${what}`);
  for(const m of text.matchAll(/@(media|container)([^{]+)\{/g))for(const [,edge,side,n] of m[2].matchAll(/(min|max)-(width|height):([\d.]+)px/g)){

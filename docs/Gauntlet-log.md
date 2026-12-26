@@ -1,6 +1,6 @@
 # Gauntlet log
 
-Scores come from a fresh Blind Critic that sees only the round's screenshots, spectrograms and telemetry. The capture harness is described in [GAUNTLET.md](../GAUNTLET.md). Round evidence stays local under `renders/gauntlet/`.
+Scores come from a fresh Blind Critic that sees only the round's screenshots, spectrograms and telemetry. The capture harness is described in [GAUNTLET.md](GAUNTLET.md). Round evidence stays local under `renders/gauntlet/`.
 
 Listening verdicts are written by the musician only. Agents leave the verdict column empty.
 

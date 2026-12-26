@@ -5,9 +5,9 @@
 //   node tests/timbre.mjs --save before      also keep solo renders in renders/timbre/before/
 //   node tests/timbre.mjs --html FILE        measure another build
 //   node tests/timbre.mjs --json             one JSON object
-import {make,render,send,pageValue} from './engine.mjs';
+import {make,render,send,pageValue} from './lib/engine.mjs';
 import {Worker,isMainThread,parentPort} from 'node:worker_threads';
-import {fft,loudness} from './measure.mjs';
+import {fft,loudness} from './lib/measure.mjs';
 import {fileURLToPath} from 'node:url';
 import os from 'node:os';
 import fs from 'node:fs';

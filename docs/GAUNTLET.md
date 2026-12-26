@@ -10,7 +10,7 @@ Paste the prompt below into the orchestrating agent and fill the two bracketed f
 | --- | --- | --- |
 | Screenshots are the evidence | Screenshots, offline audio renders, spectrograms and measured audio telemetry | Most roadmap work is audible or structural rather than visible |
 | `stepSim(seconds)` fixed-timestep hook | `qa.render()` runs the shipping AudioWorklet in an `OfflineAudioContext` in 128-frame blocks | Headless Chromium has no audio device and throttles timers. build.py already shares one processor between the worklet and the WAV renderer. |
-| The Critic alone decides a pass | The Critic scores only what it can see or measure. Anything that needs ears stays unscored until the musician listens. | [DESIGN.md](DESIGN.md): "Passing DSP tests establishes technical behavior. Only listening can tell us whether the music works." |
+| The Critic alone decides a pass | The Critic scores only what it can see or measure. Anything that needs ears stays unscored until the musician listens. | [DESIGN.md](../DESIGN.md): "Passing DSP tests establishes technical behavior. Only listening can tell us whether the music works." |
 | Disjoint files and one coordinator build | Same, and each builder also works in its own git worktree. Only the coordinator commits MIDImancy.html. | build.py writes one generated file at the repo root, and CI checks it against the commit |
 | Game rubric (readability, telegraphs, VFX, boss climax) | Six dimensions mapped to the roadmap milestones | The rubric should measure the work the roadmap actually asks for |
 | Push every green round | Push green rounds to a working branch. Merging to main is the owner's decision. | Each push to main publishes to GitHub Pages |
@@ -65,7 +65,7 @@ Fix these before Round 1, then commit a green baseline.
 
 ### 3. Deterministic capture harness
 Headless Chromium has no audio device and throttles timers. Never record real-time output and never sleep while waiting for playback.
-- `src/page/qa.js` is part of the build. It is active only when the URL has `?qa=1` and does nothing otherwise. It adds `window.midimancy.qa` with these methods:
+- `src/page/studio/qa.js` is part of the build. It is active only when the URL has `?qa=1` and does nothing otherwise. It adds `window.midimancy.qa` with these methods:
   - `scenario(name)` jumps to a named state deterministically and resolves once it has rendered.
   - `seek(beat)` places the playhead without playing.
   - `render({seconds, rate, session})` runs the shipping AudioWorklet processor inside an `OfflineAudioContext` in 128-frame blocks with fixed seeds. It returns stereo PCM plus the time spent on each block. This replaces the game edition's `stepSim`.
@@ -105,13 +105,13 @@ Run 3–4 builder tracks per round. Each builder gets its own git worktree. It m
 | Track | Owns |
 | --- | --- |
 | A · Interchange (MIDI round trip and the Spectrum handoff) | src/index.html, the editor files in src/page (clip, review, midi-read, midi-write, session, handoff, transport), tests/workstation.mjs, session.mjs, handoff.mjs, cartridges.mjs, flight-edit.mjs, interchange.mjs, spectrum/trace.py, tests/fixtures/midi/ |
-| B · Sound | src/engine/rack.js, osc.js, voicing.js, voice.js, tones-*.js, space.js, orbit-space.js, bank.js, Banks/*.json, tests/dsp.mjs, tuning.mjs, balance.mjs, banks.mjs, controls.mjs, acoustics.mjs, contrast.mjs, new tests/load.mjs |
-| C · Sampling | new src/engine/sampler.js, sfz.js, sf2.js, library.js, library.html, library.css, tests/sampler.mjs, tests/fixtures/samples/ |
-| D · Panels and devices | src/page/studio.css (the main screen's stylesheet), src/page/panel.js, panel.html, panel.css, presets.js, tests/panel.mjs |
-| Coordinator | build.py, MIDImancy.html, src/page/qa.js, tests/engine.mjs, tests/gate.sh, tests/gauntlet/, .github/workflows/pages.yml, .gitignore, every Markdown file, Studio/ |
+| B · Sound | src/engine/silk/rack.js, osc.js, voicing.js, voice.js, tones-*.js, space.js, orbit-space.js, bank.js, Banks/*.json, tests/dsp.mjs, tuning.mjs, balance.mjs, banks.mjs, controls.mjs, acoustics.mjs, contrast.mjs, new tests/load.mjs |
+| C · Sampling | new src/engine/samples/sampler.js, sfz.js, sf2.js, library.js, library.html, library.css, tests/sampler.mjs, tests/fixtures/samples/ |
+| D · Panels and devices | src/page/studio/studio.css (the main screen's stylesheet), src/page/silk/panel.js, panel.html, panel.css, presets.js, tests/panel.mjs |
+| Coordinator | build.py, MIDImancy.html, src/page/studio/qa.js, tests/lib/engine.mjs, tests/gate.sh, tests/gauntlet/, .github/workflows/pages.yml, .gitignore, every Markdown file, Studio/ |
 
 The following stay frozen unless a Critic defect names them:
-- src/engine/production.js, splice.js, mirage.js, phrases.js, pocket.js, timeline.js, rework.js, phonemes.js and sequence.js
+- src/engine/produce/production.js, splice.js, mirage.js, phrases.js, pocket.js, timeline.js, rework.js, phonemes.js and sequence.js
 - desk.js, desk.html and desk.css
 - Scores/ and Samples/Glasshouse/
 - spectrum/duath/, the preserved originals that `tests/spectrum.py` checks by hash
@@ -190,12 +190,12 @@ Every round writes `renders/gauntlet/round-N/listening/`. It holds pairs normali
 
 `LISTEN.md` lists each pair with what changed, the timestamp to start from and what to listen for. Keep it short enough to finish in ten minutes.
 
-Only the musician records verdicts, in `Studio/Gauntlet-log.md` under the round. Agents never mark a listening item as passed and never check a Roadmap box that depends on one. A round that passes the Critic is **ready for listening**, not done.
+Only the musician records verdicts, in `docs/Gauntlet-log.md` under the round. Agents never mark a listening item as passed and never check a Roadmap box that depends on one. A round that passes the Critic is **ready for listening**, not done.
 
 ### 7. Repeat and ship
 - Feed the Critic's Top 5 and any listening verdicts into the next round.
 - Never self-grade, and never edit or choose which screenshots and telemetry the Critic sees. Do not stop while the bar is unmet unless you reach the limit below. If you do, push the last green commit and hand off the remaining defects and pending listening items.
-- After each green gate, commit with a clear message and push to the working branch. Append the round's scores, Top 5 and a telemetry summary to `Studio/Gauntlet-log.md`. Do not push to main, because every push there publishes to GitHub Pages and merging is the owner's decision.
+- After each green gate, commit with a clear message and push to the working branch. Append the round's scores, Top 5 and a telemetry summary to `docs/Gauntlet-log.md`. Do not push to main, because every push there publishes to GitHub Pages and merging is the owner's decision.
 - Finish with a before-and-after score table, the final screenshots and the listening packet.
 
 ### Operating window

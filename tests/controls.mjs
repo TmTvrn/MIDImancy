@@ -1,4 +1,4 @@
-import {make,send,render,read,pageValue} from './engine.mjs';
+import {make,send,render,read,pageValue} from './lib/engine.mjs';
 import assert from 'node:assert/strict';
 for(const rate of [44100,48000,96000]){
  const {instantiate,ui}=make(rate);

@@ -4,8 +4,9 @@
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-const root=fileURLToPath(new URL('../Samples/Packs/',import.meta.url)),src=p=>fs.readFileSync(new URL('../src/page/'+p,import.meta.url),'utf8');
-const {parseSfz,decodeFlac}=new Function(src('flac.js')+src('sfz.js')+';return {parseSfz,decodeFlac}')();
+import {source} from './source.mjs';
+const root=fileURLToPath(new URL('../Samples/Packs/',import.meta.url));
+const {parseSfz,decodeFlac}=new Function(source('flac','sfz')+';return {parseSfz,decodeFlac}')();
 const sha=b=>createHash('sha256').update(b).digest('hex'),packs=[],faults=[];
 for(const folder of fs.readdirSync(root).sort()){
  if(!fs.existsSync(root+folder+'/pack.json'))continue;

@@ -6,7 +6,7 @@
 // PLAIN=1 leaves out the labels.
 import fs from 'node:fs';
 import {spawnSync} from 'node:child_process';
-import {fft} from './measure.mjs';
+import {fft} from './lib/measure.mjs';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../renders/timbre/',import.meta.url)),rate=48000;
 const [file,sets,...ids]=process.argv.slice(2),W=620,H=230,seconds=10.5,cols=sets.split(',');

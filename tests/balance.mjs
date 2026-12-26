@@ -1,6 +1,6 @@
 // In-memory loudness checks. No media files are written.
-import {make,render,pageValue} from './engine.mjs';
-import {loudness} from './measure.mjs';
+import {make,render,pageValue} from './lib/engine.mjs';
+import {loudness} from './lib/measure.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const {instantiate,ui,rate}=make();

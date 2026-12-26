@@ -1,7 +1,7 @@
 // Exercise the shipping audio processor. Optional listening file uses the same dry notes.
 import {mkdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {make,render,save,send,pageValue} from './engine.mjs';
+import {make,render,save,send,pageValue} from './lib/engine.mjs';
 
 const names=['spring','sirocco','pewter','mistral','cedar','lumen'];
 // Versions do what their names say, on one held C4 without a roll or effects.

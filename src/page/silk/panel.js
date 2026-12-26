@@ -396,8 +396,8 @@
  };
  sampledWatch.push(()=>{if(player?.mode==='mix')play()});
  polishWatch.push(families=>{if(live||player)for(const h of [live,player])sendTo(h,polishMessage(context.sampleRate,families))});
- /* @include page/desk.js */
- /* @include page/presets.js */
+ /* @include page/produce/desk.js */
+ /* @include page/silk/presets.js */
  window.midimancy.silk={
   capture,recall:bank=>recall(bank),
   open:()=>$('silkOpen').onclick(),bank:()=>structuredClone(silkBank),

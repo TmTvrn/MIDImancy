@@ -1,6 +1,6 @@
 // Reproduce the 40-second showcase and optionally write its stereo WAV.
-import {make,render,split,pageValue} from './engine.mjs';
-import {openPage} from './page.mjs';
+import {make,render,split,pageValue} from './lib/engine.mjs';
+import {openPage} from './lib/page.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const {ui,instantiate,rate}=make();

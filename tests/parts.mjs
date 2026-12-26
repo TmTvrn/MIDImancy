@@ -1,7 +1,7 @@
 // Correcting notes in every part: choosing a part, adding, deleting, lengths, velocity,
 // moving between parts, flags, approvals, undo, sessions, autosave and MIDI export.
 import assert from 'node:assert/strict';
-import {openPage} from './page.mjs';
+import {openPage} from './lib/page.mjs';
 import {writeSmf} from './gauntlet/smf.mjs';
 const keys=[],rows=new Map(),localStorage={get length(){return rows.size},key:i=>[...rows.keys()][i]??null,getItem:k=>rows.get(k)??null,setItem:(k,v)=>rows.set(k,v),removeItem:k=>rows.delete(k)};
 const heard={},globals={localStorage,setTimeout,clearTimeout,Blob,URL,addEventListener(type,fn){(heard[type]??=[]).push(fn)}};

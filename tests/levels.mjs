@@ -1,5 +1,5 @@
 // Match every Silk instrument to -20 LUFS on the shared comparison phrase by
-// setting its level in src/bank.js. All other trims were calibrated against
+// setting its level in src/shared/bank.js. All other trims were calibrated against
 // that reference, so they keep their meaning after a patch is rewritten.
 //   node tests/levels.mjs                    report the correction for each
 //   node tests/levels.mjs --write            apply it, then run python3 build.py
@@ -10,13 +10,13 @@
 //                                            the V4 mix, in the lead socket and with
 //                                            its layer against an earlier build, and
 //                                            with --write correct the rack's trims
-import {make,render,pageValue} from './engine.mjs';
+import {make,render,pageValue} from './lib/engine.mjs';
 import {Worker,isMainThread,parentPort} from 'node:worker_threads';
-import {loudness} from './measure.mjs';
+import {loudness} from './lib/measure.mjs';
 import {fileURLToPath} from 'node:url';
 import os from 'node:os';
 import fs from 'node:fs';
-const rate=48000,bankFile=fileURLToPath(new URL('../src/bank.js',import.meta.url));
+const rate=48000,bankFile=fileURLToPath(new URL('../src/shared/bank.js',import.meta.url));
 const loud=data=>loudness(data).lufs;
 const builds={};
 function build(html){
@@ -51,7 +51,7 @@ else{
  })));
  let text=fs.readFileSync(bankFile,'utf8');
  if(old){
-  const file=bankFile.replace('bank.js','engine/rack.js');let rack=fs.readFileSync(file,'utf8');
+  const file=fileURLToPath(new URL('../src/engine/silk/rack.js',import.meta.url));let rack=fs.readFileSync(file,'utf8');
   const scale=(src,table,id,db)=>src.replace(new RegExp(`(const ${table}=\\{[^}]*\\b${id}:)([\\d.]+)`),(_,a,x)=>a+ +(x*10**(db/20)).toPrecision(3));
   for(const {id,was,now} of out.sort((a,b)=>a.id<b.id?-1:1)){
    const home=bank.find(b=>b.id===id).home,own=/leadTrim=\{[^}]*\}/.exec(rack)[0].includes(id+':'),lane=was.lane-now.lane,lead=was.lead-now.lead,layer=was.layer-now.layer;

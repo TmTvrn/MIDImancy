@@ -1,4 +1,4 @@
-import {make,render,save,send} from './engine.mjs';
+import {make,render,save,send} from './lib/engine.mjs';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 const hash=x=>createHash('sha256').update(Buffer.from(x.buffer)).digest('hex');

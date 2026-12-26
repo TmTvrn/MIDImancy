@@ -1,8 +1,8 @@
 """Write MIDImancy.html: src/index.html with every include filled in.
 
 An include is a comment on a line of its own, in HTML, CSS or JavaScript:
-    <!-- @include page/panel.html -->
-    /* @include engine/voice.js */
+    <!-- @include page/silk/panel.html -->
+    /* @include engine/silk/voice.js */
 Paths start at src/. Included files may include others.
 """
 from pathlib import Path

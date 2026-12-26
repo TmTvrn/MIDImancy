@@ -1,6 +1,6 @@
 import fs from 'node:fs';
-import {make} from './engine.mjs';
-import {openPage} from './page.mjs';
+import {make} from './lib/engine.mjs';
+import {openPage} from './lib/page.mjs';
 import assert from 'node:assert/strict';
 
 const {ids,ctx,run}=openPage();

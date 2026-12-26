@@ -1,4 +1,4 @@
-import {make,render,pageValue} from './engine.mjs';
+import {make,render,pageValue} from './lib/engine.mjs';
 import assert from 'node:assert/strict';
 const {instantiate,ui,rate}=make();
 const [bank,options]=pageValue(ui,'[silkBank,silkOptions]');

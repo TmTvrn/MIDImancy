@@ -4,7 +4,7 @@ Small instruments cut from openly licensed libraries. MIDImancy installs them fr
 
 Each pack is a folder named by its id.
 
-- `<id>.sfz` maps the sounds, using only opcodes that `src/page/sfz.js` lists.
+- `<id>.sfz` maps the sounds, using only opcodes that `src/page/samples/sfz.js` lists.
 - `*.flac` holds the recordings: 16-bit, mono unless the stereo image matters, at the source rate or 48 kHz.
 - `pack.json` names the pack and records where every file came from.
 

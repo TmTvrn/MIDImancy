@@ -1,7 +1,7 @@
 // Interaction smoke test without external modules. Each simulated worklet loads
 // the exact JavaScript from the shipping HTML and produces real samples.
 import assert from 'node:assert/strict';
-import {read,split} from './engine.mjs';
+import {read,split} from './lib/engine.mjs';
 import vm from 'node:vm';
 const [dsp,ui]=split('MIDImancy.html');
 const noop=()=>{};

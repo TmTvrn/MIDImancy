@@ -1,7 +1,7 @@
 // Every version of every instrument that has them, the drum designer, and a character box that is exactly transparent at zero.
 import assert from 'node:assert/strict';
-import {make,render,send,pageValue} from './engine.mjs';
-import {loudness} from './measure.mjs';
+import {make,render,send,pageValue} from './lib/engine.mjs';
+import {loudness} from './lib/measure.mjs';
 const rate=48000,{instantiate,opts,ui}=make(rate);
 const {bank,phrase,options}=pageValue(ui,'{bank:silkBank,phrase:silkPhrase,options:silkOptions}');
 const db=x=>10*Math.log10(x+1e-12),power=(x,a=0,b=x.length)=>{let s=0;for(let i=a;i<b;i++)s+=x[i]*x[i];return s/(b-a)};

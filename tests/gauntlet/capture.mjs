@@ -316,7 +316,7 @@ for(const [key,args] of [['load',['tests/load.mjs','--json']],['interchange',['t
  if(worst&&worst[0]!=='bank-Moon-Pool')pairs.push([`${worst[0].slice(5)} in stereo against mono (largest measured mono loss)`,norm(worst[0],'.stereo'),norm(worst[0],'.mono',true),'0:00',`Measured mono loss ${worst[1].monoLossLU} LU.`]);
  const md=['# Listening packet · round '+round,'',`Commit ${T.commit}. Every file is normalized to −20 LUFS with a plain gain change. Use headphones, then speakers. About ten minutes.`,'',
   '| # | Compare | A | B | Start | Listen for |','| --- | --- | --- | --- | --- | --- |',...pairs.map((p,i)=>`| ${i+1} | ${p[0]} | ${p[1]} | ${p[2]} | ${p[3]} | ${p[4]} |`),'',
-  'Record a verdict per pair in Studio/Gauntlet-log.md: keep, fix (what you heard, when) or unsure.'];
+  'Record a verdict per pair in docs/Gauntlet-log.md: keep, fix (what you heard, when) or unsure.'];
  fs.writeFileSync(path.join(L,'LISTEN.md'),md.join('\n')+'\n');
  T.listening={pairs:pairs.map(p=>p[0])}
 }

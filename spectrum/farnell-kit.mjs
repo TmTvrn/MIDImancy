@@ -2,12 +2,12 @@
 import {execFileSync} from 'node:child_process';
 import {writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {make,read,render} from '../tests/engine.mjs';
+import {make,read,render} from '../tests/lib/engine.mjs';
 import assert from 'node:assert/strict';
 
 const dir=fileURLToPath(new URL('../renders/Farnell/',import.meta.url));
-const bank=new Function(read('src/bank.js')+';return silkBank')();
-const {productionScore,packSlice,unpackSlice,readProduction}=new Function(read('src/bank.js')+read('src/page/sequence.js')+
+const bank=new Function(read('src/shared/bank.js')+';return silkBank')();
+const {productionScore,packSlice,unpackSlice,readProduction}=new Function(read('src/shared/bank.js')+read('src/page/produce/sequence.js')+
  ';return {productionScore,packSlice,unpackSlice,readProduction}')();
 const settings=Object.fromEntries(bank.map(p=>[p.id,p.settings]));
 const p=productionScore(settings,true);

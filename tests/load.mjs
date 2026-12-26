@@ -10,7 +10,7 @@
 //   node tests/load.mjs --null          compare against the kept renders
 // --save and --null also cover each instrument's 8 s comparison phrase, and
 // --html renders/base.html picks another build to render from.
-import {make,render,send,save,pageValue} from './engine.mjs';
+import {make,render,send,save,pageValue} from './lib/engine.mjs';
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
 import {PerformanceObserver} from 'node:perf_hooks';
 import {fileURLToPath} from 'node:url';
@@ -102,7 +102,7 @@ if(flag('--save')||flag('--null')){
 // uses to spot a slow device, so a slower test runner is not a failure. The
 // steady figure takes each block's faster time over two passes, and a bank over
 // the limit is timed once more in a fresh worker; the better run counts.
-const speed=(()=>{const src=fs.readFileSync(root+'src/page/phrases.js','utf8');return new Function(src.slice(src.indexOf('function voiceSpeed'),src.indexOf('function slowDevice'))+';return Math.min(voiceSpeed(),voiceSpeed())')()/3.3})();
+const speed=(()=>{const src=fs.readFileSync(root+'src/page/silk/phrases.js','utf8');return new Function(src.slice(src.indexOf('function voiceSpeed'),src.indexOf('function slowDevice'))+';return Math.min(voiceSpeed(),voiceSpeed())')()/3.3})();
 const limit={warmP99:ms(1.3*Math.max(1,speed)),speed:ms(speed)};
 const time=bank=>new Promise((ok,fail)=>{
  const w=new Worker(new URL(import.meta.url),{workerData:{bank,alloc:flag('--alloc')}});

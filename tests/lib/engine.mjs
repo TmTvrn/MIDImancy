@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
-const root=fileURLToPath(new URL('..',import.meta.url));
+const root=fileURLToPath(new URL('../..',import.meta.url));
 export const read=p=>fs.readFileSync(root+p,'utf8');
 export const split=path=>read(path).split(/<script[^>]*>/).slice(1,3).map(s=>s.split('</script>')[0]);
 // Evaluates an expression among the page's constants: the song, the bank and the audition phrases.

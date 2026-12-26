@@ -1,9 +1,9 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MIDImancy • Technomancy Tavern</title>
 <style>
-/* @include page/studio.css */
-/* @include page/desk.css */
-/* @include page/panel.css */
-/* @include page/library.css */
+/* @include page/studio/studio.css */
+/* @include page/produce/desk.css */
+/* @include page/silk/panel.css */
+/* @include page/samples/library.css */
 </style><main>
 <a id="skip" href="#grid">Skip to notes</a>
 <header>
@@ -142,10 +142,10 @@
 <article><a href="https://ymck.net/app/magical-8bit-plug-en" target="_blank" rel="noopener">Magical 8bit Plug 2 ↗</a><p>YMCK · chip leads and noise drums</p></article>
 <article><a href="https://surge-synthesizer.github.io/" target="_blank" rel="noopener">Surge XT ↗</a><p>Surge Synth Team · evolving pads</p></article>
 <article><a href="https://tal-software.com/products/tal-noisemaker" target="_blank" rel="noopener">TAL-NoiseMaker ↗</a><p>TAL · subtractive bass and plucks</p></article></div></details></dialog><style>
-/* @include page/museum.css */
+/* @include page/museum/museum.css */
 </style>
 <style>
-/* @include page/hardware.css */
+/* @include page/studio/hardware.css */
 </style>
 <dialog id="gallery" aria-label="Title theme">
 <div class="song-head">
@@ -162,42 +162,42 @@
 <small id="songInfo">96 BPM · 48 BARS · MIDI EXCLUDES WILDLIFE</small>
 </dialog>
 
-<!-- @include page/desk.html -->
-<!-- @include page/polish.html -->
-<!-- @include page/panel.html -->
-<!-- @include page/library.html -->
+<!-- @include page/produce/desk.html -->
+<!-- @include page/boost/polish.html -->
+<!-- @include page/silk/panel.html -->
+<!-- @include page/samples/library.html -->
 </main>
 <script id="engine">
 function createLoom(sampleRate,AudioWorkletProcessor,registerProcessor){
-/* @include bank.js */
-/* @include boost.js */
-/* @include engine/osc.js */
-/* @include engine/voicing.js */
-/* @include engine/voice.js */
-/* @include engine/tones-keys.js */
-/* @include engine/tones-air.js */
-/* @include engine/tones-low.js */
-/* @include engine/tones-foundry.js */
-/* @include engine/space.js */
-/* @include engine/splice.js */
-/* @include engine/mirage.js */
-/* @include engine/sampler.js */
-/* @include engine/players.js */
-/* @include engine/rack.js */
-/* @include engine/pocket.js */
-/* @include engine/timeline.js */
-/* @include engine/orbit-space.js */
-/* @include engine/strip-parts.js */
-/* @include engine/pedal.js */
-/* @include engine/kit.js */
-/* @include engine/character.js */
-/* @include engine/polish.js */
-/* @include engine/rework.js */
-/* @include engine/phonemes.js */
-/* @include engine/production.js */
-/* @include engine/classic.js */
-/* @include engine/concert.js */
-/* @include engine/loom.js */
+/* @include shared/bank.js */
+/* @include shared/boost.js */
+/* @include engine/silk/osc.js */
+/* @include engine/silk/voicing.js */
+/* @include engine/silk/voice.js */
+/* @include engine/silk/tones-keys.js */
+/* @include engine/silk/tones-air.js */
+/* @include engine/silk/tones-low.js */
+/* @include engine/silk/tones-foundry.js */
+/* @include engine/silk/space.js */
+/* @include engine/silk/splice.js */
+/* @include engine/silk/mirage.js */
+/* @include engine/samples/sampler.js */
+/* @include engine/samples/players.js */
+/* @include engine/silk/rack.js */
+/* @include engine/produce/pocket.js */
+/* @include engine/produce/timeline.js */
+/* @include engine/produce/orbit-space.js */
+/* @include engine/boost/strip-parts.js */
+/* @include engine/boost/pedal.js */
+/* @include engine/boost/kit.js */
+/* @include engine/boost/character.js */
+/* @include engine/boost/polish.js */
+/* @include engine/produce/rework.js */
+/* @include engine/produce/phonemes.js */
+/* @include engine/produce/production.js */
+/* @include engine/studio/classic.js */
+/* @include engine/studio/concert.js */
+/* @include engine/studio/loom.js */
 Object.assign(Loom,{Polish,bakeFamily,kitForms,Rework,Pocket,syllables,StepTimeline,Sampler,SampleInstrument,SampleZone,Players,Pedal,pedalForms});
 registerProcessor('loom',Loom);
 return Loom
@@ -205,42 +205,42 @@ return Loom
 const Loom=typeof AudioWorkletProcessor==='undefined'?null:createLoom(sampleRate,AudioWorkletProcessor,registerProcessor);
 </script>
 <script>
-/* @include page/song.js */
-/* @include bank.js */
-/* @include boost.js */
-/* @include page/phrases.js */
-/* @include page/silk-state.js */
-/* @include page/boost-state.js */
-/* @include page/sampled.js */
-/* @include page/transport.js */
-/* @include page/audio.js */
-/* @include page/clip.js */
-/* @include page/review.js */
-/* @include page/midi-write.js */
-/* @include page/handoff.js */
-/* @include page/loudness.js */
-/* @include page/compare.js */
-/* @include page/arrangement.js */
-/* @include page/cartridges.js */
-/* @include page/layout.js */
-/* @include page/midi-read.js */
-/* @include page/ear-model.js */
-/* @include page/ear.js */
-/* @include page/ear-drums.js */
-/* @include page/listen.js */
-/* @include page/source.js */
-/* @include page/session.js */
-/* @include page/finish.js */
-/* @include page/museum-score.js */
-/* @include page/museum.js */
-/* @include page/sequence.js */
-/* @include page/panel.js */
-/* @include page/flac.js */
-/* @include page/sfz.js */
-/* @include page/sf2.js */
-/* @include page/library.js */
-/* @include page/polish-ui.js */
-/* @include page/shortcuts.js */
-/* @include page/autosave.js */
-/* @include page/qa.js */
+/* @include page/studio/song.js */
+/* @include shared/bank.js */
+/* @include shared/boost.js */
+/* @include page/silk/phrases.js */
+/* @include page/silk/silk-state.js */
+/* @include page/boost/boost-state.js */
+/* @include page/samples/sampled.js */
+/* @include page/studio/transport.js */
+/* @include page/studio/audio.js */
+/* @include page/studio/clip.js */
+/* @include page/studio/review.js */
+/* @include page/midi/midi-write.js */
+/* @include page/studio/handoff.js */
+/* @include page/studio/loudness.js */
+/* @include page/studio/compare.js */
+/* @include page/studio/arrangement.js */
+/* @include page/studio/cartridges.js */
+/* @include page/studio/layout.js */
+/* @include page/midi/midi-read.js */
+/* @include page/listen/ear-model.js */
+/* @include page/listen/ear.js */
+/* @include page/listen/ear-drums.js */
+/* @include page/listen/listen.js */
+/* @include page/listen/source.js */
+/* @include page/studio/session.js */
+/* @include page/studio/finish.js */
+/* @include page/museum/museum-score.js */
+/* @include page/museum/museum.js */
+/* @include page/produce/sequence.js */
+/* @include page/silk/panel.js */
+/* @include page/samples/flac.js */
+/* @include page/samples/sfz.js */
+/* @include page/samples/sf2.js */
+/* @include page/samples/library.js */
+/* @include page/boost/polish-ui.js */
+/* @include page/studio/shortcuts.js */
+/* @include page/studio/autosave.js */
+/* @include page/studio/qa.js */
 </script></html>

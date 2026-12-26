@@ -1,5 +1,5 @@
 // A bounded performance and release test for the shipping processor.
-import {make,read,render,send,pageValue} from './engine.mjs';
+import {make,read,render,send,pageValue} from './lib/engine.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import fs from 'node:fs';

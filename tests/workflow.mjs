@@ -1,8 +1,8 @@
 // Everyday use: pasted AI replies, keys, interrupted sound, edited notes in the
 // arrangement and the loudness match in Boost.
 import assert from 'node:assert/strict';
-import {openPage} from './page.mjs';
-import {split} from './engine.mjs';
+import {openPage} from './lib/page.mjs';
+import {split} from './lib/engine.mjs';
 const heard={},wait=ms=>new Promise(r=>setTimeout(r,ms));
 let audio,dialog=null;
 class AudioContext{

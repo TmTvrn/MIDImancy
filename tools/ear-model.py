@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pack the Basic Pitch note model (Spotify, Apache-2.0) into src/page/ear-model.js.
+"""Pack the Basic Pitch note model (Spotify, Apache-2.0) into src/page/listen/ear-model.js.
 
   python3 -I tools/ear-model.py path/to/basic_pitch/saved_models/icassp_2022/nmp.onnx
 
@@ -24,7 +24,7 @@ for want in [(8, 8, 3, 39), (1, 8, 5, 5), (32, 1, 7, 7), (1, 32, 7, 3), (32, 8, 
     parts += [init[n.input[1]], init[n.input[2]]]
 flat = np.concatenate([p.ravel() for p in parts]).astype('<f2')
 text = base64.b64encode(flat.tobytes()).decode()
-out = Path(__file__).resolve().parents[1] / 'src/page/ear-model.js'
+out = Path(__file__).resolve().parents[1] / 'src/page/listen/ear-model.js'
 out.write_text(f"""// Basic Pitch note model, ICASSP 2022. Copyright 2022 Spotify AB, Apache License 2.0.
 // https://github.com/spotify/basic-pitch . Converted to 16-bit floats by tools/ear-model.py.
 // Source nmp.onnx SHA-256 {hashlib.sha256(raw).hexdigest()}

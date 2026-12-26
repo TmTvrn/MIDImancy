@@ -3,8 +3,8 @@
 // independent reader in tests/gauntlet/smf.mjs. Pass --json for one final
 // JSON line that the Gauntlet capture embeds.
 import fs from 'node:fs';
-import {make,split} from './engine.mjs';
-import {openPage} from './page.mjs';
+import {make,split} from './lib/engine.mjs';
+import {openPage} from './lib/page.mjs';
 import assert from 'node:assert/strict';
 import {readSmf,diffSmf} from './gauntlet/smf.mjs';
 import {fixtures,edgeFixtures} from './fixtures/midi/make.mjs';
@@ -462,7 +462,7 @@ else say('Interchange passed.');
 // Names choose parts. Unnamed tracks fill the rest in order.
 {
  const {readFileSync}=await import('node:fs'),{default:check}=await import('node:assert/strict');
- const src=readFileSync(new URL('../src/page/midi-read.js',import.meta.url),'utf8'),cut=src.slice(src.indexOf('// The part a track'),src.indexOf('function mapParts'));
+ const src=readFileSync(new URL('../src/page/midi/midi-read.js',import.meta.url),'utf8'),cut=src.slice(src.indexOf('// The part a track'),src.indexOf('function mapParts'));
  const {defaultLead,defaultParts}=new Function(cut+';return {defaultLead,defaultParts}')();
  const plan=(...names)=>{const song={lanes:names.map(n=>({title:n,channel:/drum/.test(n)?9:0}))},lead=defaultLead(song);return [lead,...defaultParts(song,lead)]};
  check.deepEqual(plan('bass','drums','piano','vocals'),[3,2,0,-1,-1,-1,1]);

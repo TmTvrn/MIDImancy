@@ -1,10 +1,10 @@
 // Exercise the shipping production transport in memory. No media files written.
 import assert from 'node:assert/strict';
-import {make,read,render,send,split} from './engine.mjs';
+import {make,read,render,send,split} from './lib/engine.mjs';
 const [dsp]=split('MIDImancy.html');
 const {syllables}=new Function('AudioWorkletProcessor','sampleRate','registerProcessor',dsp+';return Loom')(class{},48000,()=>{});
-const {productionScore,readProduction,packSlice,unpackSlice}=new Function(read('src/bank.js')+read('src/page/sequence.js')+';return {productionScore,readProduction,packSlice,unpackSlice}')();
-const bank=new Function(read('src/bank.js')+';return silkBank')();
+const {productionScore,readProduction,packSlice,unpackSlice}=new Function(read('src/shared/bank.js')+read('src/page/produce/sequence.js')+';return {productionScore,readProduction,packSlice,unpackSlice}')();
+const bank=new Function(read('src/shared/bank.js')+';return silkBank')();
 const settings=Object.fromEntries(bank.map(({id,settings})=>[id,settings]));
 assert.deepEqual(syllables('Hello world'),syllables('/h ax / l oh / w er l d'));
 assert.equal(syllables('Under the river').length,5);

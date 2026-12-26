@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import {openPage} from './page.mjs';
+import {openPage} from './lib/page.mjs';
 import assert from 'node:assert/strict';
 const [,engine,ui]=fs.readFileSync('MIDImancy.html','utf8').split(/<script[^>]*>/).map(x=>x.split('</script>')[0]);
 const rate=48000;

@@ -8,7 +8,7 @@ A 40-second arrangement at 105 BPM, made for MIDImancy. The [editable score](Sco
 
 ### Musical sources
 
-- **Duath Maethor, transcription V3** supplies the ascending pickup, E–A–B♭–B motif, portions of the melody, bass movement and closing harmony. The [V3 score and player](spectrum/duath/v3/) are preserved here. The project files used for study were `Duath-v3/score.py` and `Duath-v3/Duath-v3.wav` in the neighboring `esper-elfy-whittle-girls` checkout. Duath Maethor is the project owner's own track. The performance was programmed again for this arrangement.
+- **Duath Maethor, transcription V3** supplies the ascending pickup, E–A–B♭–B motif, portions of the melody, bass movement and closing harmony. The [V3 score and player](spectrum/duath/v3) are preserved here. The project files used for study were `Duath-v3/score.py` and `Duath-v3/Duath-v3.wav` in the neighboring `esper-elfy-whittle-girls` checkout. Duath Maethor is the project owner's own track. The performance was programmed again for this arrangement.
 - **Shpongle, Simon Posford and Raja Ram**. [Ineffable Mysteries, track 4 on *Ineffable Mysteries from Shpongleland*](https://shponglemusic.bandcamp.com/album/ineffable-mysteries-from-shpongleland) was the production reference. The study focused on the flute phrasing around 3:37, the fill into a new texture around 5:16 and the moving, vowel-like synth timbre around 7:43 in the supplied Opus file. Neither reference recording is sampled in the mix or included in the project archive.
 
 ### Recordings used in the mix
@@ -34,7 +34,7 @@ From the repository root or the extracted project folder, run `node Scores/Tide-
 
 Andy Farnell’s [Designing Sound](https://mitpress.mit.edu/9780262014410/designing-sound/) and the [MIT Press companion collection](https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/8375/designing_sound.zip/index.html) informed the approach to modeling contact, resonance and environmental motion. The specific studies were [rolling tin can](https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/8375/designing_sound.zip/practical08.html), [bubbles](https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/8375/designing_sound.zip/practical12.html) and [wind](https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/8375/designing_sound.zip/practical18.html). Steven shared the recommendation from [木頭](https://x.com/tmutoo).
 
-The Spring, Sirocco and Pewter models in [tones-keys.js](src/engine/tones-keys.js) and [tones-air.js](src/engine/tones-air.js) were implemented independently for MIDImancy. No Pure Data source, patch files or audio from the collection are included.
+The Spring, Sirocco and Pewter models in [tones-keys.js](src/engine/silk/tones-keys.js) and [tones-air.js](src/engine/silk/tones-air.js) were implemented independently for MIDImancy. No Pure Data source, patch files or audio from the collection are included.
 
 ## Night Garden
 
@@ -44,7 +44,7 @@ The [renderer](spectrum/farnell.py) uses the original signal graphs from INSECTS
 
 ## Foundry
 
-The Foundry instruments are original designs. The ladder filter in `src/engine/tones-foundry.js` follows the published nonlinear model by Antti Huovilainen (Non-linear digital implementation of the Moog ladder filter, DAFx 2004). No patches, wavetables or recordings from other products are used.
+The Foundry instruments are original designs. The ladder filter in `src/engine/silk/tones-foundry.js` follows the published nonlinear model by Antti Huovilainen (Non-linear digital implementation of the Moog ladder filter, DAFx 2004). No patches, wavetables or recordings from other products are used.
 
 ## Duath V3, sampled
 
@@ -56,4 +56,4 @@ Run `node Scores/Duath-Sampled.mjs` with Node, Python 3 and FFmpeg on the path. 
 
 A 36-bar arrangement of Duath Maethor at 105 BPM, made for MIDImancy. The [score](Scores/Duath-Skylight.mjs) reads the song from its own transcriptions: the verse and closing chord come from V3, the opening hook, both choruses and the break come from V4. The harmony line, the arpeggio, the fills, the clap and shaker layers and the transitions are new writing. The backing chords are thinned: the bass plays the roots and the keys play the notes above them.
 
-Every pitched part is a Silk instrument. The drums and the mix come from [the Boost engine](src/engine/polish.js), with one channel strip per part. The balance was set by comparing third-octave levels with the owner's original recording. It uses no samples. Run `node Scores/Duath-Skylight.mjs` with Python 3 and FFmpeg on the path. The audio goes to `renders/`, which stays out of Git.
+Every pitched part is a Silk instrument. The drums and the mix come from [the Boost engine](src/engine/boost/polish.js), with one channel strip per part. The balance was set by comparing third-octave levels with the owner's original recording. It uses no samples. Run `node Scores/Duath-Skylight.mjs` with Python 3 and FFmpeg on the path. The audio goes to `renders/`, which stays out of Git.

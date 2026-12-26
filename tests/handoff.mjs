@@ -1,4 +1,4 @@
-import {openPage} from './page.mjs';
+import {openPage} from './lib/page.mjs';
 import assert from 'node:assert/strict';
 const {ids,run,studio}=openPage();
 assert(ids.instructions.value.includes('Transcribe'));

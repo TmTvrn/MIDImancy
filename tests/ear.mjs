@@ -1,7 +1,7 @@
 // Listen: the note model finds the notes of our own V4 parts, whose score is known.
 import assert from 'node:assert/strict';
-import {make,render,read,split} from './engine.mjs';
-const {isDrums,createEar,hearDrums,decodeDrums,earWeights,findBeat,listenSong,isRecording}=new Function(read('src/page/ear-model.js')+read('src/page/ear.js')+read('src/page/ear-drums.js')+read('src/page/listen.js')+';return {isDrums,createEar,hearDrums,decodeDrums,earWeights,findBeat,listenSong,isRecording}')();
+import {make,render,read,split} from './lib/engine.mjs';
+const {isDrums,createEar,hearDrums,decodeDrums,earWeights,findBeat,listenSong,isRecording}=new Function(read('src/page/listen/ear-model.js')+read('src/page/listen/ear.js')+read('src/page/listen/ear-drums.js')+read('src/page/listen/listen.js')+';return {isDrums,createEar,hearDrums,decodeDrums,earWeights,findBeat,listenSong,isRecording}')();
 const ear=createEar(Uint8Array.from(Buffer.from(earWeights,'base64'))),{instantiate,opts}=make(),R=48000,seconds=9.2,unit=60/105/480,heard={};
 assert.equal(createEar.toString().match(/\b(document|window\.|earWeights)\b/),null,'a worker can run it alone');
 for(const [part,want] of [[0,.85],[3,.9],[6,.9]]){

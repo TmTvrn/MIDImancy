@@ -19,7 +19,7 @@ window.midimancy.insert=id=>{
  if(i===-1)throw Error('Unknown cartridge');
  trial=i;seat(true,false)
 };
-/* @include page/art.js */
+/* @include page/studio/art.js */
 function previewControls(){
  $('audition').disabled=playing;
  $('audition').textContent=playing?'● In mix':preview?'■ Stop':'▶ Preview';

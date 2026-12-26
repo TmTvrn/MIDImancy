@@ -1,12 +1,12 @@
 # Produce
 
-Open [MIDImancy.html](MIDImancy.html#produce) and choose **Produce**. The four-bar starting sketch, *Under the River*, is editable. **Blank** clears the sequence and slice. Closing the panel keeps edits in memory until the page reloads.
+Open [MIDImancy.html](../MIDImancy.html#produce) and choose **Produce**. The four-bar starting sketch, *Under the River*, is editable. **Blank** clears the sequence and slice. Closing the panel keeps edits in memory until the page reloads.
 
 In **Arrange**, percussion, melody and harmony can each play an instrument from **Samples** in place of the synth. The project saves its name only, so install the same pack to hear it elsewhere.
 
 ## The Tide Library
 
-The finished 40-second study uses Duath V3 and Shpongle’s *Ineffable Mysteries*. See the [score](Scores/Tide-Library.mjs) and [credits](CREDITS.md). The four-bar sketch in Produce remains independently editable.
+The finished 40-second study uses Duath V3 and Shpongle’s *Ineffable Mysteries*. See the [score](../Scores/Tide-Library.mjs) and [credits](../CREDITS.md). The four-bar sketch in Produce remains independently editable.
 
 ## Earlier reference candidate
 
@@ -86,4 +86,4 @@ python3 spectrum/farnell.py
 node spectrum/farnell-kit.mjs
 ```
 
-If Pd is outside PATH, pass its absolute path with `--pd`. The local Mac build uses `--pd "$PWD/references/Farnell/pd"`. The patch archive, local Pd executable and generated project stay outside Git. See [credits](CREDITS.md#night-garden) before sharing material.
+If Pd is outside PATH, pass its absolute path with `--pd`. The local Mac build uses `--pd "$PWD/references/Farnell/pd"`. The patch archive, local Pd executable and generated project stay outside Git. See [credits](../CREDITS.md#night-garden) before sharing material.

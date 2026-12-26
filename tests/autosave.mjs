@@ -1,6 +1,6 @@
 // Unsaved work survives a reload, is offered back, and is never replaced silently.
 import assert from 'node:assert/strict';
-import {openPage} from './page.mjs';
+import {openPage} from './lib/page.mjs';
 class Store{
  rows=new Map();full=false;
  get length(){return this.rows.size}
