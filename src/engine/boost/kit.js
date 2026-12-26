@@ -27,7 +27,9 @@ function bakeFamily(family,p=kitRow()){
  const punch=p[1]/50,bodyOf=p[2]/50,clickOf=p[3]/50,long=2**((p[4]-50)/42);
  const rnd=()=>((seed=scramble(seed)>>>0)/4294967296),hiss=()=>2*rnd()-1;
  const make=(sec,f)=>{const n=Math.round(sec*R),x=new Float32Array(n);for(let i=0;i<n;i++)x[i]=f(i/R,i)*min(1,(n-i)/(.012*R));return x};
- const filt=(x,kind,hz,g,q)=>{const f=new PolishFilter(kind,hz,g,q);f.run(x,Float32Array.from(x),x.length);return x};
+ // One channel serves as both sides, in the kind of array the strips use, so that the
+ // filter loop stays compiled for one kind. Short runs let a silent end settle at zero.
+ const filt=(x,kind,hz,g,q)=>{const w=Float64Array.from(x),f=new PolishFilter(kind,hz,g,q);for(let i=0;i<w.length;i+=1024){const v=w.subarray(i,i+1024);f.run(v,v,v.length)}x.set(w);return x};
  // Early reflections: sparse random taps that thin out, darker with time.
  const room=(x,sec,size,level,gate=0)=>{
   const burst=min(x.length,Math.round(.11*R)),n=x.length+Math.round(sec*R),out=[new Float32Array(n),new Float32Array(n)];
@@ -46,8 +48,8 @@ function bakeFamily(family,p=kitRow()){
  const set=(hits,peak)=>{let m=0;for(const h of hits)for(const x of h)for(const v of x)m=max(m,abs(v));for(const h of new Set(hits.flat()))for(let i=0;i<h.length;i++)h[i]*=peak/m;return hits};
  const metal=[205.3,304.4,369.6,522.7,540,800];
  const cymbal=(sec,env,hp,ratio,tone,pan,top=12500)=>[0,1].map(c=>{
-  const ph=metal.map(()=>rnd()),skew=1+(c?.004:-.004);
-  const x=make(sec,t=>{let s=0;for(let j=0;j<6;j++){ph[j]=(ph[j]+metal[j]*ratio*skew/R)%1;s+=ph[j]<.5?1:-1}return (tone*s*.2+(1-tone)*hiss())*env(t)});
+  const ph=metal.map(()=>rnd()),skew=1+(c?.004:-.004),inc=metal.map(m=>m*ratio*skew/R);
+  const x=make(sec,t=>{let s=0;for(let j=0;j<6;j++){const p=ph[j]+inc[j];ph[j]=p<1?p:p-1;s+=ph[j]<.5?1:-1}return (tone*s*.2+(1-tone)*hiss())*env(t)});
   filt(x,'hp',hp);filt(x,'hp',hp*.8);filt(x,'bell',hp*1.25,4,1.2);filt(x,'lp',top);
   const g=1+(c?pan:-pan);for(let i=0;i<x.length;i++)x[i]*=g;return x});
  if(family==='kick'){
