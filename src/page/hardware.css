@@ -273,4 +273,4 @@ header .levels div{display:flex;align-items:center;gap:6px}
 #boost #pedalDials>button[aria-pressed=true]{color:var(--honey)}
 .boost-dials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .boost-keys button.worn:after{content:"";display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:#ff9d3c;box-shadow:0 0 6px #ff9d3c;vertical-align:middle}
-@media(max-width:600px){.boost-unit .row{flex-wrap:wrap}.boost-unit h3:has(+button+button){flex:1 0 100%}.boost-unit h3:has(+button+button)~button{flex:1;margin:0}#boost .boost-keys button{padding-inline:0;white-space:normal;line-height:1.1}.boost-set{flex-wrap:wrap}.boost-set>*{flex:1 0 100%}}
+@media(max-width:600px){#pedalForm:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}#pedalDials:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}#pedalDials>button{grid-column:1/-1}.boost-unit .row{flex-wrap:wrap}.boost-unit h3:has(+button+button){flex:1 0 100%}.boost-unit h3:has(+button+button)~button{flex:1;margin:0}#boost .boost-keys button{padding-inline:0;white-space:normal;line-height:1.1}.boost-set{flex-wrap:wrap}.boost-set>*{flex:1 0 100%}}

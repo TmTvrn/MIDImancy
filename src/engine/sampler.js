@@ -166,7 +166,7 @@ class SampleVoice{
    switch(stage){
     case 0:level+=atk;if(level>=1){level=1;stage=1;count=this.holdN}break;
     case 1:if(count--<=0){stage=2;count=this.decayN}break;
-    case 2:level=sus+(level-sus)*dk;if(--count<=0){level=sus;stage=3}break;
+    case 2:level=sus+(level-sus)*dk;if(--count<=0){if(sus>0){level=sus;stage=3}else if(level<1e-5)alive=false}break;
     case 3:if(sus<=0)alive=false;break;
     case 4:level*=rk;if(level<floor)alive=false;break;
     case 5:level-=fall;if(level<=0)alive=false

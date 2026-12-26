@@ -1174,7 +1174,7 @@ header .levels div{display:flex;align-items:center;gap:6px}
 #boost #pedalDials>button[aria-pressed=true]{color:var(--honey)}
 .boost-dials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .boost-keys button.worn:after{content:"";display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:#ff9d3c;box-shadow:0 0 6px #ff9d3c;vertical-align:middle}
-@media(max-width:600px){.boost-unit .row{flex-wrap:wrap}.boost-unit h3:has(+button+button){flex:1 0 100%}.boost-unit h3:has(+button+button)~button{flex:1;margin:0}#boost .boost-keys button{padding-inline:0;white-space:normal;line-height:1.1}.boost-set{flex-wrap:wrap}.boost-set>*{flex:1 0 100%}}
+@media(max-width:600px){#pedalForm:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}#pedalDials:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}#pedalDials>button{grid-column:1/-1}.boost-unit .row{flex-wrap:wrap}.boost-unit h3:has(+button+button){flex:1 0 100%}.boost-unit h3:has(+button+button)~button{flex:1;margin:0}#boost .boost-keys button{padding-inline:0;white-space:normal;line-height:1.1}.boost-set{flex-wrap:wrap}.boost-set>*{flex:1 0 100%}}
 </style>
 <dialog id="gallery" aria-label="Title theme">
 <div class="song-head">
@@ -3962,7 +3962,7 @@ class SampleVoice{
    switch(stage){
     case 0:level+=atk;if(level>=1){level=1;stage=1;count=this.holdN}break;
     case 1:if(count--<=0){stage=2;count=this.decayN}break;
-    case 2:level=sus+(level-sus)*dk;if(--count<=0){level=sus;stage=3}break;
+    case 2:level=sus+(level-sus)*dk;if(--count<=0){if(sus>0){level=sus;stage=3}else if(level<1e-5)alive=false}break;
     case 3:if(sus<=0)alive=false;break;
     case 4:level*=rk;if(level<floor)alive=false;break;
     case 5:level-=fall;if(level<=0)alive=false
@@ -10683,7 +10683,11 @@ const sampleLibrary=(()=>{
   byId('libUseNote').textContent=on?partNames[k]+' is back on its synth.':m.name+' plays the '+['lead','keys','bass','reply','pad','pluck','drums'][k]+' part.';draw()
  }
  async function select(id){
-  selected=id;byId('libConfirm').hidden=true;lastZone=null;draw();
+  selected=id;byId('libConfirm').hidden=true;lastZone=null;
+  // Show an octave the instrument covers. Low drums and high bells miss the middle one.
+  const map=items.find(m=>m.id===id)?.regions??[],covered=o=>{let n=0;for(let k=o;k<o+13;k++)if(map.some(r=>k>=r.lokey&&k<=r.hikey))n++;return n};
+  if(map.length&&covered(octave)<7){const all=[24,36,48,60,72,84,96];octave=all.reduce((a,b)=>covered(b)>covered(a)?b:a,60)}
+  draw();
   if(!id)return;
   try{await ensure(id)}catch(e){say(why(e),true)}
  }
@@ -10860,7 +10864,7 @@ ${regions.filter((r,i)=>i%2).join('\n')}
   }
   for(const b of keys.children)b.disabled=!usable;
   byId('libOctave').textContent=noteName(octave)+'–'+noteName(octave+12);
-  byId('libDown').disabled=octave<=36;byId('libUp').disabled=octave>=72
+  byId('libDown').disabled=octave<=24;byId('libUp').disabled=octave>=96
  }
  function draw(){
   if(!dialog)return;
@@ -10918,8 +10922,8 @@ ${regions.filter((r,i)=>i%2).join('\n')}
   byId('libVelocity').oninput=()=>{byId('libVelValue').textContent=byId('libVelocity').value};
   byId('libPacksAll').onclick=()=>installAll().catch(e=>say(why(e),true));
   byId('libLevel').oninput=()=>{const m=current(),gain=+byId('libLevel').value;sampled.forEach(r=>{if(m&&r?.id===m.id)r.gain=gain});drawUse(m);send({samples:{routes:sampledOption([]).routes}})};
-  byId('libDown').onclick=()=>{octave=Math.max(36,octave-12);draw()};
-  byId('libUp').onclick=()=>{octave=Math.min(72,octave+12);draw()};
+  byId('libDown').onclick=()=>{octave=Math.max(24,octave-12);draw()};
+  byId('libUp').onclick=()=>{octave=Math.min(96,octave+12);draw()};
   byId('libUninstall').onclick=()=>{
    const m=current();if(!m)return;
    byId('libConfirmText').textContent=`Remove ${m.name} and its ${m.files.length} file${m.files.length>1?'s':''} (${bytesText(m.installedBytes)}) from this device?`;

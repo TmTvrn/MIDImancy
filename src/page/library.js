@@ -270,7 +270,11 @@ const sampleLibrary=(()=>{
   byId('libUseNote').textContent=on?partNames[k]+' is back on its synth.':m.name+' plays the '+['lead','keys','bass','reply','pad','pluck','drums'][k]+' part.';draw()
  }
  async function select(id){
-  selected=id;byId('libConfirm').hidden=true;lastZone=null;draw();
+  selected=id;byId('libConfirm').hidden=true;lastZone=null;
+  // Show an octave the instrument covers. Low drums and high bells miss the middle one.
+  const map=items.find(m=>m.id===id)?.regions??[],covered=o=>{let n=0;for(let k=o;k<o+13;k++)if(map.some(r=>k>=r.lokey&&k<=r.hikey))n++;return n};
+  if(map.length&&covered(octave)<7){const all=[24,36,48,60,72,84,96];octave=all.reduce((a,b)=>covered(b)>covered(a)?b:a,60)}
+  draw();
   if(!id)return;
   try{await ensure(id)}catch(e){say(why(e),true)}
  }
@@ -447,7 +451,7 @@ ${regions.filter((r,i)=>i%2).join('\n')}
   }
   for(const b of keys.children)b.disabled=!usable;
   byId('libOctave').textContent=noteName(octave)+'–'+noteName(octave+12);
-  byId('libDown').disabled=octave<=36;byId('libUp').disabled=octave>=72
+  byId('libDown').disabled=octave<=24;byId('libUp').disabled=octave>=96
  }
  function draw(){
   if(!dialog)return;
@@ -505,8 +509,8 @@ ${regions.filter((r,i)=>i%2).join('\n')}
   byId('libVelocity').oninput=()=>{byId('libVelValue').textContent=byId('libVelocity').value};
   byId('libPacksAll').onclick=()=>installAll().catch(e=>say(why(e),true));
   byId('libLevel').oninput=()=>{const m=current(),gain=+byId('libLevel').value;sampled.forEach(r=>{if(m&&r?.id===m.id)r.gain=gain});drawUse(m);send({samples:{routes:sampledOption([]).routes}})};
-  byId('libDown').onclick=()=>{octave=Math.max(36,octave-12);draw()};
-  byId('libUp').onclick=()=>{octave=Math.min(72,octave+12);draw()};
+  byId('libDown').onclick=()=>{octave=Math.max(24,octave-12);draw()};
+  byId('libUp').onclick=()=>{octave=Math.min(96,octave+12);draw()};
   byId('libUninstall').onclick=()=>{
    const m=current();if(!m)return;
    byId('libConfirmText').textContent=`Remove ${m.name} and its ${m.files.length} file${m.files.length>1?'s':''} (${bytesText(m.installedBytes)}) from this device?`;
