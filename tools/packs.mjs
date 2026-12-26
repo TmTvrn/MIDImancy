@@ -32,7 +32,7 @@ for(const folder of fs.readdirSync(root).sort()){
   }
   const extra=meta.mappings?.[id]??{},files=[{name:file,size:bytes.length,sha256:sha(bytes)},...[...used].sort().map(n=>({name:n,size:listed.get(n).size,sha256:listed.get(n).sha256}))];
   packs.push({id,folder,name:extra.name??meta.name,family:meta.family,kind:meta.kind,about:extra.about??meta.about,author:meta.author,license:meta.license,source:meta.source,revision:meta.revision,
-   zones:regions.length,bytes:files.reduce((n,f)=>n+f.size,0),ram:[...used].reduce((n,f)=>n+listed.get(f).ram,0),...meta.keys&&{keys:meta.keys},files})
+   zones:regions.length,bytes:files.reduce((n,f)=>n+f.size,0),ram:[...used].reduce((n,f)=>n+listed.get(f).ram,0),...(extra.keys??meta.keys)&&{keys:extra.keys??meta.keys},files})
  }
  for(const name of listed.keys())if(!heard.has(name))fault(name+' is never played')
 }

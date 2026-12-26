@@ -29,7 +29,7 @@ function followRecording(at){
  levelRecording()
 }
 function drawRecording(){
- const c=$('heard'),part=recording?.parts.get(editing);c.hidden=!part;if(!part)return;
+ const c=$('heard'),part=recording?.parts.get(editing);c.hidden=!part?.loud;if(!part?.loud)return;
  const columns=480,g=c.getContext('2d');c.width=columns;c.height=rows;
  const image=g.createImageData(columns,rows),{loud,top}=part;
  for(let x=0;x<columns;x++){
@@ -47,7 +47,7 @@ function recordingFor({tracks,bpm,first},song,bar,picks){
  const parts=new Map();
  picks.forEach((lane,part)=>{
   const t=lane>=0&&tracks[song.lanes[lane].track-1];if(!t)return;
-  let top=-100;for(const v of t.loud){const d=10*Math.log10(v+1e-10);if(d>top)top=d}parts.set(part,{sound:t.sound,loud:t.loud,top})
+  let top=-100;for(const v of t.loud??[]){const d=10*Math.log10(v+1e-10);if(d>top)top=d}parts.set(part,{sound:t.sound,loud:t.loud,top})
  });
  return {parts,beat:60/bpm,origin:first+(bar-1)*240/bpm}
 }

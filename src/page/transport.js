@@ -4,8 +4,8 @@ function send(m){
 }
 function edit(){ $('score').value='{\n'+names.map((n,i)=>'  "'+n+'": '+JSON.stringify(curves[i])).join(',\n')+'\n}' }
 function validateScore(obj){
- let next=names.map(n=>obj[n]);
- if(Object.keys(obj).length!==6||!next.every(c=>Array.isArray(c)&&c.length>=2&&c.length<=128&&c.every(point=>Array.isArray(point)&&point.length===2)&&c[0][0]===0&&c.at(-1)[0]===32&&c.every(([t,v],i)=>Number.isFinite(t)&&Number.isFinite(v)&&v>=0&&v<=100&&(!i||c[i-1][0]<t))))throw Error('Use all six controls with ascending beats from 0 to 32, values 0–100.');
+ let next=names.map(n=>obj?.[n]);
+ if(!obj||typeof obj!=='object'||Object.keys(obj).length!==6||!next.every(c=>Array.isArray(c)&&c.length>=2&&c.length<=128&&c.every(point=>Array.isArray(point)&&point.length===2)&&c[0][0]===0&&c.at(-1)[0]===32&&c.every(([t,v],i)=>Number.isFinite(t)&&Number.isFinite(v)&&v>=0&&v<=100&&(!i||c[i-1][0]<t))))throw Error('Use all six controls with ascending beats from 0 to 32, values 0–100.');
  return structuredClone(next)
 }
 function apply(obj){

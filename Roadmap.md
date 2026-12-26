@@ -22,7 +22,7 @@ The standalone HTML app plays the V4 chorus and supports eleven lead cartridges,
 - [x] Give seven older instruments versions on the same keys: other bodies for Pewter, pluck positions and palm muting, mist and pool drops, ceramic and metal bells, and closed pipes. Next, the owner checks them by ear.
 - [x] Check tuning, procedural acoustics, shared rotary motion and held-note control changes offline at 44.1, 48 and 96 kHz.
 - [x] Add installable [sample packs](Samples/Packs/README.md), sampled instruments on any part, FLAC import, choke groups and the guitar pedal. Next, the owner checks each pack by ear.
-- [x] Turn recordings into an editable draft on the device, with tempo, first beat and marks on doubtful notes. Next, separate stems before listening, and read drums.
+- [x] Turn recordings into an editable draft on the device, with tempo, first beat and marks on doubtful notes. Next, separate stems before listening, and find the hats hidden under other drums.
 
 ## Next three milestones
 

@@ -118,7 +118,7 @@
 <p id="unsupported" role="status"></p>
 </div>
 <p>Only the selected tracks will be loaded. MIDI imports eight bars in 4/4 with tempo changes, programs, track names, pedal, modulation, expression and bends. Notes are trimmed at the edges. Up to six melodic parts and channel 10 drums play through the built-in synths.</p>
-<p>Recordings are turned into notes on this device and nothing is uploaded. Choose one file for each instrument, up to six. Separated stems work well. A full mix gives only a rough draft, and drums are not read. Doubtful notes are marked for review.</p>
+<p>Recordings are turned into notes on this device and nothing is uploaded. Choose one file for each instrument, up to six, plus one with “drums” in its name. Separated stems work well. A full mix gives only a rough draft. Doubtful notes are marked for review.</p>
 <p id="fileStatus" role="status"></p>
 <small>Save first to keep your edits. Loading clears undo history.</small>
 <div class="row"><button id="loadDemo">Select V4 demo</button><button id="loadClip" disabled>Replace current session</button></div>
@@ -226,6 +226,7 @@ const Loom=typeof AudioWorkletProcessor==='undefined'?null:createLoom(sampleRate
 /* @include page/midi-read.js */
 /* @include page/ear-model.js */
 /* @include page/ear.js */
+/* @include page/ear-drums.js */
 /* @include page/listen.js */
 /* @include page/source.js */
 /* @include page/session.js */

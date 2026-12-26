@@ -101,7 +101,7 @@ for(const [t,,p,v] of drums)hand(t+loose(.05),p===36?/frame.*(low|open|centre|ce
 for(let t=VERSE;t<LAST;t+=2)hand(t+loose(.05),/shaker/i,[62,34,50,34][t/2%4]);
 for(let t=VERSE+6;t<LAST;t+=16){hand(t,/darbuka/i,60);hand(t+1.5,/darbuka/i,44);hand(t+4,/frame/i,58)}
 hand(0,/ocean|wave/i,84);hand(56,/chime|mark tree/i,92);hand(BAND-8,/chime|mark tree/i,96);hand(LAST+4,/chime|mark tree/i,88);hand(LAST+6,/ocean|wave/i,90);hand(LAST+10,/hand bell|nepal/i,64);
-lanes.kit={id:'kit',notes:beats.map(([t,p,v])=>[t,1,p,v])};lanes.hands={id:'hands',notes:hands.map(([t,p,v])=>[t,1,p,v])};
+lanes.kick={id:'kit',notes:beats.filter(b=>b[1]===36).map(([t,p,v])=>[t,1,p,v])};lanes.kit={id:'kit',notes:beats.filter(b=>b[1]!==36).map(([t,p,v])=>[t,1,p,v])};lanes.hands={id:'hands',notes:hands.map(([t,p,v])=>[t,1,p,v])};
 
 function play({id,notes}){
  const L=new Float32Array(N),Q=new Float32Array(N);notes.sort((a,b)=>a[0]-b[0]);let k=0;
@@ -120,21 +120,22 @@ function play({id,notes}){
 function level({L,Q}){const e=[],n=R*.4|0;for(let i=0;i+n<N;i+=n){let s=0;for(let j=0;j<n;j+=3)s+=L[i+j]**2+Q[i+j]**2;e.push(s/n*1.5)}e.sort((a,b)=>b-a);const m=e.slice(0,e.filter(x=>x>e[4]*.02).length>>1||1);return sqrt(m.reduce((a,b)=>a+b,0)/m.length)}
 
 const desk={
- lead:{gain:-6,eq:[['hp',420],['bell',2600,-2,.8],['high',7000,-2]],comp:{at:-20,ratio:2,attack:18,release:160,make:1},wide:0,send:.3,duck:.08},
- guitar:{gain:-5.5,eq:[['hp',170],['bell',420,-2,.9],['bell',1700,2,.8],['high',6500,-3]],wide:.15,send:.2,duck:.1},
- power:{gain:-9.5,eq:[['hp',95],['bell',300,-3,.8],['bell',1100,-1.5,.8],['high',6000,-2]],wide:.8,send:.08,duck:.35,yield:4},
- keys:{gain:-7.5,eq:[['hp',150],['bell',330,-3,.8],['bell',3200,1.5,.8]],comp:{at:-20,ratio:2,attack:20,release:150,make:1},wide:.2,send:.16,duck:.2,yield:3},
- nylon:{gain:-9,eq:[['hp',170],['bell',260,-3,.9],['bell',3500,2,.8]],comp:{at:-22,ratio:2.4,attack:12,release:120,make:1.5},wide:.35,send:.2,duck:.12},
- harp:{gain:-12,eq:[['hp',260],['bell',2800,1.5,.8]],wide:.5,send:.32,duck:.15},
+ lead:{gain:-6.5,eq:[['hp',420],['bell',2400,2,.8],['high',5000,5]],comp:{at:-20,ratio:2,attack:18,release:160,make:1},wide:0,send:.3,duck:.08},
+ guitar:{gain:-8,eq:[['hp',170],['bell',420,-2,.9],['bell',1500,-1,.8],['bell',3200,2.5,.8],['high',5500,3]],wide:.15,send:.2,duck:.1},
+ power:{gain:-5.5,eq:[['hp',95],['bell',300,-2,.8],['bell',1100,-2,.8],['high',5000,3]],wide:.8,send:.08,duck:.35,yield:4},
+ keys:{gain:-5,eq:[['hp',150],['bell',330,-4,.8],['bell',3000,4,.8],['high',5500,6]],comp:{at:-20,ratio:2,attack:20,release:150,make:1},wide:.2,send:.16,duck:.2,yield:3},
+ nylon:{gain:-6.5,eq:[['hp',170],['bell',260,-4,.9],['bell',3500,3,.8],['high',6500,6]],comp:{at:-22,ratio:2.4,attack:12,release:120,make:1.5},wide:.35,send:.2,duck:.12},
+ harp:{gain:-9.5,eq:[['hp',260],['bell',2800,3,.8],['high',6000,5]],wide:.5,send:.32,duck:.15},
  kalimba:{gain:-17,eq:[['hp',600],['high',6500,-2]],wide:.7,send:.4,duck:.1},
  hang:{gain:-9,eq:[['hp',160],['bell',420,-2,.9]],wide:.45,send:.34,duck:.1},
  second:{gain:-11.5,eq:[['hp',380],['bell',1800,-1.5,.8],['high',6000,-2]],wide:.3,send:.36,duck:.12},
  choir:{gain:-15,eq:[['hp',320],['bell',500,-2,.8],['high',7000,-2]],wide:.7,send:.3,duck:.4,yield:4},
  bass:{gain:-6.5,eq:[['hp',36],['bell',300,-3.5,.8],['bell',850,2.5,.9],['lp',3000]],comp:{at:-20,ratio:3.5,attack:20,release:90,make:2},heat:[6,.2,.6],wide:0,send:0,duck:.7},
- hands:{gain:-10,eq:[['hp',90],['bell',420,-2,.9]],wide:.3,send:.22,duck:0},
- kit:{gain:-3.5,eq:[['low',75,2],['bell',360,-4,.9],['bell',4200,1.5,.7]],comp:{at:-15,ratio:3,attack:24,release:90,make:2,mix:.6},heat:[3,.08,.4],wide:0,send:.07,duck:0}
+ hands:{gain:-6,eq:[['hp',90],['low',220,-5],['bell',420,-2,.9],['high',5000,5]],wide:.3,send:.22,duck:0},
+ kick:{gain:-5.5,eq:[['bell',360,-4,.9],['bell',3800,3,.7]],comp:{at:-15,ratio:3,attack:24,release:90,make:1,mix:.6},heat:[3,.08,.4],wide:0,send:.02,duck:0},
+ kit:{gain:-1.5,eq:[['hp',110],['bell',420,-3,.9],['bell',5000,2,.7],['high',8000,5]],comp:{at:-16,ratio:2.5,attack:18,release:110,make:2,mix:.6},heat:[2,.06,.3],wide:.2,send:.1,duck:0}
 };
-const master={glue:{at:-15,ratio:1.7,attack:35,release:140,make:1,key:110},eq:[['hp',30],['bell',320,-1,.7],['high',9500,1.5]],side:.8,push:3,heat:[1.2,.05,.2],ceiling:-1.5};
+const master={glue:{at:-15,ratio:1.7,attack:35,release:140,make:1,key:110},eq:[['hp',30],['bell',320,-1,.7],['bell',700,-1.5,.7],['high',7000,3]],side:.8,push:3,heat:[1.2,.05,.2],ceiling:-1.5};
 const pan={nylon:-.32,harp:.3,kalimba:.4,hang:-.25,second:-.28,keys:.12,hands:.22};
 const order=Object.keys(desk),heard=process.env.ONLY?.split(','),stems={};
 for(const k of order)if(lanes[k]&&(!heard||heard.includes(k)))stems[k]=play(lanes[k]);
@@ -142,7 +143,7 @@ const mix=new Polish(BPM,{strips:order.map(k=>desk[k]),lead:0,kit:null,master});
 // The strips are not the workstation's seven parts, so the pedals are placed by hand.
 const gear={guitar:[2,46,56,50,1],power:[2,40,46,50,1]};
 for(const [k,row] of Object.entries(gear)){mix.plug({lead:row});mix.pedals[order.indexOf(k)]=mix.pedals[0];mix.pedals[0]=null}
-const trim=order.map(k=>stems[k]?gear[k]?.12/level(stems[k]):.1/level(stems[k]):0),kicks=(lanes.kit.notes).filter(n=>n[2]===36).map(n=>[n[0]*S,n[3]]);
+const trim=order.map(k=>stems[k]?gear[k]?.12/level(stems[k]):.1/level(stems[k]):0),kicks=lanes.kick.notes.map(n=>[n[0]*S,n[3]]);
 const ride=t=>t<VERSE?.72:t<BAND?.72+.1*smooth(t,HALF-4,HALF):t<LAST?1:.95;
 const out=process.argv[2]??root+'renders/Duath-V3-Sampled',pcm=new Float32Array(2*N),a=new Float64Array(128),b=new Float64Array(128);let h=0;
 for(let i=0;i+128<=N;i+=128){

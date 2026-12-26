@@ -851,7 +851,7 @@ h1#projectTitle{margin:0;font:inherit}
 <p id="unsupported" role="status"></p>
 </div>
 <p>Only the selected tracks will be loaded. MIDI imports eight bars in 4/4 with tempo changes, programs, track names, pedal, modulation, expression and bends. Notes are trimmed at the edges. Up to six melodic parts and channel 10 drums play through the built-in synths.</p>
-<p>Recordings are turned into notes on this device and nothing is uploaded. Choose one file for each instrument, up to six. Separated stems work well. A full mix gives only a rough draft, and drums are not read. Doubtful notes are marked for review.</p>
+<p>Recordings are turned into notes on this device and nothing is uploaded. Choose one file for each instrument, up to six, plus one with “drums” in its name. Separated stems work well. A full mix gives only a rough draft. Doubtful notes are marked for review.</p>
 <p id="fileStatus" role="status"></p>
 <small>Save first to keep your edits. Loading clears undo history.</small>
 <div class="row"><button id="loadDemo">Select V4 demo</button><button id="loadClip" disabled>Replace current session</button></div>
@@ -6688,8 +6688,8 @@ function send(m){
 }
 function edit(){ $('score').value='{\n'+names.map((n,i)=>'  "'+n+'": '+JSON.stringify(curves[i])).join(',\n')+'\n}' }
 function validateScore(obj){
- let next=names.map(n=>obj[n]);
- if(Object.keys(obj).length!==6||!next.every(c=>Array.isArray(c)&&c.length>=2&&c.length<=128&&c.every(point=>Array.isArray(point)&&point.length===2)&&c[0][0]===0&&c.at(-1)[0]===32&&c.every(([t,v],i)=>Number.isFinite(t)&&Number.isFinite(v)&&v>=0&&v<=100&&(!i||c[i-1][0]<t))))throw Error('Use all six controls with ascending beats from 0 to 32, values 0–100.');
+ let next=names.map(n=>obj?.[n]);
+ if(!obj||typeof obj!=='object'||Object.keys(obj).length!==6||!next.every(c=>Array.isArray(c)&&c.length>=2&&c.length<=128&&c.every(point=>Array.isArray(point)&&point.length===2)&&c[0][0]===0&&c.at(-1)[0]===32&&c.every(([t,v],i)=>Number.isFinite(t)&&Number.isFinite(v)&&v>=0&&v<=100&&(!i||c[i-1][0]<t))))throw Error('Use all six controls with ascending beats from 0 to 32, values 0–100.');
  return structuredClone(next)
 }
 function apply(obj){
@@ -8173,9 +8173,45 @@ function createEar(packed){
  }
  return {hear,decode,window,rate:RATE}
 }
+// Listen, for drums: attacks in five bands, then kick, snare, tom or hat by which bands
+// jumped. A hat that lands with a snare is hidden in its noise, so it is left out.
+function hearDrums(x,rate=22050){
+ const N=1024,hop=128,frames=Math.max(0,Math.ceil(x.length/hop)),edges=[[35,115],[160,420],[1500,4000],[4500,7500],[7500,10500]].map(e=>e.map(f=>Math.round(f*N/rate))),bands=edges.map(()=>new Float32Array(frames));
+ const cosT=new Float64Array(N/2),sinT=new Float64Array(N/2),rev=new Uint16Array(N),win=new Float64Array(N);
+ for(let i=0;i<N/2;i++){cosT[i]=Math.cos(2*Math.PI*i/N);sinT[i]=Math.sin(2*Math.PI*i/N)}
+ for(let i=0;i<N;i++){rev[i]=rev[i>>1]>>1|(i&1?N/2:0);win[i]=.5-.5*Math.cos(2*Math.PI*i/N)}
+ const re=new Float64Array(N),im=new Float64Array(N);
+ for(let t=0;t<frames;t++){
+  for(let i=0;i<N;i++){const j=t*hop+i-N/2;re[rev[i]]=j>=0&&j<x.length?x[j]*win[i]:0}im.fill(0);
+  for(let n=2;n<=N;n*=2)for(let a=0;a<N;a+=n)for(let k=0;k<n/2;k++){const w=k*N/n,p=a+k,q=p+n/2,r=re[q]*cosT[w]+im[q]*sinT[w],s=im[q]*cosT[w]-re[q]*sinT[w];re[q]=re[p]-r;im[q]=im[p]-s;re[p]+=r;im[p]+=s}
+  edges.forEach(([a,b],k)=>{let e=0;for(let i=a;i<=b;i++)e+=re[i]*re[i]+im[i]*im[i];bands[k][t]=e})
+ }
+ // Each band against its own loud moments, so a quiet hat counts as much as a loud kick.
+ const top=bands.map(b=>[...b].sort((p,q)=>q-p)[Math.floor(frames*.01)]||1e-12);
+ const before=(b,t)=>{let m=Infinity;for(let i=Math.max(0,t-7);i<=Math.max(0,t-3);i++)m=Math.min(m,b[i]);return m},after=(b,t)=>{let m=0;for(let i=t;i<Math.min(frames,t+7);i++)m=Math.max(m,b[i]);return m};
+ const jump=(k,t)=>10*Math.log10((after(bands[k],t)+top[k]*1e-4)/(before(bands[k],t)+top[k]*1e-4)),size=(k,t)=>10*Math.log10(after(bands[k],t)/top[k]+1e-9);
+ return {bands,top,frames,jump,size,hop,rate}
+}
+function decodeDrums(h){
+ const {bands,top,frames,jump,size,hop,rate}=h,rise=new Float32Array(frames),out=[];
+ for(let k=0;k<5;k++)for(let t=2;t<frames;t++)rise[t]+=Math.max(0,10*Math.log10((bands[k][t]+top[k]*1e-3)/(bands[k][t-2]+top[k]*1e-3)));
+ for(let t=2,last=-99;t<frames;t++){
+  let peak=rise[t]>6;for(let i=Math.max(0,t-5);peak&&i<Math.min(frames,t+6);i++)if(rise[i]>rise[t]||rise[i]===rise[t]&&i<t)peak=false;
+  if(!peak||t-last<8)continue;
+  const J=[0,1,2,3,4].map(k=>jump(k,t)),Z=[0,1,2,3,4].map(k=>size(k,t)),at=t*hop/rate,hits=[];
+  const kick=J[0]>12&&Z[0]>-9,snare=J[2]>10&&Z[2]>(kick?-7:-13)&&J[1]>8;
+  if(kick)hits.push([36,Z[0]]);
+  if(snare)hits.push([38,Z[2]]);
+  if(!kick&&!snare&&J[1]>7&&Z[1]>-9)hits.push([Z[0]>-12?41:45,Z[1]]);
+  if(!snare&&J[4]>5&&Z[4]>-28&&(!kick||J[4]>J[2]+2)){let ring=0;for(let i=t+22;i<Math.min(frames,t+30);i++)ring=Math.max(ring,bands[4][i]);hits.push([10*Math.log10(ring/top[4]+1e-9)>Z[4]-13?46:42,Z[4]])}
+  if(hits.length)last=t;
+  for(const [pitch,level] of hits)out.push({start:at,end:at+.08,pitch,strength:1,level,doubt:''})
+ }
+ return out
+}
 // Listen: recordings to an editable draft, inside this browser. Each file becomes one
 // track, so separated stems land on separate parts. The model runs in a worker.
-const listenLimit=8*60,listenFiles=6;
+const listenLimit=8*60,listenFiles=6,isDrums=name=>/drum|perc|\bkit\b|\bbeat/i.test(name);
 let listening=null;
 const isRecording=file=>/^audio\//.test(file.type||'')&&!/midi?/i.test(file.type)||/\.(wav|wave|mp3|flac|m4a|aac|ogg|opus|aif|aiff)$/i.test(file.name);
 // The steady tempo and beat that the attacks agree on best: they should fall near beats,
@@ -8197,7 +8233,7 @@ function findBeat(notes){
 // A song in the form parseMidi returns, so the import panel handles both alike.
 function listenSong(tracks,{bpm,first,clean=true,snap=false}){
  const division=480,us=Math.round(6e7/bpm),beat=60/bpm,lanes=[];let left=0;
- for(const [k,{name,notes}] of tracks.entries()){
+ for(const [k,{name,notes,drums}] of tracks.entries()){
   const kept=notes.filter(n=>!clean||!n.doubt),loud=kept.map(n=>n.level).sort((a,b)=>a-b),top=loud[Math.floor(loud.length*.95)]??0;left+=notes.length-kept.length;
   const last=new Map(),events=[];
   for(const n of kept){
@@ -8211,17 +8247,18 @@ function listenSong(tracks,{bpm,first,clean=true,snap=false}){
   }
   if(!events.length)continue;
   events.sort((x,y)=>x[0]-y[0]||x[2]-y[2]);
-  lanes.push({track:k+1,channel:k,title:name,program:null,controls:{},events,label:name+' · '+events.length+' notes'})
+  lanes.push({track:k+1,channel:drums?9:k,title:name,program:null,controls:{},events,label:name+' · '+events.length+' notes'})
  }
- if(!lanes.length)throw Error('No notes found. Try a recording of a single instrument.');
+ if(!lanes.some(l=>l.channel!==9))throw Error(lanes.length?'Add a recording of a melody. Drums need a lead beside them.':'No notes found. Try a recording of a single instrument.');
  return {format:1,division,us,tempos:[[0,us]],meters:[],lanes,names:['',...lanes.map(l=>l.title)],name:'',dropped:left?{'likely echoes and overtones':left}:{}}
 }
 function stopListening(){if(listening){for(const w of listening.workers)w.terminate();listening=null}}
 async function listenTo(files,progress){
  stopListening();const job=listening={workers:[]};
- if(files.length>listenFiles)throw Error('Choose up to six recordings, one for each melodic part.');
- const decoder=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,22050),code=URL.createObjectURL(new Blob([createEar+`;
-onmessage=async({data:{packed,sound}})=>{try{const ear=createEar(packed),heard=await ear.hear(sound,x=>postMessage({x}));const loud=heard.loud.slice(0,heard.frames*88);postMessage({notes:ear.decode(heard,{echo:6}),loud},[loud.buffer])}catch(e){postMessage({error:e.message})}}`],{type:'text/javascript'}));
+ const beats=files.filter(f=>isDrums(f.name)).length;
+ if(beats>1||files.length-beats>listenFiles)throw Error('Choose up to six recordings of melodic parts and one of drums.');
+ const decoder=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,22050),code=URL.createObjectURL(new Blob([createEar+'\n'+hearDrums+'\n'+decodeDrums+`;
+onmessage=async({data:{packed,sound,drums}})=>{try{if(drums)return postMessage({notes:decodeDrums(hearDrums(sound)),loud:null});const ear=createEar(packed),heard=await ear.hear(sound,x=>postMessage({x}));const loud=heard.loud.slice(0,heard.frames*88);postMessage({notes:ear.decode(heard,{echo:6}),loud},[loud.buffer])}catch(e){postMessage({error:e.message})}}`],{type:'text/javascript'}));
  const packed=Uint8Array.from(atob(earWeights),c=>c.charCodeAt(0)),done=files.map(()=>0),queue=files.map((f,i)=>i),tracks=[];
  try{
   const one=async()=>{
@@ -8235,9 +8272,9 @@ onmessage=async({data:{packed,sound}})=>{try{const ear=createEar(packed),heard=a
     const worker=new Worker(code);job.workers.push(worker);
     const heard=await new Promise((resolve,reject)=>{
      worker.onmessage=({data})=>{if(data.x!==undefined){done[i]=data.x;progress(done.reduce((a,b)=>a+b)/files.length)}else if(data.error)reject(Error(data.error));else resolve(data)};
-     worker.onerror=()=>reject(Error('The listener stopped unexpectedly.'));worker.postMessage({packed,sound})
+     worker.onerror=()=>reject(Error('The listener stopped unexpectedly.'));worker.postMessage({packed,sound,drums:isDrums(file.name)})
     });
-    worker.terminate();tracks[i]={name:file.name.replace(/\.[^.]+$/,'').slice(0,60)||'Part '+(i+1),notes:heard.notes,loud:heard.loud,sound}
+    worker.terminate();tracks[i]={name:file.name.replace(/\.[^.]+$/,'').slice(0,60)||'Part '+(i+1),notes:heard.notes,loud:heard.loud,sound,drums:isDrums(file.name)}
    }
   };
   await Promise.all(Array.from({length:Math.min(files.length,Math.max(1,Math.min(3,(navigator.hardwareConcurrency||2)-1)))},one));
@@ -8275,7 +8312,7 @@ function followRecording(at){
  levelRecording()
 }
 function drawRecording(){
- const c=$('heard'),part=recording?.parts.get(editing);c.hidden=!part;if(!part)return;
+ const c=$('heard'),part=recording?.parts.get(editing);c.hidden=!part?.loud;if(!part?.loud)return;
  const columns=480,g=c.getContext('2d');c.width=columns;c.height=rows;
  const image=g.createImageData(columns,rows),{loud,top}=part;
  for(let x=0;x<columns;x++){
@@ -8293,7 +8330,7 @@ function recordingFor({tracks,bpm,first},song,bar,picks){
  const parts=new Map();
  picks.forEach((lane,part)=>{
   const t=lane>=0&&tracks[song.lanes[lane].track-1];if(!t)return;
-  let top=-100;for(const v of t.loud){const d=10*Math.log10(v+1e-10);if(d>top)top=d}parts.set(part,{sound:t.sound,loud:t.loud,top})
+  let top=-100;for(const v of t.loud??[]){const d=10*Math.log10(v+1e-10);if(d>top)top=d}parts.set(part,{sound:t.sound,loud:t.loud,top})
  });
  return {parts,beat:60/bpm,origin:first+(bar-1)*240/bpm}
 }

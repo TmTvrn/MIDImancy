@@ -130,8 +130,9 @@ const fuzzMs=Date.now()-t0;
   setAttribute(k,v){this.attrs[k]=String(v)}addEventListener(){}focus(){}click(){}showModal(){this.open=true}close(){this.open=false}
  }
  const ids=new Map(),document={activeElement:null,getElementById:id=>ids.get(id)||ids.set(id,new El('div',id)).get(id),createElement:t=>new El(t),createElementNS:(_,t)=>new El(t)};
- const src=['engine/sampler','page/sfz','page/sf2','page/library'].map(n=>fs.readFileSync(root+`src/${n}.js`,'utf8')).join('\n');
- const L=new Function('document','globalThis','window','sampleRate',src+'\nreturn {lib:sampleLibrary,planSampleImport}')(document,{},undefined,48000);
+ const src=['engine/sampler','page/sfz','page/sf2','page/sampled','page/library'].map(n=>fs.readFileSync(root+`src/${n}.js`,'utf8')).join('\n');
+ const stub="const partNames=Array(7).fill('Part'),parts=partNames,partLabels=[],send=()=>{},nameParts=()=>{};let node=null;\n",offline=async()=>({ok:false});
+ const L=new Function('document','globalThis','window','sampleRate','fetch',stub+src+'\nreturn {lib:sampleLibrary,planSampleImport}')(document,{},undefined,48000,offline);
  const text=id=>document.getElementById(id).textContent;
  const two=fix(build({presets:2}));
  const plan=L.planSampleImport([{name:'Two.sf2',path:'fonts/Two.sf2',size:two.length,bytes:two},{name:'readme.txt',path:'fonts/readme.txt',size:5,bytes:null}]);

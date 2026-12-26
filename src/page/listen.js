@@ -1,6 +1,6 @@
 // Listen: recordings to an editable draft, inside this browser. Each file becomes one
 // track, so separated stems land on separate parts. The model runs in a worker.
-const listenLimit=8*60,listenFiles=6;
+const listenLimit=8*60,listenFiles=6,isDrums=name=>/drum|perc|\bkit\b|\bbeat/i.test(name);
 let listening=null;
 const isRecording=file=>/^audio\//.test(file.type||'')&&!/midi?/i.test(file.type)||/\.(wav|wave|mp3|flac|m4a|aac|ogg|opus|aif|aiff)$/i.test(file.name);
 // The steady tempo and beat that the attacks agree on best: they should fall near beats,
@@ -22,7 +22,7 @@ function findBeat(notes){
 // A song in the form parseMidi returns, so the import panel handles both alike.
 function listenSong(tracks,{bpm,first,clean=true,snap=false}){
  const division=480,us=Math.round(6e7/bpm),beat=60/bpm,lanes=[];let left=0;
- for(const [k,{name,notes}] of tracks.entries()){
+ for(const [k,{name,notes,drums}] of tracks.entries()){
   const kept=notes.filter(n=>!clean||!n.doubt),loud=kept.map(n=>n.level).sort((a,b)=>a-b),top=loud[Math.floor(loud.length*.95)]??0;left+=notes.length-kept.length;
   const last=new Map(),events=[];
   for(const n of kept){
@@ -36,17 +36,18 @@ function listenSong(tracks,{bpm,first,clean=true,snap=false}){
   }
   if(!events.length)continue;
   events.sort((x,y)=>x[0]-y[0]||x[2]-y[2]);
-  lanes.push({track:k+1,channel:k,title:name,program:null,controls:{},events,label:name+' · '+events.length+' notes'})
+  lanes.push({track:k+1,channel:drums?9:k,title:name,program:null,controls:{},events,label:name+' · '+events.length+' notes'})
  }
- if(!lanes.length)throw Error('No notes found. Try a recording of a single instrument.');
+ if(!lanes.some(l=>l.channel!==9))throw Error(lanes.length?'Add a recording of a melody. Drums need a lead beside them.':'No notes found. Try a recording of a single instrument.');
  return {format:1,division,us,tempos:[[0,us]],meters:[],lanes,names:['',...lanes.map(l=>l.title)],name:'',dropped:left?{'likely echoes and overtones':left}:{}}
 }
 function stopListening(){if(listening){for(const w of listening.workers)w.terminate();listening=null}}
 async function listenTo(files,progress){
  stopListening();const job=listening={workers:[]};
- if(files.length>listenFiles)throw Error('Choose up to six recordings, one for each melodic part.');
- const decoder=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,22050),code=URL.createObjectURL(new Blob([createEar+`;
-onmessage=async({data:{packed,sound}})=>{try{const ear=createEar(packed),heard=await ear.hear(sound,x=>postMessage({x}));const loud=heard.loud.slice(0,heard.frames*88);postMessage({notes:ear.decode(heard,{echo:6}),loud},[loud.buffer])}catch(e){postMessage({error:e.message})}}`],{type:'text/javascript'}));
+ const beats=files.filter(f=>isDrums(f.name)).length;
+ if(beats>1||files.length-beats>listenFiles)throw Error('Choose up to six recordings of melodic parts and one of drums.');
+ const decoder=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,22050),code=URL.createObjectURL(new Blob([createEar+'\n'+hearDrums+'\n'+decodeDrums+`;
+onmessage=async({data:{packed,sound,drums}})=>{try{if(drums)return postMessage({notes:decodeDrums(hearDrums(sound)),loud:null});const ear=createEar(packed),heard=await ear.hear(sound,x=>postMessage({x}));const loud=heard.loud.slice(0,heard.frames*88);postMessage({notes:ear.decode(heard,{echo:6}),loud},[loud.buffer])}catch(e){postMessage({error:e.message})}}`],{type:'text/javascript'}));
  const packed=Uint8Array.from(atob(earWeights),c=>c.charCodeAt(0)),done=files.map(()=>0),queue=files.map((f,i)=>i),tracks=[];
  try{
   const one=async()=>{
@@ -60,9 +61,9 @@ onmessage=async({data:{packed,sound}})=>{try{const ear=createEar(packed),heard=a
     const worker=new Worker(code);job.workers.push(worker);
     const heard=await new Promise((resolve,reject)=>{
      worker.onmessage=({data})=>{if(data.x!==undefined){done[i]=data.x;progress(done.reduce((a,b)=>a+b)/files.length)}else if(data.error)reject(Error(data.error));else resolve(data)};
-     worker.onerror=()=>reject(Error('The listener stopped unexpectedly.'));worker.postMessage({packed,sound})
+     worker.onerror=()=>reject(Error('The listener stopped unexpectedly.'));worker.postMessage({packed,sound,drums:isDrums(file.name)})
     });
-    worker.terminate();tracks[i]={name:file.name.replace(/\.[^.]+$/,'').slice(0,60)||'Part '+(i+1),notes:heard.notes,loud:heard.loud,sound}
+    worker.terminate();tracks[i]={name:file.name.replace(/\.[^.]+$/,'').slice(0,60)||'Part '+(i+1),notes:heard.notes,loud:heard.loud,sound,drums:isDrums(file.name)}
    }
   };
   await Promise.all(Array.from({length:Math.min(files.length,Math.max(1,Math.min(3,(navigator.hardwareConcurrency||2)-1)))},one));
