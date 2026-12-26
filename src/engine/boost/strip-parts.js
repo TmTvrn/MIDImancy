@@ -1,28 +1,36 @@
 // What a channel strip is built from: filters, compressor, saturation and width.
 const polishBlock=128;
-// One state-variable filter section over a stereo block. The bell and shelves
-// add a scaled band to the input, so a zero gain is exactly transparent.
+// One two-pole filter section over a stereo block, in direct form II: the state runs
+// through the poles alone, so amount can move freely, and what the filter adds to its
+// input is a mix of the last three states. A zero gain is exactly transparent.
 class PolishFilter{
  constructor(kind,hz,gain=0,q=.707){
-  this.kind=kind;const g=Math.tan(Math.PI*Math.min(.45,hz/sampleRate));
-  this.k=1/q;this.a=1/(1+g*(g+this.k));this.b=g*this.a;this.c=g*this.b;this.m=db(gain)-1;this.reset()
+  const g=Math.tan(Math.PI*Math.min(.45,hz/sampleRate)),k=1/q,a=1/(1+g*(g+k)),m=db(gain)-1;
+  this.a=2*a*(1-g*g);this.b=a*(g*k-1-g*g);
+  // The wanted change as a mix of the input, the band-pass and the low-pass.
+  const [dry,band,low]={bell:[0,m*k,0],low:[0,0,m],high:[m,-m*k,-m],lp:[-1,0,1],hp:[0,-k,-1]}[kind],p=band*g*a,l=low*g*g*a;
+  this.c=dry+p+l;this.d=2*l-dry*this.a;this.e=l-p-dry*this.b;this.reset()
  }
  reset(){this.x=this.y=this.u=this.v=0}
- // amount scales the effect. key, when given, scales it per sample.
- run(L,R,n,amount=1,key=null){
-  const {a,b,c,k,kind}=this;let {x,y,u,v}=this;const m=this.m*amount;
+ // amount scales the effect.
+ run(L,R,n,amount=1){
+  const {a,b}=this,c=this.c*amount,d=this.d*amount,e=this.e*amount;let {x,y,u,v}=this;
   for(let i=0;i<n;i++){
-   const l=L[i],r=R[i],h=l-y,H=r-v;
-   const p=x*a+h*b,q=y+x*b+h*c,P=u*a+H*b,Q=v+u*b+H*c;
-   x=2*p-x;y=2*q-y;u=2*P-u;v=2*Q-v;
-   if(kind==='bell'){const g=key?m*key[i]:m;L[i]=l+g*k*p;R[i]=r+g*k*P}
-   else if(kind==='low'){L[i]=l+m*q;R[i]=r+m*Q}
-   else if(kind==='high'){L[i]=l+m*(l-k*p-q);R[i]=r+m*(r-k*P-Q)}
-   else if(kind==='lp'){L[i]=l+amount*(q-l);R[i]=r+amount*(Q-r)}
-   else{L[i]=l-amount*(k*p+q);R[i]=r-amount*(k*P+Q)}
+   const l=L[i],r=R[i],p=l+b*y+a*x,q=r+b*v+a*u;
+   L[i]=l+(c*p+d*x+e*y);R[i]=r+(c*q+d*u+e*v);y=x;x=p;v=u;u=q
   }
-  this.x=tiny(x);this.y=tiny(y);this.u=tiny(u);this.v=tiny(v)
+  this.settle(x,y,u,v)
  }
+ // A bell that key scales on every sample. A bell has d=0 and e=-c.
+ follow(L,R,n,amount,key){
+  const {a,b}=this,c=this.c*amount;let {x,y,u,v}=this;
+  for(let i=0;i<n;i++){
+   const l=L[i],r=R[i],p=l+b*y+a*x,q=r+b*v+a*u,g=c*key[i];
+   L[i]=l+g*(p-y);R[i]=r+g*(q-v);y=x;x=p;v=u;u=q
+  }
+  this.settle(x,y,u,v)
+ }
+ settle(x,y,u,v){this.x=tiny(x);this.y=tiny(y);this.u=tiny(u);this.v=tiny(v)}
 }
 // Feed-forward compressor, linked in stereo. Gain is worked out every eight
 // samples and interpolated. mix below one keeps some of the dry signal.

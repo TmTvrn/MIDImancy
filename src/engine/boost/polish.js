@@ -124,7 +124,7 @@ class Polish{
   for(const s of this.strips){
    if(s.rests(n)){s.width?.skip(n);continue}
    const A=s.L,B=s.R;
-   if(w.carve){for(const f of s.eq)f.run(A,B,n,w.carve);s.dip?.run(A,B,n,w.carve,voice)}
+   if(w.carve){for(const f of s.eq)f.run(A,B,n,w.carve);s.dip?.follow(A,B,n,w.carve,voice)}
    if(w.punch){s.comp?.run(A,B,n,w.punch);s.heat?.run(A,B,n,w.punch)}
    if(w.wide)s.width?.run(A,B,n,w.wide);
    const d=s.duck*w.pump,g=s.gain,e=s.send*w.wide;
