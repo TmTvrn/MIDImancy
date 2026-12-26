@@ -47,7 +47,7 @@ class Polish{
   this.sum=new Float64Array(12);this.low=new Float64Array(12);this.lo=this.ro=0;
   this.leadAt=o.lead??0;this.kit=new PolishKit(o.kitSound);this.beat=0;this.step=bpm/60/sampleRate;
   // One box per lane and one for the mix, made when first needed.
-  this.boxes=Array(this.strips.length+1).fill(null);this.kitAt=o.kit===undefined?6:o.kit;
+  this.boxes=Array(this.strips.length+1).fill(null);this.pedals=Array(this.strips.length).fill(null);this.kitAt=o.kit===undefined?6:o.kit;
   this.room=new OrbitSpace(sampleRate,bpm,{room:.6,hall:.07,delay:.08,feedback:.15,motion:.2,tone:.5});
   // Only the band from 500 Hz to 7 kHz reaches the room, so it adds depth without
   // mud. Echo and hall returns lose their low mids too.
@@ -60,7 +60,14 @@ class Polish{
   this.lowCut=1-Math.exp(-TAU*130/sampleRate);this.sideCut=1-Math.exp(-TAU*420/sampleRate);this.follow=1-Math.exp(-1/(.012*sampleRate));this.fall=1-Math.exp(-1/(.16*sampleRate));
   this.reset()
  }
- configure(o){if('power' in o)this.power=o.power?1:0;for(const k of polishStages)if(k in o)this.on[k]=o[k]?1:0;if(o.character)this.dress(o.character)}
+ configure(o){if('power' in o)this.power=o.power?1:0;for(const k of polishStages)if(k in o)this.on[k]=o[k]?1:0;if(o.character)this.dress(o.character);if(o.pedal)this.plug(o.pedal)}
+ // Rows of a whole state, so a part that is not listed has no pedal.
+ plug(rows){
+  for(let i=0;i<this.pedals.length;i++){
+   const row=rows[mixLanes[i]];if(row?.[0]&&!this.pedals[i])this.pedals[i]=new Pedal();
+   this.pedals[i]?.set(row??[0,50,50,50,1])
+  }
+ }
  dress(c){
   for(let i=0;i<this.boxes.length;i++){
    const row=c[i<this.strips.length?mixLanes[i]:'mix'];if(!row)continue;
@@ -69,13 +76,14 @@ class Polish{
   }
  }
  reset(){
-  for(const s of this.strips)s.reset();for(const b of this.boxes)b?.reset();for(const f of [...this.tone,...this.sendCut,this.backCut])f.reset();this.glue.reset();this.heat.reset();this.kit.reset();this.room.reset?.();
+  for(const s of this.strips)s.reset();for(const b of this.boxes)b?.reset();for(const p of this.pedals)p?.reset();for(const f of [...this.tone,...this.sendCut,this.backCut])f.reset();this.glue.reset();this.heat.reset();this.kit.reset();this.room.reset?.();
   this.backL.fill(0);this.backR.fill(0);this.low.fill(0);this.sum.fill(0);this.dl.fill(0);this.dr.fill(0);this.at=this.timer=this.env=this.s1=this.s2=this.s3=0;this.hold=this.g=1;this.since=1e9;this.next=-1;this.amount=1;this.faults=0;
   this.a1=this.a2=this.a3=this.b1=this.b2=this.b3=0
  }
  // A kick retriggers the sidechain from the exact sample it lands on.
- drum(pitch,gain,offset=0){
-  this.kit.hit(pitch,gain,offset);if(pitch===35||pitch===36){this.next=offset;this.amount=Math.min(1,.35+.75*gain)}
+ drum(pitch,gain,offset=0){this.kit.hit(pitch,gain,offset);this.kick(pitch,gain,offset)}
+ kick(pitch,gain,offset){
+  if(pitch===35||pitch===36){this.next=offset;this.amount=Math.min(1,.35+.75*gain)}
  }
  // Filter sum, put sample j on its strips, and leave the total in lo and ro for the echo.
  gather(j,cut){
@@ -100,6 +108,7 @@ class Polish{
   this.since=t;if(this.next>=0)this.next=Math.max(0,this.next-n);
   if(this.kitAt!=null){const d=this.strips[this.kitAt];this.kit.run(d.L,d.R,n,this.kitLevel)}
   const boxes=this.boxes,beat=this.beat,step=this.step;this.beat+=n*step;
+  for(let i=0;i<this.strips.length;i++)if(this.pedals[i]&&!this.pedals[i].idle)this.pedals[i].run(this.strips[i].L,this.strips[i].R,n);
   for(let i=0;i<this.strips.length;i++)if(boxes[i]&&!boxes[i].idle)boxes[i].run(this.strips[i].L,this.strips[i].R,n,beat,step);
   // How present the lead is, 0 to 1.
   const lead=this.strips[this.leadAt];let env=this.env;

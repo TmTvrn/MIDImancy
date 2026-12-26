@@ -15,7 +15,7 @@ const root=fileURLToPath(new URL('..',import.meta.url));
 const read=p=>fs.readFileSync(root+p,'utf8');
 const RATE=48000,json=process.argv.includes('--json'),write=process.argv.includes('--write');
 const S=new Function('sampleRate',read('src/engine/sampler.js')+'\nreturn {SampleZone,SampleInstrument,SampleVoice,Sampler}')(RATE);
-const F=new Function(read('src/page/sfz.js')+read('src/page/sf2.js')+'\nreturn {parseSfz,decodeWav,wavInfo,parseSf2,sfzNote,sampleNoteFromName,planSampleImport,sampleZones}')();
+const F=new Function(read('src/page/flac.js')+read('src/page/sfz.js')+read('src/page/sf2.js')+'\nreturn {parseSfz,decodeWav,wavInfo,parseSf2,sfzNote,sampleNoteFromName,planSampleImport,sampleZones}')();
 const checks={},acceptance={},renders={};
 // With --json a failing run still prints one summary line, marked failed.
 let failure=null;
@@ -568,8 +568,8 @@ const render=(zones,notes,seconds)=>{const s=new S.Sampler(32);s.load('i',zones)
  for(const [id,el] of Object.entries(ids)){const v=new RegExp(`id="${id}"[^>]*value="([^"]*)"`).exec(html);if(v)el.value=v[1]}
  const doc={activeElement:null,getElementById:id=>ids[id]||null,createElement:t=>new El(t),createElementNS:(_,t)=>new El(t)};
  const ctx=vm.createContext({document:doc,TextEncoder,TextDecoder,crypto,console,Float32Array,Uint8Array,ArrayBuffer,DataView,Map,Set,Promise,setTimeout,performance});
- ctx.window=ctx;ctx.globalThis=ctx;
- vm.runInContext('var sampleRate=48000;\n'+read('src/engine/sampler.js')+'\n'+read('src/page/sfz.js')+'\n'+read('src/page/sf2.js')+'\n'+read('src/page/library.js'),ctx);
+ ctx.window=ctx;ctx.globalThis=ctx;ctx.fetch=async()=>({ok:false});
+ vm.runInContext('var sampleRate=48000;\n'+read('src/engine/sampler.js')+'\n'+read('src/page/flac.js')+'\n'+read('src/page/sfz.js')+'\n'+read('src/page/sf2.js')+"\nconst partNames=Array(7).fill('Part'),parts=partNames,partLabels=[],send=()=>{};let node=null;"+read('src/page/sampled.js')+'\n'+read('src/page/library.js'),ctx);
  const api=ctx.midimancy.sampler,text=id=>ids[id].textContent,plain=x=>JSON.parse(JSON.stringify(x));
  assert.equal(typeof ctx.openLibrary,'function');
  await api.open();

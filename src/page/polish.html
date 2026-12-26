@@ -14,11 +14,13 @@
   <div class="boost-keys" id="drumForm" role="group" aria-label="Version"></div>
   <div class="boost-dials" id="drumDials"></div>
  </section>
- <section class="boost-unit" aria-labelledby="wearTitle">
-  <div class="row"><h3 id="wearTitle">Character</h3><button id="wearReset">Clear this part</button></div>
-  <p class="boost-lead">Rough it up. Choose one part or the whole mix. At zero, nothing changes.</p>
+ <section class="boost-unit" aria-label="Character and pedal">
+  <div class="row"><div class="boost-keys boost-tabs" role="group" aria-label="Unit"><button id="wearTab">Character</button><button id="pedalTab">Pedal</button></div><button id="wearReset">Clear this part</button></div>
+  <p class="boost-lead" id="wearHint"></p>
   <div class="boost-keys" id="wearLane" role="group" aria-label="Part"></div>
   <div class="boost-dials" id="wearDials"></div>
+  <div class="boost-keys" id="pedalForm" role="group" aria-label="Circuit" hidden></div>
+  <div class="boost-dials" id="pedalDials" hidden></div>
  </section>
  </div></div>
  <small id="boostInfo" role="status">Changes play straight away and save with the session.</small>

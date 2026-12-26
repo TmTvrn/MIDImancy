@@ -40,14 +40,14 @@ function fakeDom(){
  return {activeElement:null,getElementById:id=>made.get(id)||made.set(id,el(id)).get(id),createElement:el,createElementNS:(n,k)=>el(k)}
 }
 // Each world is a fresh library with its own storage and audio stubs.
-function world({idb=fakeIdb(),estimate=()=>({quota:1e9,usage:0}),audio=true}={}){
+function world({serve=null,idb=fakeIdb(),estimate=()=>({quota:1e9,usage:0}),audio=true}={}){
  const document=fakeDom(),nodes=[];
  class AC{sampleRate=48000;destination={};resume(){}
   createBuffer(c,n){return {copyToChannel(){},length:n}}
   createBufferSource(){const n={stopped:false,connect(){},start(){},stop(){n.stopped=true}};nodes.push(n);return n}}
  const g={AudioContext:audio?AC:undefined},navigator={storage:{estimate:async()=>estimate()}};
- const lib=new Function('document','indexedDB','IDBKeyRange','navigator','globalThis','window','sampleRate',
-  read('src/engine/sampler.js')+read('src/page/sfz.js')+read('src/page/sf2.js')+read('src/page/library.js')+'\nreturn sampleLibrary')(document,idb.indexedDB,idb.IDBKeyRange,navigator,g,undefined,48000);
+ const lib=new Function('document','indexedDB','IDBKeyRange','navigator','globalThis','window','sampleRate','fetch',
+  read('src/engine/sampler.js')+read('src/page/flac.js')+read('src/page/sfz.js')+read('src/page/sf2.js')+"const partNames=Array(7).fill('Part'),parts=partNames,partLabels=[],send=()=>{};let node=null;"+read('src/page/sampled.js')+read('src/page/library.js')+'\nsampleLibrary.sampled=sampled;return sampleLibrary')(document,idb.indexedDB,idb.IDBKeyRange,navigator,g,undefined,48000,async url=>{const b=serve?.(url);return {ok:!!b,status:b?200:404,json:async()=>JSON.parse(new TextDecoder().decode(b)),arrayBuffer:async()=>b.slice().buffer}});
  const text=id=>document.getElementById(id).textContent;
  return {lib,idb,document,nodes,alert:()=>text('libAlert'),status:()=>text('libStatus'),stored:()=>[idb.data.instruments.size,idb.data.files.size]}
 }
@@ -189,22 +189,36 @@ await check('uninstall while auditioning stops the note and frees the instrument
  w.idb.db.transaction=()=>{throw Object.assign(Error('x'),{name:'UnknownError'})};
  await assert.rejects(w.lib.uninstall(c.id),/was not uninstalled/);assert.equal(w.lib.list().length,1)
 });
-await check('only SFZ, WAV and SF2 files are read; the rest are skipped by name',async()=>{
+await check('only SFZ, WAV, FLAC and SF2 files are read; the rest are skipped by name',async()=>{
  const w=world();await w.lib.open();const reads=[];
  const lazy=(name,size,bytes=new Uint8Array(8))=>({name,size,arrayBuffer:async()=>{reads.push(name);return bytes.slice().buffer}});
  let r=await w.lib.import([lazy('movie.mkv',4e9),lazy('notes.pdf',5e7),lazy('LICENSE.txt',900),lazy('Harp C4.wav',wav().length,wav()),lazy('Harp G4.WAVE',wav().length,wav())]);
  assert.deepEqual(reads,['Harp C4.wav','Harp G4.WAVE'],'files that cannot be imported are never read');
  assert.equal(r.instruments.length,1);assert.deepEqual(r.errors,[],'a large unusable file is skipped, not refused');
- assert(r.notes.some(n=>/Skipped 2 files that are not SFZ, WAV or SF2/.test(n)),r.notes.join(' '));
+ assert(r.notes.some(n=>/Skipped 2 files that are not SFZ, WAV, FLAC or SF2/.test(n)),r.notes.join(' '));
  assert(r.notes.some(n=>/Found LICENSE\.txt/.test(n)));
- // An SFZ that names a FLAC sample: the FLAC is not read and its region is skipped by name.
+ // An SFZ that names an Ogg sample: the Ogg is not read and its region is skipped by name.
  reads.length=0;
- r=await w.lib.import([lazy('kit.sfz',60,new TextEncoder().encode('<region> sample=kick.flac key=36\n<region> sample=snare.wav key=38')),lazy('kick.flac',3e8),lazy('snare.wav',wav().length,wav())]);
+ r=await w.lib.import([lazy('kit.sfz',60,new TextEncoder().encode('<region> sample=kick.ogg key=36\n<region> sample=snare.wav key=38')),lazy('kick.ogg',3e8),lazy('snare.wav',wav().length,wav())]);
  assert.deepEqual(reads,['kit.sfz','snare.wav']);assert.equal(r.instruments.length,1);
- assert(r.instruments[0].warnings.some(x=>/Line 1: kick\.flac is not a WAV file, so this region was skipped/.test(x)),r.instruments[0].warnings.join(' '));
+ assert(r.instruments[0].warnings.some(x=>/Line 1: kick\.ogg is not a WAV or FLAC file, so this region was skipped/.test(x)),r.instruments[0].warnings.join(' '));
  assert.deepEqual(r.instruments[0].files.map(f=>f.name).sort(),['kit.sfz','snare.wav']);
- r=await w.lib.import([lazy('kit.sfz',40,new TextEncoder().encode('<region> sample=kick.flac key=36')),lazy('kick.flac',3e8)]);
- assert.equal(r.instruments.length,0);assert.match(r.errors[0],/kick\.flac is not a WAV file/);plain(w.alert())
+ r=await w.lib.import([lazy('kit.sfz',40,new TextEncoder().encode('<region> sample=kick.ogg key=36')),lazy('kick.ogg',3e8)]);
+ assert.equal(r.instruments.length,0);assert.match(r.errors[0],/kick\.ogg is not a WAV or FLAC file/);plain(w.alert())
+});
+await check('a sample pack installs, plays on a part, and refuses damaged files',async()=>{
+ const sfz=new TextEncoder().encode('<region> sample=a.wav key=60'),a=wav(),sha=async b=>Buffer.from(await crypto.subtle.digest('SHA-256',b)).toString('hex');
+ const pack={id:'tiny',folder:'tiny',name:'Tiny',kind:'melodic',about:'',author:'Somebody',license:'CC0 1.0',source:'https://example.org',revision:'1',bytes:sfz.length+a.length,
+  files:[{name:'tiny.sfz',size:sfz.length,sha256:await sha(sfz)},{name:'a.wav',size:a.length,sha256:await sha(a)}]};
+ let broken=true;
+ const w=world({serve:url=>url.endsWith('index.json')?new TextEncoder().encode(JSON.stringify({packs:[pack]})):url.endsWith('tiny.sfz')?sfz:url.endsWith('tiny/a.wav')?broken?wav(481).slice(0,a.length):a:null});
+ await w.lib.open();await w.lib.packs();
+ await assert.rejects(w.lib.installPack('tiny'),/a\.wav arrived damaged/);assert.deepEqual(w.stored(),[0,0]);
+ broken=false;const m=await w.lib.installPack('tiny');assert.equal(m.id,'pack-tiny');assert.equal(m.name,'Tiny');assert(w.lib.list()[0].ready,'rights come with the pack');
+ await w.lib.select('pack-tiny');await w.lib.use(3);assert.equal(w.lib.sampled[3].id,'pack-tiny');
+ await w.lib.use(3);assert.equal(w.lib.sampled[3],null);await w.lib.use(1);
+ await w.lib.uninstall('pack-tiny');assert.equal(w.lib.sampled[1],null,'an uninstalled pack leaves its parts');
+ await w.lib.installPack('tiny');assert.equal(w.lib.list().length,1,'it can be installed again')
 });
 await check('an uninstall racing a load or a list never leaves its PCM loaded',async()=>{
  // The list refresh, the uninstall and the load interleave at every tick offset. A refresh

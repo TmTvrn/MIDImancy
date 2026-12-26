@@ -18,8 +18,8 @@ function loudnessMeter(){
 // How much louder Boost makes the current song, in dB, over up to 20 seconds. Both mixes
 // run beside each other, a slice at a time, so the page keeps answering. Null if stopped or silent.
 async function boostGain(live){
- const options=mainOptions(),frames=Math.round(Math.min(20,clipSeconds())*48000),lite=slowDevice();
- const takes=[true,false].map(power=>({engine:new (offlineEngine(48000))({processorOptions:structuredClone({...options,lite,polish:{...options.polish,power}})}),meter:loudnessMeter(),out:[[new Float32Array(128),new Float32Array(128)]]}));
+ const {samples,...options}=mainOptions(),frames=Math.round(Math.min(20,clipSeconds())*48000),lite=slowDevice();
+ const takes=[true,false].map(power=>({engine:new (offlineEngine(48000))({processorOptions:{...structuredClone({...options,lite,polish:{...options.polish,power}}),...samples&&{samples}}}),meter:loudnessMeter(),out:[[new Float32Array(128),new Float32Array(128)]]}));
  let rest=performance.now();
  for(let at=0;at<frames;at+=128){
   for(const t of takes){t.engine.process([],t.out);t.meter.add(...t.out[0])}

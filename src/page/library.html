@@ -4,9 +4,9 @@
   <button id="libClose" aria-label="Close sample library">Close &nbsp;×</button>
  </div>
  <div class="lib-intake">
-  <p class="lib-note" id="libNote">Pick an .sfz with its WAV files, WAV files on their own, or an .sf2 SoundFont. Files stay on this device and nothing is uploaded. MIDImancy itself includes no samples. Limits: 64 MB per file, 256 MB per instrument.</p>
+  <p class="lib-note" id="libNote">Install a sample pack, or import your own .sfz with its WAV or FLAC files, those files on their own, or an .sf2 SoundFont. Everything stays on this device and nothing is uploaded. Limits: 64 MB per file, 256 MB per instrument.</p>
   <div class="lib-actions">
-   <input type="file" id="libFiles" multiple accept=".sfz,.wav,.wave,.sf2,audio/wav" hidden>
+   <input type="file" id="libFiles" multiple accept=".sfz,.wav,.wave,.flac,.sf2,audio/wav,audio/flac" hidden>
    <input type="file" id="libFolder" multiple webkitdirectory hidden>
    <button id="libImport">Import files</button>
    <button id="libImportFolder">Import folder</button>
@@ -17,11 +17,22 @@
    <label class="lib-filter">Filter <input id="libFilter" type="search" placeholder="Name, source or license" autocomplete="off"></label>
    <ul id="libList" aria-label="Installed instruments"></ul>
    <p id="libEmpty">No instruments yet. Import files to start.</p>
+   <div class="lib-packs" id="libPacksBox" hidden>
+    <div class="lib-packs-head"><h3>Sample packs</h3><button id="libPacksAll"></button></div>
+    <ul id="libPacks" aria-label="Sample packs to install"></ul>
+   </div>
+   <p id="libPacksNote" hidden></p>
    <p id="libTotals"></p>
    <p id="libSpace"></p>
   </div>
   <div class="lib-detail" id="libDetail">
    <div class="lib-head"><small id="libFormat">LIBRARY</small><h2 id="libName">No instrument selected</h2></div>
+   <div class="lib-use" id="libUse">
+    <h3>Play on</h3>
+    <div class="lib-parts" id="libParts" role="group" aria-label="Play on"></div>
+    <label class="lib-velocity">Level <input id="libLevel" type="range" min="-24" max="12" step="1" value="0"><output id="libLevelValue">0 dB</output></label>
+    <p id="libUseNote" role="status"></p>
+   </div>
    <dl class="lib-stats" id="libStats">
     <div><dt>Zones</dt><dd id="libZones">—</dd></div>
     <div><dt>Installed</dt><dd id="libInstalled">—</dd></div>

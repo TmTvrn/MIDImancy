@@ -1,6 +1,6 @@
 // Sample library. Imported instruments stay in this browser's IndexedDB
-// (database midimancy-samples). Nothing is uploaded and the app ships no
-// samples. Each instrument needs a source and license before it plays, and
+// (database midimancy-samples). Nothing is uploaded and the page itself holds no
+// samples: packs are fetched from Samples/Packs/ when they are installed. Each instrument needs a source and license before it plays, and
 // only the selected instrument is decoded into memory.
 function openLibrary(){sampleLibrary.open()}
 const sampleLibrary=(()=>{
@@ -104,7 +104,7 @@ const sampleLibrary=(()=>{
   if(regions[0]?.sf2)return sf2Decode(regions,files);
   const decoded=new Map(),warnings=[];
   for(const f of files)if(regions.some(r=>r.file===f.path)){
-   try{const w=decodeWav(f.bytes);decoded.set(f.path,w);for(const x of w.warnings)warnings.push((f.name||f.path)+': '+x)}
+   try{const w=decodeSound(f.bytes);decoded.set(f.path,w);for(const x of w.warnings)warnings.push((f.name||f.path)+': '+x)}
    catch(e){warnings.push((f.name||f.path)+': '+e.message)}
   }
   const built=sampleZones(regions,decoded);
@@ -125,7 +125,7 @@ const sampleLibrary=(()=>{
     const label=String(f?.name??'file').replace(/^.*[\\/]/,''),size=f?.size??f?.bytes?.byteLength??0;
     // Only files the import can use are read. The rest pass by name, so the
     // report counts them and still points out a license or readme.
-    if(!/\.(sfz|wave?|sf2)$/i.test(label)){files.push({name:label,path:String(f?.webkitRelativePath||f?.path||f?.name||label).replace(/\\/g,'/'),size,bytes:null});continue}
+    if(!/\.(sfz|wave?|flac|sf2)$/i.test(label)){files.push({name:label,path:String(f?.webkitRelativePath||f?.path||f?.name||label).replace(/\\/g,'/'),size,bytes:null});continue}
     // Checked before reading, so an oversized file never enters memory.
     if(size>FILE_CAP){refused.push(`${label} is ${bytesText(size)}. The limit is ${bytesText(FILE_CAP)} per file.`);continue}
     try{
@@ -145,10 +145,13 @@ const sampleLibrary=(()=>{
     // Ask before writing: a refused import costs nothing, a half-written one would.
     const free=await room();
     if(free!==null&&p.downloadBytes>free){plan.errors.push(`${p.name} needs ${bytesText(p.downloadBytes)} but this browser has ${bytesText(free)} free. Uninstall an instrument or free disk space.`);continue}
-    let name=p.name,k=2;
+    let name=extra.pack?.name??p.name,k=2;
     while(items.some(m=>m.name===name)||added.some(m=>m.name===name))name=p.name+' '+k++;
-    if(name!==p.name)warnings.unshift(`“${p.name}” is already installed, so this copy is named “${name}”.`);
-    const meta={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,format:p.format,created:new Date().toISOString(),
+    if(name!==(extra.pack?.name??p.name))warnings.unshift(`“${p.name}” is already installed, so this copy is named “${name}”.`);
+    const id=extra.pack?'pack-'+extra.pack.id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+    // A pack keeps its id, so a session finds it again on any device.
+    gone.delete(id);
+    const meta={id,name,...extra.pack&&{pack:extra.pack},format:p.format,created:new Date().toISOString(),
      source:extra.source||'',license:extra.license||'',demo:!!extra.demo,
      regions:p.regions.filter(r=>decoded.has(r.file)),
      files:await Promise.all(p.files.map(async f=>({path:f.path,name:f.name,size:f.size,sha256:await sum(f.bytes)}))),
@@ -157,13 +160,13 @@ const sampleLibrary=(()=>{
     const stored=p.files.map(f=>({path:f.path,bytes:f.bytes.byteOffset||f.bytes.byteLength!==f.bytes.buffer.byteLength?f.bytes.slice():f.bytes}));
     // One transaction per instrument: it is stored whole or not at all.
     try{await store.put(measure(meta,stored),stored)}catch(e){plan.errors.push(`${name} was not stored. ${why(e)}`);continue}
-    loaded={id:meta.id,zones};added.push(Object.defineProperty(meta,'given',{value:p.name,enumerable:false}))
+    loaded={id:meta.id,zones};added.push(Object.defineProperty(meta,'given',{value:extra.pack?.name??p.name,enumerable:false}))
    }
    lastErrors=plan.errors;
    await refresh();
    if(added.length)selected=added[0].id;
    draw();
-   byId('libReport').open=true;
+   byId('libReport').open=!extra.pack;
    const first=added[0];
    if(added.length){
     say(`Imported ${added.map(m=>m.name).join(', ')}. ${first.regions.length} zone${first.regions.length>1?'s':''}, ${bytesText(first.installedBytes)} on this device.`+(first.name!==first.given?` Named “${first.name}” because “${first.given}” is already installed.`:'')+(ready(first)?'':' Add a source and license before use.'));
@@ -191,6 +194,81 @@ const sampleLibrary=(()=>{
   if(selected===id||!loaded)loaded={id,zones};
   draw();return zones
  }
+ // The same zones for the arrangement. They do not replace the audition's.
+ async function zones(id){
+  await connect();if(!items.length)await refresh();
+  const meta=items.find(m=>m.id===id);if(!meta)throw Error('Not installed.');
+  if(!ready(meta))throw Error('Add a source and license before use.');
+  if(loaded?.id===id)return loaded.zones;
+  const files=(await store.files(id)).map(f=>({...f,name:meta.files.find(x=>x.path===f.path)?.name}));
+  const list=decodeAll(meta.regions,files).zones;if(!list.length)throw Error('Its stored files may be damaged.');
+  return list
+ }
+ // Sample packs. The list sits beside the page. A page opened from disk asks the published site.
+ const home='https://tmtvrn.github.io/MIDImancy/Samples/Packs/';
+ let packs=null,packBase='',packBusy=null;
+ async function findPacks(){
+  if(packs)return packs;
+  const web=/^https?:$/.test(globalThis.location?.protocol??''),tries=web?[new URL('Samples/Packs/',location.href).href,home]:[home];
+  for(const base of tries)try{
+   const r=await fetch(base+'index.json',{cache:'no-cache'});if(!r.ok)continue;
+   const list=(await r.json()).packs;if(!Array.isArray(list))continue;
+   packBase=base;packs=list;draw();return list
+  }catch{}
+  const note=byId('libPacksNote');note.textContent='Sample packs need a connection. Importing your own files works offline.';note.hidden=false;
+  return []
+ }
+ async function installPack(id){
+  const pack=(await findPacks()).find(p=>p.id===id);if(!pack)throw Error('No such pack.');
+  if(items.some(m=>m.id==='pack-'+id))return items.find(m=>m.id==='pack-'+id);
+  if(packBusy)throw Error('Another pack is still installing.');
+  packBusy={id,done:0};draw();
+  try{
+   const files=[],queue=pack.files.slice();
+   const worker=async()=>{
+    for(let f;f=queue.shift();){
+     const r=await fetch(packBase+pack.folder+'/'+encodeURIComponent(f.name));if(!r.ok)throw Error(f.name+' could not be downloaded ('+r.status+').');
+     const bytes=new Uint8Array(await r.arrayBuffer()),sum=await digest(bytes);
+     if(bytes.byteLength!==f.size||sum&&sum!==f.sha256)throw Error(f.name+' arrived damaged. Try again.');
+     files.push({name:f.name,path:pack.id+'/'+f.name,size:f.size,bytes});packBusy.done+=f.size;drawPacks();
+     say('Installing '+pack.name+' · '+Math.round(100*packBusy.done/pack.bytes)+'%')
+    }
+   };
+   await Promise.all(Array.from({length:6},worker));
+   const out=await importFiles(files,{pack:{id:pack.id,name:pack.name,kind:pack.kind,revision:pack.revision},source:pack.author+' · '+pack.source,license:pack.license});
+   if(!out.instruments.length)throw Error(out.errors.join(' ')||'The pack could not be stored.');
+   if(sampled.some(r=>r?.id==='pack-'+id))syncSampled();
+   return items.find(m=>m.id==='pack-'+id)
+  }finally{packBusy=null;draw()}
+ }
+ async function installAll(){
+  for(const p of missingPacks())await installPack(p.id);
+  say('All sample packs are installed.')
+ }
+ const missingPacks=()=>(packs??[]).filter(p=>!items.some(m=>m.id==='pack-'+p.id));
+ function drawPacks(){
+  const left=missingPacks(),box=byId('libPacksBox');box.hidden=!left.length;if(!left.length)return;
+  const all=byId('libPacksAll');all.textContent='Install all · '+bytesText(left.reduce((n,p)=>n+p.bytes,0));all.disabled=!!packBusy||busy;
+  byId('libPacks').replaceChildren(...left.map(p=>{
+   const li=document.createElement('li'),b=document.createElement('button'),name=document.createElement('b'),info=document.createElement('span');
+   name.textContent=p.name;info.textContent=packBusy?.id===p.id?'Installing · '+Math.round(100*packBusy.done/p.bytes)+'%':'Install · '+bytesText(p.bytes)+' · '+p.license;
+   b.title=p.about;b.disabled=!!packBusy||busy;b.append(name,info);b.onclick=()=>installPack(p.id).catch(e=>say(why(e),true));li.append(b);return li
+  }))
+ }
+ // Which parts play the selected instrument. Pressing a part again gives it back to its synth.
+ function drawUse(m){
+  const box=byId('libParts');
+  if(!box.children.length)partNames.forEach((name,k)=>{const b=document.createElement('button');b.onclick=()=>use(k);box.append(b)});
+  const kind=m?.pack?.kind,mine=m?sampled.map((r,k)=>r?.id===m.id?k:-1).filter(k=>k>=0):[];
+  [...box.children].forEach((b,k)=>{b.textContent=['Lead','Keys','Bass','Reply','Pad','Pluck','Drums'][k];b.setAttribute('aria-pressed',String(mine.includes(k)));b.disabled=!m||!ready(m)||busy||!!kind&&(kind==='drums')!==(k===6)});
+  const level=byId('libLevel');level.disabled=!mine.length;const v=mine.length?sampled[mine[0]].gain:0;level.value=v;byId('libLevelValue').textContent=(v>0?'+':'')+v+' dB'
+ }
+ async function use(k){
+  const m=current();if(!m)return;
+  const on=sampled[k]?.id===m.id;
+  await setSampled(k,on?null:{id:m.id,name:m.name.slice(0,160),gain:0});
+  byId('libUseNote').textContent=on?partNames[k]+' is back on its synth.':m.name+' plays the '+['lead','keys','bass','reply','pad','pluck','drums'][k]+' part.';draw()
+ }
  async function select(id){
   selected=id;byId('libConfirm').hidden=true;lastZone=null;draw();
   if(!id)return;
@@ -208,7 +286,7 @@ const sampleLibrary=(()=>{
   for(const p of playing)if(p.id===id){try{p.node.stop()}catch{}playing.delete(p)}
   if(loaded?.id===id)loaded=null;
   lastZone=null;if(selected===id)selected=null;
-  await refresh();
+  await refresh();if(sampled.some(r=>r?.id===id))clearSampled(sampled.map((r,k)=>r?.id===id?k:-1).filter(k=>k>=0));
   say(`${meta.name} was uninstalled. Its files and memory were released.`);
   return true
  }
@@ -382,7 +460,7 @@ ${regions.filter((r,i)=>i%2).join('\n')}
    b.append(name,info);b.setAttribute('aria-pressed',String(m.id===selected));b.onclick=()=>select(m.id);
    li.append(b);return li
   }));
-  byId('libEmpty').textContent=items.length?shown.length?'':`No instruments match “${byId('libFilter').value.trim()}”.`:'No instruments yet. Import files to start.';
+  byId('libEmpty').textContent=items.length?shown.length?'':`No instruments match “${byId('libFilter').value.trim()}”.`:packs?.length?'Nothing installed yet. Start with a sample pack below.':'No instruments yet. Import files to start.';
   byId('libEmpty').hidden=!!shown.length;
   const total=items.reduce((n,m)=>n+m.installedBytes,0);
   byId('libTotals').textContent=items.length?`${items.length} instrument${items.length>1?'s':''} · ${bytesText(total)} on this device`+(store&&!store.persistent?' until the page closes':''):'';
@@ -410,7 +488,7 @@ ${regions.filter((r,i)=>i%2).join('\n')}
    const z=lastZone.zones;
    byId('libZone').textContent=`${noteName(lastZone.pitch)} at velocity ${lastZone.velocity}: `+(z.length?z.map(x=>`${x.name||'zone'} · root ${noteName(x.root)} · keys ${noteName(x.lokey)}–${noteName(x.hikey)} · velocity ${x.lovel}–${x.hivel} · loop ${x.loop?'yes':'no'}`).join('; '):'no zone covers this note.')
   }else byId('libZone').textContent=m&&!ready(m)?'Keys play once a source and license are filled in.':'Each key plays a 0.9 s note and its release.';
-  drawKeys(m);drawMap(m);drawReport(m)
+  drawKeys(m);drawMap(m);drawReport(m);drawPacks();drawUse(m)
  }
  if(dialog){
   const files=byId('libFiles'),folder=byId('libFolder');
@@ -425,6 +503,8 @@ ${regions.filter((r,i)=>i%2).join('\n')}
    input.onchange=()=>{const m=current();if(m)setRights(m.id,{[key]:input.value}).then(()=>say(ready(m)?`${m.name} is ready to play.`:'Saved.')).catch(e=>say(why(e),true))}
   }
   byId('libVelocity').oninput=()=>{byId('libVelValue').textContent=byId('libVelocity').value};
+  byId('libPacksAll').onclick=()=>installAll().catch(e=>say(why(e),true));
+  byId('libLevel').oninput=()=>{const m=current(),gain=+byId('libLevel').value;sampled.forEach(r=>{if(m&&r?.id===m.id)r.gain=gain});drawUse(m);send({samples:{routes:sampledOption([]).routes}})};
   byId('libDown').onclick=()=>{octave=Math.max(36,octave-12);draw()};
   byId('libUp').onclick=()=>{octave=Math.min(72,octave+12);draw()};
   byId('libUninstall').onclick=()=>{
@@ -435,16 +515,16 @@ ${regions.filter((r,i)=>i%2).join('\n')}
   byId('libKeep').onclick=()=>{byId('libConfirm').hidden=true;byId('libUninstall').focus()};
   byId('libDelete').onclick=()=>{byId('libConfirm').hidden=true;if(selected)uninstall(selected).catch(e=>say(why(e),true))};
   dialog.addEventListener('dragover',e=>e.preventDefault());
-  dialog.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer?.files?.length)importFiles(e.dataTransfer.files);else warn('Drop .sfz, .wav or .sf2 files here.')});
+  dialog.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer?.files?.length)importFiles(e.dataTransfer.files);else warn('Drop .sfz, .wav, .flac or .sf2 files here.')});
   const opener=byId('libOpen');if(opener)opener.onclick=openLibrary
  }
  async function open(){
   if(!dialog)return;
   if(!dialog.open)dialog.showModal();
-  draw();await refresh();
+  draw();await refresh();findPacks().catch(()=>{});
   if(!items.length)byId('libImport').focus()
  }
- const api={open,list:()=>items.map(summary),import:importFiles,uninstall,audition,select,setRights,message,demo,
+ const api={open,zones,packs:findPacks,installPack,use,list:()=>items.map(summary),import:importFiles,uninstall,audition,select,setRights,message,demo,
   read:()=>({open:!!dialog?.open,selected,loaded:loaded?.id??null,storage:store?store.persistent?'indexeddb':'memory':null,freeBytes:space,limits:{fileBytes:FILE_CAP,instrumentBytes:INSTRUMENT_CAP},busy,playing:playing.size,alert:byId('libAlert')?.textContent||'',status:byId('libStatus')?.textContent||'',lastZone:lastZone&&JSON.parse(JSON.stringify(lastZone)),errors:lastErrors.slice(),items:items.map(summary)})};
  if(typeof window!=='undefined')(window.midimancy??={}).sampler=api;
  return api

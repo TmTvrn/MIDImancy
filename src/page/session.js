@@ -5,7 +5,7 @@ let silkSession=null;
 let produceChanged=()=>false;
 function session(){
  return structuredClone({format:'MIDImancy',version:1,silk:silkSession?.capture(),clip,source,draft,locks:[...locks],chosen,page,original,variant,
-  tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]])),...flags&&{flags},...lineage.length&&{lineage},...polishSaved()&&{polish:polishSaved()}})
+  tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]])),...flags&&{flags},...lineage.length&&{lineage},...polishSaved()&&{polish:polishSaved()},...sampledSaved()&&{samples:sampledSaved()}})
 }
 function validateSession(s){
  const integer=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
@@ -74,6 +74,7 @@ function validateSession(s){
   if(s.silk.lead!==s.tone)throw Error('Inconsistent Silk lead cartridge.')
  }
  if(s.polish!==undefined&&!validPolish(s.polish))throw Error('Invalid Boost settings.');
+ if(s.samples!==undefined&&!validSampled(s.samples))throw Error('Invalid sampled instruments.');
  return {ids,tone,lanes:validateScore(s.score)}
 }
 function restoreSession(input){
@@ -105,7 +106,8 @@ function restoreSession(input){
  $('suggest').disabled=clip.imported;
  clearReview();$('reply').value=$('receipt').textContent=$('msg').textContent=$('io').textContent='';
  labelParts();silkSession.restore(s.silk);
- drawKeys();edit();window.midimancy.insert(tone);update();handoff();
+ drawKeys();edit();window.midimancy.insert(tone);
+ (s.samples??sampled.map(()=>null)).forEach((r,k)=>sampled[k]=r&&{id:r.id,name:r.name,gain:r.gain});nameRows();syncSampled();update();handoff();
  $('status').textContent='Loaded '+clip.title+' · '+source.length+' notes. Press Play to listen.';
  recovery.markClean()
 }

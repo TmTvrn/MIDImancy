@@ -42,11 +42,22 @@ assert.deepEqual(structuredClone(run('notes')),saved.source);
 ids.draft.onclick();
 assert.equal(run('draft[17][0]'),342);
 assert.equal(propose([{id:17,ticks:350,pitch:76}]).length,0);
+// Sampled parts and pedals are saved only when used, and an instrument that is not
+// installed keeps its place.
+assert(!('samples' in session()));
+{
+ const plain=session(),with_=structuredClone(plain);with_.samples=Array(7).fill(null);with_.samples[4]={id:'pack-nylon',name:'Nylon Guitar',gain:-3};
+ with_.polish={...with_.polish,pedal:{lead:[2,60,50,50,1]}};
+ restoreSession(with_);assert.deepEqual(structuredClone(session().samples),with_.samples);assert.deepEqual(structuredClone(session().polish.pedal),with_.polish.pedal);
+ assert.equal(run('partLabels[4].textContent'),'Nylon Guitar');assert.deepEqual(structuredClone(run('Object.keys(mainOptions())')).includes('samples'),false,'the synth plays until it is installed');
+ restoreSession(plain);assert.deepEqual(session(),plain)
+}
 const baseline=session();
 for(const breakFile of [
  s=>s.version++,s=>s.source[0][0]=-1,s=>s.draft[17][1]++,s=>s.locks=[9999],
  s=>s.solo=[7],s=>s.held[0]=101,s=>s.tone='missing',s=>s.chosen=0,
- s=>s.score.Morph[0][0]=3,s=>s.score.Lead[1]=[1,4,8],s=>s.draft[1][2]++
+ s=>s.samples=[null],s=>s.samples=Array(7).fill({id:'../x',name:'x',gain:0}),s=>s.samples=Array(7).fill({id:'x',name:'x',gain:99}),
+ s=>s.polish={pedal:{lead:[4,0,0,0,0]}},s=>s.polish={pedal:{mix:[1,0,0,0,0]}},s=>s.score.Morph[0][0]=3,s=>s.score.Lead[1]=[1,4,8],s=>s.draft[1][2]++
 ]){
  const bad=session();breakFile(bad);assert.throws(()=>restoreSession(bad));assert.deepEqual(session(),baseline)
 }

@@ -43,16 +43,29 @@
  const laneKeys=keys('wearLane',['Lead','Keys','Bass','Reply','Pad','Pluck','Drums','Whole mix'],i=>{part=wearLanes[i];show()});
  const wearDials=[['Bite','Distorts lows, middle and highs separately. The loudness stays put.'],['Wobble','Tape that runs a little unevenly'],['Dust','Vinyl crackle and softer edges'],['Stutter','Repeats slices at the end of a phrase. Higher means more often.']]
   .map(([n,h],i)=>dial('wearDials',n,h,0,()=>polish.character[part][i],v=>{polish.character[part][i]=v;polishChanged()}));
- $('wearReset').onclick=()=>{polish.character[part]=[0,0,0,0];polishChanged()};
+ // Pedal. A row exists only for parts that have used one.
+ let pedal=false;const plugged=()=>part==='mix'?null:polish.pedal[part]??pedalRow();
+ const plug=(i,v)=>{const row=plugged();row[i]=v;if(i&&!row[0])row[0]=1;polish.pedal[part]=row;polishChanged()};
+ const circuitKeys=keys('pedalForm',pedalForms,i=>plug(0,i));
+ const pedalDials=[['Drive','How hard the circuit is pushed. The level stays close.'],['Tone','Dark to bright'],['Level','Louder or quieter than the part without the pedal']]
+  .map(([n,h],i)=>dial('pedalDials',n,h,50,()=>(plugged()??pedalRow())[i+1],v=>plug(i+1,v)));
+ const cabinet=document.createElement('button');cabinet.textContent='Cabinet';cabinet.title='A closed guitar speaker. Guitars need it. Synths can go without.';$('pedalDials').append(cabinet);
+ cabinet.onclick=()=>plug(4,plugged()[4]?0:1);
+ $('wearTab').onclick=()=>{pedal=false;show()};$('pedalTab').onclick=()=>{pedal=true;if(part==='mix')part='lead';show()};
+ $('wearReset').onclick=()=>{if(pedal)delete polish.pedal[part];else polish.character[part]=[0,0,0,0];polishChanged()};
  function show(){
   press(familyKeys,kitFamilies.indexOf(family));formKeys.forEach((b,i)=>b.textContent=kitForms[family][i]);press(formKeys,row()[0]);drumDials.forEach(f=>f());
-  press(laneKeys,wearLanes.indexOf(part));laneKeys.forEach((b,i)=>b.classList.toggle('worn',polish.character[wearLanes[i]].some(x=>x)));wearDials.forEach(f=>f());
+  press(laneKeys,wearLanes.indexOf(part));laneKeys.forEach((b,i)=>b.classList.toggle('worn',pedal?!!polish.pedal[wearLanes[i]]?.[0]:polish.character[wearLanes[i]].some(x=>x)));wearDials.forEach(f=>f());
+  laneKeys.at(-1).disabled=pedal;$('wearDials').hidden=pedal;$('pedalForm').hidden=$('pedalDials').hidden=!pedal;
+  $('wearTab').setAttribute('aria-pressed',String(!pedal));$('pedalTab').setAttribute('aria-pressed',String(pedal));
+  $('wearHint').textContent=pedal?'A guitar pedal for one part, synth or sampled. Fifths suit it best.':'Rough it up. Choose one part or the whole mix. At zero, nothing changes.';
+  if(pedal){press(circuitKeys,plugged()[0]);pedalDials.forEach(f=>f());cabinet.textContent='Cabinet '+(plugged()[4]?'on':'off');cabinet.setAttribute('aria-pressed',String(!!plugged()[4]))}
   for(const k in buttons)buttons[k].setAttribute('aria-checked',String(polish[k]));
   for(const k in text)buttons[k].disabled=!polish.power;
   $('boostOpen').setAttribute('aria-pressed',String(polish.power))
  }
  function set(o){
-  if(!validPolish({...polish,...o}))throw Error('Expected true or false for power, carve, pump, punch, wide or master, a kit or a character.');
+  if(!validPolish({...polish,...o}))throw Error('Expected true or false for power, carve, pump, punch, wide or master, a kit, a character or a pedal.');
   const {kit={},character={},...flips}=structuredClone(o);
   Object.assign(polish,flips);Object.assign(polish.kit,kit);Object.assign(polish.character,character);polishChanged(Object.keys(kit))
  }
@@ -65,7 +78,7 @@
  const level=()=>trimOutput(matched&&gap!==null&&(gap>0)===polish.power?10**(-Math.abs(gap)/20):1);
  async function match(){
   // The two mixes only need measuring again when something other than the main switch changed.
-  const {polish:{power,...rest},...song}=mainOptions(),key=JSON.stringify([song,rest]);
+  const {polish:{power,...rest},samples,...song}=mainOptions(),key=JSON.stringify([song,rest,samples?.routes]);
   if(key===measured){level();return}
   const id=++turn;info('Measuring both mixes…');
   try{

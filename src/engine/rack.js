@@ -22,6 +22,8 @@ class SilkRack{
   this.layers={};this.forms={};this.effect=true;this.tone=-1;this.gains=new Float64Array(16);
   // The channel strips of Polish and the sample being written, when it is on.
   this.desk=null;this.at=0;
+  // What sampled parts send to the hall.
+  this.sentL=this.sentR=0;
   this.configure(options.silk??{});this.reset();
   if(!silkWarm){this.warm();this.reset()}
  }
@@ -183,7 +185,7 @@ class SilkRack{
   const now=this.tick++;
   if(!this.stage&&now>this.stopAt&&this.count===0){this.left=this.right=0;return}
   if((now&127)===0)this.guard();
-  let l=0,r=0,sl=0,sr=0,ul=0,ur=0,cl=0,cr=0,el=0,er=0,dl=0,dr=0,focusL=0,focusR=0;
+  let l=0,r=0,sl=this.sentL,sr=this.sentR,ul=0,ur=0,cl=0,cr=0,el=0,er=0,dl=0,dr=0,focusL=0,focusR=0;
   const solo=this.solo,voices=this.voices,gains=this.gains,desk=this.desk,at=this.at;
   // Lane gains once per sample rather than once per voice.
   if(!solo)for(let k=0,n=Math.min(16,mix.length);k<n;k++)gains[k]=mix[k]*(k===0?p[1]/75:k===2?p[2]/70:k===3?p[3]/80:1);

@@ -53,7 +53,7 @@ function paint(t,values,l,r){
  else if(waveform==='prism'){let u=(a/6.283185)*(1+z*m*.014);g.lineTo(i,42+z*5-31*(2*(u%1)-1))}else g.lineTo(i,48+z*4-38*(x+(y-x)*m))}g.strokeStyle=z?'#9d7cdb55':'#86f1cd';g.lineWidth=z?1:2;g.stroke()}
 }
 // The options Play sends to the processor. The QA renderer uses the same function.
-function mainOptions(){return {silk:silkState(),polish:{...polish},bpm:bpm(),frozen,mix:parts.map((_,i)=>+audible(i)),notes:performed(notes),curves,held,auto,tone:currentCart().id,...clip.tempos&&{tempos:clip.tempos}}}
+function mainOptions(){return {silk:silkState(),polish:{...polish},bpm:bpm(),frozen,mix:parts.map((_,i)=>+audible(i)),notes:performed(notes),curves,held,auto,tone:currentCart().id,...clip.tempos&&{tempos:clip.tempos},...sampledPlay()}}
 // Sleep, a phone call or the browser can stop the sound without the button. Follow it.
 let speaker=null,trim=1;
 function followAudio(){
@@ -72,7 +72,7 @@ async function toggle(){
  try{
  if(!node){
  ctx=new AudioContext();followAudio();await ctx.resume();await loadEngine(ctx);
- node=engineNode(ctx,{...mainOptions(),lite:slowDevice()});
+ node=engineNode(ctx,{...mainOptions(),lite:slowDevice()});playedBefore([]);
  node.port.onmessage=e=>{if(playing)paint(...e.data)};
  speaker=ctx.createGain();speaker.gain.value=trim;node.connect(speaker);speaker.connect(ctx.destination)
  }

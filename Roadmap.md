@@ -21,12 +21,13 @@ The standalone HTML app plays the V4 chorus and supports eleven lead cartridges,
 - [x] Add the Foundry instruments (four versions each), the drum designer and the character box. The Skylight set loads the versions that measured clearest against each other. Next, the owner checks that set by ear.
 - [x] Give seven older instruments versions on the same keys: other bodies for Pewter, pluck positions and palm muting, mist and pool drops, ceramic and metal bells, and closed pipes. Next, the owner checks them by ear.
 - [x] Check tuning, procedural acoustics, shared rotary motion and held-note control changes offline at 44.1, 48 and 96 kHz.
+- [x] Add installable [sample packs](Samples/Packs/README.md), sampled instruments on any part, FLAC import, choke groups and the guitar pedal. Next, the owner checks each pack by ear.
 
 ## Next three milestones
 
 1. MIDI and Spectrum round trip. Import Spectrum `notes.csv` review flags and source offsets into the editor so transcribed notes stay distinct from proposed variations. Verify file controls, cartridge changes and playback in desktop and mobile browsers. Extend MIDI interchange to tempo maps, pedal and expressive controllers, and preserve track identities through remapping. Add a parent-linked revision history with seeds, plus exact envelope comparisons when envelopes are editable. Keep automated writes disabled until reviewed.
 2. Sound and Produce polish. Verify Silk, Produce, headphone balance and sustained layers on phones and desktops. Profile 32-voice playback under load (especially Moon Pool and Acoustics) and compare exported vs. live mixes in mono, checking quiet attacks and transitions. Bring the remaining legacy cartridges and drum kit into shared patch controls, and test note-specific expression on imported tracks.
-3. Optional multi-zone sampling. Extend Produce's single-slice sampler to multi-zone WAV instruments with root note, key/velocity ranges, gain, loop and releases. Add a documented subset of SFZ, then SF2 via local import, reusing the same UI for independently licensed sample data while preserving external ownership. Add filtered audition, installed size, download size, RAM, source, license and uninstall per instrument. No Kontakt dependency.
+3. More from samples. Bring the sampled parts and packs to Produce. Add loops to sustained instruments that lack them, a second velocity layer where a pack has one, and a tin whistle if a free or newly recorded one turns up. No Kontakt dependency.
 
 ## Sound shelf • targets, not measured downloads
 | Pack | Target | Audition first |

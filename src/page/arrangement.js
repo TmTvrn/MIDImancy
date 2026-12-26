@@ -1,12 +1,9 @@
 const colors=['#77dbff','#b196ff','#ffc478','#77e1ca','#92a9fd','#e391d4','#ff8a98'];
 // Imported clips rename the arrangement rows after their source tracks. The built-in names stay for V4 and the import slots.
-const silkTitles=[];
 const parts=[...partNames],partLabels=[];
 function labelParts(){
  parts.forEach((_,k)=>{
   const from=clip.parts?.[k];parts[k]=from?.title||partNames[k];
-  // Silk routes relabel rows 1–5 after this. The lead row shows the cartridge unless the source names it.
-  if(k)partLabels[k].textContent=parts[k];
   partLabels[k].title=from?'Track '+from.track+' · Ch '+(from.channel+1)+(from.title?' · '+from.title:'')+(from.program===null?'':' · Program '+(from.program+1)):'';
  });
  for(const [button,set,k] of monitorButtons)button.title=(set===muted?'Mute ':'Solo ')+parts[k]
@@ -30,7 +27,7 @@ function arrangement(){
  g.globalAlpha=1;g.fillStyle='white';g.fillRect(w*beat/32,0,1.6,h)
 }
 parts.forEach((part,k)=>{
- const row=document.createElement('div');row.style.setProperty('--c',colors[k]);let title=document.createElement('b');title.id='part'+k;title.textContent=part;silkTitles.push(title);row.append(title);
+ const row=document.createElement('div');row.style.setProperty('--c',colors[k]);let title=document.createElement('b');title.id='part'+k;title.textContent=part;row.append(title);
  for(let [label,set] of [['Mute',muted],['Solo',solo]]){
   let btn=document.createElement('button');btn.textContent=label[0];btn.title=label+' '+part;btn.id=label.toLowerCase()+k;btn.setAttribute('aria-label',label);btn.setAttribute('aria-labelledby',btn.id+' part'+k);btn.setAttribute('aria-pressed',false);
   monitorButtons.push([btn,set,k]);btn.onclick=()=>{if(set.has(k))set.delete(k);else set.add(k);btn.setAttribute('aria-pressed',set.has(k));send({mix:parts.map((_,i)=>+audible(i))});arrangement();if(trial!==null)previewControls()};row.append(btn)

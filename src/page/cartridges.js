@@ -71,7 +71,7 @@ async function audition(){
 }
 function displayCart(){
  const c=currentCart();
- $('tracks').querySelector('b').textContent=clip.parts?.[0]?.title||c.name;
+ nameRows();
  knobs[0][0].querySelector('small').textContent=c.control;
  knobs[0][1].setAttribute('aria-label',c.control+' (Morph)');
  send({tone:c.id});paint(beat,p,0,0);
@@ -103,7 +103,8 @@ function shelf(open){
 function seat(commit,focus=true){
  if(trial===null)return;
  stopPreview();
- if(commit)installed=trial;
+ // A cartridge replaces a sampled lead.
+ if(commit){installed=trial;clearSampled([0])}
  trial=null;
  const c=currentCart(),label=$('module').querySelector('.label');
  $('name').textContent=c.name;$('kind').textContent=c.label;$('kana').textContent=c.kana;

@@ -27,7 +27,7 @@ python3 -m http.server 8174 --bind 127.0.0.1
 
 ## Produce
 
-[Music credits and sources](CREDITS.md) · [The Tide Library score](Scores/Tide-Library.mjs) · [Skylight score](Scores/Duath-Skylight.mjs) · [Glasshouse sample ledger](Samples/Glasshouse/Sources.md)
+[Music credits and sources](CREDITS.md) · [The Tide Library score](Scores/Tide-Library.mjs) · [Skylight score](Scores/Duath-Skylight.mjs) · [Sampled Duath V3 score](Scores/Duath-Sampled.mjs) · [Glasshouse sample ledger](Samples/Glasshouse/Sources.md)
 
 Choose **Produce** for the [production workspace and first reference study](PRODUCE.md). Edit up to eight bars of kick, bass, percussion, Silk melody and harmony, synthetic vocals and stereo samples. Save Produce projects separately from MIDI sessions. They have no recovery copy, so the browser asks before you leave with unsaved changes.
 
@@ -49,6 +49,8 @@ The same panel holds a ready-made set and two sound tools:
 - **Drum designer** has four versions each of the kick, snare, clap and hats, with dials for punch, body, click and tail.
 - **Character** adds bite, tape wobble, vinyl dust and stutter to one part or the whole mix. At zero it changes nothing.
 
+**Pedal**, next to Character, puts a guitar pedal on one part, synth or sampled. Choose Overdrive, Distortion or Fuzz, then set Drive, Tone and Level. **Cabinet** adds a closed guitar speaker. A noise gate closes between notes. Like the rest of this panel, it works with Boost on.
+
 With Boost off, the sound is exactly the plain mix. That mix is also about 4 dB quieter. Turn on **Match loudness** to compare them fairly. It measures both mixes, turns the louder one down while the panel is open and never touches exports or saved sessions.
 
 ## Instruments and title music
@@ -59,9 +61,15 @@ With Boost off, the sound is exactly the plain mix. That mix is also about 4 dB 
 
 ## Samples
 
-**Samples** opens a local library for instruments you import yourself. Choose an .sfz file with its WAV files, an .sf2 SoundFont, or loose WAV files named by their root note. Files stay in this browser and nothing is uploaded. Each instrument shows its zones, installed size, download size, measured memory, source and license, and plays only after a source and license are filled in. Audition it from the on-screen keys and see which zone each note used. **Uninstall** deletes its files and frees its memory. The import report lists every SFZ opcode or SF2 generator the sampler does not apply. Files are limited to 64 MB each and 256 MB per instrument, and free browser storage is checked before each import. MIDImancy itself ships no samples. The sampler is not yet routed to the arrangement's parts.
+**Samples** holds instruments made of recordings. The page itself includes none, so it stays small. Install a pack from the list, or import your own.
 
-The sampler plays key and velocity ranges, root and tuning, gain, pan, offsets, loops, an amplitude envelope, round robins and a two-pole low-pass filter.
+**Sample packs** are electric, upright, nylon, harp, drum and airy instruments kept in [Samples/Packs](Samples/Packs/README.md). Each button shows its download size and licence. A pack is checked against its checksums, stored in this browser and then works offline.
+
+**Play on** gives the selected instrument to a part: Lead, Keys, Bass, Reply, Pad, Pluck or Drums. Press the part again to return to its synth. **Level** sets its volume. Sampled parts go through the same mix, Boost and exports as the synths. The session saves which instrument each part uses, not the recordings. If one is missing on another device, the synth plays until you install it.
+
+**Import files** takes an .sfz file with its WAV or FLAC files, an .sf2 SoundFont, or loose WAV or FLAC files named by their root note. Files stay in this browser and nothing is uploaded. Each instrument shows its zones, installed size, download size, measured memory, source and license, and plays only after a source and license are filled in. Audition it from the on-screen keys and see which zone each note used. **Uninstall** deletes its files and frees its memory. The import report lists every SFZ opcode or SF2 generator the sampler does not apply. Files are limited to 64 MB each and 256 MB per instrument, and free browser storage is checked before each import.
+
+The sampler plays key and velocity ranges, root and tuning, gain, pan, offsets, loops, an amplitude envelope, round robins, choke groups and a two-pole low-pass filter.
 
 ## Bring in a song
 
@@ -129,7 +137,7 @@ Use `session()` and `restoreSession(object)` for versioned project data. The han
 | Place | What it holds |
 | --- | --- |
 | `src/bank.js`, `src/boost.js` | The instruments, the drum versions and the lanes of the mix. The engine and the page both read these. |
-| `src/engine/` | Everything that makes sound. `loom.js` keeps time and joins the parts. `classic.js` plays the V4 tones, `concert.js` plays Flight, `rack.js` plays Silk, `kit.js` is the drum machine and `polish.js` is the Boost mixer. |
+| `src/engine/` | Everything that makes sound. `loom.js` keeps time and joins the parts. `classic.js` plays the V4 tones, `concert.js` plays Flight, `rack.js` plays Silk, `sampler.js` and `players.js` play sampled parts, `pedal.js` is the guitar pedal, `kit.js` is the drum machine and `polish.js` is the Boost mixer. |
 | `src/page/` | The editor, the panels, and MIDI, session and sample files. `audio.js` is the only place that starts the engine. |
 | `tests/` | One file per subject. `engine.mjs`, `page.mjs` and `measure.mjs` hold what they share. |
 

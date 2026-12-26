@@ -98,7 +98,7 @@ Example • Northern Static, a Canadian post-hardcore starting point
 - Expose clean / heavy balance, syncopation, and open string range. This is one writing prompt, not a definition of a genre.
 
 ## Distribution proposal
-Keep third-party binaries, patches, banks and samples out of the core. A future optional desktop host may use the MIT VST3 SDK with its notices. Mobile and browser projects should have a frozen audio fallback. Check component licenses per revision. Track authorship, source and allowed redistribution for every example. See Roadmap.md for the proposed CC0 policy for original code and cleared assets. No license is granted by this proposal.
+Keep third-party binaries, patches, banks and samples out of the core page. Sample packs sit beside it in `Samples/Packs`, are fetched only when someone installs one, and must be CC0, public domain or CC BY. A future optional desktop host may use the MIT VST3 SDK with its notices. Mobile and browser projects should have a frozen audio fallback. Check component licenses per revision. Track authorship, source and allowed redistribution for every example. See Roadmap.md for the proposed CC0 policy for original code and cleared assets. No license is granted by this proposal.
 
 References
 - https://github.com/steinbergmedia/vst3sdk

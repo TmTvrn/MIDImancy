@@ -23,6 +23,8 @@ const sfzOpcodes={
  amp_veltrack:['num',-100,100],pitch_keytrack:['num',-1200,1200],trigger:['trigger'],
  // Round robins: a sequence per region, or one random draw per note.
  seq_length:['int',1,100],seq_position:['int',1,100],lorand:['num',0,1],hirand:['num',0,1],
+ // Choke groups: a note in group n fades every sounding note marked off_by=n.
+ group:['int',0,4294967295],off_by:['int',0,4294967295],
  // One low-pass per zone. Other filter types are reported and play unfiltered.
  cutoff:['num',0,96000],resonance:['num',0,40],fil_veltrack:['num',-9600,9600],fil_type:['filter']
 };
@@ -137,12 +139,12 @@ function sfzResolve(ops,line){
  const r={line,sample:'',lokey:0,hikey:127,lovel:1,hivel:127,root:60,tune:0,transpose:0,gain:0,pan:0,offset:0,end:null,
   loopMode:null,loopStart:null,loopEnd:null,ampAttack:0,ampHold:0,ampDecay:0,ampSustain:100,ampRelease:.001,
   ampVeltrack:100,pitchKeytrack:100,trigger:'attack',
-  seqLength:1,seqPosition:1,lorand:0,hirand:1,cutoff:null,resonance:0,filVeltrack:0,filType:'lpf_2p'};
+  seqLength:1,seqPosition:1,lorand:0,hirand:1,cutoff:null,resonance:0,filVeltrack:0,filType:'lpf_2p',group:0,offBy:0};
  const field={lokey:'lokey',hikey:'hikey',lovel:'lovel',hivel:'hivel',pitch_keycenter:'root',tune:'tune',transpose:'transpose',
   volume:'gain',pan:'pan',offset:'offset',end:'end',loop_mode:'loopMode',loop_start:'loopStart',loop_end:'loopEnd',
   ampeg_attack:'ampAttack',ampeg_hold:'ampHold',ampeg_decay:'ampDecay',ampeg_sustain:'ampSustain',ampeg_release:'ampRelease',
   amp_veltrack:'ampVeltrack',pitch_keytrack:'pitchKeytrack',trigger:'trigger',sample:'sample',seq_length:'seqLength',seq_position:'seqPosition',lorand:'lorand',hirand:'hirand',
-  cutoff:'cutoff',resonance:'resonance',fil_veltrack:'filVeltrack',fil_type:'filType'};
+  cutoff:'cutoff',resonance:'resonance',fil_veltrack:'filVeltrack',fil_type:'filType',group:'group',off_by:'offBy'};
  for(const [name,v] of ops){
   if(name==='key'){r.lokey=r.hikey=r.root=v}
   else r[field[name]]=v
@@ -237,15 +239,15 @@ function planSampleImport(files){
  const byPath=new Map(files.map(f=>[key(f),f]));
  const byName=new Map();
  for(const f of files){const b=f.name.toLowerCase();byName.set(b,byName.has(b)?null:f)}
- const sfz=files.filter(f=>/\.sfz$/i.test(f.name)),wavs=files.filter(f=>/\.wave?$/i.test(f.name));
+ const sfz=files.filter(f=>/\.sfz$/i.test(f.name)),wavs=files.filter(f=>/\.(wave?|flac)$/i.test(f.name));
  const used=new Set();let other=0;
  for(const f of files){
   // SoundFonts come from src/page/sf2.js: one instrument per playable preset.
   if(/\.sf2$/i.test(f.name)){try{const p=sf2Plan(f,key(f));out.instruments.push(...p.instruments);if(!p.instruments.length)out.errors.push(f.name+': no playable presets.')}catch(e){out.errors.push(f.name+': '+e.message)}}
   else if(/licen[cs]e|readme|copying|credits|notice|terms/i.test(f.name))out.notes.push(`Found ${f.name}. Read its terms before filling in the license.`);
-  else if(!/\.(sfz|wave?)$/i.test(f.name))other++
+  else if(!/\.(sfz|wave?|flac)$/i.test(f.name))other++
  }
- if(other)out.notes.push(`Skipped ${other} file${other>1?'s':''} that are not SFZ, WAV or SF2.`);
+ if(other)out.notes.push(`Skipped ${other} file${other>1?'s':''} that are not SFZ, WAV, FLAC or SF2.`);
  for(const f of sfz){
   let parsed;
   try{parsed=parseSfz(new TextDecoder().decode(f.bytes))}catch(e){out.errors.push(f.name+': '+e.message);continue}
@@ -253,8 +255,8 @@ function planSampleImport(files){
   const regions=parsed.regions.filter(r=>{
    const hit=byPath.get(sfzJoin(dir,r.sample).toLowerCase())||byName.get(r.sample.replace(/^.*\//,'').toLowerCase());
    if(!hit){warnings.push(`Line ${r.line}: ${r.sample} was not in the selection.`);return false}
-   // The library passes files it does not read, such as FLAC or Ogg, by name only.
-   if(!hit.bytes){warnings.push(`Line ${r.line}: ${r.sample} is not a WAV file, so this region was skipped.`);return false}
+   // The library passes files it does not read, such as Ogg, by name only.
+   if(!hit.bytes){warnings.push(`Line ${r.line}: ${r.sample} is not a WAV or FLAC file, so this region was skipped.`);return false}
    r.file=key(hit);members.set(r.file,hit);used.add(r.file);return true
   });
   if(!regions.length){out.errors.push(f.name+': no playable regions.'+(warnings.length?' '+warnings[0]:''));continue}
@@ -262,12 +264,12 @@ function planSampleImport(files){
  }
  if(sfz.length){
   const spare=wavs.filter(f=>!used.has(key(f))).length;
-  if(spare)out.notes.push(`${spare} WAV file${spare>1?'s were':' was'} not used by any SFZ and ${spare>1?'were':'was'} skipped.`)
+  if(spare)out.notes.push(`${spare} audio file${spare>1?'s were':' was'} not used by any SFZ and ${spare>1?'were':'was'} skipped.`)
  }else if(wavs.length){
   const warnings=[],zones=[];
   for(const f of wavs){
    let info;
-   try{info=wavInfo(f.bytes)}catch(e){warnings.push(f.name+': '+e.message);continue}
+   try{info=soundInfo(f.bytes)}catch(e){warnings.push(f.name+': '+e.message);continue}
    let root=sampleNoteFromName(f.name),tune=0;
    if(root===null&&info.unity!==null){root=info.unity;tune=-info.fine}
    else if(root===null&&info.inst){root=info.inst.note;tune=info.inst.fine}
@@ -289,7 +291,7 @@ function planSampleImport(files){
    out.instruments.push(sampleInstrumentPlan(sampleCommonName(zones.map(z=>z.f)),'wav',regions,members,{},warnings))
   }else out.errors.push(...warnings)
  }
- if(!out.instruments.length&&!out.errors.length)out.errors.push('Choose an .sfz file with its WAV files, WAV files on their own, or an .sf2 file.');
+ if(!out.instruments.length&&!out.errors.length)out.errors.push('Choose an .sfz file with its WAV or FLAC files, those files on their own, or an .sf2 file.');
  return out
 }
 function sampleInstrumentPlan(name,format,regions,members,unsupported,warnings){
@@ -321,7 +323,7 @@ function sampleZones(regions,decoded){
    ampVeltrack:r.ampVeltrack,pitchKeytrack:r.pitchKeytrack,
    // Loose WAV regions carry none of these, so each falls back to off.
    seqLength:r.seqLength??1,seqPosition:r.seqPosition??1,lorand:r.lorand??0,hirand:r.hirand??1,
-   cutoff:r.cutoff??0,resonance:r.resonance??0,filVeltrack:r.filVeltrack??0,sampleRate:w.sampleRate,channels:w.data.length,data:w.data,file:r.file})
+   cutoff:r.cutoff??0,resonance:r.resonance??0,filVeltrack:r.filVeltrack??0,group:r.group??0,offBy:r.offBy??0,sampleRate:w.sampleRate,channels:w.data.length,data:w.data,file:r.file})
  }
  return {zones,warnings}
 }

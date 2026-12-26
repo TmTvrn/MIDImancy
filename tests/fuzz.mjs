@@ -15,7 +15,7 @@ const LIMIT=200,HANG=2000;
 const {ids,ctx}=openPage();
 // The sample readers run from source in their own realm, as tests/sampler.mjs loads them.
 const sfzCtx=vm.createContext({TextDecoder});
-vm.runInContext(read('src/page/sfz.js'),sfzCtx);
+vm.runInContext(read('src/page/flac.js')+read('src/page/sfz.js'),sfzCtx);
 // Mulberry32. The same seed always gives the same inputs.
 function prng(seed){let a=seed>>>0;return()=>{a=a+0x6d2b79f5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 let rnd=prng(1);

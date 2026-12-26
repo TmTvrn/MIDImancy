@@ -39,6 +39,7 @@ class SampleZone{
   this.interpolation=z.interpolation==='linear'?'linear':'cubic';
   // Round robin: the zone plays on its turn of seqLength, or when the note's
   // random draw lands in [lorand, hirand). seq counts the notes that reached it.
+  this.group=num(z.group,0,0);this.offBy=num(z.offBy,0,0);
   this.seqLength=num(z.seqLength,1,1,100)|0;this.seqPosition=num(z.seqPosition,1,1,100)|0;
   this.lorand=num(z.lorand,0,0,1);this.hirand=num(z.hirand,1,0,1);this.seq=0;
   // Two-pole low-pass. cutoff 0 is off; resonance is dB over Butterworth.
@@ -86,7 +87,7 @@ class SampleVoice{
  constructor(rate=sampleRate,owner=null){
   this.rate=rate;this.owner=owner;this.zone=null;this.inst=null;this.a=this.b=sampleSilence;
   this.dead=true;this.stereo=false;this.cubic=true;this.released=false;this.pedaled=false;this.looping=false;this.wrapped=false;
-  this.key=-1;this.serial=0;this.pos=0;this.step=0;this.last=0;this.ls=0;this.le=0;this.len=1;this.mode=0;
+  this.key=-1;this.lane=0;this.serial=0;this.pos=0;this.step=0;this.last=0;this.ls=0;this.le=0;this.len=1;this.mode=0;
   this.stage=6;this.level=0;this.attack=1;this.count=0;this.holdN=0;this.decayN=1;this.decayK=0;this.sus=1;
   this.releaseK=0;this.floor=0;this.fall=0;this.gl=0;this.gr=0;this.countdown=-1;this.edge=1;
   this.filter=false;this.a1=this.a2=this.a3=0;this.l1=this.l2=this.r1=this.r2=0
@@ -103,6 +104,8 @@ class SampleVoice{
   this.gl=amp*(this.stereo?Math.min(1,Math.SQRT2*c):c);
   this.gr=amp*(this.stereo?Math.min(1,Math.SQRT2*s):s);
   this.a=zone.data[0];this.b=this.stereo?zone.data[1]:this.a;
+  // 16-bit recordings stay 16-bit in memory. The scale is part of the gain.
+  if(this.a instanceof Int16Array){this.gl/=32768;this.gr/=32768}
   this.step=Math.pow(2,((pitch-zone.root)*zone.pitchKeytrack/100+zone.tune/100)/12)*zone.sampleRate/r;
   this.pos=zone.offset;this.last=zone.end;this.mode=sampleLoops[zone.loopMode];
   this.ls=zone.loopStart;this.le=zone.loopEnd;this.len=this.le-this.ls+1;
@@ -248,12 +251,18 @@ class Sampler{
   const inst=this.instruments.get(id);
   if(!inst||!(vel>0))return 0;
   const n=inst.match(pitch,vel,true);
+  for(let k=0;k<n;k++)if(inst.hits[k].group)this.choke(id,inst.hits[k].group);
   for(let k=0;k<n;k++){
    const v=this.allocate();
    v.start(inst.hits[k],pitch,vel,length,gain);v.inst=id;v.serial=++this.serial
   }
   this.count=this.active();
   return n
+ }
+ // A closed hat silences the open one. 20 ms sounds like a hand, not a cut.
+ choke(id,group){
+  const voices=this.voices;
+  for(let i=0;i<voices.length;i++){const v=voices[i];if(!v.dead&&v.inst===id&&v.zone.offBy===group&&v.stage!==5)v.stop(.02)}
  }
  noteOff(id,pitch){
   const voices=this.voices;

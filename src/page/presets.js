@@ -70,9 +70,8 @@
   if(panel.open){stop();allOff()}
   restoreSounds(raw);
   raw.routes.forEach((id,k)=>{
-   silkRoutes[k]=id;
-   if(k>0)silkTitles[k].textContent=byId(id)?.name??parts[k]
-  });
+   silkRoutes[k]=id
+  });nameRows();
   if(panel.open){broadcast();refresh()}
  }};
  $('silkStore').onclick=()=>download(JSON.stringify(capture(),null,2),'application/json','Silk-bank.json');

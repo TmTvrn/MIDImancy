@@ -175,11 +175,13 @@ function createLoom(sampleRate,AudioWorkletProcessor,registerProcessor){
 /* @include engine/splice.js */
 /* @include engine/mirage.js */
 /* @include engine/sampler.js */
+/* @include engine/players.js */
 /* @include engine/rack.js */
 /* @include engine/pocket.js */
 /* @include engine/timeline.js */
 /* @include engine/orbit-space.js */
 /* @include engine/strip-parts.js */
+/* @include engine/pedal.js */
 /* @include engine/kit.js */
 /* @include engine/character.js */
 /* @include engine/polish.js */
@@ -189,7 +191,7 @@ function createLoom(sampleRate,AudioWorkletProcessor,registerProcessor){
 /* @include engine/classic.js */
 /* @include engine/concert.js */
 /* @include engine/loom.js */
-Object.assign(Loom,{Polish,bakeFamily,kitForms,Rework,Pocket,syllables,StepTimeline,Sampler,SampleInstrument,SampleZone});
+Object.assign(Loom,{Polish,bakeFamily,kitForms,Rework,Pocket,syllables,StepTimeline,Sampler,SampleInstrument,SampleZone,Players,Pedal,pedalForms});
 registerProcessor('loom',Loom);
 return Loom
 }
@@ -202,6 +204,7 @@ const Loom=typeof AudioWorkletProcessor==='undefined'?null:createLoom(sampleRate
 /* @include page/phrases.js */
 /* @include page/silk-state.js */
 /* @include page/boost-state.js */
+/* @include page/sampled.js */
 /* @include page/transport.js */
 /* @include page/audio.js */
 /* @include page/clip.js */
@@ -220,6 +223,7 @@ const Loom=typeof AudioWorkletProcessor==='undefined'?null:createLoom(sampleRate
 /* @include page/museum.js */
 /* @include page/sequence.js */
 /* @include page/panel.js */
+/* @include page/flac.js */
 /* @include page/sfz.js */
 /* @include page/sf2.js */
 /* @include page/library.js */

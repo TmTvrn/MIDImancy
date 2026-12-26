@@ -635,6 +635,23 @@ h1#projectTitle{margin:0;font:inherit}
 #libList b{font-size:13px;color:#f4fbff}
 #libList span{font-size:11px;font-weight:500;color:#aab7c4}
 #libEmpty,#libTotals,#libSpace{margin:0;font-size:12px;color:#aab7c4}
+#library :is(.lib-packs,.lib-use) h3{margin:0;font:600 13px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#cfd9e3}
+#library .lib-packs{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--edge-line)}
+#library .lib-packs[hidden]{display:none}
+#library .lib-packs-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#libPacks{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+#library #libPacks button{width:100%;display:grid;gap:2px;text-align:left;padding:8px;white-space:normal}
+#libPacks b{font-size:13px;color:#f4fbff}
+#libPacks span{font-size:11px;font-weight:500;color:#aab7c4}
+#libPacksNote,#libUseNote{margin:0;font-size:12px;color:#aab7c4}
+#library .lib-use{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 12px}
+#library .lib-parts{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#library .lib-parts button{padding:4px;min-width:0}
+#library .lib-parts button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:#0f1a17;box-shadow:inset 0 -2px var(--accent)}
+#library .lib-use .lib-velocity input{width:96px}
+#library .lib-use output{min-width:6ch}
+#libUseNote{grid-column:1/-1}
+#libUseNote:empty{display:none}
 #library .lib-detail{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;align-content:start}
 #library .lib-head h2{margin:4px 0 0;font:normal 26px/1.1 Georgia,serif;letter-spacing:-1px;color:#f4fbff;overflow-wrap:anywhere}
 #library #libFormat{color:var(--cool)}
@@ -683,10 +700,15 @@ h1#projectTitle{margin:0;font:inherit}
 #libStatus{background:#88e3ff12;color:#c9faff}
 #libStatus:empty{margin:0;padding:0}
 @media(max-width:990px){
+ #library .lib-use{grid-template-columns:auto minmax(0,1fr)}
+ #library .lib-use .lib-parts{grid-column:1/-1;grid-row:2}
  #library .lib-body{grid-template-columns:208px minmax(0,1fr)}
  #library .lib-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:600px){
+ #library .lib-use{grid-template-columns:minmax(0,1fr)}
+ #library .lib-parts{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #libPacks{max-height:240px;overflow:auto}
  #library{width:calc(100vw - 12px);max-height:96dvh}
  #library .lib-body{grid-template-columns:minmax(0,1fr);gap:24px}
  #libList{max-height:180px;overflow:auto}
@@ -1104,7 +1126,7 @@ header .levels div{display:flex;align-items:center;gap:6px}
 .boost-body,.boost-switches,.boost-units{display:grid;gap:16px;align-content:start;min-width:0}
 .boost-body{margin:16px 0 12px}
 #boostRack{display:grid;gap:8px;grid-auto-rows:1fr}
-.boost-switches{grid-template-rows:auto auto 1fr;row-gap:8px}
+.boost-switches{grid-template-rows:auto auto auto 1fr;row-gap:8px}
 .boost-set{gap:12px;margin-bottom:8px}
 #boost [role=switch]{display:grid;grid-template-columns:44px 1fr;align-content:center;gap:2px 12px;width:100%;height:auto;min-height:60px;text-align:left;white-space:normal;padding:8px 12px;color:#dfe8f0;background:linear-gradient(#12171d,#1a2129);border:1px solid #06090c;border-radius:8px;box-shadow:var(--well);cursor:pointer}
 #boost [role=switch]>b{align-self:end;font-size:15px}
@@ -1123,7 +1145,11 @@ header .levels div{display:flex;align-items:center;gap:6px}
 #silkPanel .silk-forms button,#boost .boost-keys button{min-width:0;padding-inline:4px}
 .boost-unit{display:grid;gap:12px;padding:12px;border:1px solid #06090c;border-radius:8px;background:linear-gradient(#171d24,#1f262f)}
 .boost-unit h3{margin:0;font-size:15px;color:#ffd488;text-shadow:0 -1px #000}
-.boost-unit h3+button{margin-left:auto}
+.boost-unit :is(h3,.boost-tabs)+button{margin-left:auto}
+#boost .boost-tabs{grid-template-columns:repeat(2,96px)}
+:is(.boost-keys,.boost-dials)[hidden]{display:none}
+#pedalDials>button{align-self:center}
+#boost #pedalDials>button[aria-pressed=true]{color:var(--honey)}
 .boost-dials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .boost-keys button.worn:after{content:"";display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:#ff9d3c;box-shadow:0 0 6px #ff9d3c;vertical-align:middle}
 @media(max-width:600px){.boost-unit .row{flex-wrap:wrap}.boost-unit h3:has(+button+button){flex:1 0 100%}.boost-unit h3:has(+button+button)~button{flex:1;margin:0}#boost .boost-keys button{padding-inline:0;white-space:normal;line-height:1.1}.boost-set{flex-wrap:wrap}.boost-set>*{flex:1 0 100%}}
@@ -1179,11 +1205,13 @@ header .levels div{display:flex;align-items:center;gap:6px}
   <div class="boost-keys" id="drumForm" role="group" aria-label="Version"></div>
   <div class="boost-dials" id="drumDials"></div>
  </section>
- <section class="boost-unit" aria-labelledby="wearTitle">
-  <div class="row"><h3 id="wearTitle">Character</h3><button id="wearReset">Clear this part</button></div>
-  <p class="boost-lead">Rough it up. Choose one part or the whole mix. At zero, nothing changes.</p>
+ <section class="boost-unit" aria-label="Character and pedal">
+  <div class="row"><div class="boost-keys boost-tabs" role="group" aria-label="Unit"><button id="wearTab">Character</button><button id="pedalTab">Pedal</button></div><button id="wearReset">Clear this part</button></div>
+  <p class="boost-lead" id="wearHint"></p>
   <div class="boost-keys" id="wearLane" role="group" aria-label="Part"></div>
   <div class="boost-dials" id="wearDials"></div>
+  <div class="boost-keys" id="pedalForm" role="group" aria-label="Circuit" hidden></div>
+  <div class="boost-dials" id="pedalDials" hidden></div>
  </section>
  </div></div>
  <small id="boostInfo" role="status">Changes play straight away and save with the session.</small>
@@ -1248,9 +1276,9 @@ header .levels div{display:flex;align-items:center;gap:6px}
   <button id="libClose" aria-label="Close sample library">Close &nbsp;×</button>
  </div>
  <div class="lib-intake">
-  <p class="lib-note" id="libNote">Pick an .sfz with its WAV files, WAV files on their own, or an .sf2 SoundFont. Files stay on this device and nothing is uploaded. MIDImancy itself includes no samples. Limits: 64 MB per file, 256 MB per instrument.</p>
+  <p class="lib-note" id="libNote">Install a sample pack, or import your own .sfz with its WAV or FLAC files, those files on their own, or an .sf2 SoundFont. Everything stays on this device and nothing is uploaded. Limits: 64 MB per file, 256 MB per instrument.</p>
   <div class="lib-actions">
-   <input type="file" id="libFiles" multiple accept=".sfz,.wav,.wave,.sf2,audio/wav" hidden>
+   <input type="file" id="libFiles" multiple accept=".sfz,.wav,.wave,.flac,.sf2,audio/wav,audio/flac" hidden>
    <input type="file" id="libFolder" multiple webkitdirectory hidden>
    <button id="libImport">Import files</button>
    <button id="libImportFolder">Import folder</button>
@@ -1261,11 +1289,22 @@ header .levels div{display:flex;align-items:center;gap:6px}
    <label class="lib-filter">Filter <input id="libFilter" type="search" placeholder="Name, source or license" autocomplete="off"></label>
    <ul id="libList" aria-label="Installed instruments"></ul>
    <p id="libEmpty">No instruments yet. Import files to start.</p>
+   <div class="lib-packs" id="libPacksBox" hidden>
+    <div class="lib-packs-head"><h3>Sample packs</h3><button id="libPacksAll"></button></div>
+    <ul id="libPacks" aria-label="Sample packs to install"></ul>
+   </div>
+   <p id="libPacksNote" hidden></p>
    <p id="libTotals"></p>
    <p id="libSpace"></p>
   </div>
   <div class="lib-detail" id="libDetail">
    <div class="lib-head"><small id="libFormat">LIBRARY</small><h2 id="libName">No instrument selected</h2></div>
+   <div class="lib-use" id="libUse">
+    <h3>Play on</h3>
+    <div class="lib-parts" id="libParts" role="group" aria-label="Play on"></div>
+    <label class="lib-velocity">Level <input id="libLevel" type="range" min="-24" max="12" step="1" value="0"><output id="libLevelValue">0 dB</output></label>
+    <p id="libUseNote" role="status"></p>
+   </div>
    <dl class="lib-stats" id="libStats">
     <div><dt>Zones</dt><dd id="libZones">—</dd></div>
     <div><dt>Installed</dt><dd id="libInstalled">—</dd></div>
@@ -1377,6 +1416,8 @@ for(const p of silkBank)p.settings.push(50,50,0,50);
 // this list with bank.js. A drum row is [version, punch, body, click, tail].
 const mixLanes=['lead','keys','bass','reply','pad','pluck','drums'];
 const kitForms={kick:['Studio','Deep','Tight','Dusty'],snare:['Studio','Crack','Gate','Snap'],clap:['Studio','Wide','Tight','Hall'],hats:['Studio','Crisp','Soft','Digital']};
+// A pedal row is [circuit, drive, tone, level, cabinet].
+const pedalForms=['Off','Overdrive','Distortion','Fuzz'],pedalRow=()=>[0,50,50,50,1];
 const kitFamilies=Object.keys(kitForms),kitRow=(version=0)=>[version,50,50,50,50];
 const kitDefault=()=>Object.fromEntries(kitFamilies.map(f=>[f,kitRow()]));
 // Phase is measured in turns. Smooth fractional reads keep the tables compact.
@@ -3772,6 +3813,7 @@ class SampleZone{
   this.interpolation=z.interpolation==='linear'?'linear':'cubic';
   // Round robin: the zone plays on its turn of seqLength, or when the note's
   // random draw lands in [lorand, hirand). seq counts the notes that reached it.
+  this.group=num(z.group,0,0);this.offBy=num(z.offBy,0,0);
   this.seqLength=num(z.seqLength,1,1,100)|0;this.seqPosition=num(z.seqPosition,1,1,100)|0;
   this.lorand=num(z.lorand,0,0,1);this.hirand=num(z.hirand,1,0,1);this.seq=0;
   // Two-pole low-pass. cutoff 0 is off; resonance is dB over Butterworth.
@@ -3819,7 +3861,7 @@ class SampleVoice{
  constructor(rate=sampleRate,owner=null){
   this.rate=rate;this.owner=owner;this.zone=null;this.inst=null;this.a=this.b=sampleSilence;
   this.dead=true;this.stereo=false;this.cubic=true;this.released=false;this.pedaled=false;this.looping=false;this.wrapped=false;
-  this.key=-1;this.serial=0;this.pos=0;this.step=0;this.last=0;this.ls=0;this.le=0;this.len=1;this.mode=0;
+  this.key=-1;this.lane=0;this.serial=0;this.pos=0;this.step=0;this.last=0;this.ls=0;this.le=0;this.len=1;this.mode=0;
   this.stage=6;this.level=0;this.attack=1;this.count=0;this.holdN=0;this.decayN=1;this.decayK=0;this.sus=1;
   this.releaseK=0;this.floor=0;this.fall=0;this.gl=0;this.gr=0;this.countdown=-1;this.edge=1;
   this.filter=false;this.a1=this.a2=this.a3=0;this.l1=this.l2=this.r1=this.r2=0
@@ -3836,6 +3878,8 @@ class SampleVoice{
   this.gl=amp*(this.stereo?Math.min(1,Math.SQRT2*c):c);
   this.gr=amp*(this.stereo?Math.min(1,Math.SQRT2*s):s);
   this.a=zone.data[0];this.b=this.stereo?zone.data[1]:this.a;
+  // 16-bit recordings stay 16-bit in memory. The scale is part of the gain.
+  if(this.a instanceof Int16Array){this.gl/=32768;this.gr/=32768}
   this.step=Math.pow(2,((pitch-zone.root)*zone.pitchKeytrack/100+zone.tune/100)/12)*zone.sampleRate/r;
   this.pos=zone.offset;this.last=zone.end;this.mode=sampleLoops[zone.loopMode];
   this.ls=zone.loopStart;this.le=zone.loopEnd;this.len=this.le-this.ls+1;
@@ -3981,12 +4025,18 @@ class Sampler{
   const inst=this.instruments.get(id);
   if(!inst||!(vel>0))return 0;
   const n=inst.match(pitch,vel,true);
+  for(let k=0;k<n;k++)if(inst.hits[k].group)this.choke(id,inst.hits[k].group);
   for(let k=0;k<n;k++){
    const v=this.allocate();
    v.start(inst.hits[k],pitch,vel,length,gain);v.inst=id;v.serial=++this.serial
   }
   this.count=this.active();
   return n
+ }
+ // A closed hat silences the open one. 20 ms sounds like a hand, not a cut.
+ choke(id,group){
+  const voices=this.voices;
+  for(let i=0;i<voices.length;i++){const v=voices[i];if(!v.dead&&v.inst===id&&v.zone.offBy===group&&v.stage!==5)v.stop(.02)}
  }
  noteOff(id,pitch){
   const voices=this.voices;
@@ -4030,6 +4080,58 @@ class Sampler{
   if(m.panic)this.stop()
  }
 }
+// Sampled instruments on the arrangement's parts. A part with a sampled sound leaves
+// its synth silent, except for keys the instrument does not have. Voices are rendered
+// a few frames at a time, one buffer per part, so each part keeps its own mixer
+// channel. A note still starts on its exact frame.
+const playerSpan=32,playerParts=7;
+class Players{
+ constructor(o){
+  this.sampler=new Sampler(48);this.routes=Array(playerParts).fill(null);this.gain=new Float64Array(playerParts).fill(1);
+  this.L=Array.from({length:playerParts},()=>new Float32Array(playerSpan));this.R=Array.from({length:playerParts},()=>new Float32Array(playerSpan));
+  this.live=new Uint8Array(playerParts);this.at=0;this.quiet=0;this.on=false;
+  if(o)this.configure(o)
+ }
+ // {load:{id:zones}, unload:[ids], routes:[{id,gain}|null × 7]}
+ configure(o){
+  if(o.load)for(const id in o.load)this.sampler.load(id,o.load[id]);
+  if(o.unload)for(const id of o.unload)this.sampler.unload(id);
+  if(Array.isArray(o.routes))for(let k=0;k<playerParts;k++){
+   const r=o.routes[k],id=r?.id??null;
+   if(id!==this.routes[k])this.hush(k);
+   this.routes[k]=id;this.gain[k]=10**((r?.gain??0)/20)
+  }
+  this.on=this.routes.some(id=>id!==null&&this.sampler.instruments.has(id))
+ }
+ hush(part){for(const v of this.sampler.voices)if(!v.dead&&v.lane===part)v.stop(.02)}
+ reset(){this.sampler.reset();this.live.fill(0);this.at=0;this.quiet=0;for(let k=0;k<playerParts;k++){this.L[k].fill(0);this.R[k].fill(0)}}
+ // True when a sample answers the note.
+ note(n,frames){
+  const part=n[4],id=this.routes[part];if(id==null)return false;
+  const s=this.sampler,from=s.serial;
+  if(!s.note(id,n[2],Math.max(1,Math.min(127,Math.round(n[3]))),frames/s.rate,this.gain[part]))return false;
+  const bend=n[5]?.bend?2**(n[5].bend/1200):1,at=this.at,L=this.L[part],R=this.R[part];
+  this.live[part]=1;this.quiet=0;
+  for(let i=0;i<s.voices.length;i++){
+   const v=s.voices[i];if(v.dead||v.serial<=from)continue;
+   v.lane=part;v.step*=bend;
+   // The rest of this span. Later spans start in turn.
+   if(at)v.render(L,R,at,playerSpan-at)
+  }
+  return true
+ }
+ // Fills the next span. Call before reading frame 0 of it.
+ fill(){
+  const {sampler:s,live,L,R}=this;
+  for(let k=0;k<playerParts;k++)if(live[k]){L[k].fill(0);R[k].fill(0);live[k]=0}
+  let n=0;
+  for(let pass=0;pass<2;pass++){
+   const list=pass?s.retiring:s.voices;
+   for(let i=0;i<list.length;i++){const v=list[i];if(v.dead)continue;const k=v.lane;live[k]=1;v.render(L[k],R[k],0,playerSpan);if(!v.dead)n++}
+  }
+  s.count=n
+ }
+}
 // Per-lane balance calibrated with the V4 performance. Solo trims are
 // measured on a shared phrase, so changing one means running tests/levels.mjs. Concert events can carry a separate trim.
 const silkPan={monolith:0,comet:-.03,aurora:-.12,talon:.2,reverie:0,spring:.18,sirocco:0,pewter:-.16,nacre:0,moire:.04,cedar:.27,orbit:-.2,mistral:-.045,lumen:.22,caldera:0,velour:-.22,ember:-.035,atlas:0,halo:0,opal:-.275,copper:.16,vesper:-.08,jet:0,mycelium:-.14,tachyon:.06,helix:.24,sitara:.26,terrarium:-.24};
@@ -4054,6 +4156,8 @@ class SilkRack{
   this.layers={};this.forms={};this.effect=true;this.tone=-1;this.gains=new Float64Array(16);
   // The channel strips of Polish and the sample being written, when it is on.
   this.desk=null;this.at=0;
+  // What sampled parts send to the hall.
+  this.sentL=this.sentR=0;
   this.configure(options.silk??{});this.reset();
   if(!silkWarm){this.warm();this.reset()}
  }
@@ -4215,7 +4319,7 @@ class SilkRack{
   const now=this.tick++;
   if(!this.stage&&now>this.stopAt&&this.count===0){this.left=this.right=0;return}
   if((now&127)===0)this.guard();
-  let l=0,r=0,sl=0,sr=0,ul=0,ur=0,cl=0,cr=0,el=0,er=0,dl=0,dr=0,focusL=0,focusR=0;
+  let l=0,r=0,sl=this.sentL,sr=this.sentR,ul=0,ur=0,cl=0,cr=0,el=0,er=0,dl=0,dr=0,focusL=0,focusR=0;
   const solo=this.solo,voices=this.voices,gains=this.gains,desk=this.desk,at=this.at;
   // Lane gains once per sample rather than once per voice.
   if(!solo)for(let k=0,n=Math.min(16,mix.length);k<n;k++)gains[k]=mix[k]*(k===0?p[1]/75:k===2?p[2]/70:k===3?p[3]/80:1);
@@ -4639,6 +4743,73 @@ class PolishWidth{
   this.at=at;this.t=t;this.lo=tiny(lo)
  }
 }
+// A guitar pedal for one part. Everything the part plays goes in together, which is
+// what makes a fifth growl. Three circuits: Overdrive is one soft stage with the lows
+// held back, Distortion adds a second and harder stage, Fuzz squares the wave and
+// gates its tail. The clipping runs at twice the sample rate on antialiased curves.
+// The last switch is a closed 4×12 cabinet, which guitars need and synths may not.
+// Two chains of first-order allpass sections make a half-band filter.
+const halfA=[.07986642623635751,.5453536510711322,.9002437255867498],halfB=[.28382934487410993,.7407930229230198,.9672218655150022];
+class Halfband{
+ constructor(){this.a=new Float64Array(7);this.b=new Float64Array(7);this.reset()}
+ reset(){this.a.fill(0);this.b.fill(0);this.last=0}
+ // s[k] holds the input and s[k+1] the output of section k, one step ago.
+ path(s,c,x){for(let k=0;k<3;k++){const y=s[k]+c[k]*(x-s[k+1]);s[k]=x;x=y}s[3]=x;return x}
+ up(x,out){out[0]=this.path(this.a,halfA,x);out[1]=this.path(this.b,halfB,x)}
+ down(x,y){const p=this.path(this.a,halfA,y),q=this.path(this.b,halfB,x);return .5*(p+q)}
+}
+// y=x/√(1+x²) as the slope of its integral, so hard drive folds back very little.
+class PedalClip{
+ constructor(bias=0){this.bias=bias;this.rest=bias/Math.sqrt(1+bias*bias);this.reset()}
+ reset(){this.x=this.bias;this.r=Math.sqrt(1+this.bias**2)}
+ step(x){x+=this.bias;const r=Math.sqrt(1+x*x),y=(x+this.x)/(r+this.r)-this.rest;this.x=x;this.r=r;return y}
+}
+class PedalSide{
+ constructor(){this.up=new Halfband();this.down=new Halfband();this.first=new PedalClip(.22);this.second=new PedalClip(-.12);this.pair=new Float64Array(2);this.reset()}
+ reset(){this.up.reset();this.down.reset();this.first.reset();this.second.reset();this.low=this.mid=this.dc=this.env=0;this.gate=1}
+}
+class Pedal{
+ constructor(){
+  this.row=[0,50,50,50,1];this.sides=[new PedalSide(),new PedalSide()];this.wet=0;this.to=0;this.form=1;
+  this.drive=this.pre=1;this.level=1;this.now=new Float64Array(3).fill(-1);
+  this.box=[new PolishFilter('hp',85,0,.9),new PolishFilter('bell',125,3,1.1),new PolishFilter('bell',420,-4,.8),new PolishFilter('bell',2700,4.5,1),new PolishFilter('lp',4700,0,.9),new PolishFilter('lp',5200,0,.62)];
+  this.L=new Float64Array(polishBlock);this.R=new Float64Array(polishBlock);this.lp=[0,0];this.cab=1
+ }
+ // [circuit, drive, tone, level, cabinet]
+ set(row){this.to=row[0]?1:0;if(row[0]){if(row[0]!==this.form&&!this.wet)this.reset();this.form=row[0]}this.row=row}
+ reset(){for(const s of this.sides)s.reset();for(const f of this.box)f.reset();this.lp.fill(0);this.now.fill(-1);this.wet=this.to}
+ get idle(){return !this.to&&!this.wet}
+ run(L,R,n){
+  const [,drive,tone,level,cab]=this.row,now=this.now,form=this.form;
+  for(let i=0;i<3;i++){const t=this.row[i+1];now[i]=now[i]<0?t:Math.abs(t-now[i])<.05?t:now[i]+.18*(t-now[i])}
+  const d=now[0]*.01,rate=2*sampleRate;
+  // Input gain in dB for each circuit, then the level that keeps the output steady as Drive turns.
+  const gain=db(form===1?14+30*d:form===2?26+34*d:34+30*d),stage=form===1?1:form===2?db(6+8*d):db(16);
+  const make=db((form===1?-9-8*d:form===2?-19-1.5*d:-20.5))*db((now[2]-50)*.36);
+  const tight=1-Math.exp(-TAU*(form===1?320:form===2?150:45)/sampleRate),keep=form===1?.35:form===2?.12:0;
+  const soft=1-Math.exp(-TAU*(form===2?7200:9000)/rate),block=1-Math.exp(-TAU*18/sampleRate);
+  const bright=1-Math.exp(-TAU*(900*2**(now[1]*.036))/sampleRate);
+  const open=1-Math.exp(-1/(.002*sampleRate)),shut=1-Math.exp(-1/(.09*sampleRate)),floor=form===3?.0022:form===2?.0009:.0004;
+  const from=this.wet,to=Math.abs(this.to-from)<.02?this.to:from+.16*(this.to-from);this.wet=to;
+  for(let c=0;c<2;c++){
+   const x=c?R:L,y=c?this.R:this.L,s=this.sides[c],{up,down,first,second,pair}=s;let {low,mid,dc,env,gate}=s,lp=this.lp[c];
+   for(let i=0;i<n;i++){
+    const v=x[i],m=Math.abs(v);env+=(m-env)*(m>env?open:shut);
+    // Below its floor the gate closes, so the noise of a quiet recording is not turned into a hiss.
+    const want=env>floor?1:(env/floor)**2;gate+=(want-gate)*(want>gate?open:shut);
+    low+=tight*(v-low);
+    up.up(gate*(v-(1-keep)*low)*gain,pair);
+    for(let k=0;k<2;k++){let z=first.step(pair[k]);if(form>1){mid+=soft*(z-mid);z=second.step(mid*stage)}pair[k]=z}
+    let z=down.down(pair[0],pair[1]);
+    dc+=block*(z-dc);z-=dc;lp+=bright*(z-lp);y[i]=lp*make
+   }
+   s.low=tiny(low);s.mid=tiny(mid);s.dc=tiny(dc);s.env=tiny(env);s.gate=tiny(gate);this.lp[c]=tiny(lp)
+  }
+  const was=this.cab;this.cab=Math.abs(cab-was)<.02?cab:was+.16*(cab-was);
+  if(this.cab)for(const f of this.box)f.run(this.L,this.R,n,f.kind==='lp'||f.kind==='hp'?this.cab:this.cab);
+  for(let i=0;i<n;i++){const w=from+(to-from)*(i+1)/n;L[i]+=w*(this.L[i]-L[i]);R[i]+=w*(this.R[i]-R[i])}
+ }
+}
 // Drums. Every hit is synthesized once, with its layers, saturation and room,
 // then played back. Several takes of each hit alternate so no two are alike.
 // A family's settings are [version, punch, body, click, tail]. 50 is the middle.
@@ -4886,7 +5057,7 @@ class Polish{
   this.sum=new Float64Array(12);this.low=new Float64Array(12);this.lo=this.ro=0;
   this.leadAt=o.lead??0;this.kit=new PolishKit(o.kitSound);this.beat=0;this.step=bpm/60/sampleRate;
   // One box per lane and one for the mix, made when first needed.
-  this.boxes=Array(this.strips.length+1).fill(null);this.kitAt=o.kit===undefined?6:o.kit;
+  this.boxes=Array(this.strips.length+1).fill(null);this.pedals=Array(this.strips.length).fill(null);this.kitAt=o.kit===undefined?6:o.kit;
   this.room=new OrbitSpace(sampleRate,bpm,{room:.6,hall:.07,delay:.08,feedback:.15,motion:.2,tone:.5});
   // Only the band from 500 Hz to 7 kHz reaches the room, so it adds depth without
   // mud. Echo and hall returns lose their low mids too.
@@ -4899,7 +5070,14 @@ class Polish{
   this.lowCut=1-Math.exp(-TAU*130/sampleRate);this.sideCut=1-Math.exp(-TAU*420/sampleRate);this.follow=1-Math.exp(-1/(.012*sampleRate));this.fall=1-Math.exp(-1/(.16*sampleRate));
   this.reset()
  }
- configure(o){if('power' in o)this.power=o.power?1:0;for(const k of polishStages)if(k in o)this.on[k]=o[k]?1:0;if(o.character)this.dress(o.character)}
+ configure(o){if('power' in o)this.power=o.power?1:0;for(const k of polishStages)if(k in o)this.on[k]=o[k]?1:0;if(o.character)this.dress(o.character);if(o.pedal)this.plug(o.pedal)}
+ // Rows of a whole state, so a part that is not listed has no pedal.
+ plug(rows){
+  for(let i=0;i<this.pedals.length;i++){
+   const row=rows[mixLanes[i]];if(row?.[0]&&!this.pedals[i])this.pedals[i]=new Pedal();
+   this.pedals[i]?.set(row??[0,50,50,50,1])
+  }
+ }
  dress(c){
   for(let i=0;i<this.boxes.length;i++){
    const row=c[i<this.strips.length?mixLanes[i]:'mix'];if(!row)continue;
@@ -4908,13 +5086,14 @@ class Polish{
   }
  }
  reset(){
-  for(const s of this.strips)s.reset();for(const b of this.boxes)b?.reset();for(const f of [...this.tone,...this.sendCut,this.backCut])f.reset();this.glue.reset();this.heat.reset();this.kit.reset();this.room.reset?.();
+  for(const s of this.strips)s.reset();for(const b of this.boxes)b?.reset();for(const p of this.pedals)p?.reset();for(const f of [...this.tone,...this.sendCut,this.backCut])f.reset();this.glue.reset();this.heat.reset();this.kit.reset();this.room.reset?.();
   this.backL.fill(0);this.backR.fill(0);this.low.fill(0);this.sum.fill(0);this.dl.fill(0);this.dr.fill(0);this.at=this.timer=this.env=this.s1=this.s2=this.s3=0;this.hold=this.g=1;this.since=1e9;this.next=-1;this.amount=1;this.faults=0;
   this.a1=this.a2=this.a3=this.b1=this.b2=this.b3=0
  }
  // A kick retriggers the sidechain from the exact sample it lands on.
- drum(pitch,gain,offset=0){
-  this.kit.hit(pitch,gain,offset);if(pitch===35||pitch===36){this.next=offset;this.amount=Math.min(1,.35+.75*gain)}
+ drum(pitch,gain,offset=0){this.kit.hit(pitch,gain,offset);this.kick(pitch,gain,offset)}
+ kick(pitch,gain,offset){
+  if(pitch===35||pitch===36){this.next=offset;this.amount=Math.min(1,.35+.75*gain)}
  }
  // Filter sum, put sample j on its strips, and leave the total in lo and ro for the echo.
  gather(j,cut){
@@ -4939,6 +5118,7 @@ class Polish{
   this.since=t;if(this.next>=0)this.next=Math.max(0,this.next-n);
   if(this.kitAt!=null){const d=this.strips[this.kitAt];this.kit.run(d.L,d.R,n,this.kitLevel)}
   const boxes=this.boxes,beat=this.beat,step=this.step;this.beat+=n*step;
+  for(let i=0;i<this.strips.length;i++)if(this.pedals[i]&&!this.pedals[i].idle)this.pedals[i].run(this.strips[i].L,this.strips[i].R,n);
   for(let i=0;i<this.strips.length;i++)if(boxes[i]&&!boxes[i].idle)boxes[i].run(this.strips[i].L,this.strips[i].R,n,beat,step);
   // How present the lead is, 0 to 1.
   const lead=this.strips[this.leadAt];let env=this.env;
@@ -5641,6 +5821,8 @@ class ConcertHall{
 // The processor behind every sound on the page. It keeps time, starts notes, smooths
 // the six controls and joins the instruments: the V4 or concert voices here, the Silk
 // rack, and Boost when it is on. A production score has a processor of its own.
+// How much of each sampled part reaches the hall and the echo.
+const playerSend=[.2,.14,0,.26,.24,.22,.05];
 const loomEnd=192; // Flight's last beat. It fades over the five before.
 class Loom extends AudioWorkletProcessor{
  constructor({processorOptions:o}){
@@ -5666,6 +5848,7 @@ class Loom extends AudioWorkletProcessor{
   this.silk=new SilkRack(o,bpm);this.silk.changeTone(o.tone);
   this.polish=o.polish&&!this.concert&&!o.mirage?new Polish(o.bpm||105,{kitSound:o.polish.kit}):null;
   this.boost(o.polish);
+  this.players=o.samples&&!this.concert&&!o.mirage?new Players(o.samples):null;
   this.port.onmessage=e=>this.receive(e.data);this.reset()
  }
  // A Silk sound on its own has nothing to make room for.
@@ -5675,6 +5858,7 @@ class Loom extends AudioWorkletProcessor{
   if(this.concert&&m.seek!=null){this.reset();this.beat=m.seek;this.cue(-8)}
   if(m.kitHits&&this.polish)Object.assign(this.polish.kit.hits,m.kitHits);
   this.boost(m.polish);
+  if(m.samples&&!this.concert)(this.players??=new Players()).configure(m.samples);
   if(m.mix)this.target=m.mix;
   if(m.reset)this.reset();
   if(m.tone)this.tone=m.tone;
@@ -5688,7 +5872,7 @@ class Loom extends AudioWorkletProcessor{
  // Pass over the notes before the playhead.
  cue(slack=0){while(this.idx<this.notes.length&&this.notes[this.idx][0]<this.beat*480+slack)this.idx++}
  reset(){
-  this.polish?.reset();this.silk.reset();this.hall?.reset();
+  this.polish?.reset();this.silk.reset();this.players?.reset();this.hall?.reset();
   this.seed=417;this.beat=0;this.idx=0;this.count=0;this.l=0;this.r=0;this.head=0;this.lo=0;this.ro=0;
   for(const v of this.voices)v.left=0;
   for(const d of this.echo)d.fill(0);
@@ -5703,6 +5887,9 @@ class Loom extends AudioWorkletProcessor{
  start(n){
   const [,length,pitch,velocity,part,,own]=n,frames=length/480/this.step;
   if(this.silk.stage&&own==='drum'){this.silk.stage.hit(n);return}
+  if(this.players?.on&&typeof own!=='string'&&this.players.note(n,frames)){
+   if(part===6&&this.polish?.power)this.polish.kick(pitch,(velocity/110)**1.4,this.at);return
+  }
   if(part!==6&&this.silk.note(n,frames,null,typeof own==='string'?this.silk.index[own]:-1))return;
   if(part===6&&this.polish?.power){this.polish.drum(pitch,(velocity/110)**1.4,this.at);return}
   let v=this.voices[0];for(const z of this.voices)if(z.left<v.left)v=z;
@@ -5734,12 +5921,26 @@ class Loom extends AudioWorkletProcessor{
   this.follow();
   const desk=this.polish?.power?this.polish:null,sum=desk?.sum;
   silk.desk=desk?.strips??null;
+  const players=this.players?.on||this.players?.sampler.count?this.players:null,played=players?.live;
+  if(!players)silk.sentL=silk.sentR=0;
   if(desk){desk.kitLevel=mix[6];desk.beat=this.beat;desk.step=this.step}
   for(let j=0;j<L.length;j++){
    if(desk)this.at=silk.at=j;
+   if(players&&players.at===0)players.fill();
    for(let k=0;k<6;k++){const h=this.held[k];p[k]+=((h==null?this.val[k]:+h)-p[k])*.0016}
    while(this.idx<this.notes.length&&this.notes[this.idx][0]<=this.beat*480)this.start(this.notes[this.idx++]);
    for(let i=0;i<mix.length;i++)mix[i]+=(this.target[i]-mix[i])*.005;
+   let sampleL=0,sampleR=0,sentL=0,sentR=0;
+   if(players){
+    const q=players.at;players.at=q+1===playerSpan?0:q+1;
+    for(let k=0;k<7;k++)if(played[k]){
+     // Lead, Bass and Bells still set the level of their parts.
+     const g=mix[k]*(k===0?p[1]/75:k===2?p[2]/70:k===3?p[3]/80:1),a=players.L[k][q]*g,b=players.R[k][q]*g,s=playerSend[k];
+     sentL+=a*s;sentR+=b*s;
+     if(desk){desk.strips[k].L[j]+=a;desk.strips[k].R[j]+=b}else{sampleL+=a;sampleR+=b}
+    }
+    silk.sentL=sentL;silk.sentR=sentR;if(sentL||sentR)silk.stopAt=silk.tick+sampleRate*7
+   }
    let l=0,r=0,drums=0;
    for(const v of voices){
     if(v.left<=0)continue;
@@ -5760,9 +5961,9 @@ class Loom extends AudioWorkletProcessor{
    if(desk){desk.gather(j,cut);this.lo=desk.lo;this.ro=desk.ro}
    else{this.lo+=cut*(l-this.lo);this.ro+=cut*(r-this.ro)}
    const a=this.head%e0.length,b=this.head%e1.length,u=e0[a],w=e1[b];this.head++;
-   e0[a]=this.ro+.33*w;e1[b]=this.lo+.33*u;
-   let mainL=(desk?0:this.lo)+drums+u*p[5]*.006,mainR=(desk?0:this.ro)+drums+w*p[5]*.006;
-   if(silk.serial||silk.stage||silk.sampler?.count){silk.render(p,mix);mainL+=silk.left*tail;mainR+=silk.right*tail}
+   e0[a]=this.ro+.33*w+sentR;e1[b]=this.lo+.33*u+sentL;
+   let mainL=(desk?0:this.lo)+sampleL+drums+u*p[5]*.006,mainR=(desk?0:this.ro)+sampleR+drums+w*p[5]*.006;
+   if(silk.serial||silk.stage||players){silk.render(p,mix);mainL+=silk.left*tail;mainR+=silk.right*tail}
    if(desk){desk.backL[j]=mainL;desk.backR[j]=mainR}
    else{L[j]=.92*Math.tanh(mainL);R[j]=.92*Math.tanh(mainR);this.meter(L[j],R[j])}
    this.beat+=this.step;
@@ -5775,7 +5976,7 @@ class Loom extends AudioWorkletProcessor{
   return true
  }
 }
-Object.assign(Loom,{Polish,bakeFamily,kitForms,Rework,Pocket,syllables,StepTimeline,Sampler,SampleInstrument,SampleZone});
+Object.assign(Loom,{Polish,bakeFamily,kitForms,Rework,Pocket,syllables,StepTimeline,Sampler,SampleInstrument,SampleZone,Players,Pedal,pedalForms});
 registerProcessor('loom',Loom);
 return Loom
 }
@@ -5865,6 +6066,8 @@ for(const p of silkBank)p.settings.push(50,50,0,50);
 // this list with bank.js. A drum row is [version, punch, body, click, tail].
 const mixLanes=['lead','keys','bass','reply','pad','pluck','drums'];
 const kitForms={kick:['Studio','Deep','Tight','Dusty'],snare:['Studio','Crack','Gate','Snap'],clap:['Studio','Wide','Tight','Hall'],hats:['Studio','Crisp','Soft','Digital']};
+// A pedal row is [circuit, drive, tone, level, cabinet].
+const pedalForms=['Off','Overdrive','Distortion','Fuzz'],pedalRow=()=>[0,50,50,50,1];
 const kitFamilies=Object.keys(kitForms),kitRow=(version=0)=>[version,50,50,50,50];
 const kitDefault=()=>Object.fromEntries(kitFamilies.map(f=>[f,kitRow()]));
 // Silk audition scores. Time values in the score helpers are sixteenths.
@@ -6375,11 +6578,11 @@ function silkPrint(){
 // The drum designer and the character box live beside them, saved when they are used.
 const wearLanes=[...mixLanes,'mix'],untouched=String(kitRow());
 const polish={power:true,carve:true,pump:true,punch:true,wide:true,master:true,
- kit:kitDefault(),character:Object.fromEntries(wearLanes.map(k=>[k,[0,0,0,0]]))},polishWatch=[];
+ pedal:{},kit:kitDefault(),character:Object.fromEntries(wearLanes.map(k=>[k,[0,0,0,0]]))},polishWatch=[];
 const knobRow=(r,n)=>Array.isArray(r)&&r.length===n&&Array.from(r).every(x=>Number.isFinite(x)&&x>=0&&x<=100);
 const knobSet=(o,names,ok)=>!!o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).every(k=>names.includes(k)&&ok(o[k]));
 const validPolish=o=>!!o&&typeof o==='object'&&Object.keys(o).every(k=>Object.hasOwn(polish,k)&&(
- k==='kit'?knobSet(o.kit,kitFamilies,r=>knobRow(r,5)&&Number.isInteger(r[0])&&r[0]<4):k==='character'?knobSet(o.character,wearLanes,r=>knobRow(r,4)):typeof o[k]==='boolean'));
+ k==='kit'?knobSet(o.kit,kitFamilies,r=>knobRow(r,5)&&Number.isInteger(r[0])&&r[0]<4):k==='pedal'?knobSet(o.pedal,mixLanes,r=>knobRow(r,5)&&Number.isInteger(r[0])&&r[0]<4&&r[4]<2&&Number.isInteger(r[4])):k==='character'?knobSet(o.character,wearLanes,r=>knobRow(r,4)):typeof o[k]==='boolean'));
 // Drum families changed by hand are synthesized here, so the audio thread never waits.
 const bakers=new Map();
 function kitHits(rate,families){
@@ -6396,13 +6599,63 @@ function polishSaved(){
  if(flips.some(k=>!polish[k]))for(const k of flips)o[k]=polish[k];
  const kit=Object.entries(polish.kit).filter(([,r])=>String(r)!==untouched),wear=Object.entries(polish.character).filter(([,r])=>r.some(x=>x));
  if(kit.length)o.kit=Object.fromEntries(kit);if(wear.length)o.character=Object.fromEntries(wear);
+ const pedals=Object.entries(polish.pedal).filter(([,r])=>r[0]);if(pedals.length)o.pedal=Object.fromEntries(pedals);
  return Object.keys(o).length?structuredClone(o):null
 }
 function polishRestore(o){
  for(const k in polish)if(typeof polish[k]==='boolean')polish[k]=o?.[k]??true;
  for(const k of kitFamilies)polish.kit[k]=o?.kit?.[k]?.slice()??kitRow();
  for(const k of wearLanes)polish.character[k]=o?.character?.[k]?.slice()??[0,0,0,0];
+ polish.pedal=structuredClone(o?.pedal??{});
  polishChanged(kitFamilies)
+}
+// Which parts play a sampled instrument: {id, name, gain in dB} or null for each of the
+// seven. The session keeps this list, never the audio. Decoded audio is kept only for
+// the instruments in use.
+const sampled=Array(7).fill(null),sampledZones=new Map(),sampledWatch=[];
+const validSampled=a=>Array.isArray(a)&&a.length===7&&Array.from(a).every(r=>r===null||!!r&&typeof r==='object'&&
+ typeof r.id==='string'&&/^[\w-]{1,64}$/.test(r.id)&&typeof r.name==='string'&&!!r.name.trim()&&r.name.length<=160&&Number.isFinite(r.gain)&&r.gain>=-24&&r.gain<=12);
+const sampledSaved=()=>sampled.some(Boolean)?structuredClone(sampled):null;
+// The engine's option. Shared by reference: only the audio thread needs a copy.
+function sampledOption(ids=[...sampledZones.keys()]){
+ const routes=sampled.map(r=>r&&sampledZones.has(r.id)?{id:r.id,gain:r.gain}:null);
+ return {routes,load:Object.fromEntries(ids.map(id=>[id,sampledZones.get(id)]))}
+}
+const sampledPlay=()=>sampledZones.size?{samples:sampledOption()}:{};
+// The name on each arrangement row: the sampled instrument, the synth, or the part.
+function nameRows(){
+ partLabels.forEach((label,k)=>{
+  const synth=k?silkBank.find(v=>v.id===silkRoutes[k])?.name:clip.parts?.[0]?.title||currentCart().name;
+  label.textContent=sampled[k]?.name??synth??parts[k]
+ })
+}
+// Decode what the parts need, let go of the rest and tell the running engine.
+let sampledTurn=0;
+async function syncSampled(){
+ const turn=++sampledTurn,want=[...new Set(sampled.filter(Boolean).map(r=>r.id))],fresh=[],missing=[];
+ for(const id of want)if(!sampledZones.has(id)){
+  try{const zones=await sampleLibrary.zones(id);if(turn!==sampledTurn)return;sampledZones.set(id,zones);fresh.push(id)}
+  catch{if(turn!==sampledTurn)return;missing.push(sampled.find(r=>r?.id===id).name)}
+ }
+ const unload=[...sampledZones.keys()].filter(id=>!want.includes(id));for(const id of unload)sampledZones.delete(id);
+ send({samples:{...sampledOption(playedBefore(fresh)),unload}});
+ nameRows();for(const f of sampledWatch)f();
+ if(missing.length)$('status').textContent=missing.join(', ')+(missing.length>1?' are':' is')+' not installed on this device. Install '+(missing.length>1?'them':'it')+' from Samples. The synth plays until then.'
+}
+// An engine started later gets everything from mainOptions. A running one needs only what is new to it.
+const engineHas=new WeakMap();
+function playedBefore(ids){
+ if(!node)return [];
+ const has=engineHas.get(node)??new Set();engineHas.set(node,has);for(const id of [...has])if(!sampledZones.has(id))has.delete(id);
+ const list=[...sampledZones.keys()].filter(id=>ids.includes(id)||!has.has(id));for(const id of list)has.add(id);return list
+}
+function setSampled(part,row){
+ if(!Number.isInteger(part)||part<0||part>6||!validSampled(sampled.map((r,k)=>k===part?row:r)))throw Error('Invalid sampled part.');
+ sampled[part]=row&&{id:row.id,name:row.name,gain:row.gain};nameRows();return syncSampled()
+}
+function clearSampled(ks=[0,1,2,3,4,5,6]){
+ let any=false;for(const k of ks)if(sampled[k]){sampled[k]=null;any=true}
+ if(any){nameRows();syncSampled()}
 }
 function send(m){
  node?.port.postMessage(m);
@@ -6459,7 +6712,7 @@ function paint(t,values,l,r){
  else if(waveform==='prism'){let u=(a/6.283185)*(1+z*m*.014);g.lineTo(i,42+z*5-31*(2*(u%1)-1))}else g.lineTo(i,48+z*4-38*(x+(y-x)*m))}g.strokeStyle=z?'#9d7cdb55':'#86f1cd';g.lineWidth=z?1:2;g.stroke()}
 }
 // The options Play sends to the processor. The QA renderer uses the same function.
-function mainOptions(){return {silk:silkState(),polish:{...polish},bpm:bpm(),frozen,mix:parts.map((_,i)=>+audible(i)),notes:performed(notes),curves,held,auto,tone:currentCart().id,...clip.tempos&&{tempos:clip.tempos}}}
+function mainOptions(){return {silk:silkState(),polish:{...polish},bpm:bpm(),frozen,mix:parts.map((_,i)=>+audible(i)),notes:performed(notes),curves,held,auto,tone:currentCart().id,...clip.tempos&&{tempos:clip.tempos},...sampledPlay()}}
 // Sleep, a phone call or the browser can stop the sound without the button. Follow it.
 let speaker=null,trim=1;
 function followAudio(){
@@ -6478,7 +6731,7 @@ async function toggle(){
  try{
  if(!node){
  ctx=new AudioContext();followAudio();await ctx.resume();await loadEngine(ctx);
- node=engineNode(ctx,{...mainOptions(),lite:slowDevice()});
+ node=engineNode(ctx,{...mainOptions(),lite:slowDevice()});playedBefore([]);
  node.port.onmessage=e=>{if(playing)paint(...e.data)};
  speaker=ctx.createGain();speaker.gain.value=trim;node.connect(speaker);speaker.connect(ctx.destination)
  }
@@ -6872,8 +7125,8 @@ function loudnessMeter(){
 // How much louder Boost makes the current song, in dB, over up to 20 seconds. Both mixes
 // run beside each other, a slice at a time, so the page keeps answering. Null if stopped or silent.
 async function boostGain(live){
- const options=mainOptions(),frames=Math.round(Math.min(20,clipSeconds())*48000),lite=slowDevice();
- const takes=[true,false].map(power=>({engine:new (offlineEngine(48000))({processorOptions:structuredClone({...options,lite,polish:{...options.polish,power}})}),meter:loudnessMeter(),out:[[new Float32Array(128),new Float32Array(128)]]}));
+ const {samples,...options}=mainOptions(),frames=Math.round(Math.min(20,clipSeconds())*48000),lite=slowDevice();
+ const takes=[true,false].map(power=>({engine:new (offlineEngine(48000))({processorOptions:{...structuredClone({...options,lite,polish:{...options.polish,power}}),...samples&&{samples}}}),meter:loudnessMeter(),out:[[new Float32Array(128),new Float32Array(128)]]}));
  let rest=performance.now();
  for(let at=0;at<frames;at+=128){
   for(const t of takes){t.engine.process([],t.out);t.meter.add(...t.out[0])}
@@ -6911,13 +7164,10 @@ compare.onpointerdown=e=>{
 };
 const colors=['#77dbff','#b196ff','#ffc478','#77e1ca','#92a9fd','#e391d4','#ff8a98'];
 // Imported clips rename the arrangement rows after their source tracks. The built-in names stay for V4 and the import slots.
-const silkTitles=[];
 const parts=[...partNames],partLabels=[];
 function labelParts(){
  parts.forEach((_,k)=>{
   const from=clip.parts?.[k];parts[k]=from?.title||partNames[k];
-  // Silk routes relabel rows 1–5 after this. The lead row shows the cartridge unless the source names it.
-  if(k)partLabels[k].textContent=parts[k];
   partLabels[k].title=from?'Track '+from.track+' · Ch '+(from.channel+1)+(from.title?' · '+from.title:'')+(from.program===null?'':' · Program '+(from.program+1)):'';
  });
  for(const [button,set,k] of monitorButtons)button.title=(set===muted?'Mute ':'Solo ')+parts[k]
@@ -6941,7 +7191,7 @@ function arrangement(){
  g.globalAlpha=1;g.fillStyle='white';g.fillRect(w*beat/32,0,1.6,h)
 }
 parts.forEach((part,k)=>{
- const row=document.createElement('div');row.style.setProperty('--c',colors[k]);let title=document.createElement('b');title.id='part'+k;title.textContent=part;silkTitles.push(title);row.append(title);
+ const row=document.createElement('div');row.style.setProperty('--c',colors[k]);let title=document.createElement('b');title.id='part'+k;title.textContent=part;row.append(title);
  for(let [label,set] of [['Mute',muted],['Solo',solo]]){
   let btn=document.createElement('button');btn.textContent=label[0];btn.title=label+' '+part;btn.id=label.toLowerCase()+k;btn.setAttribute('aria-label',label);btn.setAttribute('aria-labelledby',btn.id+' part'+k);btn.setAttribute('aria-pressed',false);
   monitorButtons.push([btn,set,k]);btn.onclick=()=>{if(set.has(k))set.delete(k);else set.add(k);btn.setAttribute('aria-pressed',set.has(k));send({mix:parts.map((_,i)=>+audible(i))});arrangement();if(trial!==null)previewControls()};row.append(btn)
@@ -7327,7 +7577,7 @@ async function audition(){
 }
 function displayCart(){
  const c=currentCart();
- $('tracks').querySelector('b').textContent=clip.parts?.[0]?.title||c.name;
+ nameRows();
  knobs[0][0].querySelector('small').textContent=c.control;
  knobs[0][1].setAttribute('aria-label',c.control+' (Morph)');
  send({tone:c.id});paint(beat,p,0,0);
@@ -7359,7 +7609,8 @@ function shelf(open){
 function seat(commit,focus=true){
  if(trial===null)return;
  stopPreview();
- if(commit)installed=trial;
+ // A cartridge replaces a sampled lead.
+ if(commit){installed=trial;clearSampled([0])}
  trial=null;
  const c=currentCart(),label=$('module').querySelector('.label');
  $('name').textContent=c.name;$('kind').textContent=c.label;$('kana').textContent=c.kana;
@@ -7596,7 +7847,7 @@ let silkSession=null;
 let produceChanged=()=>false;
 function session(){
  return structuredClone({format:'MIDImancy',version:1,silk:silkSession?.capture(),clip,source,draft,locks:[...locks],chosen,page,original,variant,
-  tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]])),...flags&&{flags},...lineage.length&&{lineage},...polishSaved()&&{polish:polishSaved()}})
+  tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]])),...flags&&{flags},...lineage.length&&{lineage},...polishSaved()&&{polish:polishSaved()},...sampledSaved()&&{samples:sampledSaved()}})
 }
 function validateSession(s){
  const integer=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
@@ -7665,6 +7916,7 @@ function validateSession(s){
   if(s.silk.lead!==s.tone)throw Error('Inconsistent Silk lead cartridge.')
  }
  if(s.polish!==undefined&&!validPolish(s.polish))throw Error('Invalid Boost settings.');
+ if(s.samples!==undefined&&!validSampled(s.samples))throw Error('Invalid sampled instruments.');
  return {ids,tone,lanes:validateScore(s.score)}
 }
 function restoreSession(input){
@@ -7696,7 +7948,8 @@ function restoreSession(input){
  $('suggest').disabled=clip.imported;
  clearReview();$('reply').value=$('receipt').textContent=$('msg').textContent=$('io').textContent='';
  labelParts();silkSession.restore(s.silk);
- drawKeys();edit();window.midimancy.insert(tone);update();handoff();
+ drawKeys();edit();window.midimancy.insert(tone);
+ (s.samples??sampled.map(()=>null)).forEach((r,k)=>sampled[k]=r&&{id:r.id,name:r.name,gain:r.gain});nameRows();syncSampled();update();handoff();
  $('status').textContent='Loaded '+clip.title+' · '+source.length+' notes. Press Play to listen.';
  recovery.markClean()
 }
@@ -8184,7 +8437,7 @@ function unpackSlice(s){
   // Six additional beats leave the last chord room to decay.
   const duration=38;
   return {bpm:bpm(),frozen:frozen?.slice(),once:true,duration,notes:performed(notes).map(n=>n.slice()),...clip.tempos&&{tempos:clip.tempos},
-   silk:silkState(),polish:{...polish},tone:currentCart().id,mix:parts.map((_,i)=>+audible(i)),
+   silk:silkState(),polish:{...polish},...sampledPlay(),tone:currentCart().id,mix:parts.map((_,i)=>+audible(i)),
    auto,held:auto?held.slice():p.slice(),
    curves:curves.map(c=>[...c.map(pt=>pt.slice()),[duration,c.at(-1)[1]]])}
  }
@@ -8306,9 +8559,9 @@ function unpackSlice(s){
  }
  function applyRoutes(routes,lead){
   routes.forEach((id,k)=>{
-   silkRoutes[k]=id;
-   if(k>0)silkTitles[k].textContent=byId(id)?.name??parts[k]
+   silkRoutes[k]=id
   });
+  clearSampled(routes.flatMap((id,k)=>id&&k?[k]:[]));nameRows();
   if(lead&&lead!==library[installed].id)window.midimancy.insert(lead);
   broadcast();refresh();
   if(player?.mode==='mix')play()
@@ -8977,9 +9230,8 @@ function unpackSlice(s){
   if(panel.open){stop();allOff()}
   restoreSounds(raw);
   raw.routes.forEach((id,k)=>{
-   silkRoutes[k]=id;
-   if(k>0)silkTitles[k].textContent=byId(id)?.name??parts[k]
-  });
+   silkRoutes[k]=id
+  });nameRows();
   if(panel.open){broadcast();refresh()}
  }};
  $('silkStore').onclick=()=>download(JSON.stringify(capture(),null,2),'application/json','Silk-bank.json');
@@ -9014,6 +9266,95 @@ function unpackSlice(s){
  };
  if(window.location?.hash==='#silk'||/MIDImancy-Silk(?:-02)?\.html$/i.test(window.location?.pathname||'')&&window.location.hash!=='#theme')$('silkOpen').onclick()
 })();
+// FLAC decoder for sample packs and imported SFZ libraries. Written from RFC 9639.
+// Exact, so loop points stay on their frames. 16-bit files stay 16-bit in memory.
+function flacInfo(bytes){
+ const u8=ArrayBuffer.isView(bytes)?new Uint8Array(bytes.buffer,bytes.byteOffset,bytes.byteLength):new Uint8Array(bytes);
+ if(u8.length<42||u8[0]!==0x66||u8[1]!==0x4c||u8[2]!==0x61||u8[3]!==0x43)throw Error('Not a FLAC file.');
+ const info={format:'flac',bits:0,channels:0,sampleRate:0,frames:0,dataOffset:0,loops:[],unity:null,fine:0,inst:null,warnings:[]};
+ for(let p=4,last=false;!last;){
+  if(p+4>u8.length)throw Error('The FLAC file is cut off.');
+  last=u8[p]>127;const type=u8[p]&127,size=u8[p+1]<<16|u8[p+2]<<8|u8[p+3],b=p+4;
+  if(type===0){
+   if(size<34||b+34>u8.length)throw Error('The FLAC file is cut off.');
+   info.sampleRate=u8[b+10]<<12|u8[b+11]<<4|u8[b+12]>>4;info.channels=(u8[b+12]>>1&7)+1;info.bits=((u8[b+12]&1)<<4|u8[b+13]>>4)+1;
+   info.frames=(u8[b+13]&15)*2**32+(u8[b+14]*2**24+(u8[b+15]<<16|u8[b+16]<<8|u8[b+17]))
+  }
+  p=b+size;info.dataOffset=p
+ }
+ if(!info.sampleRate)throw Error('The FLAC file has no stream information.');
+ if(info.bits>24)throw Error('FLAC files above 24-bit are not supported.');
+ if(!info.frames)throw Error('This FLAC file does not say how long it is. Encode it again.');
+ return info
+}
+function decodeFlac(bytes){
+ const u8=ArrayBuffer.isView(bytes)?new Uint8Array(bytes.buffer,bytes.byteOffset,bytes.byteLength):new Uint8Array(bytes);
+ const info=flacInfo(u8),{channels,frames:total}=info,used=Math.min(2,channels),end=u8.length*8;
+ // A frame holds at most 65535 samples in at least 10 bytes, so a false length cannot claim gigabytes.
+ if(total>u8.length/10*65535)throw Error('The FLAC file is cut off.');
+ if(channels>2)info.warnings.push(`Only the first two of ${channels} channels are used.`);
+ const whole=info.bits<=16,data=Array.from({length:used},()=>whole?new Int16Array(total):new Float32Array(total));
+ const scale=whole?2**(16-info.bits):2**(1-info.bits);
+ const block=Array.from({length:channels},()=>new Int32Array(65536)),coefs=new Int32Array(32),fixed=[[],[1],[2,-1],[3,-3,1],[4,-6,4,-1]];
+ let at=info.dataOffset*8;
+ // The next 32 bits, left aligned. At least 25 of them are valid.
+ const peek=()=>{const p=at>>>3;return (u8[p]<<24|u8[p+1]<<16|u8[p+2]<<8|u8[p+3])<<(at&7)};
+ const bits=n=>{if(!n)return 0;if(n>24){const hi=bits(n-16);return hi*65536+bits(16)}const x=peek()>>>32-n;at+=n;return x};
+ const signed=n=>{if(!n)return 0;const x=bits(n),half=2**(n-1);return x>=half?x-2*half:x};
+ const unary=()=>{let n=0;for(;;){const x=peek(),z=Math.clz32(x),have=25;if(z<have){at+=z+1;return n+z}n+=have;at+=have;if(at>end)throw Error('The FLAC file is cut off.')}};
+ function residual(x,order,n){
+  const wide=bits(2),parts=1<<bits(4),size=n/parts;
+  if(wide>1||size!==Math.floor(size)||size<order)throw Error('The FLAC file is damaged.');
+  for(let part=0,i=order;part<parts;part++){
+   const stop=(part+1)*size,k=bits(wide?5:4);
+   if(k===(wide?31:15)){const w=bits(5);for(;i<stop;i++)x[i]=signed(w)}
+   else for(;i<stop;i++){
+    const q=unary();let v;
+    if(k<=16){v=q<<k|(k?peek()>>>32-k:0);at+=k}else v=q*2**k+bits(k)|0;
+    x[i]=v>>>1^-(v&1)
+   }
+   if(at>end)throw Error('The FLAC file is cut off.')
+  }
+ }
+ function subframe(x,n,bps){
+  if(bits(1))throw Error('The FLAC file is damaged.');
+  const type=bits(6);let waste=0;if(bits(1))waste=unary()+1;bps-=waste;
+  if(type===0)x.fill(signed(bps),0,n);
+  else if(type===1)for(let i=0;i<n;i++)x[i]=signed(bps);
+  else{
+   const lpc=type>=32,order=lpc?type-31:type-8;if(order<0||order>32||!lpc&&order>4||order>n)throw Error('The FLAC file is damaged.');
+   for(let i=0;i<order;i++)x[i]=signed(bps);
+   let shift=0,precision=3;
+   if(lpc){precision=bits(4)+1;shift=signed(5);if(precision>15||shift<0)throw Error('The FLAC file is damaged.');for(let i=0;i<order;i++)coefs[i]=signed(precision)}
+   else for(let i=0;i<order;i++)coefs[i]=fixed[order][i];
+   residual(x,order,n);
+   if(bps+precision+Math.ceil(Math.log2(order+1))<=32)for(let i=order;i<n;i++){let s=0;for(let j=0;j<order;j++)s+=coefs[j]*x[i-j-1];x[i]+=s>>shift}
+   else{const q=2**shift;for(let i=order;i<n;i++){let s=0;for(let j=0;j<order;j++)s+=coefs[j]*x[i-j-1];x[i]+=Math.floor(s/q)}}
+  }
+  if(waste)for(let i=0;i<n;i++)x[i]<<=waste
+ }
+ let done=0;
+ while(done<total){
+  if(at+80>end)throw Error('The FLAC file is cut off.');
+  if(bits(15)!==0x7ffc)throw Error('The FLAC file is damaged.');
+  bits(1);const size=bits(4),rate=bits(4),mode=bits(4);bits(4);
+  let lead=bits(8);while(lead>=192){bits(8);lead=lead<<1&255}
+  const n=size===1?192:size===6?bits(8)+1:size===7?bits(16)+1:size<6?576<<size-2:256<<size-8;
+  if(rate===12)bits(8);else if(rate>12)bits(16);bits(8);
+  if(!size||mode>10||(mode<8?mode+1:2)!==channels||n>65536)throw Error('The FLAC file is damaged.');
+  for(let c=0;c<channels;c++)subframe(block[c],n,info.bits+(mode===8&&c===1||mode===9&&c===0||mode===10&&c===1?1:0));
+  const [a,b]=block;
+  if(mode===8)for(let i=0;i<n;i++)b[i]=a[i]-b[i];
+  else if(mode===9)for(let i=0;i<n;i++)a[i]+=b[i];
+  else if(mode===10)for(let i=0;i<n;i++){const s=b[i],m=2*a[i]+(s&1);a[i]=m+s>>1;b[i]=m-s>>1}
+  const m=Math.min(n,total-done);
+  for(let c=0;c<used;c++){const x=block[c],y=data[c];for(let i=0;i<m;i++)y[done+i]=x[i]*scale}
+  done+=m;at=(at+7&~7)+16
+ }
+ return Object.assign(info,{data})
+}
+const isFlac=b=>b.length>3&&b[0]===0x66&&b[1]===0x4c&&b[2]===0x61&&b[3]===0x43;
+const soundInfo=b=>isFlac(b)?flacInfo(b):wavInfo(b),decodeSound=b=>isFlac(b)?decodeFlac(b):decodeWav(b);
 // Local sample import: a documented SFZ subset, a WAV decoder and the plan
 // that turns a file selection into instruments. SF2 is read by src/page/sf2.js,
 // which the build places next to this file. Runs on the main thread.
@@ -9039,6 +9380,8 @@ const sfzOpcodes={
  amp_veltrack:['num',-100,100],pitch_keytrack:['num',-1200,1200],trigger:['trigger'],
  // Round robins: a sequence per region, or one random draw per note.
  seq_length:['int',1,100],seq_position:['int',1,100],lorand:['num',0,1],hirand:['num',0,1],
+ // Choke groups: a note in group n fades every sounding note marked off_by=n.
+ group:['int',0,4294967295],off_by:['int',0,4294967295],
  // One low-pass per zone. Other filter types are reported and play unfiltered.
  cutoff:['num',0,96000],resonance:['num',0,40],fil_veltrack:['num',-9600,9600],fil_type:['filter']
 };
@@ -9153,12 +9496,12 @@ function sfzResolve(ops,line){
  const r={line,sample:'',lokey:0,hikey:127,lovel:1,hivel:127,root:60,tune:0,transpose:0,gain:0,pan:0,offset:0,end:null,
   loopMode:null,loopStart:null,loopEnd:null,ampAttack:0,ampHold:0,ampDecay:0,ampSustain:100,ampRelease:.001,
   ampVeltrack:100,pitchKeytrack:100,trigger:'attack',
-  seqLength:1,seqPosition:1,lorand:0,hirand:1,cutoff:null,resonance:0,filVeltrack:0,filType:'lpf_2p'};
+  seqLength:1,seqPosition:1,lorand:0,hirand:1,cutoff:null,resonance:0,filVeltrack:0,filType:'lpf_2p',group:0,offBy:0};
  const field={lokey:'lokey',hikey:'hikey',lovel:'lovel',hivel:'hivel',pitch_keycenter:'root',tune:'tune',transpose:'transpose',
   volume:'gain',pan:'pan',offset:'offset',end:'end',loop_mode:'loopMode',loop_start:'loopStart',loop_end:'loopEnd',
   ampeg_attack:'ampAttack',ampeg_hold:'ampHold',ampeg_decay:'ampDecay',ampeg_sustain:'ampSustain',ampeg_release:'ampRelease',
   amp_veltrack:'ampVeltrack',pitch_keytrack:'pitchKeytrack',trigger:'trigger',sample:'sample',seq_length:'seqLength',seq_position:'seqPosition',lorand:'lorand',hirand:'hirand',
-  cutoff:'cutoff',resonance:'resonance',fil_veltrack:'filVeltrack',fil_type:'filType'};
+  cutoff:'cutoff',resonance:'resonance',fil_veltrack:'filVeltrack',fil_type:'filType',group:'group',off_by:'offBy'};
  for(const [name,v] of ops){
   if(name==='key'){r.lokey=r.hikey=r.root=v}
   else r[field[name]]=v
@@ -9253,15 +9596,15 @@ function planSampleImport(files){
  const byPath=new Map(files.map(f=>[key(f),f]));
  const byName=new Map();
  for(const f of files){const b=f.name.toLowerCase();byName.set(b,byName.has(b)?null:f)}
- const sfz=files.filter(f=>/\.sfz$/i.test(f.name)),wavs=files.filter(f=>/\.wave?$/i.test(f.name));
+ const sfz=files.filter(f=>/\.sfz$/i.test(f.name)),wavs=files.filter(f=>/\.(wave?|flac)$/i.test(f.name));
  const used=new Set();let other=0;
  for(const f of files){
   // SoundFonts come from src/page/sf2.js: one instrument per playable preset.
   if(/\.sf2$/i.test(f.name)){try{const p=sf2Plan(f,key(f));out.instruments.push(...p.instruments);if(!p.instruments.length)out.errors.push(f.name+': no playable presets.')}catch(e){out.errors.push(f.name+': '+e.message)}}
   else if(/licen[cs]e|readme|copying|credits|notice|terms/i.test(f.name))out.notes.push(`Found ${f.name}. Read its terms before filling in the license.`);
-  else if(!/\.(sfz|wave?)$/i.test(f.name))other++
+  else if(!/\.(sfz|wave?|flac)$/i.test(f.name))other++
  }
- if(other)out.notes.push(`Skipped ${other} file${other>1?'s':''} that are not SFZ, WAV or SF2.`);
+ if(other)out.notes.push(`Skipped ${other} file${other>1?'s':''} that are not SFZ, WAV, FLAC or SF2.`);
  for(const f of sfz){
   let parsed;
   try{parsed=parseSfz(new TextDecoder().decode(f.bytes))}catch(e){out.errors.push(f.name+': '+e.message);continue}
@@ -9269,8 +9612,8 @@ function planSampleImport(files){
   const regions=parsed.regions.filter(r=>{
    const hit=byPath.get(sfzJoin(dir,r.sample).toLowerCase())||byName.get(r.sample.replace(/^.*\//,'').toLowerCase());
    if(!hit){warnings.push(`Line ${r.line}: ${r.sample} was not in the selection.`);return false}
-   // The library passes files it does not read, such as FLAC or Ogg, by name only.
-   if(!hit.bytes){warnings.push(`Line ${r.line}: ${r.sample} is not a WAV file, so this region was skipped.`);return false}
+   // The library passes files it does not read, such as Ogg, by name only.
+   if(!hit.bytes){warnings.push(`Line ${r.line}: ${r.sample} is not a WAV or FLAC file, so this region was skipped.`);return false}
    r.file=key(hit);members.set(r.file,hit);used.add(r.file);return true
   });
   if(!regions.length){out.errors.push(f.name+': no playable regions.'+(warnings.length?' '+warnings[0]:''));continue}
@@ -9278,12 +9621,12 @@ function planSampleImport(files){
  }
  if(sfz.length){
   const spare=wavs.filter(f=>!used.has(key(f))).length;
-  if(spare)out.notes.push(`${spare} WAV file${spare>1?'s were':' was'} not used by any SFZ and ${spare>1?'were':'was'} skipped.`)
+  if(spare)out.notes.push(`${spare} audio file${spare>1?'s were':' was'} not used by any SFZ and ${spare>1?'were':'was'} skipped.`)
  }else if(wavs.length){
   const warnings=[],zones=[];
   for(const f of wavs){
    let info;
-   try{info=wavInfo(f.bytes)}catch(e){warnings.push(f.name+': '+e.message);continue}
+   try{info=soundInfo(f.bytes)}catch(e){warnings.push(f.name+': '+e.message);continue}
    let root=sampleNoteFromName(f.name),tune=0;
    if(root===null&&info.unity!==null){root=info.unity;tune=-info.fine}
    else if(root===null&&info.inst){root=info.inst.note;tune=info.inst.fine}
@@ -9305,7 +9648,7 @@ function planSampleImport(files){
    out.instruments.push(sampleInstrumentPlan(sampleCommonName(zones.map(z=>z.f)),'wav',regions,members,{},warnings))
   }else out.errors.push(...warnings)
  }
- if(!out.instruments.length&&!out.errors.length)out.errors.push('Choose an .sfz file with its WAV files, WAV files on their own, or an .sf2 file.');
+ if(!out.instruments.length&&!out.errors.length)out.errors.push('Choose an .sfz file with its WAV or FLAC files, those files on their own, or an .sf2 file.');
  return out
 }
 function sampleInstrumentPlan(name,format,regions,members,unsupported,warnings){
@@ -9337,7 +9680,7 @@ function sampleZones(regions,decoded){
    ampVeltrack:r.ampVeltrack,pitchKeytrack:r.pitchKeytrack,
    // Loose WAV regions carry none of these, so each falls back to off.
    seqLength:r.seqLength??1,seqPosition:r.seqPosition??1,lorand:r.lorand??0,hirand:r.hirand??1,
-   cutoff:r.cutoff??0,resonance:r.resonance??0,filVeltrack:r.filVeltrack??0,sampleRate:w.sampleRate,channels:w.data.length,data:w.data,file:r.file})
+   cutoff:r.cutoff??0,resonance:r.resonance??0,filVeltrack:r.filVeltrack??0,group:r.group??0,offBy:r.offBy??0,sampleRate:w.sampleRate,channels:w.data.length,data:w.data,file:r.file})
  }
  return {zones,warnings}
 }
@@ -9536,8 +9879,8 @@ function sf2Decode(regions,files){
  return {zones,warnings,decoded}
 }
 // Sample library. Imported instruments stay in this browser's IndexedDB
-// (database midimancy-samples). Nothing is uploaded and the app ships no
-// samples. Each instrument needs a source and license before it plays, and
+// (database midimancy-samples). Nothing is uploaded and the page itself holds no
+// samples: packs are fetched from Samples/Packs/ when they are installed. Each instrument needs a source and license before it plays, and
 // only the selected instrument is decoded into memory.
 function openLibrary(){sampleLibrary.open()}
 const sampleLibrary=(()=>{
@@ -9641,7 +9984,7 @@ const sampleLibrary=(()=>{
   if(regions[0]?.sf2)return sf2Decode(regions,files);
   const decoded=new Map(),warnings=[];
   for(const f of files)if(regions.some(r=>r.file===f.path)){
-   try{const w=decodeWav(f.bytes);decoded.set(f.path,w);for(const x of w.warnings)warnings.push((f.name||f.path)+': '+x)}
+   try{const w=decodeSound(f.bytes);decoded.set(f.path,w);for(const x of w.warnings)warnings.push((f.name||f.path)+': '+x)}
    catch(e){warnings.push((f.name||f.path)+': '+e.message)}
   }
   const built=sampleZones(regions,decoded);
@@ -9662,7 +10005,7 @@ const sampleLibrary=(()=>{
     const label=String(f?.name??'file').replace(/^.*[\\/]/,''),size=f?.size??f?.bytes?.byteLength??0;
     // Only files the import can use are read. The rest pass by name, so the
     // report counts them and still points out a license or readme.
-    if(!/\.(sfz|wave?|sf2)$/i.test(label)){files.push({name:label,path:String(f?.webkitRelativePath||f?.path||f?.name||label).replace(/\\/g,'/'),size,bytes:null});continue}
+    if(!/\.(sfz|wave?|flac|sf2)$/i.test(label)){files.push({name:label,path:String(f?.webkitRelativePath||f?.path||f?.name||label).replace(/\\/g,'/'),size,bytes:null});continue}
     // Checked before reading, so an oversized file never enters memory.
     if(size>FILE_CAP){refused.push(`${label} is ${bytesText(size)}. The limit is ${bytesText(FILE_CAP)} per file.`);continue}
     try{
@@ -9682,10 +10025,13 @@ const sampleLibrary=(()=>{
     // Ask before writing: a refused import costs nothing, a half-written one would.
     const free=await room();
     if(free!==null&&p.downloadBytes>free){plan.errors.push(`${p.name} needs ${bytesText(p.downloadBytes)} but this browser has ${bytesText(free)} free. Uninstall an instrument or free disk space.`);continue}
-    let name=p.name,k=2;
+    let name=extra.pack?.name??p.name,k=2;
     while(items.some(m=>m.name===name)||added.some(m=>m.name===name))name=p.name+' '+k++;
-    if(name!==p.name)warnings.unshift(`“${p.name}” is already installed, so this copy is named “${name}”.`);
-    const meta={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,format:p.format,created:new Date().toISOString(),
+    if(name!==(extra.pack?.name??p.name))warnings.unshift(`“${p.name}” is already installed, so this copy is named “${name}”.`);
+    const id=extra.pack?'pack-'+extra.pack.id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+    // A pack keeps its id, so a session finds it again on any device.
+    gone.delete(id);
+    const meta={id,name,...extra.pack&&{pack:extra.pack},format:p.format,created:new Date().toISOString(),
      source:extra.source||'',license:extra.license||'',demo:!!extra.demo,
      regions:p.regions.filter(r=>decoded.has(r.file)),
      files:await Promise.all(p.files.map(async f=>({path:f.path,name:f.name,size:f.size,sha256:await sum(f.bytes)}))),
@@ -9694,13 +10040,13 @@ const sampleLibrary=(()=>{
     const stored=p.files.map(f=>({path:f.path,bytes:f.bytes.byteOffset||f.bytes.byteLength!==f.bytes.buffer.byteLength?f.bytes.slice():f.bytes}));
     // One transaction per instrument: it is stored whole or not at all.
     try{await store.put(measure(meta,stored),stored)}catch(e){plan.errors.push(`${name} was not stored. ${why(e)}`);continue}
-    loaded={id:meta.id,zones};added.push(Object.defineProperty(meta,'given',{value:p.name,enumerable:false}))
+    loaded={id:meta.id,zones};added.push(Object.defineProperty(meta,'given',{value:extra.pack?.name??p.name,enumerable:false}))
    }
    lastErrors=plan.errors;
    await refresh();
    if(added.length)selected=added[0].id;
    draw();
-   byId('libReport').open=true;
+   byId('libReport').open=!extra.pack;
    const first=added[0];
    if(added.length){
     say(`Imported ${added.map(m=>m.name).join(', ')}. ${first.regions.length} zone${first.regions.length>1?'s':''}, ${bytesText(first.installedBytes)} on this device.`+(first.name!==first.given?` Named “${first.name}” because “${first.given}” is already installed.`:'')+(ready(first)?'':' Add a source and license before use.'));
@@ -9728,6 +10074,81 @@ const sampleLibrary=(()=>{
   if(selected===id||!loaded)loaded={id,zones};
   draw();return zones
  }
+ // The same zones for the arrangement. They do not replace the audition's.
+ async function zones(id){
+  await connect();if(!items.length)await refresh();
+  const meta=items.find(m=>m.id===id);if(!meta)throw Error('Not installed.');
+  if(!ready(meta))throw Error('Add a source and license before use.');
+  if(loaded?.id===id)return loaded.zones;
+  const files=(await store.files(id)).map(f=>({...f,name:meta.files.find(x=>x.path===f.path)?.name}));
+  const list=decodeAll(meta.regions,files).zones;if(!list.length)throw Error('Its stored files may be damaged.');
+  return list
+ }
+ // Sample packs. The list sits beside the page. A page opened from disk asks the published site.
+ const home='https://tmtvrn.github.io/MIDImancy/Samples/Packs/';
+ let packs=null,packBase='',packBusy=null;
+ async function findPacks(){
+  if(packs)return packs;
+  const web=/^https?:$/.test(globalThis.location?.protocol??''),tries=web?[new URL('Samples/Packs/',location.href).href,home]:[home];
+  for(const base of tries)try{
+   const r=await fetch(base+'index.json',{cache:'no-cache'});if(!r.ok)continue;
+   const list=(await r.json()).packs;if(!Array.isArray(list))continue;
+   packBase=base;packs=list;draw();return list
+  }catch{}
+  const note=byId('libPacksNote');note.textContent='Sample packs need a connection. Importing your own files works offline.';note.hidden=false;
+  return []
+ }
+ async function installPack(id){
+  const pack=(await findPacks()).find(p=>p.id===id);if(!pack)throw Error('No such pack.');
+  if(items.some(m=>m.id==='pack-'+id))return items.find(m=>m.id==='pack-'+id);
+  if(packBusy)throw Error('Another pack is still installing.');
+  packBusy={id,done:0};draw();
+  try{
+   const files=[],queue=pack.files.slice();
+   const worker=async()=>{
+    for(let f;f=queue.shift();){
+     const r=await fetch(packBase+pack.folder+'/'+encodeURIComponent(f.name));if(!r.ok)throw Error(f.name+' could not be downloaded ('+r.status+').');
+     const bytes=new Uint8Array(await r.arrayBuffer()),sum=await digest(bytes);
+     if(bytes.byteLength!==f.size||sum&&sum!==f.sha256)throw Error(f.name+' arrived damaged. Try again.');
+     files.push({name:f.name,path:pack.id+'/'+f.name,size:f.size,bytes});packBusy.done+=f.size;drawPacks();
+     say('Installing '+pack.name+' · '+Math.round(100*packBusy.done/pack.bytes)+'%')
+    }
+   };
+   await Promise.all(Array.from({length:6},worker));
+   const out=await importFiles(files,{pack:{id:pack.id,name:pack.name,kind:pack.kind,revision:pack.revision},source:pack.author+' · '+pack.source,license:pack.license});
+   if(!out.instruments.length)throw Error(out.errors.join(' ')||'The pack could not be stored.');
+   if(sampled.some(r=>r?.id==='pack-'+id))syncSampled();
+   return items.find(m=>m.id==='pack-'+id)
+  }finally{packBusy=null;draw()}
+ }
+ async function installAll(){
+  for(const p of missingPacks())await installPack(p.id);
+  say('All sample packs are installed.')
+ }
+ const missingPacks=()=>(packs??[]).filter(p=>!items.some(m=>m.id==='pack-'+p.id));
+ function drawPacks(){
+  const left=missingPacks(),box=byId('libPacksBox');box.hidden=!left.length;if(!left.length)return;
+  const all=byId('libPacksAll');all.textContent='Install all · '+bytesText(left.reduce((n,p)=>n+p.bytes,0));all.disabled=!!packBusy||busy;
+  byId('libPacks').replaceChildren(...left.map(p=>{
+   const li=document.createElement('li'),b=document.createElement('button'),name=document.createElement('b'),info=document.createElement('span');
+   name.textContent=p.name;info.textContent=packBusy?.id===p.id?'Installing · '+Math.round(100*packBusy.done/p.bytes)+'%':'Install · '+bytesText(p.bytes)+' · '+p.license;
+   b.title=p.about;b.disabled=!!packBusy||busy;b.append(name,info);b.onclick=()=>installPack(p.id).catch(e=>say(why(e),true));li.append(b);return li
+  }))
+ }
+ // Which parts play the selected instrument. Pressing a part again gives it back to its synth.
+ function drawUse(m){
+  const box=byId('libParts');
+  if(!box.children.length)partNames.forEach((name,k)=>{const b=document.createElement('button');b.onclick=()=>use(k);box.append(b)});
+  const kind=m?.pack?.kind,mine=m?sampled.map((r,k)=>r?.id===m.id?k:-1).filter(k=>k>=0):[];
+  [...box.children].forEach((b,k)=>{b.textContent=['Lead','Keys','Bass','Reply','Pad','Pluck','Drums'][k];b.setAttribute('aria-pressed',String(mine.includes(k)));b.disabled=!m||!ready(m)||busy||!!kind&&(kind==='drums')!==(k===6)});
+  const level=byId('libLevel');level.disabled=!mine.length;const v=mine.length?sampled[mine[0]].gain:0;level.value=v;byId('libLevelValue').textContent=(v>0?'+':'')+v+' dB'
+ }
+ async function use(k){
+  const m=current();if(!m)return;
+  const on=sampled[k]?.id===m.id;
+  await setSampled(k,on?null:{id:m.id,name:m.name.slice(0,160),gain:0});
+  byId('libUseNote').textContent=on?partNames[k]+' is back on its synth.':m.name+' plays the '+['lead','keys','bass','reply','pad','pluck','drums'][k]+' part.';draw()
+ }
  async function select(id){
   selected=id;byId('libConfirm').hidden=true;lastZone=null;draw();
   if(!id)return;
@@ -9745,7 +10166,7 @@ const sampleLibrary=(()=>{
   for(const p of playing)if(p.id===id){try{p.node.stop()}catch{}playing.delete(p)}
   if(loaded?.id===id)loaded=null;
   lastZone=null;if(selected===id)selected=null;
-  await refresh();
+  await refresh();if(sampled.some(r=>r?.id===id))clearSampled(sampled.map((r,k)=>r?.id===id?k:-1).filter(k=>k>=0));
   say(`${meta.name} was uninstalled. Its files and memory were released.`);
   return true
  }
@@ -9919,7 +10340,7 @@ ${regions.filter((r,i)=>i%2).join('\n')}
    b.append(name,info);b.setAttribute('aria-pressed',String(m.id===selected));b.onclick=()=>select(m.id);
    li.append(b);return li
   }));
-  byId('libEmpty').textContent=items.length?shown.length?'':`No instruments match “${byId('libFilter').value.trim()}”.`:'No instruments yet. Import files to start.';
+  byId('libEmpty').textContent=items.length?shown.length?'':`No instruments match “${byId('libFilter').value.trim()}”.`:packs?.length?'Nothing installed yet. Start with a sample pack below.':'No instruments yet. Import files to start.';
   byId('libEmpty').hidden=!!shown.length;
   const total=items.reduce((n,m)=>n+m.installedBytes,0);
   byId('libTotals').textContent=items.length?`${items.length} instrument${items.length>1?'s':''} · ${bytesText(total)} on this device`+(store&&!store.persistent?' until the page closes':''):'';
@@ -9947,7 +10368,7 @@ ${regions.filter((r,i)=>i%2).join('\n')}
    const z=lastZone.zones;
    byId('libZone').textContent=`${noteName(lastZone.pitch)} at velocity ${lastZone.velocity}: `+(z.length?z.map(x=>`${x.name||'zone'} · root ${noteName(x.root)} · keys ${noteName(x.lokey)}–${noteName(x.hikey)} · velocity ${x.lovel}–${x.hivel} · loop ${x.loop?'yes':'no'}`).join('; '):'no zone covers this note.')
   }else byId('libZone').textContent=m&&!ready(m)?'Keys play once a source and license are filled in.':'Each key plays a 0.9 s note and its release.';
-  drawKeys(m);drawMap(m);drawReport(m)
+  drawKeys(m);drawMap(m);drawReport(m);drawPacks();drawUse(m)
  }
  if(dialog){
   const files=byId('libFiles'),folder=byId('libFolder');
@@ -9962,6 +10383,8 @@ ${regions.filter((r,i)=>i%2).join('\n')}
    input.onchange=()=>{const m=current();if(m)setRights(m.id,{[key]:input.value}).then(()=>say(ready(m)?`${m.name} is ready to play.`:'Saved.')).catch(e=>say(why(e),true))}
   }
   byId('libVelocity').oninput=()=>{byId('libVelValue').textContent=byId('libVelocity').value};
+  byId('libPacksAll').onclick=()=>installAll().catch(e=>say(why(e),true));
+  byId('libLevel').oninput=()=>{const m=current(),gain=+byId('libLevel').value;sampled.forEach(r=>{if(m&&r?.id===m.id)r.gain=gain});drawUse(m);send({samples:{routes:sampledOption([]).routes}})};
   byId('libDown').onclick=()=>{octave=Math.max(36,octave-12);draw()};
   byId('libUp').onclick=()=>{octave=Math.min(72,octave+12);draw()};
   byId('libUninstall').onclick=()=>{
@@ -9972,16 +10395,16 @@ ${regions.filter((r,i)=>i%2).join('\n')}
   byId('libKeep').onclick=()=>{byId('libConfirm').hidden=true;byId('libUninstall').focus()};
   byId('libDelete').onclick=()=>{byId('libConfirm').hidden=true;if(selected)uninstall(selected).catch(e=>say(why(e),true))};
   dialog.addEventListener('dragover',e=>e.preventDefault());
-  dialog.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer?.files?.length)importFiles(e.dataTransfer.files);else warn('Drop .sfz, .wav or .sf2 files here.')});
+  dialog.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer?.files?.length)importFiles(e.dataTransfer.files);else warn('Drop .sfz, .wav, .flac or .sf2 files here.')});
   const opener=byId('libOpen');if(opener)opener.onclick=openLibrary
  }
  async function open(){
   if(!dialog)return;
   if(!dialog.open)dialog.showModal();
-  draw();await refresh();
+  draw();await refresh();findPacks().catch(()=>{});
   if(!items.length)byId('libImport').focus()
  }
- const api={open,list:()=>items.map(summary),import:importFiles,uninstall,audition,select,setRights,message,demo,
+ const api={open,zones,packs:findPacks,installPack,use,list:()=>items.map(summary),import:importFiles,uninstall,audition,select,setRights,message,demo,
   read:()=>({open:!!dialog?.open,selected,loaded:loaded?.id??null,storage:store?store.persistent?'indexeddb':'memory':null,freeBytes:space,limits:{fileBytes:FILE_CAP,instrumentBytes:INSTRUMENT_CAP},busy,playing:playing.size,alert:byId('libAlert')?.textContent||'',status:byId('libStatus')?.textContent||'',lastZone:lastZone&&JSON.parse(JSON.stringify(lastZone)),errors:lastErrors.slice(),items:items.map(summary)})};
  if(typeof window!=='undefined')(window.midimancy??={}).sampler=api;
  return api
@@ -10031,16 +10454,29 @@ ${regions.filter((r,i)=>i%2).join('\n')}
  const laneKeys=keys('wearLane',['Lead','Keys','Bass','Reply','Pad','Pluck','Drums','Whole mix'],i=>{part=wearLanes[i];show()});
  const wearDials=[['Bite','Distorts lows, middle and highs separately. The loudness stays put.'],['Wobble','Tape that runs a little unevenly'],['Dust','Vinyl crackle and softer edges'],['Stutter','Repeats slices at the end of a phrase. Higher means more often.']]
   .map(([n,h],i)=>dial('wearDials',n,h,0,()=>polish.character[part][i],v=>{polish.character[part][i]=v;polishChanged()}));
- $('wearReset').onclick=()=>{polish.character[part]=[0,0,0,0];polishChanged()};
+ // Pedal. A row exists only for parts that have used one.
+ let pedal=false;const plugged=()=>part==='mix'?null:polish.pedal[part]??pedalRow();
+ const plug=(i,v)=>{const row=plugged();row[i]=v;if(i&&!row[0])row[0]=1;polish.pedal[part]=row;polishChanged()};
+ const circuitKeys=keys('pedalForm',pedalForms,i=>plug(0,i));
+ const pedalDials=[['Drive','How hard the circuit is pushed. The level stays close.'],['Tone','Dark to bright'],['Level','Louder or quieter than the part without the pedal']]
+  .map(([n,h],i)=>dial('pedalDials',n,h,50,()=>(plugged()??pedalRow())[i+1],v=>plug(i+1,v)));
+ const cabinet=document.createElement('button');cabinet.textContent='Cabinet';cabinet.title='A closed guitar speaker. Guitars need it. Synths can go without.';$('pedalDials').append(cabinet);
+ cabinet.onclick=()=>plug(4,plugged()[4]?0:1);
+ $('wearTab').onclick=()=>{pedal=false;show()};$('pedalTab').onclick=()=>{pedal=true;if(part==='mix')part='lead';show()};
+ $('wearReset').onclick=()=>{if(pedal)delete polish.pedal[part];else polish.character[part]=[0,0,0,0];polishChanged()};
  function show(){
   press(familyKeys,kitFamilies.indexOf(family));formKeys.forEach((b,i)=>b.textContent=kitForms[family][i]);press(formKeys,row()[0]);drumDials.forEach(f=>f());
-  press(laneKeys,wearLanes.indexOf(part));laneKeys.forEach((b,i)=>b.classList.toggle('worn',polish.character[wearLanes[i]].some(x=>x)));wearDials.forEach(f=>f());
+  press(laneKeys,wearLanes.indexOf(part));laneKeys.forEach((b,i)=>b.classList.toggle('worn',pedal?!!polish.pedal[wearLanes[i]]?.[0]:polish.character[wearLanes[i]].some(x=>x)));wearDials.forEach(f=>f());
+  laneKeys.at(-1).disabled=pedal;$('wearDials').hidden=pedal;$('pedalForm').hidden=$('pedalDials').hidden=!pedal;
+  $('wearTab').setAttribute('aria-pressed',String(!pedal));$('pedalTab').setAttribute('aria-pressed',String(pedal));
+  $('wearHint').textContent=pedal?'A guitar pedal for one part, synth or sampled. Fifths suit it best.':'Rough it up. Choose one part or the whole mix. At zero, nothing changes.';
+  if(pedal){press(circuitKeys,plugged()[0]);pedalDials.forEach(f=>f());cabinet.textContent='Cabinet '+(plugged()[4]?'on':'off');cabinet.setAttribute('aria-pressed',String(!!plugged()[4]))}
   for(const k in buttons)buttons[k].setAttribute('aria-checked',String(polish[k]));
   for(const k in text)buttons[k].disabled=!polish.power;
   $('boostOpen').setAttribute('aria-pressed',String(polish.power))
  }
  function set(o){
-  if(!validPolish({...polish,...o}))throw Error('Expected true or false for power, carve, pump, punch, wide or master, a kit or a character.');
+  if(!validPolish({...polish,...o}))throw Error('Expected true or false for power, carve, pump, punch, wide or master, a kit, a character or a pedal.');
   const {kit={},character={},...flips}=structuredClone(o);
   Object.assign(polish,flips);Object.assign(polish.kit,kit);Object.assign(polish.character,character);polishChanged(Object.keys(kit))
  }
@@ -10053,7 +10489,7 @@ ${regions.filter((r,i)=>i%2).join('\n')}
  const level=()=>trimOutput(matched&&gap!==null&&(gap>0)===polish.power?10**(-Math.abs(gap)/20):1);
  async function match(){
   // The two mixes only need measuring again when something other than the main switch changed.
-  const {polish:{power,...rest},...song}=mainOptions(),key=JSON.stringify([song,rest]);
+  const {polish:{power,...rest},samples,...song}=mainOptions(),key=JSON.stringify([song,rest,samples?.routes]);
   if(key===measured){level();return}
   const id=++turn;info('Measuring both mixes…');
   try{

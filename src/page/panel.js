@@ -28,7 +28,7 @@
   // Six additional beats leave the last chord room to decay.
   const duration=38;
   return {bpm:bpm(),frozen:frozen?.slice(),once:true,duration,notes:performed(notes).map(n=>n.slice()),...clip.tempos&&{tempos:clip.tempos},
-   silk:silkState(),polish:{...polish},tone:currentCart().id,mix:parts.map((_,i)=>+audible(i)),
+   silk:silkState(),polish:{...polish},...sampledPlay(),tone:currentCart().id,mix:parts.map((_,i)=>+audible(i)),
    auto,held:auto?held.slice():p.slice(),
    curves:curves.map(c=>[...c.map(pt=>pt.slice()),[duration,c.at(-1)[1]]])}
  }
@@ -150,9 +150,9 @@
  }
  function applyRoutes(routes,lead){
   routes.forEach((id,k)=>{
-   silkRoutes[k]=id;
-   if(k>0)silkTitles[k].textContent=byId(id)?.name??parts[k]
+   silkRoutes[k]=id
   });
+  clearSampled(routes.flatMap((id,k)=>id&&k?[k]:[]));nameRows();
   if(lead&&lead!==library[installed].id)window.midimancy.insert(lead);
   broadcast();refresh();
   if(player?.mode==='mix')play()

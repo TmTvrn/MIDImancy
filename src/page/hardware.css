@@ -247,7 +247,7 @@ header .levels div{display:flex;align-items:center;gap:6px}
 .boost-body,.boost-switches,.boost-units{display:grid;gap:16px;align-content:start;min-width:0}
 .boost-body{margin:16px 0 12px}
 #boostRack{display:grid;gap:8px;grid-auto-rows:1fr}
-.boost-switches{grid-template-rows:auto auto 1fr;row-gap:8px}
+.boost-switches{grid-template-rows:auto auto auto 1fr;row-gap:8px}
 .boost-set{gap:12px;margin-bottom:8px}
 #boost [role=switch]{display:grid;grid-template-columns:44px 1fr;align-content:center;gap:2px 12px;width:100%;height:auto;min-height:60px;text-align:left;white-space:normal;padding:8px 12px;color:#dfe8f0;background:linear-gradient(#12171d,#1a2129);border:1px solid #06090c;border-radius:8px;box-shadow:var(--well);cursor:pointer}
 #boost [role=switch]>b{align-self:end;font-size:15px}
@@ -266,7 +266,11 @@ header .levels div{display:flex;align-items:center;gap:6px}
 #silkPanel .silk-forms button,#boost .boost-keys button{min-width:0;padding-inline:4px}
 .boost-unit{display:grid;gap:12px;padding:12px;border:1px solid #06090c;border-radius:8px;background:linear-gradient(#171d24,#1f262f)}
 .boost-unit h3{margin:0;font-size:15px;color:#ffd488;text-shadow:0 -1px #000}
-.boost-unit h3+button{margin-left:auto}
+.boost-unit :is(h3,.boost-tabs)+button{margin-left:auto}
+#boost .boost-tabs{grid-template-columns:repeat(2,96px)}
+:is(.boost-keys,.boost-dials)[hidden]{display:none}
+#pedalDials>button{align-self:center}
+#boost #pedalDials>button[aria-pressed=true]{color:var(--honey)}
 .boost-dials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .boost-keys button.worn:after{content:"";display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:#ff9d3c;box-shadow:0 0 6px #ff9d3c;vertical-align:middle}
 @media(max-width:600px){.boost-unit .row{flex-wrap:wrap}.boost-unit h3:has(+button+button){flex:1 0 100%}.boost-unit h3:has(+button+button)~button{flex:1;margin:0}#boost .boost-keys button{padding-inline:0;white-space:normal;line-height:1.1}.boost-set{flex-wrap:wrap}.boost-set>*{flex:1 0 100%}}
