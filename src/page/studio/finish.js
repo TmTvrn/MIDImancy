@@ -1,3 +1,10 @@
+// A texture as a short link in a custom property. The picture itself in the property would be
+// copied and parsed again for each element that uses it, at every change of style.
+const textures={};
+function texture(name,data,type){
+ if(textures[name])URL.revokeObjectURL(textures[name]);
+ textures[name]=URL.createObjectURL(new Blob([data],{type}));document.documentElement.style.setProperty(name,'url("'+textures[name]+'")')
+}
 // Decorative vector board. Rebuild only on a seed change, never on the audio clock.
 function circuit(seed){
  let state=seed,rand=()=>((state=Math.imul(1664525,state)+1013904223>>>0)/4294967296);
@@ -26,7 +33,7 @@ function circuit(seed){
   if(i%4===0)svg+='<circle cx="'+(x+16)+'" cy="'+c+'" r="9" fill="#080d10"/><circle cx="'+(x+16)+'" cy="'+c+'" r="7" fill="url(#metal)"/>';
   for(let j=0;j<6;j++)rect(x+j*6,108,3,20,'#c79c5d',1);
  }
- document.documentElement.style.setProperty('--board','url("data:image/svg+xml,'+encodeURIComponent(svg+'</svg>')+'")');
+ texture('--board',svg+'</svg>','image/svg+xml');
  $('boardId').textContent='PCB '+seed
 }
 function finishes(){
@@ -48,19 +55,20 @@ function finishes(){
  brand.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();brand.click()}};
  panel.onkeydown=e=>{if(e.key==='Escape')panel.close()};
  circuit(seed);
+ const bytes=()=>Uint8Array.from(atob(tile.toDataURL().split(',')[1]),c=>c.charCodeAt(0));
  const tile=document.createElement('canvas');tile.width=tile.height=128;
  const g=tile.getContext('2d'),noise=g.createImageData(128,128);
  for(let i=0;i<noise.data.length;i+=4){
   let gray=Math.random()>.5?255:0;
   noise.data[i]=noise.data[i+1]=noise.data[i+2]=gray;noise.data[i+3]=Math.random()*13
  }
- g.putImageData(noise,0,0);style.setProperty('--grain','url('+tile.toDataURL()+')');
+ g.putImageData(noise,0,0);texture('--grain',bytes(),'image/png');
  // Fine horizontal brushing for the machined alloy plate.
  g.clearRect(0,0,128,128);
  for(let i=0;i<950;i++){
   g.fillStyle=i%2?'#ffffff08':'#05091012';
   g.fillRect(Math.random()*154-26,Math.random()*128,Math.random()*29+2,.45)
  }
- style.setProperty('--filing','url('+tile.toDataURL()+')')
+ texture('--filing',bytes(),'image/png')
 }
 if(document.documentElement)finishes();

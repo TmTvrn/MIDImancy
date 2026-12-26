@@ -94,9 +94,11 @@ const cards=library.map((c,i)=>{
  };
  $('bay').append(button);return button
 });
+// The shelf starts closed, so its pictures wait for a quiet moment or the first opening.
+function paintCards(){cards.forEach((card,i)=>{const plate=card.querySelector('.plate');if(!plate.firstChild)plate.innerHTML=artwork(library[i].id)})}
+window.requestIdleCallback?.(paintCards);
 function shelf(open){
- // The pictures are drawn the first time the shelf opens.
- if(open)cards.forEach((card,i)=>{const plate=card.querySelector('.plate');if(!plate.firstChild)plate.innerHTML=artwork(library[i].id)});
+ if(open)paintCards();
  $('socket').classList.toggle('browsing',open);$('socket').classList.toggle('seated',!open);
  $('bay').hidden=$('shelfActions').hidden=!open;$('moves').hidden=open;
  $('latch').setAttribute('aria-expanded',open);$('latch').disabled=open;
