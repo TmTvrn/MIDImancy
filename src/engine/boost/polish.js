@@ -61,6 +61,8 @@ class Polish{
   this.glue=new PolishComp(m.glue);this.tone=m.eq.map(([k,f,g,q])=>new PolishFilter(k,f,g,q));this.heat=new PolishHeat(...m.heat);
   this.side=db(m.side)-1;this.push=db(m.push);this.ceiling=db(m.ceiling);
   this.release=settle(.13);
+  // Duck curve, by samples since the kick: down in 3 ms, held, then a smooth climb over about a quarter second.
+  this.curve=Float64Array.from({length:Math.floor(.34*sampleRate)+1},(_,t)=>{const s=t/sampleRate;return s<.003?s/.003:s<.045?1:(.5+.5*Math.cos(Math.PI*(s-.045)/.295))**1.35});
   this.look=96;this.dl=new Float64Array(96);this.dr=new Float64Array(96);this.att=1-Math.exp(-6/96);
   this.lowCut=onePole(130);this.sideCut=onePole(420);this.follow=settle(.012);this.fall=settle(.16);
   this.reset()
@@ -106,11 +108,10 @@ class Polish{
   const w=this.now,L=this.L,R=this.R,key=this.key,voice=this.voice,sl=this.sendL,sr=this.sendR;
   for(const k of polishStages){const d=this.on[k]-w[k];w[k]=Math.abs(d)<.02?this.on[k]:w[k]+.12*d}
   L.fill(0);R.fill(0);sl.fill(0);sr.fill(0);
-  // Duck curve: down in 3 ms, held, then a smooth climb over about a quarter second.
-  let t=this.since;
+  const curve=this.curve;let t=this.since;
   for(let i=0;i<n;i++){
    if(i===this.next){t=0;this.next=-1}
-   const s=t/sampleRate;key[i]=this.amount*(s>.34?0:s<.003?s/.003:s<.045?1:(.5+.5*Math.cos(Math.PI*(s-.045)/.295))**1.35);t++
+   key[i]=t<curve.length?this.amount*curve[t]:0;t++
   }
   this.since=t;if(this.next>=0)this.next=Math.max(0,this.next-n);
   if(this.kitAt!=null){const d=this.strips[this.kitAt];this.kit.run(d.L,d.R,n,this.kitLevel)}
@@ -155,7 +156,7 @@ class Polish{
    const x=dl[at]*g,y=dr[at]*g;dl[at]=l;dr[at]=r;if(++at===look)at=0;
    outL[i]=x>ceiling?ceiling:x<-ceiling?-ceiling:x;outR[i]=y>ceiling?ceiling:y<-ceiling?-ceiling:y
   }
-  Object.assign(this,{at,hold,timer,g,a1,a2,a3,b1,b2,b3});
+  this.at=at;this.hold=hold;this.timer=timer;this.g=g;this.a1=a1;this.a2=a2;this.a3=a3;this.b1=b1;this.b2=b2;this.b3=b3;
   if(this.faults){this.faults=0;const on=this.on,now=this.now;this.reset();this.on=on;this.now=now}
  }
 }
