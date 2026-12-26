@@ -1,8 +1,10 @@
-/* Silk • local instrument browser and playable keyboard */
+/* Silk • local instrument browser and playable keyboard, between walnut cheeks */
 #silkPanel{
  --honey:#ffa86b;--panel-edge:#40464e;--faint:#acb4b9;
  width:min(1100px,97vw);max-width:none;max-height:95dvh;margin:auto;color:#efece3;
- font:13px/1.35 system-ui,sans-serif;letter-spacing:0;scrollbar-color:#70747b #17191e
+ font:13px/1.35 system-ui,sans-serif;letter-spacing:0;scrollbar-color:#70747b #17191e;
+ --cheek:28px;padding:0 32px;
+ background:linear-gradient(90deg,#0009,transparent 5px calc(100% - 6px),#0008) left/var(--cheek) 100% no-repeat,linear-gradient(-90deg,#0009,transparent 5px calc(100% - 6px),#0008) right/var(--cheek) 100% no-repeat,linear-gradient(90deg,#ffffff26,transparent 40%) left/var(--cheek) 100% no-repeat,var(--walnut) left/var(--cheek) 420px repeat-y,var(--walnut) right/var(--cheek) 420px repeat-y,var(--chassis)
 }
 #silkPanel::backdrop{background:#020306d6;backdrop-filter:blur(6px)}
 #silkPanel button,#silkPanel select{
@@ -15,62 +17,81 @@
 #silkPanel select option{background:#1a2029}
 #silkPanel button[disabled]{cursor:default;opacity:.44}
 #silkPanel :is(button,select,input):focus-visible{outline:2px solid #f9edc9;outline-offset:3px}
-#silkPanel button:hover:not(:disabled){border-color:var(--honey);filter:brightness(1.12)}
+#silkPanel button:hover:not(:disabled){filter:brightness(1.12)}
 #silkPanel button:active{transform:none}
 #silkPanel small,#silkMeter,#silkTime{color:var(--faint);font:600 11px ui-monospace,Consolas,monospace;letter-spacing:1px}
 #silkPanel :is(.silk-top,.silk-line,.silk-sign,.silk-actions){display:flex;align-items:center;gap:8px}
 #silkPanel .silk-line{gap:16px}
 #silkPanel .silk-line>:last-child:not(:first-child),#silkPanel .silk-top>.silk-actions{margin-left:auto}
 #silkPanel .silk-transport>:last-child{flex:none}
-#silkPanel .silk-top{padding:12px 16px 12px 24px}
-#silkPanel .silk-sign{color:#efd3a3}
+#silkPanel .silk-top{padding:12px 16px 12px 24px;border-bottom:1px solid #11161c;box-shadow:0 1px #ffffff2b;background:var(--screw) 5px 50%/13px no-repeat}
+#silkPanel .silk-sign{color:#efd3a3;text-shadow:0 -1px #000a,0 1px #ffffff2e}
+#silkPanel .silk-sign svg{filter:drop-shadow(0 1px #000)}
 #silkPanel .silk-sign span{font:italic 40px/1 Georgia,serif;letter-spacing:-2px}
 #silkPanel .silk-sign small{margin-left:12px;letter-spacing:1.5px;white-space:nowrap}
 #silkPanel #silkSong{color:#f2d6a8;background:#352f28}
 #silkPanel .silk-body{display:grid;grid-template-columns:226px minmax(0,1fr);min-height:0}
-#silkPanel .silk-pages{display:flex;flex-direction:column;gap:8px;min-width:0;padding:16px 12px}
+#silkPanel .silk-pages{display:flex;flex-direction:column;gap:8px;min-width:0;padding:16px 12px;border-right:1px solid #11161c;box-shadow:1px 0 #ffffff24;background:#0a0e1340}
 #silkPanel #silkPage{flex:none;font-size:13px;color:var(--honey)}
 /* Cards share the height of a full page. A page of three keeps card proportions. */
 #silkBank{flex:1;display:flex;flex-direction:column;gap:6px}
 #silkPanel #silkBank button{
  position:relative;isolation:isolate;overflow:hidden;flex:1;display:grid;align-content:center;justify-content:start;gap:2px;
- height:auto;min-height:48px;max-height:112px;border-radius:8px;text-align:left;color:#f5f4ee
+ height:auto;min-height:48px;max-height:112px;border-radius:8px;text-align:left;color:#f5f4ee;
+ border:1px solid color-mix(in srgb,var(--tint) 34%,#0b0e14);background:#0b0f16;box-shadow:inset 0 1px 1px #ffffff66,inset 0 -2px 4px #000a,0 2px 3px #000b;text-shadow:0 1px 3px #000,0 0 6px #000
 }
+#silkPanel #silkBank button[aria-pressed=true]{border-color:var(--tint);box-shadow:inset 0 0 0 1px var(--tint),inset 0 0 14px #ffffff30,0 0 9px color-mix(in srgb,var(--tint) 50%,transparent)}
 #silkPanel #silkBank button[hidden]{display:none}
+#silkBank .plate{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit}
+#silkBank .plate:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#070a14e0,#070a14a6 40%,transparent 72%),linear-gradient(115deg,#ffffff2e,transparent 24%)}
+#silkBank .plate svg{display:block;position:absolute;inset:0;width:100%;height:100%}
 #silkBank button b{font-size:15px}
 #silkBank button span{font-weight:500;font-size:11px;color:#d9e3ec}
 #silkPanel .silk-room{min-width:0;display:grid;grid-template:minmax(min-content,1fr)/minmax(0,1fr);gap:16px;padding:16px}
 #silkPanel .silk-set{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
 /* The displays and the keyboard draw their frame outside the box. The margin keeps it inside the column. */
 #silkPanel .silk-deck{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);gap:8px}
-#silkPanel .silk-screen{isolation:isolate;position:relative;overflow:hidden;display:flex;align-items:center;min-height:184px;margin:6px;padding:12px 16px;background:#0d1319}
-#silkPanel .silk-tube{position:relative;overflow:hidden;margin:6px}
+#silkPanel .silk-screen{isolation:isolate;position:relative;overflow:hidden;display:flex;align-items:center;min-height:184px;margin:6px;padding:12px 16px;background:#0d1319;border-radius:12px;box-shadow:0 0 0 1px #05070a,0 0 0 5px #1a1f26,0 0 0 6px #78828d99,0 4px 5px 6px #0007}
+#silkPanel .silk-tube{position:relative;overflow:hidden;margin:6px;/*drawn*/border-radius:16px/20px;background:linear-gradient(#79f0c31c 1px,transparent 1px) 0 0/100% 12.5%,linear-gradient(90deg,#79f0c31c 1px,transparent 1px) 0 0/10% 100%,radial-gradient(ellipse at 50% 45%,#14302c,#060d0f 76%);box-shadow:0 0 0 1px #05070a,0 0 0 5px #1a1f26,0 0 0 6px #78828d99,0 4px 5px 6px #0007,inset 0 0 26px #000}
+#silkPanel .silk-tube:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(156deg,#ffffff33,#ffffff0a 27%,transparent 27.5%),repeating-linear-gradient(#0003 0 1px,transparent 1px 3px)}
+#silkArt{position:absolute;inset:0;z-index:-1}
+/* The picture sits right of the words and fades out before it reaches them. */
+#silkArt svg{position:absolute;inset:0 0 0 auto;width:78%;height:100%;mask:linear-gradient(90deg,transparent,#000 45%)}
+#silkArt:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#060912ec,#060912c4 42%,transparent 70%),linear-gradient(122deg,#ffffff30,#ffffff08 24%,transparent 24.3% 60%,#ffffff14 60.3% 70%,transparent 70.3%);box-shadow:inset 0 2px 8px #000b,inset 0 0 0 1px #ffffff2e}
 #silkScope{position:absolute;inset:0;width:100%;height:100%}
-#silkPanel .silk-heading{width:52%}
+#silkPanel .silk-heading{width:52%;text-shadow:0 1px 3px #000,0 0 9px #000c}
 #silkPanel #silkFamily{color:var(--honey);letter-spacing:1.5px;text-transform:uppercase}
 #silkPanel h2#silkName{margin:4px 0 6px;color:#fff6e6;letter-spacing:-1.6px;font:normal 40px/1 Georgia,serif;text-transform:none}
 #silkPanel #silkInfo{color:#e6edf3;font:13px/1.45 system-ui,sans-serif;margin:0}
-#silkMeter{position:absolute;right:16px;bottom:12px}
-#silkPanel .silk-faders{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px 6px;padding:8px 6px;border-radius:8px}
+#silkMeter{position:absolute;right:16px;bottom:12px;z-index:1;color:var(--honey);text-shadow:0 0 7px var(--honey)}
+#silkPanel .silk-faders{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px 6px;padding:8px 6px;border-radius:8px;background:#0a0e1338;box-shadow:inset 0 1px 3px #0009,0 1px #ffffff24}
+#silkPanel .silk-faders label:has(input:disabled){opacity:.45}
+#silkPanel .silk-faders label:has(input:disabled) .silk-dial{cursor:default}
+/* Version keys */
+#silkPanel .silk-forms:not([hidden]){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+#silkPanel .silk-forms [hidden]{display:none}
+#silkPanel .silk-forms button{min-width:0;padding-inline:4px}
 #silkPanel label{font:600 12px system-ui,sans-serif;color:#e2e5e8}
 #silkPanel .silk-value{font-family:ui-monospace,monospace;color:var(--honey)}
 #silkPanel #silkPlay{min-width:84px;color:#18191d}
+#silkPanel .silk-transport #silkPlay{text-shadow:0 1px #ffffff66;background:linear-gradient(#ffffff80,transparent 46%,#0002 50%,transparent),var(--honey)}
 #silkPanel .silk-transport>:first-child{min-width:0}
 #silkPanel #silkMode{flex:0 1 192px;min-width:0}
 #silkPanel .silk-position{gap:12px;font-size:12px;color:#c8ced5}
-#silkPanel .silk-position>:last-child{margin:0}
-#silkPanel .silk-rail{flex:1;min-width:24px}
-#silkPanel #silkProgress{display:block;width:0;height:100%;background:var(--honey)}
+#silkPanel .silk-rail{flex:1;min-width:24px;height:7px;border-radius:4px;background:#070a0e;box-shadow:var(--well);overflow:hidden}
+#silkPanel #silkProgress{display:block;width:0;height:100%;background:var(--honey);box-shadow:0 0 7px var(--honey)}
 #silkTime:empty{display:none}
 #silkPanel .silk-tools{gap:24px}
 #silkPanel .silk-tools label{display:flex;align-items:center;gap:8px}
 #silkPanel .silk-tools input{margin:0;width:128px}
 #silkPanel #silkOctave{min-width:52px;text-align:center}
 #silkPanel :is(#silkDown,#silkUp){width:var(--control);padding:0}
-#silkPanel :is(.silk-play,.silk-route){padding-top:16px}
-#silkPanel #silkKeys{position:relative;display:flex;height:104px;margin:4px;padding:4px 0 0;touch-action:none;user-select:none;border-radius:6px;overflow:hidden}
-#silkPanel #silkKeys button{/*drawn*/padding:0 0 8px;width:6.6667%;height:100%;border:1px solid #181818;border-radius:0 0 5px 5px;color:#5c5c57;align-items:end;touch-action:none;font:600 11px monospace}
-#silkPanel #silkKeys button.black{position:absolute;top:4px;left:calc(var(--x)*100%/15 - 2.1%);z-index:1;height:62%;width:4.2%;color:#c3c8cc}
+#silkPanel :is(.silk-play,.silk-route){padding-top:16px;border-top:1px solid #11161c;box-shadow:0 -1px #ffffff24}
+#silkPanel #silkKeys{position:relative;display:flex;height:104px;margin:4px;padding:4px 0 0;touch-action:none;user-select:none;border-radius:6px;overflow:hidden;background:linear-gradient(#5d1420 0 5px,#050709 5px);box-shadow:0 0 0 3px #080b0f,0 0 0 4px #6b757f88,0 5px 7px 3px #0008}
+#silkPanel #silkKeys button{/*drawn*/padding:0 0 8px;width:6.6667%;height:100%;border:1px solid #181818;border-radius:0 0 5px 5px;color:#5c5c57;align-items:end;touch-action:none;font:600 11px monospace;background:linear-gradient(#8d8d89,#e9e6de 9%,#fffdf6 40%,#efece4 88%,#d2cec4);box-shadow:inset 0 -6px 3px -2px #a9a69e,inset 1px 0 #fff,inset -1px 0 1px #0003}
+#silkPanel #silkKeys button.black{position:absolute;top:4px;left:calc(var(--x)*100%/15 - 2.1%);z-index:1;height:62%;width:4.2%;color:#c3c8cc;background:linear-gradient(90deg,#0a0c0f,#3b4149 16% 80%,#0a0c0f);box-shadow:inset 0 -8px 2px -1px #0a0c0f,inset 0 -9px #59616b,0 4px 5px #000a}
+#silkPanel #silkKeys button.held{background:linear-gradient(#fff6,transparent 60%),var(--honey);box-shadow:inset 0 3px 6px #0007,0 0 12px var(--honey)}
+#silkPanel #silkUse{color:var(--honey)}
 #silkPanel #silkRouteInfo{font-size:12px;color:#d7dbdf;margin-top:4px}
 @media(min-width:991px){
  /* One height for every sound. The display gives up room when a sound has versions. */
@@ -88,14 +109,15 @@
 }
 @media(max-width:1280px){#silkPanel .silk-sign small{display:none}}
 @media(max-width:990px){
+ #silkPanel{--cheek:12px;padding:0 12px}
  /* Name and Close share the first row. The other four keys form a block below. */
- #silkPanel .silk-top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 16px}
+ #silkPanel .silk-top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 16px;background:none}
  #silkPanel .silk-top .silk-actions{display:contents}
  #silkPanel .silk-top button{padding:0 4px;white-space:normal}
  #silkPanel .silk-sign{grid-column:1/-2}
  #silkPanel #silkDone{grid-area:1/-2;justify-self:end;padding:0 12px}
  #silkPanel .silk-body{grid-template-columns:minmax(0,1fr)}
- #silkPanel .silk-pages{padding:12px 16px}
+ #silkPanel .silk-pages{padding:12px 16px;border:0;border-bottom:1px solid #11161c;box-shadow:0 1px #ffffff24}
  #silkBank{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
  #silkPanel .silk-faders{grid-template-columns:repeat(4,minmax(0,1fr))}
  #silkPanel .silk-transport{flex-wrap:wrap;gap:8px 4px}
@@ -115,6 +137,10 @@
  #silkPanel #silkBank button{padding:0 6px}
  #silkBank button b{font-size:13px}
  #silkPanel .silk-deck{grid-template-columns:minmax(0,1fr)}
+ /* The picture moves above the description */
+ #silkArt{bottom:auto;height:112px}
+ #silkArt svg{width:64%;mask:linear-gradient(90deg,transparent,#000 40%),linear-gradient(#000 70%,transparent);mask-composite:intersect}
+ #silkArt:after{background:none;box-shadow:none}
  #silkPanel .silk-tube{height:80px}
  #silkPanel .silk-heading{width:100%}
  #silkPanel h2#silkName{font-size:32px;margin-bottom:32px}
@@ -125,7 +151,7 @@
  #silkPanel .silk-route{flex-wrap:wrap;gap:12px}
  #silkPanel .silk-route .silk-actions{flex:1 0 100%;gap:4px}
  #silkPanel .silk-route button{flex:1 1 auto;padding:0 2px}
- #silkPanel #silkKeys{--key:78px;--gap:6px;flex-wrap:wrap-reverse;row-gap:var(--gap);height:auto;padding:0}
+ #silkPanel #silkKeys{--key:78px;--gap:6px;background:#050709;flex-wrap:wrap-reverse;row-gap:var(--gap);height:auto;padding:0}
  #silkPanel #silkKeys button{width:12.5%;height:var(--key)}
  #silkPanel #silkKeys button:nth-child(12){margin-right:12.5%}
  #silkPanel #silkKeys button.black{width:7.6%;height:calc(var(--key)*.62);left:calc(var(--xr)*12.5% - 3.8%);top:calc((1 - var(--row))*(var(--key) + var(--gap)))}
