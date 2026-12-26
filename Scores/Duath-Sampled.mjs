@@ -121,8 +121,8 @@ function level({L,Q}){const e=[],n=R*.4|0;for(let i=0;i+n<N;i+=n){let s=0;for(le
 
 const desk={
  lead:{gain:-6.5,eq:[['hp',420],['bell',2400,2,.8],['high',5000,5]],comp:{at:-20,ratio:2,attack:18,release:160,make:1},wide:0,send:.3,duck:.08},
- guitar:{gain:-8,eq:[['hp',170],['bell',420,-2,.9],['bell',1500,-1,.8],['bell',3200,2.5,.8],['high',5500,3]],wide:.15,send:.2,duck:.1},
- power:{gain:-5.5,eq:[['hp',95],['bell',300,-2,.8],['bell',1100,-2,.8],['high',5000,3]],wide:.8,send:.08,duck:.35,yield:4},
+ guitar:{gain:-6.5,eq:[['hp',170],['bell',420,-2,.9],['bell',1500,-1,.8],['bell',3200,2.5,.8],['high',5500,3]],wide:.15,send:.2,duck:.1},
+ power:{gain:-8,eq:[['hp',115],['bell',300,-2,.8],['bell',1100,-2,.8],['high',5000,3]],wide:.8,send:.08,duck:.35,yield:4},
  keys:{gain:-5,eq:[['hp',150],['bell',330,-4,.8],['bell',3000,4,.8],['high',5500,6]],comp:{at:-20,ratio:2,attack:20,release:150,make:1},wide:.2,send:.16,duck:.2,yield:3},
  nylon:{gain:-6.5,eq:[['hp',170],['bell',260,-4,.9],['bell',3500,3,.8],['high',6500,6]],comp:{at:-22,ratio:2.4,attack:12,release:120,make:1.5},wide:.35,send:.2,duck:.12},
  harp:{gain:-9.5,eq:[['hp',260],['bell',2800,3,.8],['high',6000,5]],wide:.5,send:.32,duck:.15},
@@ -133,9 +133,9 @@ const desk={
  bass:{gain:-6.5,eq:[['hp',36],['bell',300,-3.5,.8],['bell',850,2.5,.9],['lp',3000]],comp:{at:-20,ratio:3.5,attack:20,release:90,make:2},heat:[6,.2,.6],wide:0,send:0,duck:.7},
  hands:{gain:-6,eq:[['hp',90],['low',220,-5],['bell',420,-2,.9],['high',5000,5]],wide:.3,send:.22,duck:0},
  kick:{gain:-5.5,eq:[['bell',360,-4,.9],['bell',3800,3,.7]],comp:{at:-15,ratio:3,attack:24,release:90,make:1,mix:.6},heat:[3,.08,.4],wide:0,send:.02,duck:0},
- kit:{gain:-1.5,eq:[['hp',110],['bell',420,-3,.9],['bell',5000,2,.7],['high',8000,5]],comp:{at:-16,ratio:2.5,attack:18,release:110,make:2,mix:.6},heat:[2,.06,.3],wide:.2,send:.1,duck:0}
+ kit:{gain:-2.2,eq:[['hp',110],['bell',420,-3,.9],['bell',5000,2,.7],['high',8000,3.2]],comp:{at:-16,ratio:2.5,attack:18,release:110,make:2,mix:.6},heat:[2,.06,.3],wide:.2,send:.1,duck:0}
 };
-const master={glue:{at:-15,ratio:1.7,attack:35,release:140,make:1,key:110},eq:[['hp',30],['bell',320,-1,.7],['bell',700,-1.5,.7],['high',7000,3]],side:.8,push:3,heat:[1.2,.05,.2],ceiling:-1.5};
+const master={glue:{at:-15,ratio:1.7,attack:35,release:140,make:1,key:110},eq:[['hp',30],['bell',320,-1,.7],['bell',190,-1.5,.8],['bell',700,-1,.7],['bell',5500,4,.6],['high',10000,1]],side:.8,push:5,heat:[1.2,.05,.2],ceiling:-2.1};
 const pan={nylon:-.32,harp:.3,kalimba:.4,hang:-.25,second:-.28,keys:.12,hands:.22};
 const order=Object.keys(desk),heard=process.env.ONLY?.split(','),stems={};
 for(const k of order)if(lanes[k]&&(!heard||heard.includes(k)))stems[k]=play(lanes[k]);

@@ -1,0 +1,83 @@
+// Hand Drums. CC0 1.0. Built by tools/packs/hand_drums.py from hands.sfz.
+<global>
+loop_mode=one_shot
+<region> sample=large-frame-drum-1-1.flac key=35 lovel=1 hivel=74 volume=-4.39 seq_length=2 seq_position=1
+<region> sample=large-frame-drum-1-2.flac key=35 lovel=1 hivel=74 volume=-1.76 seq_length=2 seq_position=2
+<region> sample=large-frame-drum-2-1.flac key=35 lovel=75 hivel=127 volume=-6.15 seq_length=2 seq_position=1
+<region> sample=large-frame-drum-2-2.flac key=35 lovel=75 hivel=127 volume=-3.49 seq_length=2 seq_position=2
+<region> sample=large-frame-drum-1-1.flac key=36 lovel=1 hivel=74 volume=-4.39 seq_length=2 seq_position=1
+<region> sample=large-frame-drum-1-2.flac key=36 lovel=1 hivel=74 volume=-1.76 seq_length=2 seq_position=2
+<region> sample=large-frame-drum-2-1.flac key=36 lovel=75 hivel=127 volume=-6.15 seq_length=2 seq_position=1
+<region> sample=large-frame-drum-2-2.flac key=36 lovel=75 hivel=127 volume=-3.49 seq_length=2 seq_position=2
+<region> sample=claves-1-1.flac key=37 lovel=1 hivel=54 volume=-13.66
+<region> sample=claves-2-1.flac key=37 lovel=55 hivel=94 volume=-11.86
+<region> sample=claves-3-1.flac key=37 lovel=95 hivel=127 volume=-8.81
+<region> sample=darbuka-open-low-1-1.flac key=38 lovel=1 hivel=74 volume=-2.17 seq_length=2 seq_position=1
+<region> sample=darbuka-open-low-1-2.flac key=38 lovel=1 hivel=74 volume=-2.24 seq_length=2 seq_position=2
+<region> sample=darbuka-open-low-2-1.flac key=38 lovel=75 hivel=127 volume=-2.55 seq_length=2 seq_position=1
+<region> sample=darbuka-open-low-2-2.flac key=38 lovel=75 hivel=127 volume=-2.67 seq_length=2 seq_position=2
+<region> sample=hand-clap-1-1.flac key=39 lovel=1 hivel=127 volume=-5.72 seq_length=4 seq_position=1
+<region> sample=hand-clap-1-2.flac key=39 lovel=1 hivel=127 volume=-6.55 seq_length=4 seq_position=2
+<region> sample=hand-clap-1-3.flac key=39 lovel=1 hivel=127 volume=-4.79 seq_length=4 seq_position=3
+<region> sample=hand-clap-1-4.flac key=39 lovel=1 hivel=127 volume=-7.59 seq_length=4 seq_position=4
+<region> sample=darbuka-open-rim-1-1.flac key=40 lovel=1 hivel=74 volume=-7.84 seq_length=2 seq_position=1
+<region> sample=darbuka-open-rim-1-2.flac key=40 lovel=1 hivel=74 volume=-8.26 seq_length=2 seq_position=2
+<region> sample=darbuka-open-rim-2-1.flac key=40 lovel=75 hivel=127 volume=-7.89 seq_length=2 seq_position=1
+<region> sample=darbuka-open-rim-2-2.flac key=40 lovel=75 hivel=127 volume=-9.55 seq_length=2 seq_position=2
+<region> sample=tumba-1-1.flac key=41 lovel=1 hivel=54 volume=0.74 seq_length=2 seq_position=1
+<region> sample=tumba-1-2.flac key=41 lovel=1 hivel=54 volume=1.3 seq_length=2 seq_position=2
+<region> sample=tumba-2-1.flac key=41 lovel=55 hivel=94 volume=-1.34 seq_length=2 seq_position=1
+<region> sample=tumba-2-2.flac key=41 lovel=55 hivel=94 volume=-0.83 seq_length=2 seq_position=2
+<region> sample=tumba-3-1.flac key=41 lovel=95 hivel=127 volume=-1.25 seq_length=2 seq_position=1
+<region> sample=tumba-3-2.flac key=41 lovel=95 hivel=127 volume=0.5 seq_length=2 seq_position=2
+<region> sample=shaker-down-1-1.flac key=42 lovel=1 hivel=127 volume=-13.73 seq_length=2 seq_position=1
+<region> sample=shaker-down-1-2.flac key=42 lovel=1 hivel=127 volume=-12.83 seq_length=2 seq_position=2
+<region> sample=low-conga-1-1.flac key=43 lovel=1 hivel=54 volume=-3.04 seq_length=2 seq_position=1
+<region> sample=low-conga-1-2.flac key=43 lovel=1 hivel=54 volume=-2.32 seq_length=2 seq_position=2
+<region> sample=low-conga-2-1.flac key=43 lovel=55 hivel=94 volume=-1.98 seq_length=2 seq_position=1
+<region> sample=low-conga-2-2.flac key=43 lovel=55 hivel=94 volume=-1.96 seq_length=2 seq_position=2
+<region> sample=low-conga-3-1.flac key=43 lovel=95 hivel=127 volume=-1.43 seq_length=2 seq_position=1
+<region> sample=low-conga-3-2.flac key=43 lovel=95 hivel=127 volume=-3.15 seq_length=2 seq_position=2
+<region> sample=shaker-up-1-1.flac key=44 lovel=1 hivel=127 volume=-10.06 seq_length=2 seq_position=1
+<region> sample=shaker-up-1-2.flac key=44 lovel=1 hivel=127 volume=-8.51 seq_length=2 seq_position=2
+<region> sample=open-high-conga-1-1.flac key=45 lovel=1 hivel=54 volume=-5.84 seq_length=2 seq_position=1
+<region> sample=open-high-conga-1-2.flac key=45 lovel=1 hivel=54 volume=-5.07 seq_length=2 seq_position=2
+<region> sample=open-high-conga-2-1.flac key=45 lovel=55 hivel=94 volume=-4.8 seq_length=2 seq_position=1
+<region> sample=open-high-conga-2-2.flac key=45 lovel=55 hivel=94 volume=-4.7 seq_length=2 seq_position=2
+<region> sample=open-high-conga-3-1.flac key=45 lovel=95 hivel=127 volume=-4.06 seq_length=2 seq_position=1
+<region> sample=open-high-conga-3-2.flac key=45 lovel=95 hivel=127 volume=-5.12 seq_length=2 seq_position=2
+<region> sample=tambourine-1-1.flac key=46 lovel=1 hivel=74 volume=-12.97
+<region> sample=tambourine-2-1.flac key=46 lovel=75 hivel=127 volume=-12.39
+<region> sample=low-bongo-1-1.flac key=47 lovel=1 hivel=54 volume=-5.47 seq_length=2 seq_position=1
+<region> sample=low-bongo-1-2.flac key=47 lovel=1 hivel=54 volume=-6.82 seq_length=2 seq_position=2
+<region> sample=low-bongo-2-1.flac key=47 lovel=55 hivel=94 volume=-5.43 seq_length=2 seq_position=1
+<region> sample=low-bongo-2-2.flac key=47 lovel=55 hivel=94 volume=-5.98 seq_length=2 seq_position=2
+<region> sample=low-bongo-3-1.flac key=47 lovel=95 hivel=127 volume=-6.16 seq_length=2 seq_position=1
+<region> sample=low-bongo-3-2.flac key=47 lovel=95 hivel=127 volume=-5.64 seq_length=2 seq_position=2
+<region> sample=high-bongo-1-1.flac key=48 lovel=1 hivel=54 volume=-4.22 seq_length=2 seq_position=1
+<region> sample=high-bongo-1-2.flac key=48 lovel=1 hivel=54 volume=-6.06 seq_length=2 seq_position=2
+<region> sample=high-bongo-2-1.flac key=48 lovel=55 hivel=94 volume=-6.54 seq_length=2 seq_position=1
+<region> sample=high-bongo-2-2.flac key=48 lovel=55 hivel=94 volume=-5.98 seq_length=2 seq_position=2
+<region> sample=high-bongo-3-1.flac key=48 lovel=95 hivel=127 volume=-6.5 seq_length=2 seq_position=1
+<region> sample=high-bongo-3-2.flac key=48 lovel=95 hivel=127 volume=-6.39 seq_length=2 seq_position=2
+<region> sample=cymbal-swell-1-1.flac key=49 lovel=1 hivel=127 volume=-12.38
+<region> sample=high-bongo-1-1.flac key=50 lovel=1 hivel=54 volume=-4.22 seq_length=2 seq_position=1
+<region> sample=high-bongo-1-2.flac key=50 lovel=1 hivel=54 volume=-6.06 seq_length=2 seq_position=2
+<region> sample=high-bongo-2-1.flac key=50 lovel=55 hivel=94 volume=-6.54 seq_length=2 seq_position=1
+<region> sample=high-bongo-2-2.flac key=50 lovel=55 hivel=94 volume=-5.98 seq_length=2 seq_position=2
+<region> sample=high-bongo-3-1.flac key=50 lovel=95 hivel=127 volume=-6.5 seq_length=2 seq_position=1
+<region> sample=high-bongo-3-2.flac key=50 lovel=95 hivel=127 volume=-6.39 seq_length=2 seq_position=2
+<region> sample=finger-cymbals-1-1.flac key=51 lovel=1 hivel=127 volume=-14.96
+<region> sample=muted-triangle-1-1.flac key=53 lovel=1 hivel=74 volume=-14.77 seq_length=2 seq_position=1 group=2 off_by=2
+<region> sample=muted-triangle-1-2.flac key=53 lovel=1 hivel=74 volume=-12.01 seq_length=2 seq_position=2 group=2 off_by=2
+<region> sample=muted-triangle-2-1.flac key=53 lovel=75 hivel=127 volume=-12.41 seq_length=2 seq_position=1 group=2 off_by=2
+<region> sample=muted-triangle-2-2.flac key=53 lovel=75 hivel=127 volume=-16.07 seq_length=2 seq_position=2 group=2 off_by=2
+<region> sample=tambourine-1-1.flac key=54 lovel=1 hivel=74 volume=-12.97
+<region> sample=tambourine-2-1.flac key=54 lovel=75 hivel=127 volume=-12.39
+<region> sample=bell-tree-1-1.flac key=55 lovel=1 hivel=127 volume=-16.85 seq_length=2 seq_position=1
+<region> sample=bell-tree-1-2.flac key=55 lovel=1 hivel=127 volume=-17.37 seq_length=2 seq_position=2
+<region> sample=cymbal-swell-1-1.flac key=57 lovel=1 hivel=127 volume=-12.38
+<region> sample=open-triangle-1-1.flac key=59 lovel=1 hivel=74 volume=-13.41 seq_length=2 seq_position=1 group=2 off_by=2
+<region> sample=open-triangle-1-2.flac key=59 lovel=1 hivel=74 volume=-14.95 seq_length=2 seq_position=2 group=2 off_by=2
+<region> sample=open-triangle-2-1.flac key=59 lovel=75 hivel=127 volume=-13.3 seq_length=2 seq_position=1 group=2 off_by=2
+<region> sample=open-triangle-2-2.flac key=59 lovel=75 hivel=127 volume=-12.6 seq_length=2 seq_position=2 group=2 off_by=2

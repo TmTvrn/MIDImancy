@@ -1,0 +1,42 @@
+// Hang. CC0 1.0. Built by tools/packs.
+<global>
+loop_mode=no_loop
+ampeg_release=2.5
+cutoff=2500
+fil_veltrack=5000
+<region> sample=a3-01.flac lokey=54 hikey=59 pitch_keycenter=57 tune=-26.4 volume=-4.88 seq_length=4 seq_position=1
+<region> sample=a3-02.flac lokey=54 hikey=59 pitch_keycenter=57 tune=-26.4 volume=-3.13 seq_length=4 seq_position=2
+<region> sample=a3-04.flac lokey=54 hikey=59 pitch_keycenter=57 tune=-26.4 volume=-4.65 seq_length=4 seq_position=3
+<region> sample=a3-05.flac lokey=54 hikey=59 pitch_keycenter=57 tune=-26.4 volume=-4.18 seq_length=4 seq_position=4
+<region> sample=d4-02.flac lokey=60 hikey=63 pitch_keycenter=62 tune=-6.97 volume=-5.32 seq_length=4 seq_position=1
+<region> sample=d4-03.flac lokey=60 hikey=63 pitch_keycenter=62 tune=-6.97 volume=-4.74 seq_length=4 seq_position=2
+<region> sample=d4-04.flac lokey=60 hikey=63 pitch_keycenter=62 tune=-6.97 volume=-5.78 seq_length=4 seq_position=3
+<region> sample=d4-05.flac lokey=60 hikey=63 pitch_keycenter=62 tune=-6.97 volume=-5.91 seq_length=4 seq_position=4
+<region> sample=e4-01.flac lokey=64 hikey=64 pitch_keycenter=64 tune=-1.62 volume=-6.95 seq_length=4 seq_position=1
+<region> sample=e4-03.flac lokey=64 hikey=64 pitch_keycenter=64 tune=-1.62 volume=-6.37 seq_length=4 seq_position=2
+<region> sample=e4-04.flac lokey=64 hikey=64 pitch_keycenter=64 tune=-1.62 volume=-9.79 seq_length=4 seq_position=3
+<region> sample=e4-05.flac lokey=64 hikey=64 pitch_keycenter=64 tune=-1.62 volume=-5.63 seq_length=4 seq_position=4
+<region> sample=f4-01.flac lokey=65 hikey=66 pitch_keycenter=65 tune=0.22 volume=-4.38 seq_length=4 seq_position=1
+<region> sample=f4-03.flac lokey=65 hikey=66 pitch_keycenter=65 tune=0.22 volume=-7.71 seq_length=4 seq_position=2
+<region> sample=f4-05.flac lokey=65 hikey=66 pitch_keycenter=65 tune=0.22 volume=-5.96 seq_length=4 seq_position=3
+<region> sample=f4-06.flac lokey=65 hikey=66 pitch_keycenter=65 tune=0.22 volume=-5.85 seq_length=4 seq_position=4
+<region> sample=g4-02.flac lokey=67 hikey=68 pitch_keycenter=67 tune=-10.57 volume=-7.91 seq_length=4 seq_position=1
+<region> sample=g4-04.flac lokey=67 hikey=68 pitch_keycenter=67 tune=-10.57 volume=-6.65 seq_length=4 seq_position=2
+<region> sample=g4-05.flac lokey=67 hikey=68 pitch_keycenter=67 tune=-10.57 volume=-3.68 seq_length=4 seq_position=3
+<region> sample=g4-06.flac lokey=67 hikey=68 pitch_keycenter=67 tune=-10.57 volume=-4.05 seq_length=4 seq_position=4
+<region> sample=a4-01.flac lokey=69 hikey=69 pitch_keycenter=69 tune=-0.03 volume=-5.64 seq_length=4 seq_position=1
+<region> sample=a4-03.flac lokey=69 hikey=69 pitch_keycenter=69 tune=-0.03 volume=-4.73 seq_length=4 seq_position=2
+<region> sample=a4-04.flac lokey=69 hikey=69 pitch_keycenter=69 tune=-0.03 volume=-4.83 seq_length=4 seq_position=3
+<region> sample=a4-06.flac lokey=69 hikey=69 pitch_keycenter=69 tune=-0.03 volume=-3.76 seq_length=4 seq_position=4
+<region> sample=bb4-02.flac lokey=70 hikey=71 pitch_keycenter=70 tune=-3.48 volume=-9.11 seq_length=4 seq_position=1
+<region> sample=bb4-03.flac lokey=70 hikey=71 pitch_keycenter=70 tune=-3.48 volume=-5.74 seq_length=4 seq_position=2
+<region> sample=bb4-04.flac lokey=70 hikey=71 pitch_keycenter=70 tune=-3.48 volume=-7.43 seq_length=4 seq_position=3
+<region> sample=bb4-05.flac lokey=70 hikey=71 pitch_keycenter=70 tune=-3.48 volume=-5.64 seq_length=4 seq_position=4
+<region> sample=c5-01.flac lokey=72 hikey=73 pitch_keycenter=72 tune=-10.71 volume=-10.77 seq_length=4 seq_position=1
+<region> sample=c5-03.flac lokey=72 hikey=73 pitch_keycenter=72 tune=-10.71 volume=-10.31 seq_length=4 seq_position=2
+<region> sample=c5-04.flac lokey=72 hikey=73 pitch_keycenter=72 tune=-10.71 volume=-10.07 seq_length=4 seq_position=3
+<region> sample=c5-05.flac lokey=72 hikey=73 pitch_keycenter=72 tune=-10.71 volume=-11.08 seq_length=4 seq_position=4
+<region> sample=d5-01.flac lokey=74 hikey=78 pitch_keycenter=74 tune=-1.34 volume=-11.69 seq_length=4 seq_position=1
+<region> sample=d5-03.flac lokey=74 hikey=78 pitch_keycenter=74 tune=-1.34 volume=-10.89 seq_length=4 seq_position=2
+<region> sample=d5-04.flac lokey=74 hikey=78 pitch_keycenter=74 tune=-1.34 volume=-10.69 seq_length=4 seq_position=3
+<region> sample=d5-05.flac lokey=74 hikey=78 pitch_keycenter=74 tune=-1.34 volume=-9.65 seq_length=4 seq_position=4

@@ -1,0 +1,339 @@
+{
+ "id": "electric",
+ "name": "Electric Guitar",
+ "family": "Guitars",
+ "kind": "melodic",
+ "about": "Clean direct recording of a bridge pickup, with long sustain, for an amp or a distortion pedal.",
+ "author": "FreePats project",
+ "license": "CC0 1.0",
+ "source": "https://github.com/freepats/electric-guitar-fsbs-direct",
+ "revision": "4c1d54601836c3e1a262b0bb0f3dea0c0a881ad3",
+ "changes": "Two of up to four takes per note, trimmed, faded by 9 seconds, tuned and leveled in the map, 16-bit.",
+ "range": [
+  33,
+  88
+ ],
+ "mappings": {
+  "electric-muted": {
+   "name": "Electric Guitar, Palm-muted",
+   "about": "The electric guitar with a short decay and a low-pass, in place of real palm mutes."
+  }
+ },
+ "files": [
+  {
+   "name": "a2-hard-1.flac",
+   "from": "samples/bridge/A2_s2_02.wav",
+   "sha256": "aefdb0ddf14e47eeaa2f239a9d40e252ce76a4a9ef5fa9b7d0f37a161da9efb1"
+  },
+  {
+   "name": "a2-hard-2.flac",
+   "from": "samples/bridge/A2_s2_04.wav",
+   "sha256": "7eb167ebddf320ab47e3a00e982606debdea8a2924d597482fef01ca590bf864"
+  },
+  {
+   "name": "a2-soft-1.flac",
+   "from": "samples/bridge/A2_s2_soft_03.wav",
+   "sha256": "f9628d10b8654a5be72cd086e01b2ce160e82ad0b714ce62163663a41965e1a5"
+  },
+  {
+   "name": "a2-soft-2.flac",
+   "from": "samples/bridge/A2_s2_soft_04.wav",
+   "sha256": "e697a784b1ad30801f52b3fc6dfa205ec00646ca0c5e72679955074682e969b4"
+  },
+  {
+   "name": "as5-hard-1.flac",
+   "from": "samples/bridge/A#5_s6_03.wav",
+   "sha256": "4bab207b0b431ccb206d410b60810ca9e7024e024780947d043dc1d7d697b0e2"
+  },
+  {
+   "name": "as5-hard-2.flac",
+   "from": "samples/bridge/A#5_s6_02.wav",
+   "sha256": "bd0998d7da735566fc71919cc9f716d7df1cb995550468805009b7cb53e96d18"
+  },
+  {
+   "name": "b3-hard-1.flac",
+   "from": "samples/bridge/B3_s5_04.wav",
+   "sha256": "ef05db10a5749a980efa394482caaf435913c95983851887b47a2d89c865b1cf"
+  },
+  {
+   "name": "b3-hard-2.flac",
+   "from": "samples/bridge/B3_s5_03.wav",
+   "sha256": "ebd6d9d7fef91ccea2aec6ace157a3a5c35e3badff042920163891b31dbbfa71"
+  },
+  {
+   "name": "b3-soft-1.flac",
+   "from": "samples/bridge/B3_s5_soft_01.wav",
+   "sha256": "9adc14cce3c426ba29309ad4edc94378ae53b74c350f4e97bba95e4683823737"
+  },
+  {
+   "name": "b3-soft-2.flac",
+   "from": "samples/bridge/B3_s5_soft_02.wav",
+   "sha256": "004afede1ae0c018bd4c0cc70b6cb4ec10f0cf20deb2349bb3f807ccff99e9c0"
+  },
+  {
+   "name": "b4-hard-1.flac",
+   "from": "samples/bridge/B4_s6_03.wav",
+   "sha256": "320b98b93db78155f5552505d0ec73fcca3e8ba78423a68d0baaba2d41cf9a22"
+  },
+  {
+   "name": "b4-hard-2.flac",
+   "from": "samples/bridge/B4_s6_01.wav",
+   "sha256": "7f49b2714db78b5e9dffe7eda673ccaa457a92eb24b3a78bea12244767db189d"
+  },
+  {
+   "name": "c2-hard-1.flac",
+   "from": "samples/bridge/C2_s1_04.wav",
+   "sha256": "0e7f979508307c0525d179792a48955138428a8e79276bb96f9ddcb513ca7a8b"
+  },
+  {
+   "name": "c2-hard-2.flac",
+   "from": "samples/bridge/C2_s1_03.wav",
+   "sha256": "40a0e296da9e4b5cca523b928c1b388fa4fd8653aa2aefa68c17c443bce708a2"
+  },
+  {
+   "name": "c2-soft-1.flac",
+   "from": "samples/bridge/C2_s1_soft_01.wav",
+   "sha256": "130312bd8035d8f787050a44ababedbf7dee9b05ea4deaf8e26fc28cb7d44f26"
+  },
+  {
+   "name": "c2-soft-2.flac",
+   "from": "samples/bridge/C2_s1_soft_04.wav",
+   "sha256": "14456f7fbfbd051aa0b6af535993e80c36ab4dcf3835fbd51002fd16632643f7"
+  },
+  {
+   "name": "c3-hard-1.flac",
+   "from": "samples/bridge/C3_s2_01.wav",
+   "sha256": "83f12a767cb1549142f5ea883f42654489891836d7849a1d982a868ed3b25bb5"
+  },
+  {
+   "name": "c3-hard-2.flac",
+   "from": "samples/bridge/C3_s2_03.wav",
+   "sha256": "2b0bf452649989cda6087719e65a994486be5bfca97f52c9e9d3d83bc5b365bf"
+  },
+  {
+   "name": "c3-soft-1.flac",
+   "from": "samples/bridge/C3_s2_soft_02.wav",
+   "sha256": "f2a0ab04b76b355967d825c8f02c1acdbd7692b212e0a4bfcb4d148cdb26e83d"
+  },
+  {
+   "name": "c3-soft-2.flac",
+   "from": "samples/bridge/C3_s2_soft_01.wav",
+   "sha256": "f4ecb4914e59aaef086c1964ee6dbe57cdd7d450857f8a59e84b37c848b7e486"
+  },
+  {
+   "name": "c5-hard-1.flac",
+   "from": "samples/bridge/C5_s6_01.wav",
+   "sha256": "4ba3d9fc9569f7da2ffa2b83262aaa3178e9388f82e83fd9e1481645258e404b"
+  },
+  {
+   "name": "c5-hard-2.flac",
+   "from": "samples/bridge/C5_s6_03.wav",
+   "sha256": "699992f7ec8ae97eabd16da74f70dca7e324368773860e345a9044193952a1fe"
+  },
+  {
+   "name": "c5-soft-1.flac",
+   "from": "samples/bridge/C5_s6_soft_02.wav",
+   "sha256": "b41900a1ed19b3c46a88028f753114f9abac7336655f11d5db18f04775357abd"
+  },
+  {
+   "name": "c5-soft-2.flac",
+   "from": "samples/bridge/C5_s6_soft_01.wav",
+   "sha256": "2e8df81f8ed230f872f9688367248588e4a5e51f408897ac8220c6c4d40c8f10"
+  },
+  {
+   "name": "cs4-hard-1.flac",
+   "from": "samples/bridge/C#4_s5_03.wav",
+   "sha256": "706172566275798a0b4cc3e6f972152f9bb03979465ca4f15588d33866b00c50"
+  },
+  {
+   "name": "cs4-hard-2.flac",
+   "from": "samples/bridge/C#4_s5_02.wav",
+   "sha256": "1cfd01724e78544ca46831bcb5bf0f8880f309a92f65fd3047a255ccc3be1e92"
+  },
+  {
+   "name": "cs4-soft-1.flac",
+   "from": "samples/bridge/C#4_s5_soft_02.wav",
+   "sha256": "382f28e2e3bad0bcb5ee143db5289ed4887061aa05a0b53efec2ed179d67b1db"
+  },
+  {
+   "name": "cs4-soft-2.flac",
+   "from": "samples/bridge/C#4_s5_soft_03.wav",
+   "sha256": "64c390f9e6a45e867a0da81de59b8f97b1c7613b783db21e534cd9f520549641"
+  },
+  {
+   "name": "cs6-hard-1.flac",
+   "from": "samples/bridge/C#6_s6_03.wav",
+   "sha256": "e7aa6402cb391f0e3313b940280214b932b8a2285ba5e667b75067a723c5dbb3"
+  },
+  {
+   "name": "cs6-hard-2.flac",
+   "from": "samples/bridge/C#6_s6_02.wav",
+   "sha256": "ac23a84bc48ae5dba9a4debe1c7571a351777d825298507a28c5c522c30841a6"
+  },
+  {
+   "name": "d3-hard-1.flac",
+   "from": "samples/bridge/D3_s3_02.wav",
+   "sha256": "26fb85b3e6b2e3e6b62c15e74fab8050f6231a75a379bb3acc7262546e4d6210"
+  },
+  {
+   "name": "d3-hard-2.flac",
+   "from": "samples/bridge/D3_s3_01.wav",
+   "sha256": "0d237de24ac75f52595b684543ea564cf5a5136e529d496290fd7bc221bafef1"
+  },
+  {
+   "name": "d3-soft-1.flac",
+   "from": "samples/bridge/D3_s3_soft_01.wav",
+   "sha256": "ead139b04e6403432e0de11594586d9b0fe442c76ca8df24503ec329f72d39f0"
+  },
+  {
+   "name": "d3-soft-2.flac",
+   "from": "samples/bridge/D3_s3_soft_04.wav",
+   "sha256": "f08c89cdf9c8c8c2becf6aebf378fd9b97db56e50a5c1e5ee9cd1f92cf164bb5"
+  },
+  {
+   "name": "d5-hard-1.flac",
+   "from": "samples/bridge/D5_s6_02.wav",
+   "sha256": "a1220bdc24c2be746656c42d9a94fd1e46a16b88444f9501411bfa951798c52a"
+  },
+  {
+   "name": "d5-hard-2.flac",
+   "from": "samples/bridge/D5_s6_01.wav",
+   "sha256": "108d695e93dce893db23a1d2d8db237e51e9b61671d4e2bf4fa7106066209390"
+  },
+  {
+   "name": "d5-soft-1.flac",
+   "from": "samples/bridge/D5_s6_soft_01.wav",
+   "sha256": "0e1b9ef20a780d984531ba326c97a538b714fbb903b6db3d5b67aa24717472a7"
+  },
+  {
+   "name": "e2-hard-1.flac",
+   "from": "samples/bridge/E2_s1_03.wav",
+   "sha256": "36a60b9f1a2a3b133b97e1795446130473afbb57da8c0596afc21f5ac2723d45"
+  },
+  {
+   "name": "e2-hard-2.flac",
+   "from": "samples/bridge/E2_s1_02.wav",
+   "sha256": "51c0fe58f6e601ab4faec832b43f8761ea4af874ac47df71716295cba444d1ae"
+  },
+  {
+   "name": "e2-soft-1.flac",
+   "from": "samples/bridge/E2_s1_soft_01.wav",
+   "sha256": "57ca0e664b879781bd9c96cd9af1573579602a82c9f52693dcb0dbbd7efd9194"
+  },
+  {
+   "name": "e2-soft-2.flac",
+   "from": "samples/bridge/E2_s1_soft_02.wav",
+   "sha256": "efc0e1d3a2a088c8e96e33c859921fc5521587c777b6290d7f7a7d130375d06b"
+  },
+  {
+   "name": "e3-hard-1.flac",
+   "from": "samples/bridge/E3_s3_01.wav",
+   "sha256": "4ccf5bc5ae7cc3c59dbcf8213c4ab54f2c48c3ee20d018520deb1d2c42f3d78a"
+  },
+  {
+   "name": "e3-hard-2.flac",
+   "from": "samples/bridge/E3_s3_02.wav",
+   "sha256": "948e9e78b6fbcbc868b18b790bf9d598ee264b4c8feb688d5f6d039d87b013db"
+  },
+  {
+   "name": "e3-soft-1.flac",
+   "from": "samples/bridge/E3_s3_soft_01.wav",
+   "sha256": "262d66cc8c83c47b946b15fcc2773dee0303b10b663c1159038d1c34a771d6d1"
+  },
+  {
+   "name": "e3-soft-2.flac",
+   "from": "samples/bridge/E3_s3_soft_02.wav",
+   "sha256": "acfc1c1d4d2fdc9c6f17675c484d897d48a56ddaf0e3c9da0ff9c390e3c888f5"
+  },
+  {
+   "name": "e4-hard-1.flac",
+   "from": "samples/bridge/E4_s6_02.wav",
+   "sha256": "90be867643e50b5d11e0956e8d4101992ed6ae40ec3c2cf3ac21937fc42b56cb"
+  },
+  {
+   "name": "e4-hard-2.flac",
+   "from": "samples/bridge/E4_s6_04.wav",
+   "sha256": "fa9058453cdfeac5ab95c5a3258f801dbfea529cb9fe882db42ecd9d5ce926a8"
+  },
+  {
+   "name": "e4-soft-1.flac",
+   "from": "samples/bridge/E4_s6_soft_03.wav",
+   "sha256": "621ecfc8293ecb9bb85a6260cbf37487093128531b80384d5eac81eff40fc98e"
+  },
+  {
+   "name": "e4-soft-2.flac",
+   "from": "samples/bridge/E4_s6_soft_04.wav",
+   "sha256": "8ca3b516d1e7ed5093b7ac6ec075798404ae8507900dd85af67b60b19fa40d24"
+  },
+  {
+   "name": "f2-hard-1.flac",
+   "from": "samples/bridge/F2_s1_01.wav",
+   "sha256": "a2cabe84855a3293f27a16c5084f79e28b3279f7973d13fd25fdb38e1a8b8797"
+  },
+  {
+   "name": "f2-hard-2.flac",
+   "from": "samples/bridge/F2_s1_04.wav",
+   "sha256": "584c99c2ac644a6d2e9ac9e12a615269a2cfe027f0662d1060a2365fa626cc8e"
+  },
+  {
+   "name": "f2-soft-1.flac",
+   "from": "samples/bridge/F2_s1_soft_04.wav",
+   "sha256": "b28fbdb1f7b18258fbe2287a3be49da2b2a951c13273f9aeba94ef9ae6348536"
+  },
+  {
+   "name": "f2-soft-2.flac",
+   "from": "samples/bridge/F2_s1_soft_03.wav",
+   "sha256": "db3439f681a0825d420301a53236057f6367fd407479e4e50305c0d2af862625"
+  },
+  {
+   "name": "f5-hard-1.flac",
+   "from": "samples/bridge/F5_s6_04.wav",
+   "sha256": "258f51a362b8c7ef9b1602c23726b240e357240620ee805cf1a3c330c5e902f2"
+  },
+  {
+   "name": "f5-hard-2.flac",
+   "from": "samples/bridge/F5_s6_01.wav",
+   "sha256": "8de900baf0b2ac935ecf5b872136326eb22eab949985a494f080b0a989d8557c"
+  },
+  {
+   "name": "g3-hard-1.flac",
+   "from": "samples/bridge/G3_s4_04.wav",
+   "sha256": "f0f75a31edb633a6ebfbb3dfa74a4334469726f5b89f38f848812a90ec97d51e"
+  },
+  {
+   "name": "g3-hard-2.flac",
+   "from": "samples/bridge/G3_s4_03.wav",
+   "sha256": "a5fca57cd3e50f9ab32c90cb762a73daa8bdd39341731f70ead9cc7cc313c5c1"
+  },
+  {
+   "name": "g3-soft-1.flac",
+   "from": "samples/bridge/G3_s4_soft_01.wav",
+   "sha256": "fd506999e5eb2a1a202a626da68dcf86a0a216fd7f5424d83ac0c358544b2a83"
+  },
+  {
+   "name": "g3-soft-2.flac",
+   "from": "samples/bridge/G3_s4_soft_04.wav",
+   "sha256": "76f15368180672dc7994602e081d57a5011768b9e414af413f7850aec861c210"
+  },
+  {
+   "name": "g4-hard-1.flac",
+   "from": "samples/bridge/G4_s6_01.wav",
+   "sha256": "61874082bf4890e718b1bd2cad0baed8d099e39586c0581765e18c4f902b52dd"
+  },
+  {
+   "name": "g4-hard-2.flac",
+   "from": "samples/bridge/G4_s6_02.wav",
+   "sha256": "782225a5a888e0ca7aaf5768fd73fb8965265fee13ada2d3790b092051b16efa"
+  },
+  {
+   "name": "gs5-hard-1.flac",
+   "from": "samples/bridge/G#5_s6_03.wav",
+   "sha256": "e404a8633ae3ba9c32997ef9277bb7dbf9202bbd16ca0d5f776b6def46c1b274"
+  },
+  {
+   "name": "gs5-hard-2.flac",
+   "from": "samples/bridge/G#5_s6_04.wav",
+   "sha256": "b558f36ed4eb876945627d63c67fa350bfdc01c293cee8d5c46fe6c4eb76a4de"
+  }
+ ]
+}

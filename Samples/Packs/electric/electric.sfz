@@ -1,0 +1,79 @@
+// Electric Guitar
+// FreePats FSBS Direct, bridge pickup, CC0 1.0. Dry signal: add an amp or a distortion pedal.
+
+<global> amp_veltrack=70 ampeg_release=0.2
+<region> lokey=33 hikey=38 lovel=1 hivel=84 pitch_keycenter=36 tune=-1 volume=-5.69 seq_length=2 seq_position=1 sample=c2-soft-1.flac
+<region> lokey=33 hikey=38 lovel=1 hivel=84 pitch_keycenter=36 tune=1 volume=-5.37 seq_length=2 seq_position=2 sample=c2-soft-2.flac
+<region> lokey=33 hikey=38 lovel=85 hivel=127 pitch_keycenter=36 tune=5 volume=-4.1 seq_length=2 seq_position=1 cutoff=61.1 fil_veltrack=9600 sample=c2-hard-1.flac
+<region> lokey=33 hikey=38 lovel=85 hivel=127 pitch_keycenter=36 tune=1 volume=-4.2 seq_length=2 seq_position=2 cutoff=61.1 fil_veltrack=9600 sample=c2-hard-2.flac
+<region> lokey=39 hikey=40 lovel=1 hivel=84 pitch_keycenter=40 tune=6 volume=-6.05 seq_length=2 seq_position=1 sample=e2-soft-1.flac
+<region> lokey=39 hikey=40 lovel=1 hivel=84 pitch_keycenter=40 tune=5 volume=-5.39 seq_length=2 seq_position=2 sample=e2-soft-2.flac
+<region> lokey=39 hikey=40 lovel=85 hivel=127 pitch_keycenter=40 tune=-2 volume=-4.41 seq_length=2 seq_position=1 cutoff=61.1 fil_veltrack=9600 sample=e2-hard-1.flac
+<region> lokey=39 hikey=40 lovel=85 hivel=127 pitch_keycenter=40 tune=-3 volume=-4.6 seq_length=2 seq_position=2 cutoff=61.1 fil_veltrack=9600 sample=e2-hard-2.flac
+<region> lokey=41 hikey=43 lovel=1 hivel=84 pitch_keycenter=41 tune=0 volume=-4.37 seq_length=2 seq_position=1 sample=f2-soft-1.flac
+<region> lokey=41 hikey=43 lovel=1 hivel=84 pitch_keycenter=41 tune=0 volume=-3.91 seq_length=2 seq_position=2 sample=f2-soft-2.flac
+<region> lokey=41 hikey=43 lovel=85 hivel=127 pitch_keycenter=41 tune=0 volume=-4.19 seq_length=2 seq_position=1 cutoff=61.1 fil_veltrack=9600 sample=f2-hard-1.flac
+<region> lokey=41 hikey=43 lovel=85 hivel=127 pitch_keycenter=41 tune=-1 volume=-4.65 seq_length=2 seq_position=2 cutoff=61.1 fil_veltrack=9600 sample=f2-hard-2.flac
+<region> lokey=44 hikey=46 lovel=1 hivel=84 pitch_keycenter=45 tune=3 volume=-7.2 seq_length=2 seq_position=1 sample=a2-soft-1.flac
+<region> lokey=44 hikey=46 lovel=1 hivel=84 pitch_keycenter=45 tune=4 volume=-7.21 seq_length=2 seq_position=2 sample=a2-soft-2.flac
+<region> lokey=44 hikey=46 lovel=85 hivel=127 pitch_keycenter=45 tune=-3 volume=-3.63 seq_length=2 seq_position=1 cutoff=61.1 fil_veltrack=9600 sample=a2-hard-1.flac
+<region> lokey=44 hikey=46 lovel=85 hivel=127 pitch_keycenter=45 tune=-3 volume=-3.46 seq_length=2 seq_position=2 cutoff=61.1 fil_veltrack=9600 sample=a2-hard-2.flac
+<region> lokey=47 hikey=49 lovel=1 hivel=84 pitch_keycenter=48 tune=0 volume=-7.66 seq_length=2 seq_position=1 sample=c3-soft-1.flac
+<region> lokey=47 hikey=49 lovel=1 hivel=84 pitch_keycenter=48 tune=0 volume=-7.83 seq_length=2 seq_position=2 sample=c3-soft-2.flac
+<region> lokey=47 hikey=49 lovel=85 hivel=127 pitch_keycenter=48 tune=2 volume=-1.75 seq_length=2 seq_position=1 cutoff=61.1 fil_veltrack=9600 sample=c3-hard-1.flac
+<region> lokey=47 hikey=49 lovel=85 hivel=127 pitch_keycenter=48 tune=-3 volume=-3.43 seq_length=2 seq_position=2 cutoff=61.1 fil_veltrack=9600 sample=c3-hard-2.flac
+<region> lokey=50 hikey=51 lovel=1 hivel=84 pitch_keycenter=50 tune=4 volume=-6.71 seq_length=2 seq_position=1 sample=d3-soft-1.flac
+<region> lokey=50 hikey=51 lovel=1 hivel=84 pitch_keycenter=50 tune=4 volume=-7.88 seq_length=2 seq_position=2 sample=d3-soft-2.flac
+<region> lokey=50 hikey=51 lovel=85 hivel=127 pitch_keycenter=50 tune=-1 volume=-4.11 seq_length=2 seq_position=1 cutoff=61.1 fil_veltrack=9600 sample=d3-hard-1.flac
+<region> lokey=50 hikey=51 lovel=85 hivel=127 pitch_keycenter=50 tune=2 volume=-4.12 seq_length=2 seq_position=2 cutoff=61.1 fil_veltrack=9600 sample=d3-hard-2.flac
+<region> lokey=52 hikey=53 lovel=1 hivel=84 pitch_keycenter=52 tune=0 volume=-6.96 seq_length=2 seq_position=1 sample=e3-soft-1.flac
+<region> lokey=52 hikey=53 lovel=1 hivel=84 pitch_keycenter=52 tune=-1 volume=-6.73 seq_length=2 seq_position=2 sample=e3-soft-2.flac
+<region> lokey=52 hikey=53 lovel=85 hivel=127 pitch_keycenter=52 tune=-3 volume=-2.84 seq_length=2 seq_position=1 cutoff=61.1 fil_veltrack=9600 sample=e3-hard-1.flac
+<region> lokey=52 hikey=53 lovel=85 hivel=127 pitch_keycenter=52 tune=-5 volume=-3.37 seq_length=2 seq_position=2 cutoff=61.1 fil_veltrack=9600 sample=e3-hard-2.flac
+<region> lokey=54 hikey=57 lovel=1 hivel=84 pitch_keycenter=55 tune=2 volume=-5.83 seq_length=2 seq_position=1 sample=g3-soft-1.flac
+<region> lokey=54 hikey=57 lovel=1 hivel=84 pitch_keycenter=55 tune=2 volume=-4.04 seq_length=2 seq_position=2 sample=g3-soft-2.flac
+<region> lokey=54 hikey=57 lovel=85 hivel=127 pitch_keycenter=55 tune=0 volume=-3.19 seq_length=2 seq_position=1 cutoff=61.1 fil_veltrack=9600 sample=g3-hard-1.flac
+<region> lokey=54 hikey=57 lovel=85 hivel=127 pitch_keycenter=55 tune=-1 volume=-3.26 seq_length=2 seq_position=2 cutoff=61.1 fil_veltrack=9600 sample=g3-hard-2.flac
+<region> lokey=58 hikey=60 lovel=1 hivel=84 pitch_keycenter=59 tune=-4 volume=-5.32 seq_length=2 seq_position=1 sample=b3-soft-1.flac
+<region> lokey=58 hikey=60 lovel=1 hivel=84 pitch_keycenter=59 tune=-4 volume=-5.92 seq_length=2 seq_position=2 sample=b3-soft-2.flac
+<region> lokey=58 hikey=60 lovel=85 hivel=127 pitch_keycenter=59 tune=-1 volume=-2.39 seq_length=2 seq_position=1 cutoff=70.3 fil_veltrack=9600 sample=b3-hard-1.flac
+<region> lokey=58 hikey=60 lovel=85 hivel=127 pitch_keycenter=59 tune=2 volume=-2.04 seq_length=2 seq_position=2 cutoff=70.3 fil_veltrack=9600 sample=b3-hard-2.flac
+<region> lokey=61 hikey=62 lovel=1 hivel=84 pitch_keycenter=61 tune=0 volume=-6.64 seq_length=2 seq_position=1 sample=cs4-soft-1.flac
+<region> lokey=61 hikey=62 lovel=1 hivel=84 pitch_keycenter=61 tune=1 volume=-4.8 seq_length=2 seq_position=2 sample=cs4-soft-2.flac
+<region> lokey=61 hikey=62 lovel=85 hivel=127 pitch_keycenter=61 tune=3 volume=-2.42 seq_length=2 seq_position=1 cutoff=70.3 fil_veltrack=9600 sample=cs4-hard-1.flac
+<region> lokey=61 hikey=62 lovel=85 hivel=127 pitch_keycenter=61 tune=2 volume=0.12 seq_length=2 seq_position=2 cutoff=80.8 fil_veltrack=9600 sample=cs4-hard-2.flac
+<region> lokey=63 hikey=65 lovel=1 hivel=84 pitch_keycenter=64 tune=2 volume=-4.19 seq_length=2 seq_position=1 sample=e4-soft-1.flac
+<region> lokey=63 hikey=65 lovel=1 hivel=84 pitch_keycenter=64 tune=2 volume=-5.2 seq_length=2 seq_position=2 sample=e4-soft-2.flac
+<region> lokey=63 hikey=65 lovel=85 hivel=127 pitch_keycenter=64 tune=2 volume=-2.19 seq_length=2 seq_position=1 cutoff=92.9 fil_veltrack=9600 sample=e4-hard-1.flac
+<region> lokey=63 hikey=65 lovel=85 hivel=127 pitch_keycenter=64 tune=-1 volume=-1.28 seq_length=2 seq_position=2 cutoff=80.8 fil_veltrack=9600 sample=e4-hard-2.flac
+<region> lokey=66 hikey=69 lovel=1 hivel=84 pitch_keycenter=67 tune=0 volume=-4.14 seq_length=2 seq_position=1 cutoff=3054.7 fil_veltrack=2400 sample=g4-hard-1.flac
+<region> lokey=66 hikey=69 lovel=1 hivel=84 pitch_keycenter=67 tune=0 volume=-3.94 seq_length=2 seq_position=2 cutoff=3054.7 fil_veltrack=2400 sample=g4-hard-2.flac
+<region> lokey=66 hikey=69 lovel=85 hivel=127 pitch_keycenter=67 tune=0 volume=-4.14 seq_length=2 seq_position=1 cutoff=70.3 fil_veltrack=9600 sample=g4-hard-1.flac
+<region> lokey=66 hikey=69 lovel=85 hivel=127 pitch_keycenter=67 tune=0 volume=-3.94 seq_length=2 seq_position=2 cutoff=61.1 fil_veltrack=9600 sample=g4-hard-2.flac
+<region> lokey=70 hikey=71 lovel=1 hivel=84 pitch_keycenter=71 tune=0 volume=-6.74 seq_length=2 seq_position=1 cutoff=3054.7 fil_veltrack=2400 sample=b4-hard-1.flac
+<region> lokey=70 hikey=71 lovel=1 hivel=84 pitch_keycenter=71 tune=0 volume=-5.89 seq_length=2 seq_position=2 cutoff=3054.7 fil_veltrack=2400 sample=b4-hard-2.flac
+<region> lokey=70 hikey=71 lovel=85 hivel=127 pitch_keycenter=71 tune=0 volume=-6.74 seq_length=2 seq_position=1 cutoff=80.8 fil_veltrack=9600 sample=b4-hard-1.flac
+<region> lokey=70 hikey=71 lovel=85 hivel=127 pitch_keycenter=71 tune=0 volume=-5.89 seq_length=2 seq_position=2 cutoff=70.3 fil_veltrack=9600 sample=b4-hard-2.flac
+<region> lokey=72 hikey=73 lovel=1 hivel=84 pitch_keycenter=72 tune=1 volume=-7.18 seq_length=2 seq_position=1 sample=c5-soft-1.flac
+<region> lokey=72 hikey=73 lovel=1 hivel=84 pitch_keycenter=72 tune=1 volume=-6.13 seq_length=2 seq_position=2 sample=c5-soft-2.flac
+<region> lokey=72 hikey=73 lovel=85 hivel=127 pitch_keycenter=72 tune=1 volume=-5.5 seq_length=2 seq_position=1 cutoff=70.3 fil_veltrack=9600 sample=c5-hard-1.flac
+<region> lokey=72 hikey=73 lovel=85 hivel=127 pitch_keycenter=72 tune=1 volume=-5.53 seq_length=2 seq_position=2 cutoff=61.1 fil_veltrack=9600 sample=c5-hard-2.flac
+<region> lokey=74 hikey=75 lovel=1 hivel=84 pitch_keycenter=74 tune=-4 volume=-6.34 sample=d5-soft-1.flac
+<region> lokey=74 hikey=75 lovel=85 hivel=127 pitch_keycenter=74 tune=-3 volume=-6.18 seq_length=2 seq_position=1 cutoff=61.1 fil_veltrack=9600 sample=d5-hard-1.flac
+<region> lokey=74 hikey=75 lovel=85 hivel=127 pitch_keycenter=74 tune=-3 volume=-7.15 seq_length=2 seq_position=2 cutoff=61.1 fil_veltrack=9600 sample=d5-hard-2.flac
+<region> lokey=76 hikey=78 lovel=1 hivel=84 pitch_keycenter=77 tune=-2 volume=-7.49 seq_length=2 seq_position=1 cutoff=3054.7 fil_veltrack=2400 sample=f5-hard-1.flac
+<region> lokey=76 hikey=78 lovel=1 hivel=84 pitch_keycenter=77 tune=-2 volume=-6.31 seq_length=2 seq_position=2 cutoff=3054.7 fil_veltrack=2400 sample=f5-hard-2.flac
+<region> lokey=76 hikey=78 lovel=85 hivel=127 pitch_keycenter=77 tune=-2 volume=-7.49 seq_length=2 seq_position=1 cutoff=61.1 fil_veltrack=9600 sample=f5-hard-1.flac
+<region> lokey=76 hikey=78 lovel=85 hivel=127 pitch_keycenter=77 tune=-2 volume=-6.31 seq_length=2 seq_position=2 cutoff=80.8 fil_veltrack=9600 sample=f5-hard-2.flac
+<region> lokey=79 hikey=81 lovel=1 hivel=84 pitch_keycenter=80 tune=1 volume=-6.89 seq_length=2 seq_position=1 cutoff=3054.7 fil_veltrack=2400 sample=gs5-hard-1.flac
+<region> lokey=79 hikey=81 lovel=1 hivel=84 pitch_keycenter=80 tune=0 volume=-6 seq_length=2 seq_position=2 cutoff=3054.7 fil_veltrack=2400 sample=gs5-hard-2.flac
+<region> lokey=79 hikey=81 lovel=85 hivel=127 pitch_keycenter=80 tune=1 volume=-6.89 seq_length=2 seq_position=1 cutoff=71.1 fil_veltrack=9600 sample=gs5-hard-1.flac
+<region> lokey=79 hikey=81 lovel=85 hivel=127 pitch_keycenter=80 tune=0 volume=-6 seq_length=2 seq_position=2 cutoff=71.1 fil_veltrack=9600 sample=gs5-hard-2.flac
+<region> lokey=82 hikey=83 lovel=1 hivel=84 pitch_keycenter=82 tune=-1 volume=-6.61 seq_length=2 seq_position=1 cutoff=3054.7 fil_veltrack=2400 sample=as5-hard-1.flac
+<region> lokey=82 hikey=83 lovel=1 hivel=84 pitch_keycenter=82 tune=0 volume=-4.07 seq_length=2 seq_position=2 cutoff=3054.7 fil_veltrack=2400 sample=as5-hard-2.flac
+<region> lokey=82 hikey=83 lovel=85 hivel=127 pitch_keycenter=82 tune=-1 volume=-6.61 seq_length=2 seq_position=1 cutoff=79.8 fil_veltrack=9600 sample=as5-hard-1.flac
+<region> lokey=82 hikey=83 lovel=85 hivel=127 pitch_keycenter=82 tune=0 volume=-4.07 seq_length=2 seq_position=2 cutoff=79.8 fil_veltrack=9600 sample=as5-hard-2.flac
+<region> lokey=84 hikey=88 lovel=1 hivel=84 pitch_keycenter=85 tune=4 volume=-6.65 seq_length=2 seq_position=1 cutoff=3054.7 fil_veltrack=2400 sample=cs6-hard-1.flac
+<region> lokey=84 hikey=88 lovel=1 hivel=84 pitch_keycenter=85 tune=4 volume=-2.48 seq_length=2 seq_position=2 cutoff=3054.7 fil_veltrack=2400 sample=cs6-hard-2.flac
+<region> lokey=84 hikey=88 lovel=85 hivel=127 pitch_keycenter=85 tune=4 volume=-6.65 seq_length=2 seq_position=1 cutoff=94.9 fil_veltrack=9600 sample=cs6-hard-1.flac
+<region> lokey=84 hikey=88 lovel=85 hivel=127 pitch_keycenter=85 tune=4 volume=-2.48 seq_length=2 seq_position=2 cutoff=94.9 fil_veltrack=9600 sample=cs6-hard-2.flac

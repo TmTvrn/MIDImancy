@@ -1,0 +1,26 @@
+{
+ "id": "choir",
+ "name": "Choir Pad",
+ "family": "Pads",
+ "kind": "melodic",
+ "license": "CC0 1.0",
+ "author": "Elf of Happy and Love, for the FreePats project",
+ "about": "A slow, wide synthesizer choir for long chords.",
+ "source": "https://freepats.zenvoid.org/Synthesizer/synth-pad.html",
+ "revision": "703ef30fad4861f85b319f8d549fbeeb0af0860929165c7066410dcbb03da0a3",
+ "changes": "Levels matched and tuned. The author's loop, one frame shorter so that its ends meet.",
+ "range": [33, 98],
+ "files": [
+  {"name": "c2.flac", "from": "samples/C2.flac", "sha256": "de8e44cedcb40f32b64aee27471c23c8a69966917b3991910912fd36e129d9d1"},
+  {"name": "fs2.flac", "from": "samples/F#2.flac", "sha256": "17b99b08bdc9d9fc82c728b6dd8bfa28497c09e6bab2ac99629b8e6f4b500963"},
+  {"name": "c3.flac", "from": "samples/C3.flac", "sha256": "988ec7472fe4fb0adbc6c857f5dee16395a0f90487dc3b2631a9d879545ac98e"},
+  {"name": "fs3.flac", "from": "samples/F#3.flac", "sha256": "f44cb4afc9d9a440396d07948c41d85058af47d49e67cbc67d8eae808f9dc216"},
+  {"name": "c4.flac", "from": "samples/C4.flac", "sha256": "810855a6d16581f5a6d6c933767aad6a111e5e3f2326fbf5f1d0ad29f7b0f342"},
+  {"name": "fs4.flac", "from": "samples/F#4.flac", "sha256": "c28e4da77d9df97bfaa3dc923eeb9d663459986f348fe256d6ca4477ce55aa8f"},
+  {"name": "c5.flac", "from": "samples/C5.flac", "sha256": "963652b98025d1461884d098c89794147f14cfa9a6e4082bf7f6311ce5def7f1"},
+  {"name": "fs5.flac", "from": "samples/F#5.flac", "sha256": "e9e4f76258341b78a245f3090029284404f7f3fb877c0a6c450f241a5376c553"},
+  {"name": "c6.flac", "from": "samples/C6.flac", "sha256": "584c9af9337be73a9c315da9b7ed9f81e6a4241c8d8369cf24bcb1bd456de3b6"},
+  {"name": "fs6.flac", "from": "samples/F#6.flac", "sha256": "372565434b722aa228e478ff30b1179cc3442788b9cbb6a80280455ca1be9ee7"},
+  {"name": "c7.flac", "from": "samples/C7.flac", "sha256": "8f9c1c7a51f2accc0a0954e94429a19efa9931516cbf05bce5e97a87a2d4f9de"}
+ ]
+}

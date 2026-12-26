@@ -1,0 +1,27 @@
+{
+ "id": "whistle",
+ "name": "Soprano Recorder",
+ "family": "Winds",
+ "kind": "melodic",
+ "author": "Versilian Community Sample Library",
+ "license": "CC0 1.0",
+ "source": "https://github.com/sgossner/vcsl",
+ "revision": "7f9e4b50cf48d03092cbcb8091c77bc67cd81409",
+ "about": "A baroque soprano recorder, sweet and breathy, in the range of a tin whistle.",
+ "changes": "One microphone kept, trimmed, held at an even level and pitch, looped with a blended seam, tuned and matched in loudness.",
+ "range": [69, 97],
+ "files": [
+  {"name": "sus-c4.flac", "from": "Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_C4_rr1_Main.wav", "sha256": "68051f01fb18ac1d277b481bb9c0e08fde4c8d994fdad766c49e7eebb0db8954"},
+  {"name": "sus-d4.flac", "from": "Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_D4_rr1_Main.wav", "sha256": "0862eeefabf29ce718098bc3043acc1c0075cc405f23657527f94ebb79651ea6"},
+  {"name": "sus-e4.flac", "from": "Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_E4_rr1_Main.wav", "sha256": "63458323b50deac26caa375da4c42d5510900d3e91a5f39c26a73742752c2002"},
+  {"name": "sus-fs4.flac", "from": "Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_F#4_rr1_Main.wav", "sha256": "fbcfa811ed2c69a0766e32669042d11b9c6e084c39e0a069df6974071fd05f8b"},
+  {"name": "sus-gs4.flac", "from": "Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_G#4_rr1_Main.wav", "sha256": "d11dc32f8811854495ff804a34b5e8c7a28defcab306c0028569c9b6550ca21a"},
+  {"name": "sus-as4.flac", "from": "Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_A#4_rr1_Main.wav", "sha256": "af23110bfd44ce881db18ba6910529c6a2a7eadebbffb5e7bc62184b8c0a8dca"},
+  {"name": "sus-c5.flac", "from": "Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_C5_rr1_Main.wav", "sha256": "3b36400d6fabb05c364ff218fbbce777b47a4d75b83682642f85c30268e3a982"},
+  {"name": "sus-d5.flac", "from": "Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_D5_rr1_Main.wav", "sha256": "669a948b039b5905bc3e9fd9cc576472f97199bb8350614ae0dffe43a2270c1b"},
+  {"name": "sus-e5.flac", "from": "Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_E5_rr1_Main.wav", "sha256": "77e6730906bf7afd0f37a208857c975b1322e27f37f3bdae2a21587885e4836c"},
+  {"name": "sus-fs5.flac", "from": "Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_F#5_rr1_Main.wav", "sha256": "62b1c6086b949c99fcfc7abe787dfa150b803c9039553caaa89d3065d5b54fd0"},
+  {"name": "sus-g5.flac", "from": "Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_G5_rr1_Main.wav", "sha256": "643cd51878392086300baee875032234393ac1b8ae82817fcdb126b7752b1294"},
+  {"name": "sus-as5.flac", "from": "Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_A#5_rr1_Main.wav", "sha256": "8524646dc35b8b085bcb626a39744e83f20868a6db5ef2c2659aa9bb9766052c"}
+ ]
+}

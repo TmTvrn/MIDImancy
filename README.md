@@ -63,7 +63,20 @@ With Boost off, the sound is exactly the plain mix. That mix is also about 4 dB 
 
 **Samples** holds instruments made of recordings. The page itself includes none, so it stays small. Install a pack from the list, or import your own.
 
-**Sample packs** are electric, upright, nylon, harp, drum and airy instruments kept in [Samples/Packs](Samples/Packs/README.md). Each button shows its download size and licence. A pack is checked against its checksums, stored in this browser and then works offline.
+**Sample packs** are kept in [Samples/Packs](Samples/Packs/README.md), 1 to 21 MB each. All are CC0.
+
+| Pack | What it is |
+| --- | --- |
+| Electric Guitar, and Palm-muted | Clean direct guitar, made for the pedal |
+| Upright Piano | A Kawai upright in a living room |
+| Nylon Guitar | Close classical guitar |
+| Folk Harp | Small lever harp |
+| Soprano Recorder | The nearest free match to a tin whistle |
+| Ocarina, Kalimba, Hang, Choir Pad | Airy and ambient colours. The hang is safest in D minor |
+| Studio Kit | Acoustic drums with choking hats |
+| World Percussion, and Hand Drums | Frame drum, darbuka, congas, shakers, bells, chimes and ocean drum. Hand Drums puts them on normal drum keys |
+
+Each button shows its download size and licence. A pack is checked against its checksums, stored in this browser and then works offline.
 
 **Play on** gives the selected instrument to a part: Lead, Keys, Bass, Reply, Pad, Pluck or Drums. Press the part again to return to its synth. **Level** sets its volume. Sampled parts go through the same mix, Boost and exports as the synths. The session saves which instrument each part uses, not the recordings. If one is missing on another device, the synth plays until you install it.
 

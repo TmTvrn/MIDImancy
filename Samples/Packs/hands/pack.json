@@ -1,0 +1,728 @@
+{
+ "id": "hands",
+ "name": "World Percussion",
+ "family": "Drums",
+ "kind": "drums",
+ "about": "Frame drums, darbuka, congas and bongos with bells, chimes, shakers and an ocean drum.",
+ "author": "Versilian Community Sample Library",
+ "license": "CC0 1.0",
+ "source": "https://github.com/sgossner/vcsl",
+ "revision": "7f9e4b50cf48d03092cbcb8091c77bc67cd81409",
+ "keys": {
+  "24": "Large frame drum",
+  "25": "Large frame drum, muted",
+  "26": "Small frame drum",
+  "27": "Small frame drum, muted",
+  "28": "Darbuka, open low",
+  "29": "Darbuka, open rim",
+  "30": "Darbuka, short rim",
+  "31": "Darbuka, light",
+  "32": "Cajon, low",
+  "33": "Cajon, slap",
+  "34": "Gong",
+  "39": "Hand clap",
+  "54": "Tambourine",
+  "56": "Cowbell",
+  "58": "Vibraslap",
+  "60": "High bongo",
+  "61": "Low bongo",
+  "62": "Muted high conga",
+  "63": "Open high conga",
+  "64": "Low conga",
+  "66": "Tumba",
+  "67": "High agogo",
+  "68": "Low agogo",
+  "69": "Cabasa",
+  "70": "Shaker, down",
+  "73": "Short guiro",
+  "74": "Long guiro",
+  "75": "Claves",
+  "76": "High wood block",
+  "77": "Low wood block",
+  "80": "Muted triangle",
+  "81": "Open triangle",
+  "82": "Shaker, up",
+  "83": "Sleigh bells",
+  "84": "Bell tree",
+  "86": "Finger cymbals",
+  "87": "Nepalese hand bell, low",
+  "88": "Nepalese hand bell, middle",
+  "89": "Nepalese hand bell, high",
+  "90": "Ocean drum swell",
+  "91": "Mark tree, rising",
+  "92": "Mark tree, falling",
+  "93": "Cymbal swell"
+ },
+ "range": [
+  24,
+  93
+ ],
+ "changes": "One microphone kept unless the stereo picture matters, resampled to 48 kHz, rumble removed, trimmed, faded, levels matched. The low wood block is the high one tuned down.",
+ "files": [
+  {
+   "name": "large-frame-drum-1-1.flac",
+   "from": "Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr1_Sum.wav",
+   "sha256": "38c76ee32bf4743c506502d7dd79255c0b9278d123e76a24f748eb8c9b6bf24f"
+  },
+  {
+   "name": "large-frame-drum-1-2.flac",
+   "from": "Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr2_Sum.wav",
+   "sha256": "79ccf32c64011e38de063332b0cdcf57e8f3b9c5744839de57f2ada2cdf77ef9"
+  },
+  {
+   "name": "large-frame-drum-2-1.flac",
+   "from": "Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v3_rr1_Sum.wav",
+   "sha256": "5aa1b60b54987bed2239382828a6212b57d2670683ef0c5b60c3d40ae29e5826"
+  },
+  {
+   "name": "large-frame-drum-2-2.flac",
+   "from": "Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v3_rr2_Sum.wav",
+   "sha256": "b20c17916907defce871abca251f5e5df3657baaba3dfbfcf10cb241999255c2"
+  },
+  {
+   "name": "large-frame-drum-muted-1-1.flac",
+   "from": "Membranophones/Struck Membranophones/Frame Drum/HDrumL_HitMuted_v2_rr1_Sum.wav",
+   "sha256": "3b88c2308ac384ba9e0d82abb9b985d9d9604bf6724a9301c1f5d4eef0b6291e"
+  },
+  {
+   "name": "large-frame-drum-muted-1-2.flac",
+   "from": "Membranophones/Struck Membranophones/Frame Drum/HDrumL_HitMuted_v2_rr2_Sum.wav",
+   "sha256": "5aa1f4ea618d3979d69798e3e09379be03f6b52250eef89c980fd7267421d165"
+  },
+  {
+   "name": "large-frame-drum-muted-2-1.flac",
+   "from": "Membranophones/Struck Membranophones/Frame Drum/HDrumL_HitMuted_v3_rr1_Sum.wav",
+   "sha256": "326d6b708bfc7c0dd922ff1811116b84e5aaf197feed48ced64c4bf30d2a859c"
+  },
+  {
+   "name": "large-frame-drum-muted-2-2.flac",
+   "from": "Membranophones/Struck Membranophones/Frame Drum/HDrumL_HitMuted_v3_rr2_Sum.wav",
+   "sha256": "5b91190b0309816769dc8cbb4378eaac102bb735c53066a1ee6e470680ef2000"
+  },
+  {
+   "name": "small-frame-drum-1-1.flac",
+   "from": "Membranophones/Struck Membranophones/Frame Drum/HDrumS_Hit_v2_rr1_Sum.wav",
+   "sha256": "766734587c5fa78820538adc5bf8569e8c9b5a49f99f08433b3322bcba321bab"
+  },
+  {
+   "name": "small-frame-drum-1-2.flac",
+   "from": "Membranophones/Struck Membranophones/Frame Drum/HDrumS_Hit_v2_rr2_Sum.wav",
+   "sha256": "fb91e19afe4f560f165e63eb494fb93a5f49eec0ad8f37d4cf12f476c9640772"
+  },
+  {
+   "name": "small-frame-drum-2-1.flac",
+   "from": "Membranophones/Struck Membranophones/Frame Drum/HDrumS_Hit_v3_rr1_Sum.wav",
+   "sha256": "e138914b73cba865b8b089a3fe82e6daa5917d687b6454ed3e514cb0181a9f52"
+  },
+  {
+   "name": "small-frame-drum-2-2.flac",
+   "from": "Membranophones/Struck Membranophones/Frame Drum/HDrumS_Hit_v3_rr2_Sum.wav",
+   "sha256": "ddc71d80d2b57a482ceba67d6cc264766731056d0c544abbd597bca0d44698ad"
+  },
+  {
+   "name": "small-frame-drum-muted-1-1.flac",
+   "from": "Membranophones/Struck Membranophones/Frame Drum/HDrumS_HitMuted_v3_rr1_Sum.wav",
+   "sha256": "3d7536662f0d5855b55081102da1c825d5319c6e23297bbcec8985a811d3a8d2"
+  },
+  {
+   "name": "small-frame-drum-muted-1-2.flac",
+   "from": "Membranophones/Struck Membranophones/Frame Drum/HDrumS_HitMuted_v3_rr2_Sum.wav",
+   "sha256": "bdd502ffe5895cc32d6bc0ebf2866020df9e6647ba2c2c230a5b91826cb430da"
+  },
+  {
+   "name": "darbuka-open-low-1-1.flac",
+   "from": "Membranophones/Struck Membranophones/Darbuka/Darbuka_1_hit_vl1_rr1.wav",
+   "sha256": "3a62e43a2b9807a05c2656fe7ff89b175f21129967ed4104fdcccabc2ab109d4"
+  },
+  {
+   "name": "darbuka-open-low-1-2.flac",
+   "from": "Membranophones/Struck Membranophones/Darbuka/Darbuka_1_hit_vl1_rr2.wav",
+   "sha256": "9967d7b02c94c0133851301fd572335f7fbf60430ebd831af097ddbb84785ca2"
+  },
+  {
+   "name": "darbuka-open-low-2-1.flac",
+   "from": "Membranophones/Struck Membranophones/Darbuka/Darbuka_1_hit_vl2_rr1.wav",
+   "sha256": "712077b2bd792e7ec09578b3a07b8cda5a47c968c334afed368fa5f4a6d81fc4"
+  },
+  {
+   "name": "darbuka-open-low-2-2.flac",
+   "from": "Membranophones/Struck Membranophones/Darbuka/Darbuka_1_hit_vl2_rr2.wav",
+   "sha256": "e1fe96a244b91a969b2ae03bf57de3e355732c3b324bdeb08f2385cbc5015ecf"
+  },
+  {
+   "name": "darbuka-open-rim-1-1.flac",
+   "from": "Membranophones/Struck Membranophones/Darbuka/Darbuka_2_hit_vl1_rr1.wav",
+   "sha256": "1cf5185ec82c34a5802267885c9535711532d0c08e3634b912c2491db2cbea78"
+  },
+  {
+   "name": "darbuka-open-rim-1-2.flac",
+   "from": "Membranophones/Struck Membranophones/Darbuka/Darbuka_2_hit_vl1_rr2.wav",
+   "sha256": "86b82e5ca2903ddab4fba0f720387e653b0e7a4cf4f360a50a39f6b40afdeebe"
+  },
+  {
+   "name": "darbuka-open-rim-2-1.flac",
+   "from": "Membranophones/Struck Membranophones/Darbuka/Darbuka_2_hit_vl2_rr1.wav",
+   "sha256": "2f7d1e736b2c37538015edb144f395eb5a971406791939b33f63d8231bd2524a"
+  },
+  {
+   "name": "darbuka-open-rim-2-2.flac",
+   "from": "Membranophones/Struck Membranophones/Darbuka/Darbuka_2_hit_vl2_rr2.wav",
+   "sha256": "69e1860da1776ff571315122de6cb5861b2db7bee9bdc59850d9b21f70878894"
+  },
+  {
+   "name": "darbuka-short-rim-1-1.flac",
+   "from": "Membranophones/Struck Membranophones/Darbuka/Darbuka_3_hit_vl1_rr1.wav",
+   "sha256": "10ea9bbe33a72daa3c83aca5e234772965ca8f70a152158fdc5de229e8690ec5"
+  },
+  {
+   "name": "darbuka-short-rim-1-2.flac",
+   "from": "Membranophones/Struck Membranophones/Darbuka/Darbuka_3_hit_vl1_rr2.wav",
+   "sha256": "4cffc2b312abae761609384f4da94fb14a9ae74e77f0aac0ca38fdf014044485"
+  },
+  {
+   "name": "darbuka-short-rim-2-1.flac",
+   "from": "Membranophones/Struck Membranophones/Darbuka/Darbuka_3_hit_vl2_rr1.wav",
+   "sha256": "24fc590251656a21ac51b92c7f4f7b5fd4bd6e87528cafff06b310f42a42659a"
+  },
+  {
+   "name": "darbuka-short-rim-2-2.flac",
+   "from": "Membranophones/Struck Membranophones/Darbuka/Darbuka_3_hit_vl2_rr2.wav",
+   "sha256": "abfad11b753cb9bd1f9a3f252c5edd3b2c1c675ec87a1b7eeac498b1761aba64"
+  },
+  {
+   "name": "darbuka-light-1-1.flac",
+   "from": "Membranophones/Struck Membranophones/Darbuka/Darbuka_4_hit_vl1_rr1.wav",
+   "sha256": "497202fbe8e0508fd9460445585e801f89adbba2c94f72629f8c8758deedd789"
+  },
+  {
+   "name": "darbuka-light-1-2.flac",
+   "from": "Membranophones/Struck Membranophones/Darbuka/Darbuka_4_hit_vl1_rr2.wav",
+   "sha256": "7fe834e2fc61696c098e960b7c290d6d1c52690008153ed310a24e397f81aeb6"
+  },
+  {
+   "name": "darbuka-light-2-1.flac",
+   "from": "Membranophones/Struck Membranophones/Darbuka/Darbuka_4_hit_vl2_rr1.wav",
+   "sha256": "7b9c5a722f5c94fd3aa9c314cb5e86ca53f70e5169bb82ddef75bf3333025d96"
+  },
+  {
+   "name": "darbuka-light-2-2.flac",
+   "from": "Membranophones/Struck Membranophones/Darbuka/Darbuka_4_hit_vl2_rr2.wav",
+   "sha256": "f6c883cd24409caa9ec550568eca78a70e5f5f5f3b6912552acd9ec882d49f91"
+  },
+  {
+   "name": "cajon-low-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Cajon/Cajon_hit1_mp_rr1.wav",
+   "sha256": "6bc77eda4f64951b3f751e6749e3b30f1025e67fa88faabd3bf6eada8c63dcce"
+  },
+  {
+   "name": "cajon-low-1-2.flac",
+   "from": "Idiophones/Struck Idiophones/Cajon/Cajon_hit1_mp_rr2.wav",
+   "sha256": "ee4450afc00719522cc66922b8a84e0a0e48467fcf6a211c42d91d2b981e54be"
+  },
+  {
+   "name": "cajon-low-2-1.flac",
+   "from": "Idiophones/Struck Idiophones/Cajon/Cajon_hit1_f_rr1.wav",
+   "sha256": "d7292a5b09309ce5ffee2139386fa155550d3c32127496b7a4693e4be8e906e9"
+  },
+  {
+   "name": "cajon-low-2-2.flac",
+   "from": "Idiophones/Struck Idiophones/Cajon/Cajon_hit1_f_rr2.wav",
+   "sha256": "ef1fd71b49b0f4964f0e45b6b07e5af62e707c4336ed57018addceaa77e4c585"
+  },
+  {
+   "name": "cajon-slap-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Cajon/Cajon_hit3_p_rr1.wav",
+   "sha256": "86943d03bc72295d401785d5b5b8b2b6f1fd1ba95d09cd507fb302a136206ad7"
+  },
+  {
+   "name": "cajon-slap-1-2.flac",
+   "from": "Idiophones/Struck Idiophones/Cajon/Cajon_hit3_p_rr2.wav",
+   "sha256": "f3038b1b10b6024424f2d9ad5461b7b319d2635ade245498848a1d4a64358413"
+  },
+  {
+   "name": "cajon-slap-2-1.flac",
+   "from": "Idiophones/Struck Idiophones/Cajon/Cajon_hit3_f_rr1.wav",
+   "sha256": "c27dbbdb24dd66a930d7f2edef3484fcdf363e894c341a36aeb56ccf1d42fda2"
+  },
+  {
+   "name": "cajon-slap-2-2.flac",
+   "from": "Idiophones/Struck Idiophones/Cajon/Cajon_hit3_f_rr2.wav",
+   "sha256": "9ff8081e0ed13258dc7e583309c880e3055f21120d5e7bed9c285c2282983333"
+  },
+  {
+   "name": "gong-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Gong 1/gong_mf.wav",
+   "sha256": "b6dd85089d59294be174ba1b005570a9565413dedab26bc0d7551b54c0be8601"
+  },
+  {
+   "name": "gong-2-1.flac",
+   "from": "Idiophones/Struck Idiophones/Gong 1/gong_f.wav",
+   "sha256": "deef5b27be0f96a6df8b96ea6464c44a3bc21d2f51d63d2a192a9d7a6c5d71d2"
+  },
+  {
+   "name": "hand-clap-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Claps/Clap_rr2.wav",
+   "sha256": "4b4f8ae182d120806cfcbec2bd368394949c77da3fec0c7eb83c8f4a2074d82e"
+  },
+  {
+   "name": "hand-clap-1-2.flac",
+   "from": "Idiophones/Struck Idiophones/Claps/Clap_rr4.wav",
+   "sha256": "cd5060b6ebfad1b475291c094fefa55dbabe8f3804dcc46d33f8c1514ada417f"
+  },
+  {
+   "name": "hand-clap-1-3.flac",
+   "from": "Idiophones/Struck Idiophones/Claps/Clap_rr5.wav",
+   "sha256": "3821e6f1590dc4d83ff742b42ca31551630f5221b6d07d5537b9f0a89632f3ca"
+  },
+  {
+   "name": "hand-clap-1-4.flac",
+   "from": "Idiophones/Struck Idiophones/Claps/Clap_rr6.wav",
+   "sha256": "dbc52bb10299790d8911824cd9da5c8737e26dd45b9d12d28322c8d574a9cb7c"
+  },
+  {
+   "name": "tambourine-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Hit_v1_rr1_Mid.wav",
+   "sha256": "179e3cf821e658ef3c8c63e961e1571a0fe078bf2bd868b3f57314791a812738"
+  },
+  {
+   "name": "tambourine-2-1.flac",
+   "from": "Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Hit_v2_rr1_Mid.wav",
+   "sha256": "8b54ff26c8ba89d1f8d6622ee00ea157f73988968f327b92776f53a9075f97f0"
+  },
+  {
+   "name": "cowbell-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Cowbells/Cowbell2_Normal_v2_rr1_Mid.wav",
+   "sha256": "5a630114764039d4ffc60db853f28f31bf9af1a72657745bdaff706072694723"
+  },
+  {
+   "name": "cowbell-2-1.flac",
+   "from": "Idiophones/Struck Idiophones/Cowbells/Cowbell2_Normal_v3_rr1_Mid.wav",
+   "sha256": "8aa4777bb9959bc87f7c2fa4678b15931f9d8eb1c91f5b695a65f11842f5802f"
+  },
+  {
+   "name": "vibraslap-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Vibraslap/Legacy/vibraslap_rr1.wav",
+   "sha256": "91c01b2f31d102965d50ea8d12e3828c23c17f32a8d739f568643f104ea0a58d"
+  },
+  {
+   "name": "vibraslap-1-2.flac",
+   "from": "Idiophones/Struck Idiophones/Vibraslap/Legacy/vibraslap_rr3.wav",
+   "sha256": "02e5bf3ba51ab7757e502ead122786e7257f4ed3fa5866d15fa4e13554a52210"
+  },
+  {
+   "name": "high-bongo-1-1.flac",
+   "from": "Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v1_rr1_Mid.wav",
+   "sha256": "1c3a6e891e6a8757c882aa51316b0911a45abe0b214609fc45f0fdc2b69ab276"
+  },
+  {
+   "name": "high-bongo-1-2.flac",
+   "from": "Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v1_rr2_Mid.wav",
+   "sha256": "24de2908e775f9dd5a6e364b7613ccb018aa3d5e475918d378935cd0a7e46987"
+  },
+  {
+   "name": "high-bongo-2-1.flac",
+   "from": "Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v2_rr1_Mid.wav",
+   "sha256": "cf56ebf961c7195f31acc0fccea8b3ae8a8a8154db5b18f4015bdcb0d5d2fbe8"
+  },
+  {
+   "name": "high-bongo-2-2.flac",
+   "from": "Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v2_rr2_Mid.wav",
+   "sha256": "eb5e77aff21b09a630a31cd830e5bd8a670254b858c152c5705ca4de7680b8cb"
+  },
+  {
+   "name": "high-bongo-3-1.flac",
+   "from": "Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v3_rr1_Mid.wav",
+   "sha256": "89663fe43c934187a0675822067d61aa605202fa60f7687f9700d83023a44988"
+  },
+  {
+   "name": "high-bongo-3-2.flac",
+   "from": "Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v3_rr2_Mid.wav",
+   "sha256": "8a1dc6084d6877ce6e7c0e63d576c731a80f3d2c80b34a0aafda89b09e8110e6"
+  },
+  {
+   "name": "low-bongo-1-1.flac",
+   "from": "Membranophones/Struck Membranophones/Bongos/BongoL_Hit1_v1_rr1_Mid.wav",
+   "sha256": "5a79daee249fdb576583a818708e62f1d260a8dd80b8e4dfed0241474b1b7586"
+  },
+  {
+   "name": "low-bongo-1-2.flac",
+   "from": "Membranophones/Struck Membranophones/Bongos/BongoL_Hit1_v1_rr2_Mid.wav",
+   "sha256": "005834aae342b4f5f401d004358bf77d79ba8676731a61639c3026280e8d70d7"
+  },
+  {
+   "name": "low-bongo-2-1.flac",
+   "from": "Membranophones/Struck Membranophones/Bongos/BongoL_Hit1_v2_rr1_Mid.wav",
+   "sha256": "8dde953093096e9cfe9fe113afd46380984dde00ae37381f4360aa3092caa12e"
+  },
+  {
+   "name": "low-bongo-2-2.flac",
+   "from": "Membranophones/Struck Membranophones/Bongos/BongoL_Hit1_v2_rr2_Mid.wav",
+   "sha256": "92838318be94c024da6698fb9b4ff44de0d64f180cd15ebb68964d8cf842b636"
+  },
+  {
+   "name": "low-bongo-3-1.flac",
+   "from": "Membranophones/Struck Membranophones/Bongos/BongoL_Hit1_v3_rr1_Mid.wav",
+   "sha256": "b43ce705e62f26b8468c44ea58e688f29b49799aca06dc62e3c05d42cc3723ff"
+  },
+  {
+   "name": "low-bongo-3-2.flac",
+   "from": "Membranophones/Struck Membranophones/Bongos/BongoL_Hit1_v3_rr2_Mid.wav",
+   "sha256": "d32e1327f5afb5a26bb34e7e9e9592d3b79e08215142c72f862fb33c6c1b7972"
+  },
+  {
+   "name": "muted-high-conga-1-1.flac",
+   "from": "Membranophones/Struck Membranophones/Conga/Quinto_HitFM1_v1_rr1_Sum.wav",
+   "sha256": "dd670053c6bc2f020bd3dd46185be9217445aaa26828862722f075cd5d2adc53"
+  },
+  {
+   "name": "muted-high-conga-1-2.flac",
+   "from": "Membranophones/Struck Membranophones/Conga/Quinto_HitFM1_v1_rr2_Sum.wav",
+   "sha256": "0b143958f3c5c8d501be5141c1409046a69b60a4f85e9de42961cc9b53e5f117"
+  },
+  {
+   "name": "muted-high-conga-2-1.flac",
+   "from": "Membranophones/Struck Membranophones/Conga/Quinto_HitFM1_v2_rr1_Sum.wav",
+   "sha256": "5b8fed9fead99954afa2870a8455df84dfd4cf2bb4bcb000b2bbb51ff70fe6df"
+  },
+  {
+   "name": "muted-high-conga-2-2.flac",
+   "from": "Membranophones/Struck Membranophones/Conga/Quinto_HitFM1_v2_rr2_Sum.wav",
+   "sha256": "b5a942fc5aaaf5ae5421b0570a73b93ac2084557120f3ec381cef694b53efaee"
+  },
+  {
+   "name": "open-high-conga-1-1.flac",
+   "from": "Membranophones/Struck Membranophones/Conga/Quinto_HitN_v1_rr1_Sum.wav",
+   "sha256": "d0960653164ead8b046f47c677c41aa6fa07a4f4164ddbc9d1432cdb143d310f"
+  },
+  {
+   "name": "open-high-conga-1-2.flac",
+   "from": "Membranophones/Struck Membranophones/Conga/Quinto_HitN_v1_rr2_Sum.wav",
+   "sha256": "d2089b9b2bd526a66d881791653e7a4de9a0eb7b590567c8caba1ed46770ba9e"
+  },
+  {
+   "name": "open-high-conga-2-1.flac",
+   "from": "Membranophones/Struck Membranophones/Conga/Quinto_HitN_v2_rr1_Sum.wav",
+   "sha256": "70fba223ffe346b56d100501c1169ae9f99c4342e9e532c6a93862a98c26c8cd"
+  },
+  {
+   "name": "open-high-conga-2-2.flac",
+   "from": "Membranophones/Struck Membranophones/Conga/Quinto_HitN_v2_rr2_Sum.wav",
+   "sha256": "580fe33cb3361f2feed6ef6220e73c98ab25469104103d18b8fc994395746a29"
+  },
+  {
+   "name": "open-high-conga-3-1.flac",
+   "from": "Membranophones/Struck Membranophones/Conga/Quinto_HitN_v3_rr1_Sum.wav",
+   "sha256": "44c117ff5591c5cb43e9a0c87eccd10901b47eecf3b765fac245a49d87865c0b"
+  },
+  {
+   "name": "open-high-conga-3-2.flac",
+   "from": "Membranophones/Struck Membranophones/Conga/Quinto_HitN_v3_rr2_Sum.wav",
+   "sha256": "5cfe941f8fddb682e99cd1e95034501d5352771aa15c00bd0430b1a5247bb3a8"
+  },
+  {
+   "name": "low-conga-1-1.flac",
+   "from": "Membranophones/Struck Membranophones/Conga/Conga_HitN_v1_rr1_Sum.wav",
+   "sha256": "affe79ede3689ef50e4a6f9364e19b9a0b8e75939fcf54d85d2935cde84351ff"
+  },
+  {
+   "name": "low-conga-1-2.flac",
+   "from": "Membranophones/Struck Membranophones/Conga/Conga_HitN_v1_rr2_Sum.wav",
+   "sha256": "f5b22f479d105041216defc92a17269b3d0fc9daa80e2b5dab871cfa1a403ff2"
+  },
+  {
+   "name": "low-conga-2-1.flac",
+   "from": "Membranophones/Struck Membranophones/Conga/Conga_HitN_v2_rr1_Sum.wav",
+   "sha256": "b5960c2342cb0f741ded51e67317c80d9c17a915c631f3fcc165e5bb867b3399"
+  },
+  {
+   "name": "low-conga-2-2.flac",
+   "from": "Membranophones/Struck Membranophones/Conga/Conga_HitN_v2_rr2_Sum.wav",
+   "sha256": "86a0bc5e452e034845fbde6596251bc0c3a11493f3b83d0aa3bc577b9bf73023"
+  },
+  {
+   "name": "low-conga-3-1.flac",
+   "from": "Membranophones/Struck Membranophones/Conga/Conga_HitN_v3_rr1_Sum.wav",
+   "sha256": "9a1e90cd25673db25a135257cfe6d6fc61672854f6c83baed73f1804b58ca2b9"
+  },
+  {
+   "name": "low-conga-3-2.flac",
+   "from": "Membranophones/Struck Membranophones/Conga/Conga_HitN_v3_rr2_Sum.wav",
+   "sha256": "676cd9594bd04c7b768c4bf686ed3847c2ba79f0f79eef408c7cb45e94dde8a8"
+  },
+  {
+   "name": "tumba-1-1.flac",
+   "from": "Membranophones/Struck Membranophones/Conga/Tumba_HitN_v2_rr1_Sum.wav",
+   "sha256": "6fc89a736622363ae1c959fda24a4f7e7244a58072e4e737635ec5eeb76896fc"
+  },
+  {
+   "name": "tumba-1-2.flac",
+   "from": "Membranophones/Struck Membranophones/Conga/Tumba_HitN_v2_rr2_Sum.wav",
+   "sha256": "072c3493f76caa43741ae75a8f88d378c05c584e8f19267501f0d7a8d53ffbb0"
+  },
+  {
+   "name": "tumba-2-1.flac",
+   "from": "Membranophones/Struck Membranophones/Conga/Tumba_HitN_v3_rr1_Sum.wav",
+   "sha256": "0942d7b712d8cf1fe9c4d9da64e02ceb58c7450097e7a89868ae870c73086cc3"
+  },
+  {
+   "name": "tumba-2-2.flac",
+   "from": "Membranophones/Struck Membranophones/Conga/Tumba_HitN_v3_rr2_Sum.wav",
+   "sha256": "f1307ce6968038d6047608ef6eeeb0d70dad41335194e1f4b39d4c42e996dd91"
+  },
+  {
+   "name": "tumba-3-1.flac",
+   "from": "Membranophones/Struck Membranophones/Conga/Tumba_HitN_v4_rr1_Sum.wav",
+   "sha256": "63ad7541ff8056970cf616c8e4fdd0ae1b498759a7ab4136af58a6eaed924986"
+  },
+  {
+   "name": "tumba-3-2.flac",
+   "from": "Membranophones/Struck Membranophones/Conga/Tumba_HitN_v4_rr2_Sum.wav",
+   "sha256": "daadfa0e2411d64b37a96f6448d155df5f3a83602f91987be591121c8c0b4528"
+  },
+  {
+   "name": "high-agogo-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Agogo Bells/Agogo_High_v1_rr1_Mid.wav",
+   "sha256": "8de59ab943d1650feb5011b2fa37d156a423c37f77fa29ba0004711eceb748dd"
+  },
+  {
+   "name": "high-agogo-2-1.flac",
+   "from": "Idiophones/Struck Idiophones/Agogo Bells/Agogo_High_v2_rr1_Mid.wav",
+   "sha256": "6ba01fad72a3495274d175f1639dedddb3e47d6659ccf8416a8b4d656337e30f"
+  },
+  {
+   "name": "high-agogo-3-1.flac",
+   "from": "Idiophones/Struck Idiophones/Agogo Bells/Agogo_High_v3_rr1_Mid.wav",
+   "sha256": "65cd01dbe436422fab978e1c3822bd1476809938081436a8fed3e606a9696b97"
+  },
+  {
+   "name": "low-agogo-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Agogo Bells/Agogo_Low_v1_rr1_Mid.wav",
+   "sha256": "604b8438024e2d857653f7ed5dfc698e48eec640c403dfd47240891d1f65ce3f"
+  },
+  {
+   "name": "low-agogo-2-1.flac",
+   "from": "Idiophones/Struck Idiophones/Agogo Bells/Agogo_Low_v2_rr1_Mid.wav",
+   "sha256": "868aa207a8db030da0d9483e9b4aa42425f36363faa2ba4116ce0c91ab26fd9b"
+  },
+  {
+   "name": "cabasa-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Cabasa/Cabasa1_Rub_v1_rr1_Mid.wav",
+   "sha256": "fd20d973174c7e5ae5064acba7d90e8703b363caf47175d4e544e7f27cd4693c"
+  },
+  {
+   "name": "cabasa-1-2.flac",
+   "from": "Idiophones/Struck Idiophones/Cabasa/Cabasa1_Rub_v1_rr2_Mid.wav",
+   "sha256": "86b27125bbf22fac59bc558692ad95c8fa71a6685743569c4829ae4004fef4f8"
+  },
+  {
+   "name": "cabasa-2-1.flac",
+   "from": "Idiophones/Struck Idiophones/Cabasa/Cabasa1_Rub_v2_rr1_Mid.wav",
+   "sha256": "dd796fd26ba1e96c5bad996bb24fc2495b1844a53700cc00aa1cbde160f885e8"
+  },
+  {
+   "name": "cabasa-2-2.flac",
+   "from": "Idiophones/Struck Idiophones/Cabasa/Cabasa1_Rub_v2_rr2_Mid.wav",
+   "sha256": "52ad4aac8e23ed98a571695e8425b39077735f7086fcdcc598a9040b9b7cc721"
+  },
+  {
+   "name": "shaker-down-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerDouble_Down_rr1.wav",
+   "sha256": "1f27a9e005909bc846bdb535b9ec6963e3c5520810b53cb309985bd8f4db4c31"
+  },
+  {
+   "name": "shaker-down-1-2.flac",
+   "from": "Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerDouble_Down_rr2.wav",
+   "sha256": "40995792c8030af28b864bd1e777b9f35f9c5b77fd22f6ba1de069fd2b719687"
+  },
+  {
+   "name": "short-guiro-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Guiro/Guiro_Hit_rr1_Mid.wav",
+   "sha256": "c1c86a039596d0ff44d661a521f7596f7c1f1682983545484c77ed7c7aca9fa4"
+  },
+  {
+   "name": "short-guiro-1-2.flac",
+   "from": "Idiophones/Struck Idiophones/Guiro/Guiro_Hit_rr2_Mid.wav",
+   "sha256": "ae0bbae68cbecc2e9563891b2410721c34ac363fe2a4482603ad68b970e0b8e3"
+  },
+  {
+   "name": "long-guiro-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Guiro/Guiro_Med_rr1_Mid.wav",
+   "sha256": "cdcd393e7fcfb93759b831725e0979dee264f182b4398c0acf5dfd5a08506b73"
+  },
+  {
+   "name": "claves-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Claves/Claves1_Hit_v1_rr1_Mid.wav",
+   "sha256": "7884ded67021ae80f5f3f0f0725e62704dfdbbfc75853cf009dff031035fa4bc"
+  },
+  {
+   "name": "claves-2-1.flac",
+   "from": "Idiophones/Struck Idiophones/Claves/Claves1_Hit_v2_rr1_Mid.wav",
+   "sha256": "2c31b53e2332b6454736570619093ef61858d734abd24c32815441e5b983ea22"
+  },
+  {
+   "name": "claves-3-1.flac",
+   "from": "Idiophones/Struck Idiophones/Claves/Claves1_Hit_v3_rr1_Mid.wav",
+   "sha256": "6e30892216611cb4b8c6aff765f3c5f6786bd4bd6212ebb2a3d422548d053baf"
+  },
+  {
+   "name": "high-wood-block-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr1.wav",
+   "sha256": "1336851e1c3574dcb7e0a874be5c4e3bf2dd363619ddc22fcdacd28c7e8bde1e"
+  },
+  {
+   "name": "high-wood-block-1-2.flac",
+   "from": "Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr3.wav",
+   "sha256": "7b8c01c942a810b76964f82689310de699b79238ce744b87c17aff50440b959b"
+  },
+  {
+   "name": "high-wood-block-2-1.flac",
+   "from": "Idiophones/Struck Idiophones/Woodblock/wood_click_f_rr1.wav",
+   "sha256": "d6edc12b640083a53845ecf3274c8fede8f66f4d4a3b435e0a78530a26d72df8"
+  },
+  {
+   "name": "high-wood-block-2-2.flac",
+   "from": "Idiophones/Struck Idiophones/Woodblock/wood_click_f_rr2.wav",
+   "sha256": "c142ed073f9512bc445e7137bbdef08717dfd6048400f2f722daf5c25379ab81"
+  },
+  {
+   "name": "muted-triangle-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Triangles/Triangle3_HitM_v1_rr1_Mid.wav",
+   "sha256": "6570294b346c859c84f9e7d5abff39d8a735bcc8bee063215147db02282acdb0"
+  },
+  {
+   "name": "muted-triangle-1-2.flac",
+   "from": "Idiophones/Struck Idiophones/Triangles/Triangle3_HitM_v1_rr2_Mid.wav",
+   "sha256": "c411539f2be2a61486a2619ce8d05fee2ec4ead02d9545d80fec4b0e7bfe301f"
+  },
+  {
+   "name": "muted-triangle-2-1.flac",
+   "from": "Idiophones/Struck Idiophones/Triangles/Triangle3_HitM_v2_rr1_Mid.wav",
+   "sha256": "4412d4b74f0c65f25bce303710a18be374ffccf414199c65b29865b621143d67"
+  },
+  {
+   "name": "muted-triangle-2-2.flac",
+   "from": "Idiophones/Struck Idiophones/Triangles/Triangle3_HitM_v2_rr2_Mid.wav",
+   "sha256": "1f0c9d8d06a378987e3420dd11f0197fee7d1ac5d6db0104c5eabaccd7c98c1d"
+  },
+  {
+   "name": "open-triangle-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Triangles/Triangle3_Hit_v1_rr1_Mid.wav",
+   "sha256": "7292554ca19b0bc7e4459f17250a54c8ad94c6d381e411dba7171697ae5e79cb"
+  },
+  {
+   "name": "open-triangle-1-2.flac",
+   "from": "Idiophones/Struck Idiophones/Triangles/Triangle3_Hit_v1_rr2_Mid.wav",
+   "sha256": "af9dec1a228ad1542fff68da9ee0949587a0cb1eecfa09e588cc025744ec63d2"
+  },
+  {
+   "name": "open-triangle-2-1.flac",
+   "from": "Idiophones/Struck Idiophones/Triangles/Triangle3_Hit_v2_rr1_Mid.wav",
+   "sha256": "2c03f6ed3e614e6d8eff519fd2921bdfdd37368496d69885a677bceeecdfbb34"
+  },
+  {
+   "name": "open-triangle-2-2.flac",
+   "from": "Idiophones/Struck Idiophones/Triangles/Triangle3_Hit_v2_rr2_Mid.wav",
+   "sha256": "ac0d65f57943af694a6e26ddff1bd3fd8fc44f53489fedbaa8cd2038125dd571"
+  },
+  {
+   "name": "shaker-up-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Up_rr1.wav",
+   "sha256": "e20d1793f4d2c4e8a283c39cdc5211608534d4b548bc4c7bfafbabadac7e00c4"
+  },
+  {
+   "name": "shaker-up-1-2.flac",
+   "from": "Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Up_rr2.wav",
+   "sha256": "6b49a87fb3f7db31b6d6c93970fbbd89f7b2a8261b64a4ab09f137806d73e00a"
+  },
+  {
+   "name": "sleigh-bells-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Sleigh Bells/Sleighbells_Hit_rr1_Mid.wav",
+   "sha256": "6278d418de928df14cc7a4bec4434e3d427a9de1b86f84cc2e3ca40d73fd7842"
+  },
+  {
+   "name": "sleigh-bells-1-2.flac",
+   "from": "Idiophones/Struck Idiophones/Sleigh Bells/Sleighbells_Hit_rr2_Mid.wav",
+   "sha256": "066e8a2f183509d1b9ee0173c0f4eb8943b1e84226bc3655cbc435d395aecf95"
+  },
+  {
+   "name": "bell-tree-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Bell Tree/Stroke/BellTree_Stroke_6_Mid.wav",
+   "sha256": "d61fcb98ff4547d1cf279e9c4157194ff8d54155d9a36f70033ffbe6c6a48605"
+  },
+  {
+   "name": "bell-tree-1-2.flac",
+   "from": "Idiophones/Struck Idiophones/Bell Tree/Stroke/BellTree_Stroke_3_Mid.wav",
+   "sha256": "3af4315809d97c06183ce324de795a8da6c9a467ba30436bfb1e921c1e10d156"
+  },
+  {
+   "name": "finger-cymbals-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Finger Cymbals/Fing_Cymb.wav",
+   "sha256": "f10923a4e7e8cde7881448fb0d7bfe303aab1752684f31ebd83540388f3ea2c5"
+  },
+  {
+   "name": "nepalese-hand-bell-low-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_1.wav",
+   "sha256": "1ad0c3c985d229e0ba4e137f1c2e5f6b8457b30f0a07ff57a908147f00e0f421"
+  },
+  {
+   "name": "nepalese-hand-bell-middle-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_3.wav",
+   "sha256": "cce7422b2cb614742aef046485a413421f8d32c017803bc4ba9c32eb9c81aa90"
+  },
+  {
+   "name": "nepalese-hand-bell-high-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_2.wav",
+   "sha256": "a9a493202ba7b172d184bb3e2e820d53290adad0d4900aee9fb9ae3d7fa428a1"
+  },
+  {
+   "name": "ocean-drum-swell-1-1.flac",
+   "from": "Membranophones/Other Membranophones/Ocean Drum/OceanDrum_Sus_2_Mid.wav",
+   "sha256": "26dd05e0788f3b1148bc01c6876ee2fa8812a8cc5f3660986e6d20d73c8ddf1c"
+  },
+  {
+   "name": "mark-tree-rising-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Mark Trees/Legacy/windchimes_fastAsc1.wav",
+   "sha256": "c1aff069b6cd4fb309562277507a2be81ccb9fe91d4b43c8c2e37ecb801cad5e"
+  },
+  {
+   "name": "mark-tree-falling-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Mark Trees/Legacy/windchimes_desc1.wav",
+   "sha256": "661855261431f48fe42dbbd690e4fdf118e99351e039b0cd7e1fc626e76c0740"
+  },
+  {
+   "name": "cymbal-swell-1-1.flac",
+   "from": "Idiophones/Struck Idiophones/Suspended Cymbal 1/susCymb1_cresc_2s.wav",
+   "sha256": "38d2191ce8901ef62ae1b15f3278c12dba40259540b7ccb0bc8d245c22b64188"
+  }
+ ],
+ "mappings": {
+  "hand-drums": {
+   "name": "Hand Drums",
+   "about": "A drum kit made of hand percussion: frame drum, darbuka, congas, shakers and finger cymbals.",
+   "keys": {
+    "35": "Large frame drum",
+    "36": "Large frame drum",
+    "37": "Claves",
+    "38": "Darbuka, open low",
+    "39": "Hand clap",
+    "40": "Darbuka, open rim",
+    "41": "Tumba",
+    "42": "Shaker, down",
+    "43": "Low conga",
+    "44": "Shaker, up",
+    "45": "Open high conga",
+    "46": "Tambourine",
+    "47": "Low bongo",
+    "48": "High bongo",
+    "49": "Cymbal swell",
+    "50": "High bongo",
+    "51": "Finger cymbals",
+    "53": "Muted triangle",
+    "54": "Tambourine",
+    "55": "Bell tree",
+    "57": "Cymbal swell",
+    "59": "Open triangle"
+   }
+  }
+ }
+}

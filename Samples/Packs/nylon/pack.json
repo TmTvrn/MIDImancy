@@ -1,0 +1,218 @@
+{
+ "id": "nylon",
+ "name": "Nylon Guitar",
+ "family": "Guitars",
+ "kind": "melodic",
+ "about": "A close, woody classical guitar, played with the fingers when soft and a pick when loud.",
+ "author": "Meta Open Sound",
+ "license": "CC0 1.0",
+ "source": "https://github.com/facebookincubator/meta-open-sound",
+ "revision": "a35af6ccc89efbb119778d41d12db03ecafb3889",
+ "changes": "A note about every three semitones, decoded from Ogg Vorbis, trimmed, tuned and leveled, noise at the end of each note faded, 16-bit.",
+ "range": [
+  38,
+  86
+ ],
+ "files": [
+  {
+   "name": "a3-finger.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringG_Vel01Finger_A3_01.ogg",
+   "sha256": "2e1a0d15961363bdc0f3740bce296d4d30c57fa218d514c72c1db9d40c587684"
+  },
+  {
+   "name": "a3-firm.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringG_Vel03Pick_A3_01.ogg",
+   "sha256": "3771242cde4685a65083ce1d7a496f43f6b49bc02d6b46070ad44050e8c8e2f9"
+  },
+  {
+   "name": "a3-light.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringG_Vel02Pick_A3_01.ogg",
+   "sha256": "baa4a2f6608f59a5e777f46a4389e6d3b86ba0e38038b55c785e33eb45263ed6"
+  },
+  {
+   "name": "a4-finger.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringHighE_Vel01Finger_A4_01.ogg",
+   "sha256": "a9e6e23e24d342a3b3ac6558e5bf86ca00a0d22a6b8148390aa4b274965f4ef5"
+  },
+  {
+   "name": "a4-firm.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringHighE_Vel03Pick_A4_01.ogg",
+   "sha256": "0196b7353fd31e9fa28c468af7e0d769e0318f96d6fe5c125437f09cc59bc1e9"
+  },
+  {
+   "name": "a4-light.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringHighE_Vel02Pick_A4_01.ogg",
+   "sha256": "f3d76e9370170b35c9bfb8a401ee4c7bf77c8ae7bc11883ee9219b1f70da011e"
+  },
+  {
+   "name": "a5-firm.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringHighE_Vel03Pick_A5_01.ogg",
+   "sha256": "e219b41c6c82f851030faab926d0985fab3c82061abac4cbd9d71d056d8ff52f"
+  },
+  {
+   "name": "a5-light.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringHighE_Vel02Pick_A5_01.ogg",
+   "sha256": "c650aba9e05fe458546f9ffb8324dab50fc7bc7fcfd2d25fffdd4ee84e80aeb4"
+  },
+  {
+   "name": "b2-finger.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringA_Vel01Finger_B2_01.ogg",
+   "sha256": "7448bb50340eb721cba72540f87ef9295a07d47d81ea344c9e19e0fffc2d03ae"
+  },
+  {
+   "name": "b2-firm.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringA_Vel03Pick_B2_01.ogg",
+   "sha256": "3e415f5a73a489d6296c4089daf8bea2bd43f8b3c8d16ea7966d27bdcadb5eb3"
+  },
+  {
+   "name": "b2-light.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringA_Vel02Pick_B2_01.ogg",
+   "sha256": "7e12437d983db42f720c94b5c32e93bc465c1249c351846caa237fc96d9bcfc0"
+  },
+  {
+   "name": "b5-firm.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringHighE_Vel03Pick_B5_01.ogg",
+   "sha256": "333c40363e4f5d7703cd7194f90b10f04d0aa83414158f0a97c8cd014ad9275a"
+  },
+  {
+   "name": "b5-light.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringHighE_Vel02Pick_B5_01.ogg",
+   "sha256": "949ab2924d2ec07e1794881995f4c90c4dac9a4fd2fda78d4dc4522a4465d484"
+  },
+  {
+   "name": "c4-finger.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringB_Vel01Finger_C4_01.ogg",
+   "sha256": "73f97dbb3f0bc18c5032ca1a43b212e8ca2a5309bde4878e0ce3f69b87fde168"
+  },
+  {
+   "name": "c4-firm.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringB_Vel03Pick_C4_01.ogg",
+   "sha256": "819074a7d4089a0000272c0bca63df30aaab9bc7491579d142dbf307737e476b"
+  },
+  {
+   "name": "c4-light.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringB_Vel02Pick_C4_01.ogg",
+   "sha256": "9f2f8792dedeea8750d83e12928b2c6e93354c1535d099b9bf54c19f3540d48e"
+  },
+  {
+   "name": "c5-firm.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringHighE_Vel03Pick_C5_01.ogg",
+   "sha256": "07c9cb62393231d8ed59c670200d304b084959a46971854e0dc8c69a91c93569"
+  },
+  {
+   "name": "c5-light.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringHighE_Vel02Pick_C5_01.ogg",
+   "sha256": "ca9e81b2a9e88525c7466043f2d69b1091494933e0084d66b971c3322d6b7042"
+  },
+  {
+   "name": "d3-finger.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringD_Vel01Finger_D3_01.ogg",
+   "sha256": "0709636417fb852006cc0838edfd576c4e8813f52fbf3f12393c44b8b146f507"
+  },
+  {
+   "name": "d3-firm.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringD_Vel03Pick_D3_01.ogg",
+   "sha256": "8cf22e33fc3254dbfb33d2187556dc28ece8c566d34e55a3e1db90ab645a1637"
+  },
+  {
+   "name": "d3-light.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringD_Vel02Pick_D3_01.ogg",
+   "sha256": "5088fe93cd278c6af30c6eaca937dfe1378f6e0a45117d570a336311f8d650c3"
+  },
+  {
+   "name": "ds4-finger.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringB_Vel01Finger_Ds4_01.ogg",
+   "sha256": "62919fc40d531e169c985a17158180d32a0c35d2675d3a55ca2cef8a5a3ba5e9"
+  },
+  {
+   "name": "ds4-firm.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringB_Vel03Pick_Ds4_01.ogg",
+   "sha256": "720628fdfd3c62bcc5f18bc93025a32ddc99697cbc678bddcccbe1dad15c9181"
+  },
+  {
+   "name": "ds4-light.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringB_Vel02Pick_Ds4_01.ogg",
+   "sha256": "1db03bda16375352abca8224491fd2f1c642083e560cb371acc80b1cfc0c1d96"
+  },
+  {
+   "name": "ds5-firm.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringHighE_Vel03Pick_Ds5_01.ogg",
+   "sha256": "6d7765b1bfef0d82276ea1392b4522b447ab753712723d6649c4cead47022ccb"
+  },
+  {
+   "name": "ds5-light.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringHighE_Vel02Pick_Ds5_01.ogg",
+   "sha256": "76eba1a743f998b7c0d2bef451beddee50db6c399ab4b92e8755fab970675b8c"
+  },
+  {
+   "name": "e2-finger.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringLowE_Vel01Finger_E2_01.ogg",
+   "sha256": "1a5f5ccfff50e82d60b52aaea2407b3067a77b17966fa2ab97397739120fa4dd"
+  },
+  {
+   "name": "e2-firm.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringLowE_Vel03Pick_E2_01.ogg",
+   "sha256": "10267029bd8e92b522a9d7aaefba5908f55e10a0f23b1117c7684047322d23d4"
+  },
+  {
+   "name": "e2-light.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringLowE_Vel02Pick_E2_01.ogg",
+   "sha256": "2980cc5157929e65555c63b6817536bc6852815112731d18072890d9518dae72"
+  },
+  {
+   "name": "e3-finger.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringD_Vel01Finger_E3_01.ogg",
+   "sha256": "836f5ec5cc3daeb89cf039cdb908c0a853cfd428c275813b8ab3d30c09aa85c2"
+  },
+  {
+   "name": "e3-firm.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringD_Vel03Pick_E3_01.ogg",
+   "sha256": "5d84e2df390a51280db29f6ff92d87b744a99474a451ffa38abab8ca35f9ee2a"
+  },
+  {
+   "name": "e3-light.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringD_Vel02Pick_E3_01.ogg",
+   "sha256": "cc51fa1c55ce519ff52f5aa5712b2e028bc817abe56f15c5ae06e32f226e29f3"
+  },
+  {
+   "name": "fs5-firm.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringHighE_Vel03Pick_Fs5_01.ogg",
+   "sha256": "7cd434d0be45b9de5b6d22dc093d039837d1a62f06737aae5100aaf57d8ba7b5"
+  },
+  {
+   "name": "fs5-light.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringHighE_Vel02Pick_Fs5_01.ogg",
+   "sha256": "660f2d10987bf2f9cd8e5757e0f1890102ab8ce2b44f4f183ca1efd0ca2b8835"
+  },
+  {
+   "name": "g4-finger.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringHighE_Vel01Finger_G4_01.ogg",
+   "sha256": "d40304659e53f6b7dcc62009aeb9f389b0b557af95eabeb655810bec0f464bd9"
+  },
+  {
+   "name": "g4-firm.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringHighE_Vel03Pick_G4_01.ogg",
+   "sha256": "42788445607fec82a72b5af129b325cd792981aaf670108f163924831633c558"
+  },
+  {
+   "name": "g4-light.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringHighE_Vel02Pick_G4_01.ogg",
+   "sha256": "d0a53af603d43b348852d669a22a9c88a756a0d44634049459ca8a59c8398a6b"
+  },
+  {
+   "name": "gs2-finger.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringLowE_Vel01Finger_Gs2_01.ogg",
+   "sha256": "db7f892c13e4b4e6053ba4fed70bb5c6b19f1808b796fa5523358c6dc7300300"
+  },
+  {
+   "name": "gs2-firm.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringLowE_Vel03Pick_Gs2_01.ogg",
+   "sha256": "3a424fb4ebd60b7b0beb6fb9aa22a2142d070f7bdb6116492d82cc622416a66a"
+  },
+  {
+   "name": "gs2-light.flac",
+   "from": "systems/instruments/meta-nylon-guitar/ogg/INSGuitarNylon_StringLowE_Vel02Pick_Gs2_01.ogg",
+   "sha256": "a660ee21796c351397375bf13a0e007f132d302a69a8dc2dbfa19cc086f5f6d3"
+  }
+ ]
+}

@@ -48,6 +48,17 @@ Resolved on December 15, 2026:
 | `Studio/Cartridge-tour.mp3` | Technomancy Tavern | Render of the V4 lead on four cartridges (unverified, inferred from `tests/cartridges.mjs`) | Not chosen | Project |
 | `Studio/Gauntlet-log.md` | Technomancy Tavern | Gauntlet round log | Not chosen | Project |
 | `Samples/Packs/*` | Technomancy Tavern | Pack format and generated list | Not chosen | Project |
+| `Samples/Packs/choir/**` | Elf of Happy and Love, for the FreePats project | Choir Pad, edited from [synth-pad](https://freepats.zenvoid.org/Synthesizer/synth-pad.html). Revision and edits are in its `pack.json`. | CC0 1.0 | Cleared |
+| `Samples/Packs/electric/**` | FreePats project | Electric Guitar, edited from [electric-guitar-fsbs-direct](https://github.com/freepats/electric-guitar-fsbs-direct). Revision and edits are in its `pack.json`. | CC0 1.0 | Cleared |
+| `Samples/Packs/hands/**` | Versilian Community Sample Library | World Percussion, edited from [vcsl](https://github.com/sgossner/vcsl). Revision and edits are in its `pack.json`. | CC0 1.0 | Cleared |
+| `Samples/Packs/hang/**` | FreePats project: Gonzalo and Roberto, recordings; Mar, performer | Hang, edited from [hang](https://freepats.zenvoid.org/ChromaticPercussion/hang.html). Revision and edits are in its `pack.json`. | CC0 1.0 | Cleared |
+| `Samples/Packs/harp/**` | Versilian Studios | Folk Harp, edited from [VCSL](https://github.com/sgossner/VCSL). Revision and edits are in its `pack.json`. | CC0 1.0 | Cleared |
+| `Samples/Packs/kalimba/**` | Versilian Community Sample Library | Kalimba, edited from [vcsl](https://github.com/sgossner/vcsl). Revision and edits are in its `pack.json`. | CC0 1.0 | Cleared |
+| `Samples/Packs/kit/**` | Virtuosity Drums by Versilian Studios, played by Austin McMahon | Studio Kit, edited from [virtuosity_drums](https://github.com/sfzinstruments/virtuosity_drums). Revision and edits are in its `pack.json`. | CC0 1.0 | Cleared |
+| `Samples/Packs/nylon/**` | Meta Open Sound | Nylon Guitar, edited from [meta-open-sound](https://github.com/facebookincubator/meta-open-sound). Revision and edits are in its `pack.json`. | CC0 1.0 | Cleared |
+| `Samples/Packs/ocarina/**` | Versilian Community Sample Library | Ocarina, edited from [vcsl](https://github.com/sgossner/vcsl). Revision and edits are in its `pack.json`. | CC0 1.0 | Cleared |
+| `Samples/Packs/upright/**` | FreePats project | Upright Piano, edited from [the source](https://freepats.zenvoid.org/Piano/UprightPianoKW/UprightPianoKW-SFZ+FLAC-20220221.7z). Revision and edits are in its `pack.json`. | CC0 1.0 | Cleared |
+| `Samples/Packs/whistle/**` | Versilian Community Sample Library | Soprano Recorder, edited from [vcsl](https://github.com/sgossner/vcsl). Revision and edits are in its `pack.json`. | CC0 1.0 | Cleared |
 | `Samples/Glasshouse/*` | Technomancy Tavern | Audition page, ledger and checksums | Not chosen | Project |
 | `Samples/Glasshouse/WAV/01 *` | Ben Burnes | Two Hour Track Challenge Vol. 4, *Ripples in the Pond*, varispeed edit. See [Sources.md](Samples/Glasshouse/Sources.md) | CC0 1.0 | Cleared |
 | `Samples/Glasshouse/WAV/02 *` | Ben Burnes | *Books, Paper, Writing (Jan 2021)* pack, *Page Turn 1*, reversed edit, via Lavender's CC0 collection. See [Sources.md](Samples/Glasshouse/Sources.md) | CC0 1.0 | Cleared |

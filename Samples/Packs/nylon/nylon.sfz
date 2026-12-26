@@ -1,0 +1,49 @@
+// Nylon Guitar
+// Meta Open Sound, Meta Nylon Guitar, CC0 1.0.
+
+<global> amp_veltrack=85 ampeg_release=0.35
+<region> lokey=38 hikey=42 lovel=1 hivel=50 pitch_keycenter=40 tune=6 volume=-3.43 sample=e2-finger.flac
+<region> lokey=43 hikey=45 lovel=1 hivel=50 pitch_keycenter=44 tune=-5 volume=-3.96 sample=gs2-finger.flac
+<region> lokey=46 hikey=48 lovel=1 hivel=50 pitch_keycenter=47 tune=0 volume=-3.14 sample=b2-finger.flac
+<region> lokey=49 hikey=51 lovel=1 hivel=50 pitch_keycenter=50 tune=2 volume=-5.37 sample=d3-finger.flac
+<region> lokey=52 hikey=54 lovel=1 hivel=50 pitch_keycenter=52 tune=6 volume=-4.14 sample=e3-finger.flac
+<region> lokey=55 hikey=58 lovel=1 hivel=50 pitch_keycenter=57 tune=-3 volume=-3.89 sample=a3-finger.flac
+<region> lokey=59 hikey=61 lovel=1 hivel=50 pitch_keycenter=60 tune=6 volume=-7.19 sample=c4-finger.flac
+<region> lokey=62 hikey=65 lovel=1 hivel=50 pitch_keycenter=63 tune=13 volume=-4.93 sample=ds4-finger.flac
+<region> lokey=66 hikey=68 lovel=1 hivel=50 pitch_keycenter=67 tune=12 volume=-4.03 sample=g4-finger.flac
+<region> lokey=69 hikey=70 lovel=1 hivel=50 pitch_keycenter=69 tune=17 volume=-4.81 sample=a4-finger.flac
+<region> lokey=71 hikey=73 lovel=1 hivel=50 pitch_keycenter=72 tune=17 volume=-1.59 cutoff=2411.6 fil_veltrack=2400 sample=c5-light.flac
+<region> lokey=74 hikey=76 lovel=1 hivel=50 pitch_keycenter=75 tune=25 volume=-3.25 cutoff=2411.6 fil_veltrack=2400 sample=ds5-light.flac
+<region> lokey=77 hikey=79 lovel=1 hivel=50 pitch_keycenter=78 tune=25 volume=-2.33 cutoff=2773.4 fil_veltrack=2400 sample=fs5-light.flac
+<region> lokey=80 hikey=82 lovel=1 hivel=50 pitch_keycenter=81 tune=23 volume=-0.23 cutoff=4850.6 fil_veltrack=2400 sample=a5-light.flac
+<region> lokey=83 hikey=86 lovel=1 hivel=50 pitch_keycenter=83 tune=39 volume=1.36 cutoff=2411.6 fil_veltrack=2400 sample=b5-light.flac
+<region> lokey=38 hikey=42 lovel=51 hivel=90 pitch_keycenter=40 tune=5 volume=-3.28 cutoff=269.7 fil_veltrack=9600 sample=e2-light.flac
+<region> lokey=43 hikey=45 lovel=51 hivel=90 pitch_keycenter=44 tune=-4 volume=-3.34 cutoff=269.7 fil_veltrack=9600 sample=gs2-light.flac
+<region> lokey=46 hikey=48 lovel=51 hivel=90 pitch_keycenter=47 tune=-1 volume=0.26 cutoff=269.7 fil_veltrack=9600 sample=b2-light.flac
+<region> lokey=49 hikey=51 lovel=51 hivel=90 pitch_keycenter=50 tune=1 volume=-4.6 cutoff=269.7 fil_veltrack=9600 sample=d3-light.flac
+<region> lokey=52 hikey=54 lovel=51 hivel=90 pitch_keycenter=52 tune=5 volume=-3.88 cutoff=269.7 fil_veltrack=9600 sample=e3-light.flac
+<region> lokey=55 hikey=58 lovel=51 hivel=90 pitch_keycenter=57 tune=-3 volume=-3.46 cutoff=269.7 fil_veltrack=9600 sample=a3-light.flac
+<region> lokey=59 hikey=61 lovel=51 hivel=90 pitch_keycenter=60 tune=6 volume=-5.25 cutoff=269.7 fil_veltrack=9600 sample=c4-light.flac
+<region> lokey=62 hikey=65 lovel=51 hivel=90 pitch_keycenter=63 tune=12 volume=-4.64 cutoff=269.7 fil_veltrack=9600 sample=ds4-light.flac
+<region> lokey=66 hikey=68 lovel=51 hivel=90 pitch_keycenter=67 tune=12 volume=-4.09 cutoff=269.7 fil_veltrack=9600 sample=g4-light.flac
+<region> lokey=69 hikey=70 lovel=51 hivel=90 pitch_keycenter=69 tune=16 volume=-3.69 cutoff=269.7 fil_veltrack=9600 sample=a4-light.flac
+<region> lokey=71 hikey=73 lovel=51 hivel=90 pitch_keycenter=72 tune=17 volume=-1.59 cutoff=269.7 fil_veltrack=9600 sample=c5-light.flac
+<region> lokey=74 hikey=76 lovel=51 hivel=90 pitch_keycenter=75 tune=25 volume=-3.25 cutoff=269.7 fil_veltrack=9600 sample=ds5-light.flac
+<region> lokey=77 hikey=79 lovel=51 hivel=90 pitch_keycenter=78 tune=25 volume=-2.33 cutoff=369.5 fil_veltrack=9600 sample=fs5-light.flac
+<region> lokey=80 hikey=82 lovel=51 hivel=90 pitch_keycenter=81 tune=23 volume=-0.23 cutoff=668.3 fil_veltrack=9600 sample=a5-light.flac
+<region> lokey=83 hikey=86 lovel=51 hivel=90 pitch_keycenter=83 tune=39 volume=1.36 cutoff=372.9 fil_veltrack=9600 sample=b5-light.flac
+<region> lokey=38 hikey=42 lovel=91 hivel=127 pitch_keycenter=40 tune=1 volume=-1.32 cutoff=47 fil_veltrack=9600 sample=e2-firm.flac
+<region> lokey=43 hikey=45 lovel=91 hivel=127 pitch_keycenter=44 tune=-6 volume=-3.16 cutoff=47 fil_veltrack=9600 sample=gs2-firm.flac
+<region> lokey=46 hikey=48 lovel=91 hivel=127 pitch_keycenter=47 tune=-2 volume=-0.63 cutoff=47 fil_veltrack=9600 sample=b2-firm.flac
+<region> lokey=49 hikey=51 lovel=91 hivel=127 pitch_keycenter=50 tune=-1 volume=-2.22 cutoff=47 fil_veltrack=9600 sample=d3-firm.flac
+<region> lokey=52 hikey=54 lovel=91 hivel=127 pitch_keycenter=52 tune=4 volume=-3.07 cutoff=47 fil_veltrack=9600 sample=e3-firm.flac
+<region> lokey=55 hikey=58 lovel=91 hivel=127 pitch_keycenter=57 tune=-7 volume=-2.12 cutoff=47 fil_veltrack=9600 sample=a3-firm.flac
+<region> lokey=59 hikey=61 lovel=91 hivel=127 pitch_keycenter=60 tune=3 volume=-1.95 cutoff=47 fil_veltrack=9600 sample=c4-firm.flac
+<region> lokey=62 hikey=65 lovel=91 hivel=127 pitch_keycenter=63 tune=6 volume=-0.68 cutoff=47 fil_veltrack=9600 sample=ds4-firm.flac
+<region> lokey=66 hikey=68 lovel=91 hivel=127 pitch_keycenter=67 tune=12 volume=-0.48 cutoff=82.3 fil_veltrack=9600 sample=g4-firm.flac
+<region> lokey=69 hikey=70 lovel=91 hivel=127 pitch_keycenter=69 tune=17 volume=-1.61 cutoff=62.2 fil_veltrack=9600 sample=a4-firm.flac
+<region> lokey=71 hikey=73 lovel=91 hivel=127 pitch_keycenter=72 tune=16 volume=4.98 cutoff=165.4 fil_veltrack=9600 sample=c5-firm.flac
+<region> lokey=74 hikey=76 lovel=91 hivel=127 pitch_keycenter=75 tune=24 volume=-0.81 cutoff=108.8 fil_veltrack=9600 sample=ds5-firm.flac
+<region> lokey=77 hikey=79 lovel=91 hivel=127 pitch_keycenter=78 tune=22 volume=2.14 cutoff=149 fil_veltrack=9600 sample=fs5-firm.flac
+<region> lokey=80 hikey=82 lovel=91 hivel=127 pitch_keycenter=81 tune=22 volume=1.23 cutoff=177.2 fil_veltrack=9600 sample=a5-firm.flac
+<region> lokey=83 hikey=86 lovel=91 hivel=127 pitch_keycenter=83 tune=39 volume=1.8 cutoff=173 fil_veltrack=9600 sample=b5-firm.flac

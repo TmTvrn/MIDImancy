@@ -1,0 +1,69 @@
+// Upright Piano
+// FreePats Upright Piano KW, CC0 1.0.
+
+<global> amp_veltrack=85
+<region> lokey=21 hikey=22 lovel=1 hivel=80 pitch_keycenter=21 tune=19 volume=-1.48 loop_mode=loop_continuous loop_start=244686 loop_end=333763 ampeg_hold=5.55 ampeg_decay=14.8 ampeg_sustain=0 ampeg_release=0.7 sample=a0-soft.flac
+<region> lokey=23 hikey=25 lovel=1 hivel=80 pitch_keycenter=24 tune=25 volume=-0.59 loop_mode=loop_continuous loop_start=325039 loop_end=471098 ampeg_hold=7.37 ampeg_decay=18.1 ampeg_sustain=0 ampeg_release=0.7 sample=c1-soft.flac
+<region> lokey=26 hikey=28 lovel=1 hivel=80 pitch_keycenter=27 tune=36 volume=-2.8 loop_mode=loop_continuous loop_start=412088 loop_end=566137 ampeg_hold=9.34 ampeg_decay=24 ampeg_sustain=0 ampeg_release=0.7 sample=ds1-soft.flac
+<region> lokey=29 hikey=31 lovel=1 hivel=80 pitch_keycenter=30 tune=35 volume=-1.5 loop_mode=loop_continuous loop_start=335749 loop_end=486931 ampeg_hold=7.61 ampeg_decay=22.8 ampeg_sustain=0 ampeg_release=0.7 sample=fs1-soft.flac
+<region> lokey=32 hikey=34 lovel=1 hivel=80 pitch_keycenter=33 tune=13 volume=-1.92 loop_mode=loop_continuous loop_start=348352 loop_end=523832 ampeg_hold=7.9 ampeg_decay=24 ampeg_sustain=0 ampeg_release=0.7 sample=a1-soft.flac
+<region> lokey=35 hikey=37 lovel=1 hivel=80 pitch_keycenter=36 tune=20 volume=-1.12 loop_mode=loop_continuous loop_start=397249 loop_end=510099 ampeg_hold=9.01 ampeg_decay=23.5 ampeg_sustain=0 ampeg_release=0.7 sample=c2-soft.flac
+<region> lokey=38 hikey=40 lovel=1 hivel=80 pitch_keycenter=39 tune=7 volume=-2.77 loop_mode=loop_continuous loop_start=424869 loop_end=584980 ampeg_hold=9.63 ampeg_decay=24 ampeg_sustain=0 ampeg_release=0.7 sample=ds2-soft.flac
+<region> lokey=41 hikey=45 lovel=1 hivel=80 pitch_keycenter=42 tune=12 volume=-0.31 loop_mode=loop_continuous loop_start=327943 loop_end=438516 ampeg_hold=7.44 ampeg_decay=24 ampeg_sustain=0 ampeg_release=0.7 sample=fs2-soft.flac
+<region> lokey=46 hikey=49 lovel=1 hivel=80 pitch_keycenter=48 tune=2 volume=-0.51 loop_mode=loop_continuous loop_start=137735 loop_end=212673 ampeg_hold=3.12 ampeg_decay=11.2 ampeg_sustain=0 ampeg_release=0.5 sample=c3-soft.flac
+<region> lokey=50 hikey=52 lovel=1 hivel=80 pitch_keycenter=51 tune=4 volume=0.79 loop_mode=loop_continuous loop_start=188469 loop_end=255579 ampeg_hold=4.27 ampeg_decay=13.3 ampeg_sustain=0 ampeg_release=0.5 sample=ds3-soft.flac
+<region> lokey=53 hikey=55 lovel=1 hivel=80 pitch_keycenter=54 tune=7 volume=-1.4 loop_mode=loop_continuous loop_start=134118 loop_end=213803 ampeg_hold=3.04 ampeg_decay=12.5 ampeg_sustain=0 ampeg_release=0.5 sample=fs3-soft.flac
+<region> lokey=56 hikey=58 lovel=1 hivel=80 pitch_keycenter=57 tune=3 volume=-1.45 loop_mode=loop_continuous loop_start=173690 loop_end=283675 ampeg_hold=3.94 ampeg_decay=17.7 ampeg_sustain=0 ampeg_release=0.5 sample=a3-soft.flac
+<region> lokey=59 hikey=61 lovel=1 hivel=80 pitch_keycenter=60 tune=2 volume=-2.66 loop_mode=loop_continuous loop_start=199374 loop_end=354247 ampeg_hold=4.52 ampeg_decay=23.7 ampeg_sustain=0 ampeg_release=0.5 sample=c4-soft.flac
+<region> lokey=62 hikey=64 lovel=1 hivel=80 pitch_keycenter=63 tune=4 volume=-2.35 loop_mode=loop_continuous loop_start=111422 loop_end=184756 ampeg_hold=2.53 ampeg_decay=24 ampeg_sustain=0 ampeg_release=0.5 sample=ds4-soft.flac
+<region> lokey=65 hikey=67 lovel=1 hivel=80 pitch_keycenter=66 tune=1 volume=-2.96 loop_mode=loop_continuous loop_start=151598 loop_end=255468 ampeg_hold=3.44 ampeg_decay=12.1 ampeg_sustain=0 ampeg_release=0.5 sample=fs4-soft.flac
+<region> lokey=68 hikey=70 lovel=1 hivel=80 pitch_keycenter=69 tune=0 volume=-1.23 ampeg_release=0.5 sample=a4-soft.flac
+<region> lokey=71 hikey=73 lovel=1 hivel=80 pitch_keycenter=72 tune=3 volume=0.62 ampeg_release=0.5 sample=c5-soft.flac
+<region> lokey=74 hikey=76 lovel=1 hivel=80 pitch_keycenter=75 tune=-5 volume=3.42 ampeg_release=0.5 sample=ds5-soft.flac
+<region> lokey=77 hikey=79 lovel=1 hivel=80 pitch_keycenter=78 tune=-1 volume=-0.49 ampeg_release=0.5 sample=fs5-soft.flac
+<region> lokey=80 hikey=82 lovel=1 hivel=80 pitch_keycenter=81 tune=-2 volume=-1.83 ampeg_release=0.5 sample=a5-soft.flac
+<region> lokey=83 hikey=85 lovel=1 hivel=80 pitch_keycenter=84 tune=3 volume=2.1 ampeg_release=0.5 sample=c6-soft.flac
+<region> lokey=86 hikey=88 lovel=1 hivel=80 pitch_keycenter=87 tune=-1 volume=1.11 ampeg_release=0.5 sample=ds6-soft.flac
+<region> lokey=89 hikey=91 lovel=1 hivel=80 pitch_keycenter=90 tune=8 volume=5.91 ampeg_release=1.5 sample=fs6-soft.flac
+<region> lokey=92 hikey=94 lovel=1 hivel=80 pitch_keycenter=93 tune=-2 volume=3.6 ampeg_release=1.5 sample=a6-soft.flac
+<region> lokey=95 hikey=97 lovel=1 hivel=80 pitch_keycenter=96 tune=2 volume=2.73 ampeg_release=1.5 sample=c7-soft.flac
+<region> lokey=98 hikey=100 lovel=1 hivel=80 pitch_keycenter=99 tune=-10 volume=3.79 ampeg_release=1.5 sample=ds7-soft.flac
+<region> lokey=101 hikey=103 lovel=1 hivel=80 pitch_keycenter=102 tune=-24 volume=4.53 ampeg_release=1.5 sample=fs7-soft.flac
+<region> lokey=104 hikey=106 lovel=1 hivel=80 pitch_keycenter=105 tune=-19 volume=1.41 ampeg_release=1.5 sample=a7-soft.flac
+<region> lokey=107 hikey=108 lovel=1 hivel=80 pitch_keycenter=108 tune=-31 volume=2.38 ampeg_release=1.5 sample=c8-soft.flac
+<region> lokey=21 hikey=22 lovel=81 hivel=127 pitch_keycenter=21 tune=18 volume=0.41 loop_mode=loop_continuous loop_start=226930 loop_end=310193 ampeg_hold=5.15 ampeg_decay=12.8 ampeg_sustain=0 ampeg_release=0.7 cutoff=72.8 fil_veltrack=9600 sample=a0-hard.flac
+<region> lokey=23 hikey=23 lovel=81 hivel=127 pitch_keycenter=23 tune=70 volume=1.51 loop_mode=loop_continuous loop_start=238766 loop_end=332735 ampeg_hold=5.41 ampeg_decay=15.3 ampeg_sustain=0 ampeg_release=0.7 cutoff=72.8 fil_veltrack=9600 sample=b0-hard.flac
+<region> lokey=24 hikey=25 lovel=81 hivel=127 pitch_keycenter=24 tune=24 volume=-0.51 loop_mode=loop_continuous loop_start=306378 loop_end=424656 ampeg_hold=6.95 ampeg_decay=17.5 ampeg_sustain=0 ampeg_release=0.7 cutoff=72.8 fil_veltrack=9600 sample=c1-hard.flac
+<region> lokey=26 hikey=28 lovel=81 hivel=127 pitch_keycenter=27 tune=35 volume=-1.88 loop_mode=loop_continuous loop_start=345735 loop_end=461795 ampeg_hold=7.84 ampeg_decay=24 ampeg_sustain=0 ampeg_release=0.7 cutoff=72.8 fil_veltrack=9600 sample=ds1-hard.flac
+<region> lokey=29 hikey=31 lovel=81 hivel=127 pitch_keycenter=30 tune=34 volume=-0.94 loop_mode=loop_continuous loop_start=240705 loop_end=351555 ampeg_hold=5.46 ampeg_decay=15.6 ampeg_sustain=0 ampeg_release=0.7 cutoff=72.8 fil_veltrack=9600 sample=fs1-hard.flac
+<region> lokey=32 hikey=34 lovel=81 hivel=127 pitch_keycenter=33 tune=13 volume=-0.27 loop_mode=loop_continuous loop_start=332232 loop_end=442431 ampeg_hold=7.53 ampeg_decay=24 ampeg_sustain=0 ampeg_release=0.7 cutoff=72.8 fil_veltrack=9600 sample=a1-hard.flac
+<region> lokey=35 hikey=35 lovel=81 hivel=127 pitch_keycenter=35 tune=9 volume=-1.19 loop_mode=loop_continuous loop_start=256409 loop_end=366865 ampeg_hold=5.81 ampeg_decay=16.6 ampeg_sustain=0 ampeg_release=0.7 cutoff=72.8 fil_veltrack=9600 sample=b1-hard.flac
+<region> lokey=36 hikey=37 lovel=81 hivel=127 pitch_keycenter=36 tune=20 volume=0.39 loop_mode=loop_continuous loop_start=256636 loop_end=376576 ampeg_hold=5.82 ampeg_decay=21.9 ampeg_sustain=0 ampeg_release=0.7 cutoff=72.8 fil_veltrack=9600 sample=c2-hard.flac
+<region> lokey=38 hikey=40 lovel=81 hivel=127 pitch_keycenter=39 tune=6 volume=-1.16 loop_mode=loop_continuous loop_start=288169 loop_end=398440 ampeg_hold=6.53 ampeg_decay=24 ampeg_sustain=0 ampeg_release=0.7 cutoff=72.8 fil_veltrack=9600 sample=ds2-hard.flac
+<region> lokey=41 hikey=44 lovel=81 hivel=127 pitch_keycenter=42 tune=12 volume=-0.55 loop_mode=loop_continuous loop_start=250236 loop_end=393510 ampeg_hold=5.67 ampeg_decay=18.1 ampeg_sustain=0 ampeg_release=0.7 cutoff=72.8 fil_veltrack=9600 sample=fs2-hard.flac
+<region> lokey=45 hikey=47 lovel=81 hivel=127 pitch_keycenter=47 tune=0 volume=-2.31 loop_mode=loop_continuous loop_start=238940 loop_end=341296 ampeg_hold=5.42 ampeg_decay=24 ampeg_sustain=0 ampeg_release=0.7 cutoff=72.8 fil_veltrack=9600 sample=b2-hard.flac
+<region> lokey=48 hikey=49 lovel=81 hivel=127 pitch_keycenter=48 tune=2 volume=0.65 loop_mode=loop_continuous loop_start=196763 loop_end=307069 ampeg_hold=4.46 ampeg_decay=15 ampeg_sustain=0 ampeg_release=0.5 cutoff=72.8 fil_veltrack=9600 sample=c3-hard.flac
+<region> lokey=50 hikey=52 lovel=81 hivel=127 pitch_keycenter=51 tune=3 volume=1.49 loop_mode=loop_continuous loop_start=162986 loop_end=240313 ampeg_hold=3.7 ampeg_decay=10.1 ampeg_sustain=0 ampeg_release=0.5 cutoff=72.8 fil_veltrack=9600 sample=ds3-hard.flac
+<region> lokey=53 hikey=55 lovel=81 hivel=127 pitch_keycenter=54 tune=6 volume=-0.83 loop_mode=loop_continuous loop_start=194343 loop_end=265633 ampeg_hold=4.41 ampeg_decay=24 ampeg_sustain=0 ampeg_release=0.5 cutoff=72.8 fil_veltrack=9600 sample=fs3-hard.flac
+<region> lokey=56 hikey=58 lovel=81 hivel=127 pitch_keycenter=57 tune=2 volume=-1.07 loop_mode=loop_continuous loop_start=120679 loop_end=186800 ampeg_hold=2.74 ampeg_decay=12.5 ampeg_sustain=0 ampeg_release=0.5 cutoff=72.8 fil_veltrack=9600 sample=a3-hard.flac
+<region> lokey=59 hikey=61 lovel=81 hivel=127 pitch_keycenter=59 tune=5 volume=-0.39 loop_mode=loop_continuous loop_start=162977 loop_end=227532 ampeg_hold=3.7 ampeg_decay=12.7 ampeg_sustain=0 ampeg_release=0.5 cutoff=72.8 fil_veltrack=9600 sample=b3-hard.flac
+<region> lokey=62 hikey=64 lovel=81 hivel=127 pitch_keycenter=63 tune=4 volume=-1.5 loop_mode=loop_continuous loop_start=151896 loop_end=217596 ampeg_hold=3.44 ampeg_decay=15.1 ampeg_sustain=0 ampeg_release=0.5 cutoff=72.8 fil_veltrack=9600 sample=ds4-hard.flac
+<region> lokey=65 hikey=67 lovel=81 hivel=127 pitch_keycenter=66 tune=1 volume=0.48 loop_mode=loop_continuous loop_start=138527 loop_end=185329 ampeg_hold=3.14 ampeg_decay=9.3 ampeg_sustain=0 ampeg_release=0.5 cutoff=72.8 fil_veltrack=9600 sample=fs4-hard.flac
+<region> lokey=68 hikey=70 lovel=81 hivel=127 pitch_keycenter=69 tune=2 volume=-0.59 ampeg_release=0.5 cutoff=72.8 fil_veltrack=9600 sample=a4-hard.flac
+<region> lokey=71 hikey=71 lovel=81 hivel=127 pitch_keycenter=71 tune=0 volume=-0.64 ampeg_release=0.5 cutoff=72.8 fil_veltrack=9600 sample=b4-hard.flac
+<region> lokey=72 hikey=73 lovel=81 hivel=127 pitch_keycenter=72 tune=0 volume=-1.96 ampeg_release=0.5 cutoff=72.8 fil_veltrack=9600 sample=c5-hard.flac
+<region> lokey=74 hikey=76 lovel=81 hivel=127 pitch_keycenter=75 tune=-2 volume=-0.97 ampeg_release=0.5 cutoff=72.8 fil_veltrack=9600 sample=ds5-hard.flac
+<region> lokey=77 hikey=79 lovel=81 hivel=127 pitch_keycenter=78 tune=-1 volume=4.31 ampeg_release=0.5 cutoff=75.4 fil_veltrack=9600 sample=fs5-hard.flac
+<region> lokey=80 hikey=82 lovel=81 hivel=127 pitch_keycenter=81 tune=-1 volume=-2.37 ampeg_release=0.5 cutoff=89.7 fil_veltrack=9600 sample=a5-hard.flac
+<region> lokey=83 hikey=83 lovel=81 hivel=127 pitch_keycenter=83 tune=0 volume=-1.71 ampeg_release=0.5 cutoff=100.6 fil_veltrack=9600 sample=b5-hard.flac
+<region> lokey=84 hikey=85 lovel=81 hivel=127 pitch_keycenter=84 tune=3 volume=3.56 ampeg_release=0.5 cutoff=106.6 fil_veltrack=9600 sample=c6-hard.flac
+<region> lokey=86 hikey=88 lovel=81 hivel=127 pitch_keycenter=87 tune=0 volume=0.43 ampeg_release=0.5 cutoff=126.8 fil_veltrack=9600 sample=ds6-hard.flac
+<region> lokey=89 hikey=91 lovel=81 hivel=127 pitch_keycenter=90 tune=7 volume=2.37 ampeg_release=1.5 cutoff=150.8 fil_veltrack=9600 sample=fs6-hard.flac
+<region> lokey=92 hikey=94 lovel=81 hivel=127 pitch_keycenter=93 tune=0 volume=1.72 ampeg_release=1.5 cutoff=179.3 fil_veltrack=9600 sample=a6-hard.flac
+<region> lokey=95 hikey=95 lovel=81 hivel=127 pitch_keycenter=95 tune=2 volume=1.66 ampeg_release=1.5 cutoff=201.3 fil_veltrack=9600 sample=b6-hard.flac
+<region> lokey=96 hikey=97 lovel=81 hivel=127 pitch_keycenter=96 tune=1 volume=3.55 ampeg_release=1.5 cutoff=213.2 fil_veltrack=9600 sample=c7-hard.flac
+<region> lokey=98 hikey=100 lovel=81 hivel=127 pitch_keycenter=99 tune=-17 volume=3.58 ampeg_release=1.5 cutoff=253.6 fil_veltrack=9600 sample=ds7-hard.flac
+<region> lokey=101 hikey=103 lovel=81 hivel=127 pitch_keycenter=102 tune=-12 volume=1.86 ampeg_release=1.5 cutoff=301.6 fil_veltrack=9600 sample=fs7-hard.flac
+<region> lokey=104 hikey=106 lovel=81 hivel=127 pitch_keycenter=105 tune=-10 volume=4.07 ampeg_release=1.5 cutoff=358.6 fil_veltrack=9600 sample=a7-hard.flac
+<region> lokey=107 hikey=107 lovel=81 hivel=127 pitch_keycenter=107 tune=-33 volume=3.43 ampeg_release=1.5 cutoff=402.5 fil_veltrack=9600 sample=b7-hard.flac
+<region> lokey=108 hikey=108 lovel=81 hivel=127 pitch_keycenter=108 tune=-34 volume=2.19 ampeg_release=1.5 cutoff=426.5 fil_veltrack=9600 sample=c8-hard.flac

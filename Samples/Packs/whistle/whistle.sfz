@@ -1,0 +1,18 @@
+// Soprano Recorder. CC0 1.0. Built by tools/packs.
+<global>
+loop_mode=loop_continuous
+amp_veltrack=70
+ampeg_attack=0.005
+ampeg_release=0.18
+<region> sample=sus-c4.flac lokey=69 hikey=73 lovel=1 hivel=127 pitch_keycenter=72 tune=0.29 volume=-5.79 loop_start=38400 loop_end=230246
+<region> sample=sus-d4.flac lokey=74 hikey=75 lovel=1 hivel=127 pitch_keycenter=74 tune=0.23 volume=-2.22 loop_start=69600 loop_end=250973
+<region> sample=sus-e4.flac lokey=76 hikey=77 lovel=1 hivel=127 pitch_keycenter=76 tune=0.76 volume=-4.7 loop_start=204000 loop_end=395789
+<region> sample=sus-fs4.flac lokey=78 hikey=79 lovel=1 hivel=127 pitch_keycenter=78 tune=1.13 volume=-4.49 loop_start=38400 loop_end=230397
+<region> sample=sus-gs4.flac lokey=80 hikey=81 lovel=1 hivel=127 pitch_keycenter=80 tune=0.18 volume=-6.65 loop_start=76800 loop_end=267233
+<region> sample=sus-as4.flac lokey=82 hikey=83 lovel=1 hivel=127 pitch_keycenter=82 tune=-0.23 volume=-6.25 loop_start=40800 loop_end=219014
+<region> sample=sus-c5.flac lokey=84 hikey=85 lovel=1 hivel=127 pitch_keycenter=84 tune=-0.28 volume=-8.44 loop_start=43200 loop_end=231086
+<region> sample=sus-d5.flac lokey=86 hikey=87 lovel=1 hivel=127 pitch_keycenter=86 tune=-0.08 volume=-7.55 loop_start=45600 loop_end=228085
+<region> sample=sus-e5.flac lokey=88 hikey=89 lovel=1 hivel=127 pitch_keycenter=88 tune=0.15 volume=-5.81 loop_start=96000 loop_end=283428
+<region> sample=sus-fs5.flac lokey=90 hikey=90 lovel=1 hivel=127 pitch_keycenter=90 tune=0.1 volume=-8.94 loop_start=57600 loop_end=249516
+<region> sample=sus-g5.flac lokey=91 hikey=92 lovel=1 hivel=127 pitch_keycenter=91 tune=0.51 volume=-8.76 loop_start=76800 loop_end=262396
+<region> sample=sus-as5.flac lokey=93 hikey=97 lovel=1 hivel=127 pitch_keycenter=94 tune=0.05 volume=-2.94 loop_start=36000 loop_end=206571

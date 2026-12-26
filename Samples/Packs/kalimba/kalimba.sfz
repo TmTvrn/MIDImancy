@@ -1,0 +1,20 @@
+// Kalimba. CC0 1.0. Built by tools/packs.
+<global>
+loop_mode=no_loop
+ampeg_release=0.6
+cutoff=2500
+fil_veltrack=5000
+<region> sample=b2-k8.flac lokey=55 hikey=60 pitch_keycenter=59 tune=8.07 volume=-2.99
+<region> sample=cs3-k7.flac lokey=61 hikey=62 pitch_keycenter=61 tune=-19.9 volume=-2.99
+<region> sample=ds3-k9.flac lokey=63 hikey=64 pitch_keycenter=63 tune=-8.99 volume=-2.99 seq_length=2 seq_position=1
+<region> sample=ds3-k6.flac lokey=63 hikey=64 pitch_keycenter=63 tune=-9.61 volume=-2.99 seq_length=2 seq_position=2
+<region> sample=fs3-k10.flac lokey=65 hikey=67 pitch_keycenter=66 tune=-14.65 volume=-2.99 seq_length=2 seq_position=1
+<region> sample=fs3-k5.flac lokey=65 hikey=67 pitch_keycenter=66 tune=-16.4 volume=-2.99 seq_length=2 seq_position=2
+<region> sample=gs3-k11.flac lokey=68 hikey=69 pitch_keycenter=68 tune=-43.58 volume=-3.86 seq_length=2 seq_position=1
+<region> sample=gs3-k4.flac lokey=68 hikey=69 pitch_keycenter=68 tune=-44.35 volume=-2.99 seq_length=2 seq_position=2
+<region> sample=b3-k12.flac lokey=70 hikey=72 pitch_keycenter=71 tune=-18.1 volume=-4.43 seq_length=2 seq_position=1
+<region> sample=b3-k3.flac lokey=70 hikey=72 pitch_keycenter=71 tune=-18.29 volume=-6.27 seq_length=2 seq_position=2
+<region> sample=cs4-k2.flac lokey=73 hikey=74 pitch_keycenter=73 tune=-20.35 volume=-6.52
+<region> sample=ds4-k13.flac lokey=75 hikey=76 pitch_keycenter=75 tune=-27.05 volume=-4.7
+<region> sample=fs4-k14.flac lokey=77 hikey=79 pitch_keycenter=78 tune=-35.94 volume=-5.25
+<region> sample=a4-k1.flac lokey=80 hikey=88 pitch_keycenter=81 tune=36.44 volume=-4.86

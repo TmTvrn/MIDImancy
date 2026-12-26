@@ -1,0 +1,29 @@
+{
+ "id": "kalimba",
+ "name": "Kalimba",
+ "family": "Mallets",
+ "kind": "melodic",
+ "author": "Versilian Community Sample Library",
+ "license": "CC0 1.0",
+ "source": "https://github.com/sgossner/vcsl",
+ "revision": "7f9e4b50cf48d03092cbcb8091c77bc67cd81409",
+ "about": "A Kenyan thumb piano with plucked metal tines and a soft wooden body.",
+ "changes": "One microphone kept, trimmed, faded, tuned and matched in loudness. The buzz of the metal rings is softened on the noisy tines. Soft notes are darkened with a filter.",
+ "range": [55, 88],
+ "files": [
+  {"name": "b2-k8.flac", "from": "Idiophones/Plucked Idiophones/Kalimba, Kenya/Mbira6_Normal_MainSpirit_B2_k8_vl3_rr2.wav", "sha256": "9944b0a6c5e40e3a1b68473c990522e48c046854f7a782d1fdbd6c3deeba7135"},
+  {"name": "cs3-k7.flac", "from": "Idiophones/Plucked Idiophones/Kalimba, Kenya/Mbira6_Normal_MainSpirit_C#3_k7_vl3_rr2.wav", "sha256": "abe79376c6c181e58ecff4af35cb9ba40b04d6fe2c53528e1d0dfa58fc1f4866"},
+  {"name": "ds3-k9.flac", "from": "Idiophones/Plucked Idiophones/Kalimba, Kenya/Mbira6_Normal_MainSpirit_D#3_k9_vl3_rr2.wav", "sha256": "89395f27828af8de03c9555b4ec2a6770ac5126dfa3daa1023aa1b19ec4f5532"},
+  {"name": "ds3-k6.flac", "from": "Idiophones/Plucked Idiophones/Kalimba, Kenya/Mbira6_Normal_MainSpirit_D#3_k6_vl3_rr2.wav", "sha256": "6ca983a8cbb6a2ed77ae7e135cc39f129108383b39d064fefd3bc37ca88d15d9"},
+  {"name": "fs3-k10.flac", "from": "Idiophones/Plucked Idiophones/Kalimba, Kenya/Mbira6_Normal_MainSpirit_F#3_k10_vl3_rr2.wav", "sha256": "3faa12a19936df0f5aa208d473ba83eeb5e18ad2c20c65c4f5451a6397f81bdc"},
+  {"name": "fs3-k5.flac", "from": "Idiophones/Plucked Idiophones/Kalimba, Kenya/Mbira6_Normal_MainSpirit_F#3_k5_vl3_rr2.wav", "sha256": "73f0d0de1706b28de4110d5617f6f7148f0b78489af958a85cb15a46b92361c4"},
+  {"name": "gs3-k11.flac", "from": "Idiophones/Plucked Idiophones/Kalimba, Kenya/Mbira6_Normal_MainSpirit_G#3_k11_vl3_rr2.wav", "sha256": "0ee0c14afbc30a8c5807cca5526fcbd0e30e0c615756e8144efe4e720c1725e1"},
+  {"name": "gs3-k4.flac", "from": "Idiophones/Plucked Idiophones/Kalimba, Kenya/Mbira6_Normal_MainSpirit_G#3_k4_vl3_rr2.wav", "sha256": "d3c92c249b25f512b80f3bdccd9be83d01da6cc2797fba99d3e4af0431f9df5e"},
+  {"name": "b3-k12.flac", "from": "Idiophones/Plucked Idiophones/Kalimba, Kenya/Mbira6_Normal_MainSpirit_B3_k12_vl3_rr2.wav", "sha256": "6809e81ca3d65849334a9fe598d6388d92666a9b2466cd536b5f70815d403635"},
+  {"name": "b3-k3.flac", "from": "Idiophones/Plucked Idiophones/Kalimba, Kenya/Mbira6_Normal_MainSpirit_B3_k3_vl3_rr2.wav", "sha256": "1f880bdaed1a9b83ae3f771db01e205caabef171258ed1d84d37773d50ef9a5b"},
+  {"name": "cs4-k2.flac", "from": "Idiophones/Plucked Idiophones/Kalimba, Kenya/Mbira6_Normal_MainSpirit_C#4_k2_vl3_rr2.wav", "sha256": "15f301033be8f9dc059508d86beed7e02b0c635c36ccb68f9d0a566dea5e06c9"},
+  {"name": "ds4-k13.flac", "from": "Idiophones/Plucked Idiophones/Kalimba, Kenya/Mbira6_Normal_MainSpirit_D#4_k13_vl3_rr2.wav", "sha256": "a4a25faf4092e335c712f22a8f4a10641a399acf5eb9ea863029c07991d0189b"},
+  {"name": "fs4-k14.flac", "from": "Idiophones/Plucked Idiophones/Kalimba, Kenya/Mbira6_Normal_MainSpirit_F#4_k14_vl3_rr2.wav", "sha256": "f90050794bf8f51cd6602412c5b191e92859f9556ab278aa4c3253c9dbd46123"},
+  {"name": "a4-k1.flac", "from": "Idiophones/Plucked Idiophones/Kalimba, Kenya/Mbira6_Normal_MainSpirit_A4_k1_vl3_rr2.wav", "sha256": "7f792ebf7a06d4dafb4a2e0b1871da6ac6eb7086aaf6d3a55d187f320a353d20"}
+ ]
+}

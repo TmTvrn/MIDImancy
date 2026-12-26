@@ -1,0 +1,308 @@
+{
+ "id": "harp",
+ "name": "Folk Harp",
+ "family": "Strings",
+ "kind": "melodic",
+ "about": "A small lever harp with a long, clear ring.",
+ "author": "Versilian Studios",
+ "license": "CC0 1.0",
+ "source": "https://github.com/sgossner/VCSL",
+ "revision": "7f9e4b50cf48d03092cbcb8091c77bc67cd81409",
+ "changes": "One microphone of each stereo pair, trimmed, tuned and leveled, noise at the end of each note faded, 16-bit.",
+ "range": [
+  33,
+  95
+ ],
+ "files": [
+  {
+   "name": "as2-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_A#1_v3_RR1.wav",
+   "sha256": "9f3712709358664362d9bbf6206fb73b9292df585ca8385b3be3cddb9b81b4b3"
+  },
+  {
+   "name": "as2-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_A#1_v2_RR1.wav",
+   "sha256": "093cef5cf8a08e898ea83c26f5120e37fa49b5224041ac5a25a4d611828a431d"
+  },
+  {
+   "name": "as3-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_A#2_v3_RR1.wav",
+   "sha256": "8382fb89babe0762ec8d302d22a08603f065baa37a7cf231e787fdc6c832aa74"
+  },
+  {
+   "name": "as3-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_A#2_v2_RR1.wav",
+   "sha256": "34e5be20f534d0b3e94961083e25eb57eed35bedad318818deb294d80f40dc03"
+  },
+  {
+   "name": "as4-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_A#3_v3_RR1.wav",
+   "sha256": "c919a22129438b930e62e0cc46472ff6b10e79f04426cb48bc1fa70cde073812"
+  },
+  {
+   "name": "as4-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_A#3_v2_RR1.wav",
+   "sha256": "243c61cd9192ae392651a1af784e6c2a7a38bb4f44fda5cc593b963091134b7e"
+  },
+  {
+   "name": "as5-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_A#4_v3_RR1.wav",
+   "sha256": "43815acaf085434f61efd759132701a9b79a08f0f58facd167ac0b0d2ac8d565"
+  },
+  {
+   "name": "as5-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_A#4_v2_RR1.wav",
+   "sha256": "7a019e70b90af7e9b7b24814ee9e2d15ccb5d1e5aa65e7da5afccb7e9655ea0f"
+  },
+  {
+   "name": "c2-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_C1_v3_RR1.wav",
+   "sha256": "35ab4c0370b07ba9241736459e5073de65117a38c7e90e8a2ca48b90959f96bb"
+  },
+  {
+   "name": "c2-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_C1_v2_RR1.wav",
+   "sha256": "1bf3dd82c3378e632972d44ec0a3be11ba60a9a240997f90c0f4b91b5215f0d2"
+  },
+  {
+   "name": "c3-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_C2_v3_RR1.wav",
+   "sha256": "da3ebe3522a08f2eb1871808b8db9f683a6235c3c8262e9bb832a93d3002285c"
+  },
+  {
+   "name": "c3-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_C2_v2_RR1.wav",
+   "sha256": "2c62a3229af2f9c32fd887734611573a1c45f432f02390cf8670c52ca539a29c"
+  },
+  {
+   "name": "c4-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_C3_v3_RR1.wav",
+   "sha256": "480cda1afd5cb2bbdcd528d1c20fc5bb3f12f1a910763802a9fef20afc3e047d"
+  },
+  {
+   "name": "c4-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_C3_v2_RR1.wav",
+   "sha256": "3b3d7c4c218eb17a7a6127c94b1181258bc5ad4bf7e1d4b41eab42be8d07538b"
+  },
+  {
+   "name": "c5-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_C4_v3_RR1.wav",
+   "sha256": "753bea7ac107012eda232aa13e50b6aafabf8ec238e46b312232781caaae44ed"
+  },
+  {
+   "name": "c5-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_C4_v2_RR1.wav",
+   "sha256": "d1189c0444a903e82e411d7971012a5724fc0f39f209295bd48532210433bd2d"
+  },
+  {
+   "name": "c6-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_C5_v3_RR1.wav",
+   "sha256": "bd5bb162b191cc403084691e655af612371e64035eee68b9e4c946d64e385cb5"
+  },
+  {
+   "name": "c6-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_C5_v2_RR1.wav",
+   "sha256": "176adc1f15fdaca9119b380764d6f59bdfd0249973b483a823146a5dad5c6aa0"
+  },
+  {
+   "name": "d2-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D1_v3_RR1.wav",
+   "sha256": "194ad26daaf28b584bfcd61bf23d4f5e5efa8be16e2ee22a104a0945851ec737"
+  },
+  {
+   "name": "d2-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D1_v2_RR1.wav",
+   "sha256": "5405d6920eacfa03b0f3f5a9cffd8c3b22d32ed9bbcc93d66a42fcf9fdf46245"
+  },
+  {
+   "name": "d3-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D2_v3_RR1.wav",
+   "sha256": "4c644182fd7ae28bada58ec3617cf887c7461f077b594073798d865d29b8869b"
+  },
+  {
+   "name": "d3-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D2_v2_RR1.wav",
+   "sha256": "378cb7931f1af698011f557353706a23baf431d92d83b6e7ccd43ee7cdcb6e51"
+  },
+  {
+   "name": "d4-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D3_v3_RR1.wav",
+   "sha256": "7ffd6c3f50b6d47112105c4a9c52d1c06630c7e6f3eadead23e49c8ea1d7dc5a"
+  },
+  {
+   "name": "d4-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D3_v2_RR1.wav",
+   "sha256": "4548d835bffbf869db05f767c1b50e6cb2e80c8baa9d313deb78b8d67668021b"
+  },
+  {
+   "name": "d5-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D4_v3_RR1.wav",
+   "sha256": "a7440ce86808d140195737a63957afb35c984efe24a522a7985906c896c4928e"
+  },
+  {
+   "name": "d5-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D4_v2_RR1.wav",
+   "sha256": "97357d5f4b9fe1ffedf2047cf97acc3825de3df34c42e9c4324f51c1a6369891"
+  },
+  {
+   "name": "d6-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D5_v3_RR1.wav",
+   "sha256": "34646e8ed0989e486aac1adf95a14925aab4112700ce5aeaff125bd0712b973e"
+  },
+  {
+   "name": "d6-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D5_v2_RR1.wav",
+   "sha256": "3f052a15017ee20c2063f74aabb6b173e720ee5b91d122ae09a0f0e393110d70"
+  },
+  {
+   "name": "e2-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_E1_v3_RR1.wav",
+   "sha256": "bdf1be0473c26a14ed5dc80f7ac2c8e6babf889845f44db29fb89b5fdaa658f3"
+  },
+  {
+   "name": "e2-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_E1_v2_RR1.wav",
+   "sha256": "eb16efca4dd0a02b6e501ee0d1d63c0cccbe08240897144663a3b338c4a06dd1"
+  },
+  {
+   "name": "e3-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_E2_v3_RR1.wav",
+   "sha256": "c797410159f5bd881c33f940d7da10252a44b2d06862c0e28888e42a75b39c4b"
+  },
+  {
+   "name": "e3-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_E2_v2_RR1.wav",
+   "sha256": "cde386475d2e6876a93e0933a6ed85479e1f6e4bd76a355569dfc50ef3663222"
+  },
+  {
+   "name": "e4-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_E3_v3_RR1.wav",
+   "sha256": "a8e0dbb36e87e5f1fc5a8072edce9c05b86e7448fc3b1c110026fe0867a1c46a"
+  },
+  {
+   "name": "e4-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_E3_v2_RR1.wav",
+   "sha256": "df7514433b9863064fea0f9f2d2ceb18669a2fb54e7dff4af25ae2e066a114d1"
+  },
+  {
+   "name": "e5-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_E4_v3_RR1.wav",
+   "sha256": "e7c2ba0a9747972858e642c2fc1e4107f7b020e4d09c73542daa65582003e4ec"
+  },
+  {
+   "name": "e5-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_E4_v2_RR1.wav",
+   "sha256": "99410797c559e1f83f34e10772dff03eba7dc843ff506aa7e2a5cff4509993d2"
+  },
+  {
+   "name": "e6-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_E5_v3_RR1.wav",
+   "sha256": "557be43c31df68feea5de3e344ae36196195e87c1f3660d72b3f2006442d2c72"
+  },
+  {
+   "name": "e6-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_E5_v2_RR1.wav",
+   "sha256": "13084d86a0fae6cef87e5b93ca38bb85861e3fe4878e601a7e56c0c1fc20de0a"
+  },
+  {
+   "name": "fs2-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#1_v3_RR1.wav",
+   "sha256": "bea5582b355ff7e28504ca8012c9364e56db5a1f2ba80864172078a8892faa82"
+  },
+  {
+   "name": "fs2-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#1_v2_RR1.wav",
+   "sha256": "a2834b4eb054f97d9cfc44b78074b08d81f9e5237fb976886cbc87190cb1074e"
+  },
+  {
+   "name": "fs3-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#2_v3_RR1.wav",
+   "sha256": "1725d2def31d36de48eadb1e8f2908c9ae6bb1e850e01537bd6d5cab34205308"
+  },
+  {
+   "name": "fs3-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#2_v2_RR1.wav",
+   "sha256": "684a8e1e036918c048fdccb05bdae99d700659a6a95b0b022d18f29cfbe3bdfc"
+  },
+  {
+   "name": "fs4-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#3_v3_RR1.wav",
+   "sha256": "7a33204ff4aecfede0b03aaeec7ef4aafb1f464898ceec90bdc92662b5e0c52c"
+  },
+  {
+   "name": "fs4-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#3_v2_RR1.wav",
+   "sha256": "8de318bb40962c1116b368e44bed0f3dd50563d3c781395842536ee48dec8ee3"
+  },
+  {
+   "name": "fs5-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#4_v3_RR1.wav",
+   "sha256": "442373fb4c29aaae6f70c2bbe7906d4049b7477b092e5be29e9979ade501e6b4"
+  },
+  {
+   "name": "fs5-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#4_v2_RR1.wav",
+   "sha256": "a6665ebbbbaf29c736f031f3a9120597a623ee75b2eaf033dcefa92347ecb02e"
+  },
+  {
+   "name": "fs6-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#5_v3_RR1.wav",
+   "sha256": "534fb5cf022e12f667526f0b962494979cd56d081788b63f31a5b1b79b64a3a3"
+  },
+  {
+   "name": "fs6-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#5_v2_RR1.wav",
+   "sha256": "8916a93868bdbdad87fb3f5c91db6c9591fd10002dc6ce76a1d3d8fd46ef6b93"
+  },
+  {
+   "name": "gs2-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#1_v3_RR1.wav",
+   "sha256": "48951e655dd326bf55deb2d5d3c34630eb8d9acac8075950f4db7029a9f47747"
+  },
+  {
+   "name": "gs2-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#1_v2_RR1.wav",
+   "sha256": "f8e517a765d8eb5a348a2eea724473c61e0e2e1c210b78cab5f12412a43dba41"
+  },
+  {
+   "name": "gs3-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#2_v3_RR1.wav",
+   "sha256": "3e6eba96e8b4f7b98a61dbd26dbf253e8694ba8d609eaf1fdeb198b03aaed754"
+  },
+  {
+   "name": "gs3-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#2_v2_RR1.wav",
+   "sha256": "d7b4ded0dfc2434e1c331cec542c725eeab76304927fc640d8119dac2714ac82"
+  },
+  {
+   "name": "gs4-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#3_v3_RR1.wav",
+   "sha256": "dd1d0e976a7cd6c00c3ab2872edc165fb2faa2f11bf20e73fc86320340c2aeee"
+  },
+  {
+   "name": "gs4-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#3_v2_RR1.wav",
+   "sha256": "3f8a0c7397b155fecfacba1bb610a0c04d15358f0c5667a75af274d9b557113f"
+  },
+  {
+   "name": "gs5-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#4_v3_RR1.wav",
+   "sha256": "aa1c913a9e33a235fb852a8f2c0469abf0f8d338fdb9290ce128c8acea1c39d7"
+  },
+  {
+   "name": "gs5-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#4_v2_RR1.wav",
+   "sha256": "ceb160c511b2f92e7971e8611d44f8e7074cebd4f5fd4f3dfbc29257bef16a6d"
+  },
+  {
+   "name": "gs6-hard.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#5_v3_RR1.wav",
+   "sha256": "026fee821b4334fb6b62e5be0d6b95d4d1a3e0a293b747c3abfc03b968c13511"
+  },
+  {
+   "name": "gs6-soft.flac",
+   "from": "Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#5_v2_RR1.wav",
+   "sha256": "f277712617cd121ed7fbbe4533b5641b6d033a958d068872d58a87ebc49adcea"
+  }
+ ]
+}

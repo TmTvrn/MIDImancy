@@ -1,0 +1,343 @@
+{
+ "id": "upright",
+ "name": "Upright Piano",
+ "family": "Keys",
+ "kind": "melodic",
+ "about": "A Kawai upright in a living room, recorded in stereo from the player's seat.",
+ "author": "FreePats project",
+ "license": "CC0 1.0",
+ "source": "https://freepats.zenvoid.org/Piano/UprightPianoKW/UprightPianoKW-SFZ+FLAC-20220221.7z",
+ "revision": "sha256:3a66da3b25a2fd9499d90bcf09f1aee4431825796e249361b48af59b1201e703",
+ "changes": "Trimmed, tuned and leveled, stereo balance evened, low notes given a new loop seam and a natural decay in the map, 16-bit.",
+ "range": [
+  21,
+  108
+ ],
+ "files": [
+  {
+   "name": "a0-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/A0vH.flac",
+   "sha256": "86f6906c8fb8f10e2317f5fb4d747110ac25183af26daa979af160bc3fc76931"
+  },
+  {
+   "name": "a0-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/A0vL.flac",
+   "sha256": "3dc6d700d0d63a239b559865a0ac0798fdcc1afe0856284d6cf658e283f49608"
+  },
+  {
+   "name": "a1-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/A1vH.flac",
+   "sha256": "de71f881ef2f18e2693e2ed48b01ee3c363ef243b4dc1a72e1d1b97933fdd232"
+  },
+  {
+   "name": "a1-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/A1vL.flac",
+   "sha256": "aea37b8002ba686a1cc34fbf723b443c6d63637fb5b935c5dc8e57b54d3007b0"
+  },
+  {
+   "name": "a3-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/A3vH.flac",
+   "sha256": "929b7286391d9704fba40e71293eb6151904d270bef57644ef6a4efcf7b3f6f9"
+  },
+  {
+   "name": "a3-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/A3vL.flac",
+   "sha256": "825529066700d75180ea4af87da3c459a39b4f829b3e09721bb3610bcfd3df5d"
+  },
+  {
+   "name": "a4-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/A4vH.flac",
+   "sha256": "9df42d9aa99eb7dd2f6da213604eaec4c30d9b93fa14d73a0ee2cbbb23e2ec5a"
+  },
+  {
+   "name": "a4-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/A4vL.flac",
+   "sha256": "7a9fc28c78c591903fade8cbea65984fa4402785194be647bd1d674038ab7d46"
+  },
+  {
+   "name": "a5-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/A5vH.flac",
+   "sha256": "b95ccd1d873e245426a214e04384831171f7865e34cf05fdc75ad106608fef23"
+  },
+  {
+   "name": "a5-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/A5vL.flac",
+   "sha256": "4b0749eb6ad1e165c691a6ca12c147805f268b07a2129955a4a8a982b969ce20"
+  },
+  {
+   "name": "a6-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/A6vH.flac",
+   "sha256": "10fc511c5486852f4c8804a9540cc05308cfb7e163707407a62321ab118a7964"
+  },
+  {
+   "name": "a6-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/A6vL.flac",
+   "sha256": "062cdd00806858a39685d8cd3ded184034bd8bbace8bce014bed2c678a2831af"
+  },
+  {
+   "name": "a7-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/A7vH.flac",
+   "sha256": "0a17760bd726b865d2135e56716c52273e0bd1adfad4f5490497880552d7113b"
+  },
+  {
+   "name": "a7-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/A7vL.flac",
+   "sha256": "2fca7bfa30359ab79d972b0679033d6c79365c7afdcbb20a4651e81ea8fa5d0f"
+  },
+  {
+   "name": "b0-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/B0vH.flac",
+   "sha256": "e142118bc240f90c6f6b707f30f9417e5769e744485245554474bbff79fc1e79"
+  },
+  {
+   "name": "b1-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/B1vH.flac",
+   "sha256": "649a43487dfede6b724f049f35baae7aa396b1d384a37e66c882e52c4c5a5346"
+  },
+  {
+   "name": "b2-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/B2vH.flac",
+   "sha256": "3a7a07f892be85345e960a6270889e9e9845151243628097491d116ac4160804"
+  },
+  {
+   "name": "b3-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/B3vH.flac",
+   "sha256": "31938644dc499beabb01e1ad7397a197b778644664f50804629221934d619689"
+  },
+  {
+   "name": "b4-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/B4vH.flac",
+   "sha256": "c2ef7445cb1e9e735e1363248a0b886775d9b675117e23da0b464a9151f64748"
+  },
+  {
+   "name": "b5-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/B5vH.flac",
+   "sha256": "29a8808828c1c3954c5878432a27937fe136aaa7bace21d76e95129d2f62051d"
+  },
+  {
+   "name": "b6-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/B6vH.flac",
+   "sha256": "3af33083d77d52805c36058859b4db5d47dcf7221d3309ac436bfb9998da472a"
+  },
+  {
+   "name": "b7-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/B7vH.flac",
+   "sha256": "974ffd5b3325ed8e00e5f6adf2caed726b8b2b03a80c62dc18dc0be81794df74"
+  },
+  {
+   "name": "c1-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/C1vH.flac",
+   "sha256": "558e246c28e941578cf3707f8bf1c65d00c17dda49d9d799a3c992f4f51adbae"
+  },
+  {
+   "name": "c1-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/C1vL.flac",
+   "sha256": "13cb92a06bbc5bd64a262de85993668dd095117e1400bebb75ccfc59f5a31434"
+  },
+  {
+   "name": "c2-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/C2vH.flac",
+   "sha256": "1335f90eee8e8070f2482f4fe83fef2e113cc19f92feea83468018546d2093ee"
+  },
+  {
+   "name": "c2-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/C2vL.flac",
+   "sha256": "463521a333a24568111cad47097e44bb3ed416a2ff7f4fe0ee908e495f49987d"
+  },
+  {
+   "name": "c3-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/C3vH.flac",
+   "sha256": "dfb91e445d620b763dea348f854c610a923689cf79b3cedb01e1c7708700207f"
+  },
+  {
+   "name": "c3-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/C3vL.flac",
+   "sha256": "e7961955e2bd28c0f2c76cdfc9309f799b6e2ad468d3fa8440b6b57c24bbd262"
+  },
+  {
+   "name": "c4-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/C4vL.flac",
+   "sha256": "a8da90080010c20a4b3cbfff6194c57ff7590d4645a676f64a6c57ca91b407a0"
+  },
+  {
+   "name": "c5-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/C5vH.flac",
+   "sha256": "ddb0674feb7529e216c4e35872a7f41e10ebae3ec26f11405ee81fa3794c1abf"
+  },
+  {
+   "name": "c5-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/C5vL.flac",
+   "sha256": "c0ee8ad99c4c431adfc4a5f82d5407185c3e2e213f5d928d0e7a3a16d9ec060c"
+  },
+  {
+   "name": "c6-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/C6vH.flac",
+   "sha256": "c5da208fd1f6542b36f9c624d1cd3d367d491fcc7c86b78992dd3a9e4bc3fe1d"
+  },
+  {
+   "name": "c6-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/C6vL.flac",
+   "sha256": "7904f5f193af0b3fdd09a4630989edcf0b0e531a6edf7ed719208ea72669334c"
+  },
+  {
+   "name": "c7-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/C7vH.flac",
+   "sha256": "c775fde60f951b11d41c0166521d94fd6c55c444fb91dbb1e15ef3299550029d"
+  },
+  {
+   "name": "c7-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/C7vL.flac",
+   "sha256": "c823d510c0fdc86f5c0dc6adf669e2165467c5307f616cf0e4fd7dd46a5c8874"
+  },
+  {
+   "name": "c8-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/C8vH.flac",
+   "sha256": "c931fd6becca761237ebd56a2f0a95cff3819567926bd6ca2590bce0f901692b"
+  },
+  {
+   "name": "c8-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/C8vL.flac",
+   "sha256": "9f703c7e3a58510e82fece03df7b8a9061159b5d6347ddcfd162f68131ccec95"
+  },
+  {
+   "name": "ds1-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/D#1vH.flac",
+   "sha256": "6a4c3205e1a3baa4eb759448d6aba8109bb8431b38fae9373fe8137bffa1d87b"
+  },
+  {
+   "name": "ds1-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/D#1vL.flac",
+   "sha256": "f90c64b0b720c35836aab7db5d8b0a59e45a3d372b70623e10fca1e14cd6a774"
+  },
+  {
+   "name": "ds2-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/D#2vH.flac",
+   "sha256": "e649f53c01f57fd3421112a4fd4746ac9f64f23c3e002fb80bddb121f380b5fa"
+  },
+  {
+   "name": "ds2-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/D#2vL.flac",
+   "sha256": "5361372784b3be172912a30e961a2d3c720cadfb17c99022751c003d67875adb"
+  },
+  {
+   "name": "ds3-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/D#3vH.flac",
+   "sha256": "ec1c55bc9fa59e256fd2715d5bc4c375b62731ee0ce3e8364920498f3d2d4be5"
+  },
+  {
+   "name": "ds3-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/D#3vL.flac",
+   "sha256": "ed5e36a33b22f133683e7c75b7a26810688e090c76e0706c22925eba05f715b5"
+  },
+  {
+   "name": "ds4-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/D#4vH.flac",
+   "sha256": "61e88499e788caf1967d97e1e5c7385224bcad82ba587da8817012f4308762fc"
+  },
+  {
+   "name": "ds4-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/D#4vL.flac",
+   "sha256": "253041ef3fc9c649621fb6c9b702b129fb20937e4ba339088088d103c9d965c8"
+  },
+  {
+   "name": "ds5-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/D#5vH.flac",
+   "sha256": "4b9a1c34ef825fa2e2f217bb519d474d550e32c11d7beb912a58b7f607900bcf"
+  },
+  {
+   "name": "ds5-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/D#5vL.flac",
+   "sha256": "b5a4aa1cd58734dc24c47b04c9a10e452827d4bf0705380162c3edc919c0ab25"
+  },
+  {
+   "name": "ds6-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/D#6vH.flac",
+   "sha256": "0c319569394df37da5765c6c5df289e96203c66d4965af95c7c286145bfbb304"
+  },
+  {
+   "name": "ds6-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/D#6vL.flac",
+   "sha256": "54614f9588ea854c87175645ee56ce3242b1eeccca2805cb2512ab284979bcb3"
+  },
+  {
+   "name": "ds7-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/D#7vH.flac",
+   "sha256": "e7f92a8433562e883541c0d521463bfb78ae1d4ba26e00519e522eee3f141d9a"
+  },
+  {
+   "name": "ds7-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/D#7vL.flac",
+   "sha256": "84dbbfb51045286cba0278fdebfe8f539551dd69a89e6ac5361a68728c9ede3c"
+  },
+  {
+   "name": "fs1-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/F#1vH.flac",
+   "sha256": "cc0f55746902e1938105c5963e323e59a745522e9ba0a1bead17cbe191a92879"
+  },
+  {
+   "name": "fs1-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/F#1vL.flac",
+   "sha256": "f7ee904a2f5afd9b208b5f3f24bc97dd0987d69af10a7b13a2bda9bdef9be942"
+  },
+  {
+   "name": "fs2-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/F#2vH.flac",
+   "sha256": "450377447f769caa65cc5f8b176aeb89922df575ba0db5352176436c0299c6ea"
+  },
+  {
+   "name": "fs2-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/F#2vL.flac",
+   "sha256": "425a4a92c9dac31e1eedfe54dcb4f357332b9159543dae00bc8dc459796f05da"
+  },
+  {
+   "name": "fs3-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/F#3vH.flac",
+   "sha256": "a6380cd1c4eb59e3343072431a88b435978060c02031293a426fa63441ca15af"
+  },
+  {
+   "name": "fs3-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/F#3vL.flac",
+   "sha256": "6186e5d1ad4a0d1f696adfafdba2257eed9d174a05a09e38edf748900a146123"
+  },
+  {
+   "name": "fs4-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/F#4vH.flac",
+   "sha256": "6f3edc145d15097918c9dbbd7e48be99a681b82a8c3234f061a986b02fb6a936"
+  },
+  {
+   "name": "fs4-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/F#4vL.flac",
+   "sha256": "33ac710fdcf78127fc33fac0c1c2c65e6a1db157f92b0c80dd0281f055e91eb9"
+  },
+  {
+   "name": "fs5-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/F#5vH.flac",
+   "sha256": "2b648526cd84614debfa05df525de37c56b0f5a78c716db45cc927a47ffeaaa0"
+  },
+  {
+   "name": "fs5-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/F#5vL.flac",
+   "sha256": "84886f360908a75a3a19ad8acfa327c69d229b62947d3abf09af9a9566162eff"
+  },
+  {
+   "name": "fs6-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/F#6vH.flac",
+   "sha256": "d3b0d3f2658b83aa7c36983eb04d4039ad6ae3dd5d10a80fd9f5627f58396901"
+  },
+  {
+   "name": "fs6-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/F#6vL.flac",
+   "sha256": "a4dc74f7ba79c617bd74c18ecdb4fc01b900da77853e2840f7401e55e1b858b8"
+  },
+  {
+   "name": "fs7-hard.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/F#7vH.flac",
+   "sha256": "ad0239f532deebde1b433075361eaab36ae2fa09e39777151b6f4ec29d163b33"
+  },
+  {
+   "name": "fs7-soft.flac",
+   "from": "UprightPianoKW-SFZ+FLAC-20220221.7z/UprightPianoKW-SFZ+FLAC-20220221/samples/F#7vL.flac",
+   "sha256": "1faf107ac80014522ea88ca7d496179ddee7ffe815c601d1ff1c621287f3204a"
+  }
+ ]
+}

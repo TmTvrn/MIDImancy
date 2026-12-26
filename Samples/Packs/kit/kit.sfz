@@ -1,0 +1,142 @@
+// Studio Kit. CC0 1.0. Built by tools/packs.
+<global>
+loop_mode=one_shot
+<region> sample=kick-1-1.flac key=35 lovel=1 hivel=34 volume=-2.58 tune=-100 seq_length=3 seq_position=1
+<region> sample=kick-1-2.flac key=35 lovel=1 hivel=34 volume=-2.55 tune=-100 seq_length=3 seq_position=2
+<region> sample=kick-1-3.flac key=35 lovel=1 hivel=34 volume=-2.66 tune=-100 seq_length=3 seq_position=3
+<region> sample=kick-2-1.flac key=35 lovel=35 hivel=64 volume=-3.23 tune=-100 seq_length=3 seq_position=1
+<region> sample=kick-2-2.flac key=35 lovel=35 hivel=64 volume=-2.97 tune=-100 seq_length=3 seq_position=2
+<region> sample=kick-2-3.flac key=35 lovel=35 hivel=64 volume=-2.97 tune=-100 seq_length=3 seq_position=3
+<region> sample=kick-3-1.flac key=35 lovel=65 hivel=99 volume=-2.78 tune=-100 seq_length=3 seq_position=1
+<region> sample=kick-3-2.flac key=35 lovel=65 hivel=99 volume=-2.85 tune=-100 seq_length=3 seq_position=2
+<region> sample=kick-3-3.flac key=35 lovel=65 hivel=99 volume=-2.88 tune=-100 seq_length=3 seq_position=3
+<region> sample=kick-4-1.flac key=35 lovel=100 hivel=127 volume=-3.87 tune=-100 seq_length=3 seq_position=1
+<region> sample=kick-4-2.flac key=35 lovel=100 hivel=127 volume=-4.03 tune=-100 seq_length=3 seq_position=2
+<region> sample=kick-4-3.flac key=35 lovel=100 hivel=127 volume=-4.04 tune=-100 seq_length=3 seq_position=3
+<region> sample=kick-1-1.flac key=36 lovel=1 hivel=34 volume=-2.58 seq_length=3 seq_position=1
+<region> sample=kick-1-2.flac key=36 lovel=1 hivel=34 volume=-2.55 seq_length=3 seq_position=2
+<region> sample=kick-1-3.flac key=36 lovel=1 hivel=34 volume=-2.66 seq_length=3 seq_position=3
+<region> sample=kick-2-1.flac key=36 lovel=35 hivel=64 volume=-3.23 seq_length=3 seq_position=1
+<region> sample=kick-2-2.flac key=36 lovel=35 hivel=64 volume=-2.97 seq_length=3 seq_position=2
+<region> sample=kick-2-3.flac key=36 lovel=35 hivel=64 volume=-2.97 seq_length=3 seq_position=3
+<region> sample=kick-3-1.flac key=36 lovel=65 hivel=99 volume=-2.78 seq_length=3 seq_position=1
+<region> sample=kick-3-2.flac key=36 lovel=65 hivel=99 volume=-2.85 seq_length=3 seq_position=2
+<region> sample=kick-3-3.flac key=36 lovel=65 hivel=99 volume=-2.88 seq_length=3 seq_position=3
+<region> sample=kick-4-1.flac key=36 lovel=100 hivel=127 volume=-3.87 seq_length=3 seq_position=1
+<region> sample=kick-4-2.flac key=36 lovel=100 hivel=127 volume=-4.03 seq_length=3 seq_position=2
+<region> sample=kick-4-3.flac key=36 lovel=100 hivel=127 volume=-4.04 seq_length=3 seq_position=3
+<region> sample=stick-1-1.flac key=37 lovel=1 hivel=54 volume=-8.99 seq_length=2 seq_position=1
+<region> sample=stick-1-2.flac key=37 lovel=1 hivel=54 volume=-9.56 seq_length=2 seq_position=2
+<region> sample=stick-2-1.flac key=37 lovel=55 hivel=94 volume=-6.75 seq_length=2 seq_position=1
+<region> sample=stick-2-2.flac key=37 lovel=55 hivel=94 volume=-7.14 seq_length=2 seq_position=2
+<region> sample=stick-3-1.flac key=37 lovel=95 hivel=127 volume=-7.97 seq_length=2 seq_position=1
+<region> sample=stick-3-2.flac key=37 lovel=95 hivel=127 volume=-6.94 seq_length=2 seq_position=2
+<region> sample=snare-1-1.flac key=38 lovel=1 hivel=33 volume=-3.38 seq_length=2 seq_position=1
+<region> sample=snare-1-2.flac key=38 lovel=1 hivel=33 volume=-3.27 seq_length=2 seq_position=2
+<region> sample=snare-2-1.flac key=38 lovel=34 hivel=49 volume=-3.55 seq_length=2 seq_position=1
+<region> sample=snare-2-2.flac key=38 lovel=34 hivel=49 volume=-3.08 seq_length=2 seq_position=2
+<region> sample=snare-3-1.flac key=38 lovel=50 hivel=69 volume=-3.01 seq_length=2 seq_position=1
+<region> sample=snare-3-2.flac key=38 lovel=50 hivel=69 volume=-3.37 seq_length=2 seq_position=2
+<region> sample=snare-4-1.flac key=38 lovel=70 hivel=89 volume=-3.21 seq_length=2 seq_position=1
+<region> sample=snare-4-2.flac key=38 lovel=70 hivel=89 volume=-3.84 seq_length=2 seq_position=2
+<region> sample=snare-5-1.flac key=38 lovel=90 hivel=109 volume=-3.08 seq_length=2 seq_position=1
+<region> sample=snare-5-2.flac key=38 lovel=90 hivel=109 volume=-2.6 seq_length=2 seq_position=2
+<region> sample=snare-6-1.flac key=38 lovel=110 hivel=127 volume=-2.66 seq_length=2 seq_position=1
+<region> sample=snare-6-2.flac key=38 lovel=110 hivel=127 volume=-3.28 seq_length=2 seq_position=2
+<region> sample=rim-1-1.flac key=40 lovel=1 hivel=54 volume=-4.03 seq_length=2 seq_position=1
+<region> sample=rim-1-2.flac key=40 lovel=1 hivel=54 volume=-4.09 seq_length=2 seq_position=2
+<region> sample=rim-2-1.flac key=40 lovel=55 hivel=94 volume=-4.23 seq_length=2 seq_position=1
+<region> sample=rim-2-2.flac key=40 lovel=55 hivel=94 volume=-4.3 seq_length=2 seq_position=2
+<region> sample=rim-3-1.flac key=40 lovel=95 hivel=127 volume=-4.02 seq_length=2 seq_position=1
+<region> sample=rim-3-2.flac key=40 lovel=95 hivel=127 volume=-4.26 seq_length=2 seq_position=2
+<region> sample=low-tom-1-1.flac key=41 lovel=1 hivel=54 volume=-2.17 tune=-200 seq_length=2 seq_position=1
+<region> sample=low-tom-1-2.flac key=41 lovel=1 hivel=54 volume=-2.17 tune=-200 seq_length=2 seq_position=2
+<region> sample=low-tom-2-1.flac key=41 lovel=55 hivel=94 volume=-2.85 tune=-200 seq_length=2 seq_position=1
+<region> sample=low-tom-2-2.flac key=41 lovel=55 hivel=94 volume=-2.84 tune=-200 seq_length=2 seq_position=2
+<region> sample=low-tom-3-1.flac key=41 lovel=95 hivel=127 volume=-3.55 tune=-200 seq_length=2 seq_position=1
+<region> sample=low-tom-3-2.flac key=41 lovel=95 hivel=127 volume=-4.2 tune=-200 seq_length=2 seq_position=2
+<region> sample=closed-hat-1-1.flac key=42 lovel=1 hivel=34 volume=-4.3 seq_length=3 seq_position=1 group=1 off_by=1
+<region> sample=closed-hat-1-2.flac key=42 lovel=1 hivel=34 volume=-3.22 seq_length=3 seq_position=2 group=1 off_by=1
+<region> sample=closed-hat-1-3.flac key=42 lovel=1 hivel=34 volume=-3.43 seq_length=3 seq_position=3 group=1 off_by=1
+<region> sample=closed-hat-2-1.flac key=42 lovel=35 hivel=64 volume=-4.59 seq_length=3 seq_position=1 group=1 off_by=1
+<region> sample=closed-hat-2-2.flac key=42 lovel=35 hivel=64 volume=-4.92 seq_length=3 seq_position=2 group=1 off_by=1
+<region> sample=closed-hat-2-3.flac key=42 lovel=35 hivel=64 volume=-3.92 seq_length=3 seq_position=3 group=1 off_by=1
+<region> sample=closed-hat-3-1.flac key=42 lovel=65 hivel=99 volume=-4.99 seq_length=3 seq_position=1 group=1 off_by=1
+<region> sample=closed-hat-3-2.flac key=42 lovel=65 hivel=99 volume=-6.61 seq_length=3 seq_position=2 group=1 off_by=1
+<region> sample=closed-hat-3-3.flac key=42 lovel=65 hivel=99 volume=-4.48 seq_length=3 seq_position=3 group=1 off_by=1
+<region> sample=closed-hat-4-1.flac key=42 lovel=100 hivel=127 volume=-8.06 seq_length=3 seq_position=1 group=1 off_by=1
+<region> sample=closed-hat-4-2.flac key=42 lovel=100 hivel=127 volume=-5.47 seq_length=3 seq_position=2 group=1 off_by=1
+<region> sample=closed-hat-4-3.flac key=42 lovel=100 hivel=127 volume=-4.41 seq_length=3 seq_position=3 group=1 off_by=1
+<region> sample=low-tom-1-1.flac key=43 lovel=1 hivel=54 volume=-2.17 seq_length=2 seq_position=1
+<region> sample=low-tom-1-2.flac key=43 lovel=1 hivel=54 volume=-2.17 seq_length=2 seq_position=2
+<region> sample=low-tom-2-1.flac key=43 lovel=55 hivel=94 volume=-2.85 seq_length=2 seq_position=1
+<region> sample=low-tom-2-2.flac key=43 lovel=55 hivel=94 volume=-2.84 seq_length=2 seq_position=2
+<region> sample=low-tom-3-1.flac key=43 lovel=95 hivel=127 volume=-3.55 seq_length=2 seq_position=1
+<region> sample=low-tom-3-2.flac key=43 lovel=95 hivel=127 volume=-4.2 seq_length=2 seq_position=2
+<region> sample=pedal-hat-1-1.flac key=44 lovel=1 hivel=74 volume=-14.41 seq_length=3 seq_position=1 group=1 off_by=1
+<region> sample=pedal-hat-1-2.flac key=44 lovel=1 hivel=74 volume=-14.9 seq_length=3 seq_position=2 group=1 off_by=1
+<region> sample=pedal-hat-1-3.flac key=44 lovel=1 hivel=74 volume=-19.53 seq_length=3 seq_position=3 group=1 off_by=1
+<region> sample=pedal-hat-2-1.flac key=44 lovel=75 hivel=127 volume=-14.28 seq_length=3 seq_position=1 group=1 off_by=1
+<region> sample=pedal-hat-2-2.flac key=44 lovel=75 hivel=127 volume=-13.77 seq_length=3 seq_position=2 group=1 off_by=1
+<region> sample=pedal-hat-2-3.flac key=44 lovel=75 hivel=127 volume=-15.85 seq_length=3 seq_position=3 group=1 off_by=1
+<region> sample=low-tom-1-1.flac key=45 lovel=1 hivel=54 volume=-2.17 tune=300 seq_length=2 seq_position=1
+<region> sample=low-tom-1-2.flac key=45 lovel=1 hivel=54 volume=-2.17 tune=300 seq_length=2 seq_position=2
+<region> sample=low-tom-2-1.flac key=45 lovel=55 hivel=94 volume=-2.85 tune=300 seq_length=2 seq_position=1
+<region> sample=low-tom-2-2.flac key=45 lovel=55 hivel=94 volume=-2.84 tune=300 seq_length=2 seq_position=2
+<region> sample=low-tom-3-1.flac key=45 lovel=95 hivel=127 volume=-3.55 tune=300 seq_length=2 seq_position=1
+<region> sample=low-tom-3-2.flac key=45 lovel=95 hivel=127 volume=-4.2 tune=300 seq_length=2 seq_position=2
+<region> sample=open-hat-1-1.flac key=46 lovel=1 hivel=54 volume=-3.98 seq_length=2 seq_position=1 group=1 off_by=1
+<region> sample=open-hat-1-2.flac key=46 lovel=1 hivel=54 volume=-6.36 seq_length=2 seq_position=2 group=1 off_by=1
+<region> sample=open-hat-2-1.flac key=46 lovel=55 hivel=94 volume=-3.53 seq_length=2 seq_position=1 group=1 off_by=1
+<region> sample=open-hat-2-2.flac key=46 lovel=55 hivel=94 volume=-3.83 seq_length=2 seq_position=2 group=1 off_by=1
+<region> sample=open-hat-3-1.flac key=46 lovel=95 hivel=127 volume=-5.06 seq_length=2 seq_position=1 group=1 off_by=1
+<region> sample=open-hat-3-2.flac key=46 lovel=95 hivel=127 volume=-8.23 seq_length=2 seq_position=2 group=1 off_by=1
+<region> sample=high-tom-1-1.flac key=47 lovel=1 hivel=54 volume=-4.02 tune=-300 seq_length=2 seq_position=1
+<region> sample=high-tom-1-2.flac key=47 lovel=1 hivel=54 volume=-4.73 tune=-300 seq_length=2 seq_position=2
+<region> sample=high-tom-2-1.flac key=47 lovel=55 hivel=94 volume=-4.26 tune=-300 seq_length=2 seq_position=1
+<region> sample=high-tom-2-2.flac key=47 lovel=55 hivel=94 volume=-4.69 tune=-300 seq_length=2 seq_position=2
+<region> sample=high-tom-3-1.flac key=47 lovel=95 hivel=127 volume=-5.27 tune=-300 seq_length=2 seq_position=1
+<region> sample=high-tom-3-2.flac key=47 lovel=95 hivel=127 volume=-5.69 tune=-300 seq_length=2 seq_position=2
+<region> sample=high-tom-1-1.flac key=48 lovel=1 hivel=54 volume=-4.02 seq_length=2 seq_position=1
+<region> sample=high-tom-1-2.flac key=48 lovel=1 hivel=54 volume=-4.73 seq_length=2 seq_position=2
+<region> sample=high-tom-2-1.flac key=48 lovel=55 hivel=94 volume=-4.26 seq_length=2 seq_position=1
+<region> sample=high-tom-2-2.flac key=48 lovel=55 hivel=94 volume=-4.69 seq_length=2 seq_position=2
+<region> sample=high-tom-3-1.flac key=48 lovel=95 hivel=127 volume=-5.27 seq_length=2 seq_position=1
+<region> sample=high-tom-3-2.flac key=48 lovel=95 hivel=127 volume=-5.69 seq_length=2 seq_position=2
+<region> sample=crash-1-1.flac key=49 lovel=1 hivel=54 volume=-11.63 seq_length=2 seq_position=1
+<region> sample=crash-1-2.flac key=49 lovel=1 hivel=54 volume=-11.23 seq_length=2 seq_position=2
+<region> sample=crash-2-1.flac key=49 lovel=55 hivel=94 volume=-11.26 seq_length=2 seq_position=1
+<region> sample=crash-2-2.flac key=49 lovel=55 hivel=94 volume=-10.15 seq_length=2 seq_position=2
+<region> sample=crash-3-1.flac key=49 lovel=95 hivel=127 volume=-12.48 seq_length=2 seq_position=1
+<region> sample=crash-3-2.flac key=49 lovel=95 hivel=127 volume=-13.17 seq_length=2 seq_position=2
+<region> sample=high-tom-1-1.flac key=50 lovel=1 hivel=54 volume=-4.02 tune=300 seq_length=2 seq_position=1
+<region> sample=high-tom-1-2.flac key=50 lovel=1 hivel=54 volume=-4.73 tune=300 seq_length=2 seq_position=2
+<region> sample=high-tom-2-1.flac key=50 lovel=55 hivel=94 volume=-4.26 tune=300 seq_length=2 seq_position=1
+<region> sample=high-tom-2-2.flac key=50 lovel=55 hivel=94 volume=-4.69 tune=300 seq_length=2 seq_position=2
+<region> sample=high-tom-3-1.flac key=50 lovel=95 hivel=127 volume=-5.27 tune=300 seq_length=2 seq_position=1
+<region> sample=high-tom-3-2.flac key=50 lovel=95 hivel=127 volume=-5.69 tune=300 seq_length=2 seq_position=2
+<region> sample=ride-1-1.flac key=51 lovel=1 hivel=54 volume=-4.03 seq_length=3 seq_position=1
+<region> sample=ride-1-2.flac key=51 lovel=1 hivel=54 volume=-6.7 seq_length=3 seq_position=2
+<region> sample=ride-1-3.flac key=51 lovel=1 hivel=54 volume=-7.16 seq_length=3 seq_position=3
+<region> sample=ride-2-1.flac key=51 lovel=55 hivel=94 volume=-4.83 seq_length=3 seq_position=1
+<region> sample=ride-2-2.flac key=51 lovel=55 hivel=94 volume=-7.15 seq_length=3 seq_position=2
+<region> sample=ride-2-3.flac key=51 lovel=55 hivel=94 volume=-6.98 seq_length=3 seq_position=3
+<region> sample=ride-3-1.flac key=51 lovel=95 hivel=127 volume=-4.79 seq_length=3 seq_position=1
+<region> sample=ride-3-2.flac key=51 lovel=95 hivel=127 volume=-5.78 seq_length=3 seq_position=2
+<region> sample=ride-3-3.flac key=51 lovel=95 hivel=127 volume=-6.35 seq_length=3 seq_position=3
+<region> sample=bell-1-1.flac key=53 lovel=1 hivel=74 volume=-6.63 seq_length=2 seq_position=1
+<region> sample=bell-1-2.flac key=53 lovel=1 hivel=74 volume=-6.01 seq_length=2 seq_position=2
+<region> sample=bell-2-1.flac key=53 lovel=75 hivel=127 volume=-9.06 seq_length=2 seq_position=1
+<region> sample=bell-2-2.flac key=53 lovel=75 hivel=127 volume=-8.78 seq_length=2 seq_position=2
+<region> sample=flat-crash-1-1.flac key=55 lovel=1 hivel=74 volume=-8.85 seq_length=2 seq_position=1
+<region> sample=flat-crash-1-2.flac key=55 lovel=1 hivel=74 volume=-10.12 seq_length=2 seq_position=2
+<region> sample=flat-crash-2-1.flac key=55 lovel=75 hivel=127 volume=-10.81 seq_length=2 seq_position=1
+<region> sample=flat-crash-2-2.flac key=55 lovel=75 hivel=127 volume=-5.43 seq_length=2 seq_position=2
+<region> sample=sizzle-1-1.flac key=57 lovel=1 hivel=74 volume=-12.08 seq_length=2 seq_position=1
+<region> sample=sizzle-1-2.flac key=57 lovel=1 hivel=74 volume=-12.04 seq_length=2 seq_position=2
+<region> sample=sizzle-2-1.flac key=57 lovel=75 hivel=127 volume=-12.01 seq_length=2 seq_position=1
+<region> sample=sizzle-2-2.flac key=57 lovel=75 hivel=127 volume=-14.08 seq_length=2 seq_position=2
+<region> sample=flat-ride-1-1.flac key=59 lovel=1 hivel=74 volume=-3.06 seq_length=2 seq_position=1
+<region> sample=flat-ride-1-2.flac key=59 lovel=1 hivel=74 volume=-4.19 seq_length=2 seq_position=2
+<region> sample=flat-ride-2-1.flac key=59 lovel=75 hivel=127 volume=-2.68 seq_length=2 seq_position=1
+<region> sample=flat-ride-2-2.flac key=59 lovel=75 hivel=127 volume=-6.83 seq_length=2 seq_position=2

@@ -1,0 +1,26 @@
+// Ocarina. CC0 1.0. Built by tools/packs.
+<global>
+loop_mode=loop_continuous
+amp_veltrack=70
+ampeg_attack=0.005
+ampeg_release=0.2
+<region> sample=sus-a3.flac lokey=66 hikey=70 lovel=1 hivel=95 pitch_keycenter=69 tune=-1.65 volume=-3.98 loop_start=57600 loop_end=220100
+<region> sample=sus-b3.flac lokey=71 hikey=72 lovel=1 hivel=95 pitch_keycenter=71 tune=-0.01 volume=-5.12 loop_start=43200 loop_end=210364
+<region> sample=sus-cs4.flac lokey=73 hikey=73 lovel=1 hivel=95 pitch_keycenter=73 tune=-0.89 volume=-5.99 loop_start=40800 loop_end=202286
+<region> sample=sus-d4.flac lokey=74 hikey=75 lovel=1 hivel=95 pitch_keycenter=74 tune=-0.11 volume=-4.9 loop_start=62400 loop_end=221508
+<region> sample=sus-e4.flac lokey=76 hikey=77 lovel=1 hivel=95 pitch_keycenter=76 tune=0.02 volume=-6.66 loop_start=40800 loop_end=191809
+<region> sample=sus-fs4.flac lokey=78 hikey=79 lovel=1 hivel=95 pitch_keycenter=78 tune=1.47 volume=-7.32 loop_start=64800 loop_end=219638
+<region> sample=sus-gs4.flac lokey=80 hikey=80 lovel=1 hivel=95 pitch_keycenter=80 tune=-2.18 volume=-6.95 loop_start=98400 loop_end=254289
+<region> sample=sus-a4.flac lokey=81 hikey=81 lovel=1 hivel=95 pitch_keycenter=81 tune=-0.18 volume=-7.14 loop_start=43200 loop_end=209162
+<region> sample=sus-as4.flac lokey=82 hikey=83 lovel=1 hivel=95 pitch_keycenter=82 tune=-1.9 volume=-7.77 loop_start=57600 loop_end=217747
+<region> sample=sus-c5.flac lokey=84 hikey=84 lovel=1 hivel=95 pitch_keycenter=84 tune=-1.02 volume=-6.75 loop_start=91200 loop_end=190672
+<region> sample=sus-cs5.flac lokey=85 hikey=88 lovel=1 hivel=95 pitch_keycenter=85 tune=0.68 volume=-8.27 loop_start=57600 loop_end=186489
+<region> sample=vib-a3.flac lokey=66 hikey=70 lovel=96 hivel=127 pitch_keycenter=69 tune=0.42 volume=-3.78 loop_start=72000 loop_end=216592
+<region> sample=vib-c4.flac lokey=71 hikey=72 lovel=96 hivel=127 pitch_keycenter=72 tune=1.22 volume=-5.3 loop_start=175200 loop_end=336039
+<region> sample=vib-cs4.flac lokey=73 hikey=74 lovel=96 hivel=127 pitch_keycenter=73 tune=-4.03 volume=-5.76 loop_start=50400 loop_end=188268
+<region> sample=vib-ds4.flac lokey=75 hikey=75 lovel=96 hivel=127 pitch_keycenter=75 tune=-0.18 volume=-6.09 loop_start=62400 loop_end=213807
+<region> sample=vib-e4.flac lokey=76 hikey=78 lovel=96 hivel=127 pitch_keycenter=76 tune=-0.25 volume=-6.61 loop_start=81600 loop_end=231356
+<region> sample=vib-gs4.flac lokey=79 hikey=80 lovel=96 hivel=127 pitch_keycenter=80 tune=-6.31 volume=-7.06 loop_start=36000 loop_end=199635
+<region> sample=vib-a4.flac lokey=81 hikey=81 lovel=96 hivel=127 pitch_keycenter=81 tune=-5.88 volume=-5.72 loop_start=129600 loop_end=201790
+<region> sample=vib-as4.flac lokey=82 hikey=83 lovel=96 hivel=127 pitch_keycenter=82 tune=-3.84 volume=-6.96 loop_start=124800 loop_end=206734
+<region> sample=vib-c5.flac lokey=84 hikey=88 lovel=96 hivel=127 pitch_keycenter=84 tune=-4.42 volume=-6.68 loop_start=55200 loop_end=151823
