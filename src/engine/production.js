@@ -11,6 +11,8 @@ function sameScore(a,b){
  for(const k in b)n--;
  return !n
 }
+// Decibels that bring sampled percussion, melody and harmony level with the synths.
+const sampledLane=[0,4.5,2];
 class Production{
  constructor(options,port){
   this.port=port;this.frame=this.cursor=0;this.step=-1;
@@ -21,12 +23,14 @@ class Production{
   this.voice=new PhonemeVoice();
   this.deck=new Rework(c.fx);this.deck.load(options.sample);
   this.space=new OrbitSpace(sampleRate,c.bpm,c.space);
+  this.players=options.samples?new Players(options.samples):null;this.sampledNote=[0,0,0,0,0];
   this.once=!!options.once;this.ended=false;this.builds=0;
   // Reused for every hit: the players copy what they need before returning.
   this.drum=[0,0,0,0,6,null,null,0];this.key=[0,0,0,0,0];this.cut={};
   this.update(c);
   port.onmessage=({data:m})=>{
    if(m.dispose)this.done=true;
+   if(m.samples)(this.players??=new Players()).configure(m.samples);
    if(m.production)this.update(m.production)
   }
  }
@@ -37,7 +41,7 @@ class Production{
   this.silk.configure({settings:c.settings,forms:c.forms??{}});
   // A slider move leaves the events alone. Only a changed score recompiles.
   const old=this.config;
-  this.config=c;
+  this.config=c;this.route();
   // The same object may have been edited in place, so it always recompiles.
   if(old&&old!==c&&scoreKeys.every(k=>sameScore(old[k],c[k])))return;
   this.builds++;
@@ -49,6 +53,17 @@ class Production{
    if(e.frame<this.frame)this.cursor++
   }
  }
+ // Percussion, melody and harmony may play a sampled instrument in place of the synth.
+ route(){
+  if(!this.players)return;
+  const routes=Array(7).fill(null),s=this.config.samples;
+  if(s)for(let k=0;k<3;k++)if(s[k])routes[k+2]={id:s[k].id,gain:sampledLane[k]};
+  this.players.configure({routes})
+ }
+ sampled(row,n,v,frames){
+  if(!this.players?.on)return false;
+  const k=this.sampledNote;k[2]=n;k[3]=v;k[4]=row;return this.players.note(k,frames)
+ }
  hit(e){
   const c=this.config,{row,step,velocity:v}=e;
   if(c.mute[row])return;
@@ -57,14 +72,14 @@ class Production{
   switch(row){
    case 0:this.low.kick(n,v);break;
    case 1:this.low.bass(n,v,len/4);break;
-   case 2:{const d=this.drum;d[2]=n;d[3]=v;d[7]=(step%3-1)*.24;this.kit.hit(d);break}
+   case 2:{if(this.sampled(2,n,v,frames))break;const d=this.drum;d[2]=n;d[3]=v;d[7]=(step%3-1)*.24;this.kit.hit(d);break}
    case 3:case 4:{
     const s=this.silk,patch=s.index[c.instruments[row-3]],k=this.key;
     k[2]=n;k[3]=v;k[4]=row;
-    s.note(k,frames,null,patch);
+    if(!this.sampled(row,n,v,frames))s.note(k,frames,null,patch);
     if(row===4)for(let j=0;j<2;j++){
      const interval=j?c.color[step]:7;
-     if(interval&&n+interval<=108){k[2]=n+interval;k[3]=v*.74;s.note(k,frames,null,patch)}
+     if(interval&&n+interval<=108){k[2]=n+interval;k[3]=v*.74;if(!this.sampled(row,k[2],k[3],frames))s.note(k,frames,null,patch)}
     }
     break
    }
@@ -82,13 +97,14 @@ class Production{
  }
  process([l,r]){
   if(this.done)return false;
-  const t=this.clock,s=this.silk,low=this.low,kit=this.kit,d=this.deck,space=this.space;
+  const t=this.clock,s=this.silk,low=this.low,kit=this.kit,d=this.deck,space=this.space,P=this.players?.on||this.players?.sampler.count?this.players:null;
   for(let i=0;i<l.length;i++){
    if(this.frame>=t.frames&&!this.ended){
     if(this.once){this.ended=true;this.send=t.value('send',t.frames-1,.45);this.throw=0}
     else{this.frame=this.cursor=0;this.step=-1}
    }
    const f=this.frame++;
+   if(P&&P.at===0)P.fill();
    while(this.cursor<t.events.length&&t.events[this.cursor].frame<=f)this.hit(t.events[this.cursor++]);
    if(!this.ended&&Math.floor(f/t.stepFrames)!==this.step){
     this.step=Math.floor(f/t.stepFrames);this.port.postMessage(this.step)
@@ -98,9 +114,11 @@ class Production{
    }
    const bass=low.next(),voice=this.voice.next();
    kit.next();s.render();
+   let left=s.left+voice+.84*kit.left,right=s.right+voice+.84*kit.right;
+   if(P){const q=P.at;P.at=q+1===playerSpan?0:q+1;for(let k=2;k<5;k++)if(P.live[k]){left+=P.L[k][q];right+=P.R[k][q]}}
    // The low end stays mono and clear of the insert chain. Throw just the
    // upper mix into the spaces, allowing previous sends to decay across bars.
-   d.next(s.left+voice+.84*kit.left,s.right+voice+.84*kit.right);
+   d.next(left,right);
    space.process(d.left,d.right,this.send,this.throw);
    const gain=.84*(.47+.53*low.duck);
    l[i]=.94*Math.tanh(bass+gain*space.left);r[i]=.94*Math.tanh(bass+gain*space.right)

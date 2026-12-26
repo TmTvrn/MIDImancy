@@ -5581,6 +5581,8 @@ function sameScore(a,b){
  for(const k in b)n--;
  return !n
 }
+// Decibels that bring sampled percussion, melody and harmony level with the synths.
+const sampledLane=[0,4.5,2];
 class Production{
  constructor(options,port){
   this.port=port;this.frame=this.cursor=0;this.step=-1;
@@ -5591,12 +5593,14 @@ class Production{
   this.voice=new PhonemeVoice();
   this.deck=new Rework(c.fx);this.deck.load(options.sample);
   this.space=new OrbitSpace(sampleRate,c.bpm,c.space);
+  this.players=options.samples?new Players(options.samples):null;this.sampledNote=[0,0,0,0,0];
   this.once=!!options.once;this.ended=false;this.builds=0;
   // Reused for every hit: the players copy what they need before returning.
   this.drum=[0,0,0,0,6,null,null,0];this.key=[0,0,0,0,0];this.cut={};
   this.update(c);
   port.onmessage=({data:m})=>{
    if(m.dispose)this.done=true;
+   if(m.samples)(this.players??=new Players()).configure(m.samples);
    if(m.production)this.update(m.production)
   }
  }
@@ -5607,7 +5611,7 @@ class Production{
   this.silk.configure({settings:c.settings,forms:c.forms??{}});
   // A slider move leaves the events alone. Only a changed score recompiles.
   const old=this.config;
-  this.config=c;
+  this.config=c;this.route();
   // The same object may have been edited in place, so it always recompiles.
   if(old&&old!==c&&scoreKeys.every(k=>sameScore(old[k],c[k])))return;
   this.builds++;
@@ -5619,6 +5623,17 @@ class Production{
    if(e.frame<this.frame)this.cursor++
   }
  }
+ // Percussion, melody and harmony may play a sampled instrument in place of the synth.
+ route(){
+  if(!this.players)return;
+  const routes=Array(7).fill(null),s=this.config.samples;
+  if(s)for(let k=0;k<3;k++)if(s[k])routes[k+2]={id:s[k].id,gain:sampledLane[k]};
+  this.players.configure({routes})
+ }
+ sampled(row,n,v,frames){
+  if(!this.players?.on)return false;
+  const k=this.sampledNote;k[2]=n;k[3]=v;k[4]=row;return this.players.note(k,frames)
+ }
  hit(e){
   const c=this.config,{row,step,velocity:v}=e;
   if(c.mute[row])return;
@@ -5627,14 +5642,14 @@ class Production{
   switch(row){
    case 0:this.low.kick(n,v);break;
    case 1:this.low.bass(n,v,len/4);break;
-   case 2:{const d=this.drum;d[2]=n;d[3]=v;d[7]=(step%3-1)*.24;this.kit.hit(d);break}
+   case 2:{if(this.sampled(2,n,v,frames))break;const d=this.drum;d[2]=n;d[3]=v;d[7]=(step%3-1)*.24;this.kit.hit(d);break}
    case 3:case 4:{
     const s=this.silk,patch=s.index[c.instruments[row-3]],k=this.key;
     k[2]=n;k[3]=v;k[4]=row;
-    s.note(k,frames,null,patch);
+    if(!this.sampled(row,n,v,frames))s.note(k,frames,null,patch);
     if(row===4)for(let j=0;j<2;j++){
      const interval=j?c.color[step]:7;
-     if(interval&&n+interval<=108){k[2]=n+interval;k[3]=v*.74;s.note(k,frames,null,patch)}
+     if(interval&&n+interval<=108){k[2]=n+interval;k[3]=v*.74;if(!this.sampled(row,k[2],k[3],frames))s.note(k,frames,null,patch)}
     }
     break
    }
@@ -5652,13 +5667,14 @@ class Production{
  }
  process([l,r]){
   if(this.done)return false;
-  const t=this.clock,s=this.silk,low=this.low,kit=this.kit,d=this.deck,space=this.space;
+  const t=this.clock,s=this.silk,low=this.low,kit=this.kit,d=this.deck,space=this.space,P=this.players?.on||this.players?.sampler.count?this.players:null;
   for(let i=0;i<l.length;i++){
    if(this.frame>=t.frames&&!this.ended){
     if(this.once){this.ended=true;this.send=t.value('send',t.frames-1,.45);this.throw=0}
     else{this.frame=this.cursor=0;this.step=-1}
    }
    const f=this.frame++;
+   if(P&&P.at===0)P.fill();
    while(this.cursor<t.events.length&&t.events[this.cursor].frame<=f)this.hit(t.events[this.cursor++]);
    if(!this.ended&&Math.floor(f/t.stepFrames)!==this.step){
     this.step=Math.floor(f/t.stepFrames);this.port.postMessage(this.step)
@@ -5668,9 +5684,11 @@ class Production{
    }
    const bass=low.next(),voice=this.voice.next();
    kit.next();s.render();
+   let left=s.left+voice+.84*kit.left,right=s.right+voice+.84*kit.right;
+   if(P){const q=P.at;P.at=q+1===playerSpan?0:q+1;for(let k=2;k<5;k++)if(P.live[k]){left+=P.L[k][q];right+=P.R[k][q]}}
    // The low end stays mono and clear of the insert chain. Throw just the
    // upper mix into the spaces, allowing previous sends to decay across bars.
-   d.next(s.left+voice+.84*kit.left,s.right+voice+.84*kit.right);
+   d.next(left,right);
    space.process(d.left,d.right,this.send,this.throw);
    const gain=.84*(.47+.53*low.duck);
    l[i]=.94*Math.tanh(bass+gain*space.left);r[i]=.94*Math.tanh(bass+gain*space.right)
@@ -8938,6 +8956,8 @@ function readProduction(raw,bank){
  const prior=Object.fromEntries([...retired].map(([old,id])=>[id,old]));
  for(const {id,settings} of bank)p.settings[id]=list(raw.settings?.[id]??raw.settings?.[prior[id]]??settings,8,v=>num(v,0,100));
  if(raw.forms!==undefined){if(!validForms(raw.forms))fail();p.forms={...raw.forms}}
+ // Sampled instruments for percussion, melody and harmony, by name only.
+ if(raw.samples!=null){const row=list(raw.samples,3,r=>r===null||typeof r?.id==='string'&&/^[\w-]{1,64}$/.test(r.id)&&typeof r.name==='string'&&r.name.trim()&&r.name.length<=160?r&&{id:r.id,name:r.name}:fail());if(row.some(Boolean))p.samples=row}
  p.mute=list(raw.mute,7,flag);
  for(const [k,a,b] of [['rows',0,127],['pitch',12,108],['length',.1,32]])
   p[k]=list(raw[k],7,row=>list(row,128,v=>num(v,a,b)));
@@ -9421,18 +9441,38 @@ function unpackSlice(s){
   q('Clock').textContent=step<0?'— · —':String(1+(step>>4)).padStart(2,'0')+' · '+String(1+step%16).padStart(2,'0');
   q('Grid').querySelectorAll('.pdtick').forEach((e,i)=>e.classList.toggle('lit',step===bar*16+i))
  }
+ // Decoded instruments the project uses, and those the library offers.
+ const stock=new Map();let offers=[],supplied=new Set();
+ const wanted=()=>[...new Set((p.samples??[]).filter(Boolean).map(r=>r.id))];
+ const supply=ids=>({load:Object.fromEntries(ids.map(id=>[id,stock.get(id)]))});
+ async function fetchSamples(){
+  const project=p,missing=[];
+  for(const id of wanted())if(!stock.has(id))try{stock.set(id,await sampleLibrary.zones(id))}catch{missing.push(p.samples.find(r=>r?.id===id)?.name??'An instrument')}
+  if(project!==p)return [];
+  for(const id of [...stock.keys()])if(!wanted().includes(id))stock.delete(id);
+  if(missing.length)info(missing.join(', ')+' is not installed here, so the synth plays. Install it from Samples.');
+  return missing
+ }
+ async function useSample(lane,id){
+  const row=p.samples?.slice()??[null,null,null],from=offers.find(o=>o.id===id);row[lane]=from?{id,name:from.name}:null;
+  if(row.some(Boolean))p.samples=row;else delete p.samples;
+  await fetchSamples();sync()
+ }
  const current=()=>solo?{...p,mute:ids.map((_,i)=>i!==5)}:p;
  let due=0;
- const sync=()=>{if(due){cancelAnimationFrame(due);due=0}sendTo(handle,{production:current()})};
+ const sync=()=>{if(due){cancelAnimationFrame(due);due=0}
+  const fresh=handle?wanted().filter(id=>stock.has(id)&&!supplied.has(id)):[];for(const id of fresh)supplied.add(id);
+  sendTo(handle,{production:current(),...fresh.length&&{samples:supply(fresh)}})};
  // A slider drag fires many inputs per frame; each send makes the audio thread reparse the whole config.
  const soon=()=>{due||=requestAnimationFrame(()=>{due=0;sync()})};
  const flush=()=>{if(due)sync()};
  async function play(voiceOnly=false){
   halt();solo=voiceOnly;syncSolo();const token=serial;
   try{
-   const worklet=await prepare();
+   const worklet=await prepare();await fetchSamples();
    if(token!==serial||!desk.open)return;
-   handle=make({production:current(),sample},worklet,step=>{if(serial===token)tick(step)});
+   const ids=wanted().filter(id=>stock.has(id));supplied=new Set(ids);
+   handle=make({production:current(),sample,...ids.length&&{samples:supply(ids)}},worklet,step=>{if(serial===token)tick(step)});
    handle.node.onprocessorerror=()=>{halt();info('Audio processor stopped.')};
    q('Play').textContent='■ Stop'
   }catch(e){halt();info(e.message)}
@@ -9509,7 +9549,13 @@ function unpackSlice(s){
   const controls=line();
   if(tab===0){
    const patches=silkBank.map(v=>[v.id,v.name]);
-   for(const i of [0,1])choose(controls,ids[3+i],patches,p.instruments[i],id=>{p.instruments[i]=id;sync()});
+   // A sampled instrument stays listed even where it is not installed.
+   const sampledFor=k=>[...offers.filter(o=>o.ready&&(o.drums||k>0)&&!(o.drums&&k>0)),...p.samples?.[k]&&!offers.some(o=>o.id===p.samples[k].id)?[p.samples[k]]:[]].map(o=>['sample:'+o.id,o.name]);
+   const pick=(k,own,set)=>choose(controls,ids[2+k],[...own,...sampledFor(k)],p.samples?.[k]?'sample:'+p.samples[k].id:k?p.instruments[k-1]:'',id=>{
+    if(id.startsWith('sample:'))useSample(k,id.slice(7));else{set(id);if(p.samples?.[k])useSample(k,null);else sync()}
+   });
+   pick(0,[['','Synth kit']],()=>{});
+   for(const i of [0,1])pick(1+i,patches,id=>{p.instruments[i]=id});
    btn(controls,'Use current Silk settings',()=>{const {settings,forms={}}=silkState();Object.assign(p,{settings,forms});sync();info('Copied current Silk patch settings.')});
    sliders(p,[['swing','Swing'],['human','Timing variation'],['transition','Final-bar push']]);
    el(b,'p','Timing variation leaves kick and bass locked. Step ms, Send and Throw affect the whole column. Harmony adds a fifth and the Top interval. Kit 38 snare · 42 hat · 46 open · 70 shaker · other notes play tuned drums.')
@@ -9667,7 +9713,9 @@ function unpackSlice(s){
    p=currentScore();keep();
    for(let i=1;i<=8;i++)el(q('Bars'),'option',i).value=i
   }
-  desk.showModal();refresh()
+  desk.showModal();refresh();
+  // The library is declared further down, so a #produce link waits for the script to finish.
+  Promise.resolve().then(()=>sampleLibrary.installed()).then(list=>{offers=list;if(tab===0&&desk.open)tools()},()=>{})
  };
  // Roving focus over the step grid: arrows move, Enter/Space toggle natively, Shift+Enter inspects.
  q('Grid').onkeydown=e=>{
@@ -9726,12 +9774,13 @@ function unpackSlice(s){
  q('Wave').onclick=async()=>{
   halt();const id=++rendering;q('Wave').disabled=true;
   try{
+   const missing=await fetchSamples(),have=wanted().filter(i=>stock.has(i));if(id!==rendering)return;
    const duration=p.bars*4+p.bpm*3/60;
-   const buffer=await silkWave({production:structuredClone(p),sample,once:true,bpm:p.bpm,duration},x=>{
+   const buffer=await silkWave({production:structuredClone(p),sample,...have.length&&{samples:supply(have)},once:true,bpm:p.bpm,duration},x=>{
     if(id!==rendering)return false;
     info('Rendering '+Math.round(x*100)+'%')
    });
-   if(buffer&&id===rendering){download(buffer,'audio/wav','Produce.wav');info('48 kHz stereo · one pass with a three-second tail.')}
+   if(buffer&&id===rendering){download(buffer,'audio/wav','Produce.wav');info('48 kHz stereo · one pass with a three-second tail.'+(missing.length?' The synth plays for '+missing.join(', ')+', not installed here.':''))}
   }catch(e){info(e.message)}
   finally{q('Wave').disabled=false}
  };
@@ -10993,7 +11042,7 @@ ${regions.filter((r,i)=>i%2).join('\n')}
   findPacks().catch(()=>{});
   if(!items.length)byId('libImport').focus()
  }
- const api={open,zones,packs:findPacks,installPack,use,list:()=>items.map(summary),import:importFiles,uninstall,audition,select,setRights,message,demo,
+ const api={open,zones,installed:async()=>{await refresh();return items.map(m=>({id:m.id,name:m.name.slice(0,160),drums:m.pack?.kind==='drums',ready:ready(m)}))},packs:findPacks,installPack,use,list:()=>items.map(summary),import:importFiles,uninstall,audition,select,setRights,message,demo,
   read:()=>({open:!!dialog?.open,selected,loaded:loaded?.id??null,storage:store?store.persistent?'indexeddb':'memory':null,freeBytes:space,limits:{fileBytes:FILE_CAP,instrumentBytes:INSTRUMENT_CAP},busy,playing:playing.size,alert:byId('libAlert')?.textContent||'',status:byId('libStatus')?.textContent||'',lastZone:lastZone&&JSON.parse(JSON.stringify(lastZone)),errors:lastErrors.slice(),items:items.map(summary)})};
  if(typeof window!=='undefined')(window.midimancy??={}).sampler=api;
  return api

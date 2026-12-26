@@ -534,7 +534,7 @@ ${regions.filter((r,i)=>i%2).join('\n')}
   findPacks().catch(()=>{});
   if(!items.length)byId('libImport').focus()
  }
- const api={open,zones,packs:findPacks,installPack,use,list:()=>items.map(summary),import:importFiles,uninstall,audition,select,setRights,message,demo,
+ const api={open,zones,installed:async()=>{await refresh();return items.map(m=>({id:m.id,name:m.name.slice(0,160),drums:m.pack?.kind==='drums',ready:ready(m)}))},packs:findPacks,installPack,use,list:()=>items.map(summary),import:importFiles,uninstall,audition,select,setRights,message,demo,
   read:()=>({open:!!dialog?.open,selected,loaded:loaded?.id??null,storage:store?store.persistent?'indexeddb':'memory':null,freeBytes:space,limits:{fileBytes:FILE_CAP,instrumentBytes:INSTRUMENT_CAP},busy,playing:playing.size,alert:byId('libAlert')?.textContent||'',status:byId('libStatus')?.textContent||'',lastZone:lastZone&&JSON.parse(JSON.stringify(lastZone)),errors:lastErrors.slice(),items:items.map(summary)})};
  if(typeof window!=='undefined')(window.midimancy??={}).sampler=api;
  return api

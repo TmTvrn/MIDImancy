@@ -105,3 +105,17 @@ for(const rate of [44100,48000,96000]){
  send(mix,{dispose:true});assert.equal(mix.process([],[[new Float32Array(128),new Float32Array(128)]]),false);
  console.log(rate,'voice RMS',voice.rms.toFixed(3),'mix peak',bars.peak.toFixed(3),'loop, slice, tail and stop passed')
 }
+// A sampled instrument takes over its lane and only its lane, live or from the start.
+{
+ const {instantiate}=make(),R=48000,tone=Int16Array.from({length:R*2},(_,i)=>9000*Math.sin(2*Math.PI*261.63*i/R)),zones=[{root:60,sampleRate:R,data:[tone],ampRelease:.05}];
+ const row=[null,{id:'pack-t',name:'Tone'},null],q={...structuredClone(p),samples:row},load={load:{'pack-t':zones}};
+ assert.deepEqual(readProduction(JSON.parse(JSON.stringify(q)),bank).samples,row);assert(!('samples' in readProduction({...q,samples:[null,null,null]},bank)));
+ for(const samples of [[],[1,null,null],[{id:'a b',name:'x'},null,null],[{id:'a',name:''},null,null]])assert.throws(()=>readProduction({...q,samples},bank));
+ const only=k=>p.mute.map((_,i)=>i!==k),run=o=>render(instantiate(o),R*7).data,synth=mute=>run({production:{...p,mute}});
+ assert.deepEqual(run({production:{...q,mute:only(3)}}),synth(only(3)),'the synth plays until the audio is here');
+ const x=run({production:{...q,mute:only(3)},samples:load});assert.notDeepEqual(x,synth(only(3)));assert(x.every(Number.isFinite)&&x.some(v=>Math.abs(v)>.01));
+ assert.deepEqual(run({production:{...q,mute:only(4)},samples:load}),synth(only(4)),'other lanes keep the synth');
+ const e=instantiate({production:{...q,mute:only(3)}});send(e,{production:{...q,mute:only(3)},samples:load});assert.deepEqual(render(e,R*7).data,x);
+ send(e,{production:{...p,mute:only(3)}});render(e,R*4);assert.equal(e.production.players.sampler.count,0);
+ console.log('Sampled lanes passed.')
+}

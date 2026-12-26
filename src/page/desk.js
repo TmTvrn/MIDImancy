@@ -38,18 +38,38 @@
   q('Clock').textContent=step<0?'— · —':String(1+(step>>4)).padStart(2,'0')+' · '+String(1+step%16).padStart(2,'0');
   q('Grid').querySelectorAll('.pdtick').forEach((e,i)=>e.classList.toggle('lit',step===bar*16+i))
  }
+ // Decoded instruments the project uses, and those the library offers.
+ const stock=new Map();let offers=[],supplied=new Set();
+ const wanted=()=>[...new Set((p.samples??[]).filter(Boolean).map(r=>r.id))];
+ const supply=ids=>({load:Object.fromEntries(ids.map(id=>[id,stock.get(id)]))});
+ async function fetchSamples(){
+  const project=p,missing=[];
+  for(const id of wanted())if(!stock.has(id))try{stock.set(id,await sampleLibrary.zones(id))}catch{missing.push(p.samples.find(r=>r?.id===id)?.name??'An instrument')}
+  if(project!==p)return [];
+  for(const id of [...stock.keys()])if(!wanted().includes(id))stock.delete(id);
+  if(missing.length)info(missing.join(', ')+' is not installed here, so the synth plays. Install it from Samples.');
+  return missing
+ }
+ async function useSample(lane,id){
+  const row=p.samples?.slice()??[null,null,null],from=offers.find(o=>o.id===id);row[lane]=from?{id,name:from.name}:null;
+  if(row.some(Boolean))p.samples=row;else delete p.samples;
+  await fetchSamples();sync()
+ }
  const current=()=>solo?{...p,mute:ids.map((_,i)=>i!==5)}:p;
  let due=0;
- const sync=()=>{if(due){cancelAnimationFrame(due);due=0}sendTo(handle,{production:current()})};
+ const sync=()=>{if(due){cancelAnimationFrame(due);due=0}
+  const fresh=handle?wanted().filter(id=>stock.has(id)&&!supplied.has(id)):[];for(const id of fresh)supplied.add(id);
+  sendTo(handle,{production:current(),...fresh.length&&{samples:supply(fresh)}})};
  // A slider drag fires many inputs per frame; each send makes the audio thread reparse the whole config.
  const soon=()=>{due||=requestAnimationFrame(()=>{due=0;sync()})};
  const flush=()=>{if(due)sync()};
  async function play(voiceOnly=false){
   halt();solo=voiceOnly;syncSolo();const token=serial;
   try{
-   const worklet=await prepare();
+   const worklet=await prepare();await fetchSamples();
    if(token!==serial||!desk.open)return;
-   handle=make({production:current(),sample},worklet,step=>{if(serial===token)tick(step)});
+   const ids=wanted().filter(id=>stock.has(id));supplied=new Set(ids);
+   handle=make({production:current(),sample,...ids.length&&{samples:supply(ids)}},worklet,step=>{if(serial===token)tick(step)});
    handle.node.onprocessorerror=()=>{halt();info('Audio processor stopped.')};
    q('Play').textContent='■ Stop'
   }catch(e){halt();info(e.message)}
@@ -126,7 +146,13 @@
   const controls=line();
   if(tab===0){
    const patches=silkBank.map(v=>[v.id,v.name]);
-   for(const i of [0,1])choose(controls,ids[3+i],patches,p.instruments[i],id=>{p.instruments[i]=id;sync()});
+   // A sampled instrument stays listed even where it is not installed.
+   const sampledFor=k=>[...offers.filter(o=>o.ready&&(o.drums||k>0)&&!(o.drums&&k>0)),...p.samples?.[k]&&!offers.some(o=>o.id===p.samples[k].id)?[p.samples[k]]:[]].map(o=>['sample:'+o.id,o.name]);
+   const pick=(k,own,set)=>choose(controls,ids[2+k],[...own,...sampledFor(k)],p.samples?.[k]?'sample:'+p.samples[k].id:k?p.instruments[k-1]:'',id=>{
+    if(id.startsWith('sample:'))useSample(k,id.slice(7));else{set(id);if(p.samples?.[k])useSample(k,null);else sync()}
+   });
+   pick(0,[['','Synth kit']],()=>{});
+   for(const i of [0,1])pick(1+i,patches,id=>{p.instruments[i]=id});
    btn(controls,'Use current Silk settings',()=>{const {settings,forms={}}=silkState();Object.assign(p,{settings,forms});sync();info('Copied current Silk patch settings.')});
    sliders(p,[['swing','Swing'],['human','Timing variation'],['transition','Final-bar push']]);
    el(b,'p','Timing variation leaves kick and bass locked. Step ms, Send and Throw affect the whole column. Harmony adds a fifth and the Top interval. Kit 38 snare · 42 hat · 46 open · 70 shaker · other notes play tuned drums.')
@@ -284,7 +310,9 @@
    p=currentScore();keep();
    for(let i=1;i<=8;i++)el(q('Bars'),'option',i).value=i
   }
-  desk.showModal();refresh()
+  desk.showModal();refresh();
+  // The library is declared further down, so a #produce link waits for the script to finish.
+  Promise.resolve().then(()=>sampleLibrary.installed()).then(list=>{offers=list;if(tab===0&&desk.open)tools()},()=>{})
  };
  // Roving focus over the step grid: arrows move, Enter/Space toggle natively, Shift+Enter inspects.
  q('Grid').onkeydown=e=>{
@@ -343,12 +371,13 @@
  q('Wave').onclick=async()=>{
   halt();const id=++rendering;q('Wave').disabled=true;
   try{
+   const missing=await fetchSamples(),have=wanted().filter(i=>stock.has(i));if(id!==rendering)return;
    const duration=p.bars*4+p.bpm*3/60;
-   const buffer=await silkWave({production:structuredClone(p),sample,once:true,bpm:p.bpm,duration},x=>{
+   const buffer=await silkWave({production:structuredClone(p),sample,...have.length&&{samples:supply(have)},once:true,bpm:p.bpm,duration},x=>{
     if(id!==rendering)return false;
     info('Rendering '+Math.round(x*100)+'%')
    });
-   if(buffer&&id===rendering){download(buffer,'audio/wav','Produce.wav');info('48 kHz stereo · one pass with a three-second tail.')}
+   if(buffer&&id===rendering){download(buffer,'audio/wav','Produce.wav');info('48 kHz stereo · one pass with a three-second tail.'+(missing.length?' The synth plays for '+missing.join(', ')+', not installed here.':''))}
   }catch(e){info(e.message)}
   finally{q('Wave').disabled=false}
  };

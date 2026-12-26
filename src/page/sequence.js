@@ -47,6 +47,8 @@ function readProduction(raw,bank){
  const prior=Object.fromEntries([...retired].map(([old,id])=>[id,old]));
  for(const {id,settings} of bank)p.settings[id]=list(raw.settings?.[id]??raw.settings?.[prior[id]]??settings,8,v=>num(v,0,100));
  if(raw.forms!==undefined){if(!validForms(raw.forms))fail();p.forms={...raw.forms}}
+ // Sampled instruments for percussion, melody and harmony, by name only.
+ if(raw.samples!=null){const row=list(raw.samples,3,r=>r===null||typeof r?.id==='string'&&/^[\w-]{1,64}$/.test(r.id)&&typeof r.name==='string'&&r.name.trim()&&r.name.length<=160?r&&{id:r.id,name:r.name}:fail());if(row.some(Boolean))p.samples=row}
  p.mute=list(raw.mute,7,flag);
  for(const [k,a,b] of [['rows',0,127],['pitch',12,108],['length',.1,32]])
   p[k]=list(raw[k],7,row=>list(row,128,v=>num(v,a,b)));
