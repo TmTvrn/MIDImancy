@@ -251,8 +251,9 @@ class SilkRack{
      const g=G[i],a=A[i-d]*g,b=B[i-d]*g;
      X[i]+=a;Y[i]+=b;SL[i]+=a*hall;SR[i]+=b*hall;EL[i]+=a*echo;ER[i]+=b*echo
     }
-    if(aura)for(let i=j;i<end;i++){UL[i]+=A[i-d]*G[i]*aura;UR[i]+=B[i-d]*G[i]*aura}
-    if(wash)for(let i=j;i<end;i++){CL[i]+=A[i-d]*G[i]*wash;CR[i]+=B[i-d]*G[i]*wash}
+    if(aura||wash)for(let i=j;i<end;i++){
+     const g=G[i],a=A[i-d]*g,b=B[i-d]*g;UL[i]+=a*aura;UR[i]+=b*aura;CL[i]+=a*wash;CR[i]+=b*wash
+    }
     if(dub)for(let i=j;i<end;i++){DL[i]+=A[i-d]*G[i]*dub;DR[i]+=B[i-d]*G[i]*dub}
     if(lead)for(let i=j;i<end;i++){FL[i]+=A[i-d]*G[i];FR[i]+=B[i-d]*G[i]}
     v.age+=end-j;j=end
