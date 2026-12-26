@@ -1,0 +1,12 @@
+<dialog id="panel" aria-labelledby="aiTitle"><form method="dialog"><button>Done</button></form><section id="assist"><div class="row"><h2 id="aiTitle">AI handoff</h2><small id="shelfSize">Sample shelf · Empty · 0 MB</small></div>
+<p>Choose a task, then paste the instructions into your AI chat. For transcription, attach your own audio in that chat. No audio or project data is sent automatically.</p>
+<select aria-label="AI task" id="task"><option>Transcribe audio</option><option>Suggest a lead variation</option><option>Perform the synth controls</option></select>
+<textarea id="instructions" aria-label="AI instructions"></textarea><button id="copy">Copy prompt</button><p role="status" id="io"></p>
+<details><summary>Review an AI reply · JSON only</summary><p>Paste the revision and edits or score from the current prompt. Transcribed MIDI is a separate file. Use Files to import a transcribed MIDI file.</p><textarea aria-label="AI JSON reply" id="reply"></textarea><button id="inspect">Preview changes</button>
+<pre id="differences" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:28vh;overflow:auto;color:#a7e6ff"></pre>
+<button id="accept" disabled>Apply to draft</button><p id="receipt" role="status"></p></details></section>
+<details><summary>Performance score &nbsp; / &nbsp; editable JSON</summary><p>Each point is [beat, target]. Values run from 0 to 100 and interpolate over 32 beats. Apply updates at the current playhead and releases manual overrides. No network connection or live AI required.</p><textarea id="score" spellcheck="false" aria-label="Automation score"></textarea><div class="row"><button id="apply">Apply score</button><button id="restore">Restore demo</button><button id="save">Save session ↓</button></div><p id="msg" role="status"></p></details>
+<details><summary>Optional plug-ins &nbsp; / &nbsp; developer downloads ↗</summary><p>Desktop instruments for a compatible host. These links open the publishers’ sites. This browser prototype plays its own synth.</p><div class="row">
+<article><a href="https://ymck.net/app/magical-8bit-plug-en" target="_blank" rel="noopener">Magical 8bit Plug 2 ↗</a><p>YMCK · chip leads and noise drums</p></article>
+<article><a href="https://surge-synthesizer.github.io/" target="_blank" rel="noopener">Surge XT ↗</a><p>Surge Synth Team · evolving pads</p></article>
+<article><a href="https://tal-software.com/products/tal-noisemaker" target="_blank" rel="noopener">TAL-NoiseMaker ↗</a><p>TAL · subtractive bass and plucks</p></article></div></details></dialog>
