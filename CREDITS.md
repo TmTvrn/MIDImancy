@@ -46,6 +46,12 @@ The [renderer](spectrum/farnell.py) uses the original signal graphs from INSECTS
 
 The Foundry instruments are original designs. The ladder filter in `src/engine/tones-foundry.js` follows the published nonlinear model by Antti Huovilainen (Non-linear digital implementation of the Moog ladder filter, DAFx 2004). No patches, wavetables or recordings from other products are used.
 
+## Duath V3, sampled
+
+Duath Maethor at 105 BPM on real instruments, made for MIDImancy. The [score](Scores/Duath-Sampled.mjs) takes the tune, chords, bass, second voice and groove from the V3 transcription. The broken chords, power chords, doubling, fills and hand percussion are new writing on its harmony. Every instrument except the bass is a pack from [Samples/Packs](Samples/Packs/README.md), whose folders record their authors, sources and licences. The guitars run through the workstation's own distortion pedal and the mix comes from the Boost engine.
+
+Run `node Scores/Duath-Sampled.mjs` with Node, Python 3 and FFmpeg on the path. It writes `renders/Duath-V3-Sampled.wav` and `.mp3`.
+
 ## Skylight
 
 A 36-bar arrangement of Duath Maethor at 105 BPM, made for MIDImancy. The [score](Scores/Duath-Skylight.mjs) reads the song from its own transcriptions: the verse and closing chord come from V3, the opening hook, both choruses and the break come from V4. The harmony line, the arpeggio, the fills, the clap and shaker layers and the transitions are new writing. The backing chords are thinned: the bass plays the roots and the keys play the notes above them.

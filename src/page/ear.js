@@ -41,9 +41,9 @@ function createEar(packed){
   }
   const q=new Float32Array(FRAMES*309);let lo=Infinity,hi=-Infinity;
   for(let t=0;t<FRAMES;t++)for(let k=0;k<309;k++){const m=all[t*324+15+k]*scale[k],d=10*Math.log10(m*m+1e-10);q[t*309+k]=d;if(d<lo)lo=d;if(d>hi)hi=d}
-  // Loudness of each key: its first three partials, before the model's own scaling.
+  // Loudness of each key: its first three partials, held near the first so a lower octave stays dark, before the model's own scaling.
   const loud=new Float32Array(FRAMES*88);
-  for(let t=0;t<FRAMES;t++)for(let p=0;p<88;p++){let e=0;for(const h of [0,36,57]){let m=-100;for(let j=-1;j<2;j++){const b=p*3+h+j;if(b>=0&&b<309&&q[t*309+b]>m)m=q[t*309+b]}e+=10**(m/10)}loud[t*88+p]=e}
+  for(let t=0;t<FRAMES;t++)for(let p=0;p<88;p++){let e=0,own=0;for(const h of [0,36,57]){let m=-100;for(let j=-1;j<2;j++){const b=p*3+h+j;if(b>=0&&b<309&&q[t*309+b]>m)m=q[t*309+b]}e+=10**(m/10);if(!h)own=e}loud[t*88+p]=Math.min(e,own*10)}
   const span=hi-lo;for(let i=0;i<q.length;i++)q[i]=(span?(q[i]-lo)/span:0)*gain+shift;
   return {q,loud}
  }

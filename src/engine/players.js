@@ -3,6 +3,8 @@
 // a few frames at a time, one buffer per part, so each part keeps its own mixer
 // channel. A note still starts on its exact frame.
 const playerSpan=32,playerParts=7;
+// Decibels that bring the packs level with the synths they replace.
+const playerTrim=[3,0,2,1,1,0,4];
 class Players{
  constructor(o){
   this.sampler=new Sampler(48);this.routes=Array(playerParts).fill(null);this.gain=new Float64Array(playerParts).fill(1);
@@ -17,7 +19,7 @@ class Players{
   if(Array.isArray(o.routes))for(let k=0;k<playerParts;k++){
    const r=o.routes[k],id=r?.id??null;
    if(id!==this.routes[k])this.hush(k);
-   this.routes[k]=id;this.gain[k]=10**((r?.gain??0)/20)
+   this.routes[k]=id;this.gain[k]=10**(((r?.gain??0)+playerTrim[k])/20)
   }
   this.on=this.routes.some(id=>id!==null&&this.sampler.instruments.has(id))
  }

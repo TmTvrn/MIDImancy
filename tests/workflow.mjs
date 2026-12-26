@@ -10,7 +10,7 @@ class AudioContext{
  constructor(){audio=this}
  go(state){if(this.state!==state){this.state=state;this.onstatechange?.()}}
  async resume(){this.go('running')} async suspend(){this.go('suspended')} async close(){this.go('closed')}
- createGain(){return this.speaker={gain:{value:1,setTargetAtTime(v){this.value=v}},connect(){}}}
+ createGain(){const g={gain:{value:1,setTargetAtTime(v){this.value=v}},connect(){}};this.speaker??=g;return g}
 }
 class AudioWorkletNode{port={postMessage(){}};connect(){}disconnect(){}}
 const createLoom=new Function(split('MIDImancy.html')[0]+';return createLoom')();

@@ -26,7 +26,7 @@ const els={},$=id=>els[id]??=new El('div');
 // Six lead notes over two pages; index order differs from time order on purpose.
 const source=[[0,100,60,90,6],[3900,100,62,90,6],[480,100,64,90,6],[960,100,65,90,6],[5000,100,67,90,6],[1440,100,60,90,6]];
 const ctx=vm.createContext({$,document:{createElement:t=>new El(t),get activeElement(){return doc.activeElement}},source,draft:source.map(n=>n.slice()),shown:[0,1,2,3,4,5],editing:6,gone:new Set(),
- locks:new Set(),chosen:0,page:0,original:false,history:[],harmony:false,lanes:Array.from({length:25},(_,i)=>72-i),rows:25,rowOf:n=>72-n,rowPitch:(n,up)=>n+up,noteName:n=>'n'+n[2],drawKeys(){},regroup(){},beat:0,clip:{bar:1},moves:[],
+ locks:new Set(),chosen:0,page:0,original:false,history:[],harmony:false,lanes:Array.from({length:25},(_,i)=>72-i),rows:25,rowOf:n=>72-n,rowPitch:(n,up)=>n+up,noteName:n=>'n'+n[2],drawKeys(){},drawRecording(){},regroup(){},beat:0,clip:{bar:1},moves:[],
  order:(a,b)=>a[0]-b[0],changes:()=>false,flagOf:()=>null,flagCount:()=>0,flags:null,lineage:[],grab(){},decorate(){},checkpoint(){},update(){ctx.renderReview()},
  amend(i,row){const n=ctx.draft[i];ctx.moves.push([i,...row.map((v,j)=>v-n[j]).slice(0,4)]);ctx.draft[i]=row;return true}});
 $('step').value='120';

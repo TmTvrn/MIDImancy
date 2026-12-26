@@ -115,6 +115,7 @@ function restoreSession(input){
  $('suggest').disabled=clip.imported;
  clearReview();$('reply').value=$('receipt').textContent=$('msg').textContent=$('io').textContent='';
  labelParts();silkSession.restore(s.silk);
+ setRecording(null);
  drawKeys();edit();window.midimancy.insert(tone);
  (s.samples??sampled.map(()=>null)).forEach((r,k)=>sampled[k]=r&&{id:r.id,name:r.name,gain:r.gain});nameRows();syncSampled();update();handoff();
  $('status').textContent='Loaded '+clip.title+' · '+source.length+' notes. Press Play to listen.';
@@ -186,6 +187,7 @@ async function openRecordings(files,id){
   try{
    if(!(bpm>=20&&bpm<=400)||!(first>=0))throw Error('Set a tempo from 20 to 400 BPM and a start time of zero or later.');
    offerSong(listenSong(tracks,{bpm,first,clean:$('listenClean').checked,snap:$('listenSnap').checked}),title);
+   pending.recording={tracks,bpm,first};
    if(again){$('startBar').value=bar;if(pending.song.lanes[lead]){$('melody').value=lead;mapParts()}}
    describeFile()
   }catch(e){$('fileStatus').textContent=e.message;$('loadClip').disabled=true}
@@ -215,6 +217,7 @@ $('loadClip').onclick=()=>{
  if(!pending)return;
  const s=describeFile();if(!s)return;
  if(recovery.dirty()&&!window.confirm('Replace the current session? Its unsaved changes will be lost. Save it first if you want to keep them.'))return;
- try{restoreSession(s);clearFile();$('filePanel').close()}catch(err){$('fileStatus').textContent=err.message}
+ const {recording:kept,song}=pending,bar=+$('startBar').value,picks=kept&&[+$('melody').value,...pending.selectors.map(el=>+el.value)];
+ try{restoreSession(s);if(kept)setRecording(recordingFor(kept,song,bar,picks));clearFile();$('filePanel').close()}catch(err){$('fileStatus').textContent=err.message}
 };
 Object.assign(window.midimancy,{session,restoreSession,history:()=>structuredClone(lineage)});

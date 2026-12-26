@@ -77,6 +77,8 @@ The sampler plays key and velocity ranges, root and tuning, gain, pan, offsets, 
 
 Check **Tempo** and **Bar 1 starts at**, then choose the lead and the first bar as for MIDI. Slow or fast songs can read as half or double tempo, so type the right one if needed. **Leave out likely echoes and overtones** drops repeats of a louder note and harmonics that sit on one. Turn it off to keep them, marked for review. **Snap to sixteenths** tidies the timing.
 
+After you load the draft, each part shows its recording as a green trace behind the notes. **Recording** plays the recordings in place of the synths at the same playhead, so you can switch back and forth. Mute and Solo work on both. The recordings stay in memory until you close the page or open something else, and sessions do not store them.
+
 How well it hears depends on the recording. On eight bars of our own V4, where every note is known, separated lead, reply and pluck parts scored 0.90 to 0.96 (F1), keys and bass about 0.8 to 0.9. The soft pad was mostly missed, and the full mix reached only about 0.4. So separate a song into stems first. Drums are not read.
 
 The model is [Basic Pitch](https://github.com/spotify/basic-pitch) by Spotify, under the [Apache License 2.0](LICENSES/Basic-Pitch.txt). The [Spectrum](spectrum/README.md) tools remain the way to check doubtful notes against the sound.

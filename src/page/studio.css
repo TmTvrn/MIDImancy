@@ -78,6 +78,8 @@ h2{margin:0;font-size:15px}
 #keyboard .black{z-index:1}
 #grid,#vel{position:relative;overflow:hidden;background:linear-gradient(90deg,#70849977 1px,transparent 1px) 0 0/50% 100%,linear-gradient(90deg,#50687b66 1px,transparent 1px) 0 0/12.5% 100%,linear-gradient(90deg,#4d62732b 1px,transparent 1px) 0 0/3.125% 100%,#151e29}
 #grid>i.lane{display:block;height:var(--rowHeight,4%);border-bottom:1px solid #839abb1a}#grid i.black{background:#02061248}
+#heard{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#heard[hidden]{display:none}
 #grid .event{position:absolute;height:var(--rowHeight,4%);min-width:4px;border-radius:4px;padding:0;color:#8ce3ff;--fill:#277ba6;background:linear-gradient(#dcfaffaa,transparent 45%,#0003 55%,transparent),var(--fill);border:1px solid currentColor;box-shadow:0 0 6px #62d9ff44,inset 0 0 4px #fff6;touch-action:none;cursor:grab}
 #grid .ghost{border:1px dashed #c7c0da;background:#9991aa36;pointer-events:none;box-shadow:none}
 #grid .moved{--fill:#895ecd;color:#dfbdff}

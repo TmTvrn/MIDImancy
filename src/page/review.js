@@ -81,7 +81,7 @@ function propose(edits){
  return applied
 }
 function renderReview(){
- drawKeys();
+ drawKeys();drawRecording();
  const grid=$('grid'),had=!!document.activeElement?.closest?.('#grid');grid.querySelectorAll('.event').forEach(e=>e.remove());
  const start=page*3840;
  const place=(x,[a,d,n])=>{

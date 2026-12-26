@@ -80,6 +80,8 @@ h2{margin:0;font-size:15px}
 #keyboard .black{z-index:1}
 #grid,#vel{position:relative;overflow:hidden;background:linear-gradient(90deg,#70849977 1px,transparent 1px) 0 0/50% 100%,linear-gradient(90deg,#50687b66 1px,transparent 1px) 0 0/12.5% 100%,linear-gradient(90deg,#4d62732b 1px,transparent 1px) 0 0/3.125% 100%,#151e29}
 #grid>i.lane{display:block;height:var(--rowHeight,4%);border-bottom:1px solid #839abb1a}#grid i.black{background:#02061248}
+#heard{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#heard[hidden]{display:none}
 #grid .event{position:absolute;height:var(--rowHeight,4%);min-width:4px;border-radius:4px;padding:0;color:#8ce3ff;--fill:#277ba6;background:linear-gradient(#dcfaffaa,transparent 45%,#0003 55%,transparent),var(--fill);border:1px solid currentColor;box-shadow:0 0 6px #62d9ff44,inset 0 0 4px #fff6;touch-action:none;cursor:grab}
 #grid .ghost{border:1px dashed #c7c0da;background:#9991aa36;pointer-events:none;box-shadow:none}
 #grid .moved{--fill:#895ecd;color:#dfbdff}
@@ -815,9 +817,9 @@ h1#projectTitle{margin:0;font:inherit}
 </section>
 <section id="screen"><div id="tracks"><small>Arrangement</small></div><div class="map"><div id="bars"></div><canvas id="roll" title="Click to edit a pair of bars"></canvas><div id="window"></div></div></section>
 <section id="review">
-<div class="row strip"><button id="showBay" hidden>Instrument</button><h2>Note editor</h2><select id="partPick" aria-label="Part in the note editor" title="Choose which part to edit"></select><div class="row pager"><button id="prev">‹</button><span id="page"></span><button id="next">›</button></div><div class="row" id="compare" role="group" aria-label="Audition"><button id="original">Original</button><button id="draft">Draft</button></div><div class="row tools"><button id="harmony" title="Show the keyboard part behind the notes" aria-pressed="false">Chords</button><button id="suggest" title="Cycle through two built-in variations">✦ &nbsp; Suggest riff</button><button id="focusMode" title="Expand editor">⛶ Focus</button></div></div>
+<div class="row strip"><button id="showBay" hidden>Instrument</button><h2>Note editor</h2><select id="partPick" aria-label="Part in the note editor" title="Choose which part to edit"></select><div class="row pager"><button id="prev">‹</button><span id="page"></span><button id="next">›</button></div><div class="row" id="compare" role="group" aria-label="Audition"><button id="original">Original</button><button id="draft">Draft</button></div><div class="row tools"><button id="hearRecording" title="Play your recording in place of the synths, at the same playhead" aria-pressed="false" hidden>Recording</button><button id="harmony" title="Show the keyboard part behind the notes" aria-pressed="false">Chords</button><button id="suggest" title="Cycle through two built-in variations">✦ &nbsp; Suggest riff</button><button id="focusMode" title="Expand editor">⛶ Focus</button></div></div>
 <div class="ruler"><small>Beat</small><div id="beats"></div></div>
-<div class="keys"><div id="keyboard"></div><div id="grid" tabindex="0" role="group" aria-label="Notes"><i id="cursor"></i></div></div>
+<div class="keys"><div id="keyboard"></div><div id="grid" tabindex="0" role="group" aria-label="Notes"><canvas id="heard" aria-hidden="true" hidden></canvas><i id="cursor"></i></div></div>
 <div class="velocity"><small>Vel</small><div id="vel"></div></div>
 <div class="row note"><div class="row nudge"><button id="left" aria-label="Earlier">←</button><button id="right" aria-label="Later">→</button><button id="up" aria-label="Higher">↑</button><button id="down" aria-label="Lower">↓</button><select id="step" aria-label="Time grid"><option value="30">1/64</option><option value="60">1/32</option><option value="120">1/16</option></select></div><div id="noteInfo" aria-live="polite"></div><div class="row acts"><button id="approve" title="A">Approve</button><button id="revert" title="Back to the original note">Revert</button><button id="undo" title="Ctrl+Z or ⌘Z" aria-keyshortcuts="Control+Z Meta+Z">Undo</button></div></div>
 <div class="row foot"><div class="row edits"><button id="add" title="Add a note after the chosen one · N">Add</button><button id="remove" title="Delete the chosen note · Delete">Delete</button><button id="octaveUp" aria-label="Octave up" title="Octave up · O">8va ↑</button><button id="octaveDown" aria-label="Octave down" title="Octave down · L">8va ↓</button><select id="moveTo" aria-label="Move the chosen note to another part"></select></div><span id="hint" role="status"></span><span id="count"></span><button id="nextFlag" title="Next note flagged for review, in any part · F">Next flag</button></div>
@@ -4105,6 +4107,8 @@ class Sampler{
 // a few frames at a time, one buffer per part, so each part keeps its own mixer
 // channel. A note still starts on its exact frame.
 const playerSpan=32,playerParts=7;
+// Decibels that bring the packs level with the synths they replace.
+const playerTrim=[3,0,2,1,1,0,4];
 class Players{
  constructor(o){
   this.sampler=new Sampler(48);this.routes=Array(playerParts).fill(null);this.gain=new Float64Array(playerParts).fill(1);
@@ -4119,7 +4123,7 @@ class Players{
   if(Array.isArray(o.routes))for(let k=0;k<playerParts;k++){
    const r=o.routes[k],id=r?.id??null;
    if(id!==this.routes[k])this.hush(k);
-   this.routes[k]=id;this.gain[k]=10**((r?.gain??0)/20)
+   this.routes[k]=id;this.gain[k]=10**(((r?.gain??0)+playerTrim[k])/20)
   }
   this.on=this.routes.some(id=>id!==null&&this.sampler.instruments.has(id))
  }
@@ -6735,7 +6739,7 @@ function paint(t,values,l,r){
 // The options Play sends to the processor. The QA renderer uses the same function.
 function mainOptions(){return {silk:silkState(),polish:{...polish},bpm:bpm(),frozen,mix:parts.map((_,i)=>+audible(i)),notes:performed(notes),curves,held,auto,tone:currentCart().id,...clip.tempos&&{tempos:clip.tempos},...sampledPlay()}}
 // Sleep, a phone call or the browser can stop the sound without the button. Follow it.
-let speaker=null,trim=1;
+let speaker=null,monitor=null,trim=1;
 function followAudio(){
  const now=ctx;
  now.onstatechange=()=>{
@@ -6753,8 +6757,8 @@ async function toggle(){
  if(!node){
  ctx=new AudioContext();followAudio();await ctx.resume();await loadEngine(ctx);
  node=engineNode(ctx,{...mainOptions(),lite:slowDevice()});playedBefore([]);
- node.port.onmessage=e=>{if(playing)paint(...e.data)};
- speaker=ctx.createGain();speaker.gain.value=trim;node.connect(speaker);speaker.connect(ctx.destination)
+ node.port.onmessage=e=>{if(playing){paint(...e.data);followRecording(e.data[0])}};
+ speaker=ctx.createGain();speaker.gain.value=trim;node.connect(speaker);monitor=ctx.createGain();speaker.connect(monitor);monitor.connect(ctx.destination);levelRecording()
  }
  if(playing){await ctx.suspend();playing=false;paint(beat,p,0,0)}else{await ctx.resume();playing=true}
  $('status').textContent='Drag to take control. Release a knob to return it to the score. ';showPlaying()
@@ -6954,7 +6958,7 @@ function propose(edits){
  return applied
 }
 function renderReview(){
- drawKeys();
+ drawKeys();drawRecording();
  const grid=$('grid'),had=!!document.activeElement?.closest?.('#grid');grid.querySelectorAll('.event').forEach(e=>e.remove());
  const start=page*3840;
  const place=(x,[a,d,n])=>{
@@ -8111,9 +8115,9 @@ function createEar(packed){
   }
   const q=new Float32Array(FRAMES*309);let lo=Infinity,hi=-Infinity;
   for(let t=0;t<FRAMES;t++)for(let k=0;k<309;k++){const m=all[t*324+15+k]*scale[k],d=10*Math.log10(m*m+1e-10);q[t*309+k]=d;if(d<lo)lo=d;if(d>hi)hi=d}
-  // Loudness of each key: its first three partials, before the model's own scaling.
+  // Loudness of each key: its first three partials, held near the first so a lower octave stays dark, before the model's own scaling.
   const loud=new Float32Array(FRAMES*88);
-  for(let t=0;t<FRAMES;t++)for(let p=0;p<88;p++){let e=0;for(const h of [0,36,57]){let m=-100;for(let j=-1;j<2;j++){const b=p*3+h+j;if(b>=0&&b<309&&q[t*309+b]>m)m=q[t*309+b]}e+=10**(m/10)}loud[t*88+p]=e}
+  for(let t=0;t<FRAMES;t++)for(let p=0;p<88;p++){let e=0,own=0;for(const h of [0,36,57]){let m=-100;for(let j=-1;j<2;j++){const b=p*3+h+j;if(b>=0&&b<309&&q[t*309+b]>m)m=q[t*309+b]}e+=10**(m/10);if(!h)own=e}loud[t*88+p]=Math.min(e,own*10)}
   const span=hi-lo;for(let i=0;i<q.length;i++)q[i]=(span?(q[i]-lo)/span:0)*gain+shift;
   return {q,loud}
  }
@@ -8217,7 +8221,7 @@ async function listenTo(files,progress){
  stopListening();const job=listening={workers:[]};
  if(files.length>listenFiles)throw Error('Choose up to six recordings, one for each melodic part.');
  const decoder=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,22050),code=URL.createObjectURL(new Blob([createEar+`;
-onmessage=async({data:{packed,sound}})=>{try{const ear=createEar(packed),heard=await ear.hear(sound,x=>postMessage({x}));postMessage({notes:ear.decode(heard,{echo:6})})}catch(e){postMessage({error:e.message})}}`],{type:'text/javascript'}));
+onmessage=async({data:{packed,sound}})=>{try{const ear=createEar(packed),heard=await ear.hear(sound,x=>postMessage({x}));const loud=heard.loud.slice(0,heard.frames*88);postMessage({notes:ear.decode(heard,{echo:6}),loud},[loud.buffer])}catch(e){postMessage({error:e.message})}}`],{type:'text/javascript'}));
  const packed=Uint8Array.from(atob(earWeights),c=>c.charCodeAt(0)),done=files.map(()=>0),queue=files.map((f,i)=>i),tracks=[];
  try{
   const one=async()=>{
@@ -8229,17 +8233,72 @@ onmessage=async({data:{packed,sound}})=>{try{const ear=createEar(packed),heard=a
     const sound=audio.getChannelData(0).slice();for(let c=1;c<audio.numberOfChannels;c++){const d=audio.getChannelData(c);for(let j=0;j<sound.length;j++)sound[j]+=d[j]}
     if(audio.numberOfChannels>1)for(let j=0;j<sound.length;j++)sound[j]/=audio.numberOfChannels;
     const worker=new Worker(code);job.workers.push(worker);
-    const notes=await new Promise((resolve,reject)=>{
-     worker.onmessage=({data})=>{if(data.x!==undefined){done[i]=data.x;progress(done.reduce((a,b)=>a+b)/files.length)}else if(data.error)reject(Error(data.error));else resolve(data.notes)};
+    const heard=await new Promise((resolve,reject)=>{
+     worker.onmessage=({data})=>{if(data.x!==undefined){done[i]=data.x;progress(done.reduce((a,b)=>a+b)/files.length)}else if(data.error)reject(Error(data.error));else resolve(data)};
      worker.onerror=()=>reject(Error('The listener stopped unexpectedly.'));worker.postMessage({packed,sound})
     });
-    worker.terminate();tracks[i]={name:file.name.replace(/\.[^.]+$/,'').slice(0,60)||'Part '+(i+1),notes}
+    worker.terminate();tracks[i]={name:file.name.replace(/\.[^.]+$/,'').slice(0,60)||'Part '+(i+1),notes:heard.notes,loud:heard.loud,sound}
    }
   };
   await Promise.all(Array.from({length:Math.min(files.length,Math.max(1,Math.min(3,(navigator.hardwareConcurrency||2)-1)))},one));
   return tracks
  }finally{URL.revokeObjectURL(code);if(listening===job)stopListening()}
 }
+// The recording behind a draft. After Listen, each part keeps its own recording in memory
+// for this visit: heard in place of the synths at the same playhead, and drawn behind the
+// notes. Sessions do not store it.
+let recording=null,hearing=false;
+const recordingSound=[];
+// The frame of the note model at a time in the recording. The steps match ear.js.
+const earFrame=t=>{const x=t*22050+2048,w=Math.floor(x/36164);return Math.min((w+1)*142-1,w*142+Math.floor((x-w*36164)/256))};
+function setRecording(next){
+ stopRecording();recording=next;hearing=false;const b=$('hearRecording');b.hidden=!next;b.setAttribute('aria-pressed','false');levelRecording();drawRecording()
+}
+const stopRecording=()=>{for(const s of recordingSound.splice(0)){try{s.source.stop()}catch{}s.source.disconnect();s.gain.disconnect()}};
+// Mute and Solo work on the recordings too, so one part can be compared alone.
+function levelRecording(){
+ if(ctx&&monitor)monitor.gain.setTargetAtTime(hearing?0:1,ctx.currentTime,.01);
+ for(const s of recordingSound)s.gain.gain.setTargetAtTime(hearing&&audible(s.part)?1:0,ctx.currentTime,.01)
+}
+// Called with every playhead message. Starts the recordings, and again after a jump.
+function followRecording(at){
+ if(!recording||!hearing||!ctx){if(recordingSound.length)stopRecording();return}
+ const want=recording.origin+at*recording.beat,s=recordingSound[0];
+ if(!s||Math.abs(ctx.currentTime-s.began-want)>.06){
+  stopRecording();
+  for(const [part,{sound}] of recording.parts){
+   const buffer=ctx.createBuffer(1,sound.length,22050),source=ctx.createBufferSource(),gain=ctx.createGain();
+   buffer.copyToChannel(sound,0);source.buffer=buffer;gain.gain.value=0;source.connect(gain);gain.connect(ctx.destination);
+   source.start(0,Math.max(0,want));recordingSound.push({source,gain,part,began:ctx.currentTime-want})
+  }
+ }
+ levelRecording()
+}
+function drawRecording(){
+ const c=$('heard'),part=recording?.parts.get(editing);c.hidden=!part;if(!part)return;
+ const columns=480,g=c.getContext('2d');c.width=columns;c.height=rows;
+ const image=g.createImageData(columns,rows),{loud,top}=part;
+ for(let x=0;x<columns;x++){
+  const f=earFrame(recording.origin+(page*8+x*8/columns)*recording.beat);if(f<0||(f+1)*88>loud.length)continue;
+  for(let p=0;p<88;p++){
+   const y=rowOf(p+21);if(!(y>=0&&y<rows))continue;
+   const v=Math.max(0,1+(10*Math.log10(loud[f*88+p]+1e-10)-top)/36),i=4*(y*columns+x);
+   image.data[i]=134;image.data[i+1]=241;image.data[i+2]=205;image.data[i+3]=Math.min(1,v)**1.5*120
+  }
+ }
+ g.putImageData(image,0,0)
+}
+// Which recording each part of the loaded excerpt came from.
+function recordingFor({tracks,bpm,first},song,bar,picks){
+ const parts=new Map();
+ picks.forEach((lane,part)=>{
+  const t=lane>=0&&tracks[song.lanes[lane].track-1];if(!t)return;
+  let top=-100;for(const v of t.loud){const d=10*Math.log10(v+1e-10);if(d>top)top=d}parts.set(part,{sound:t.sound,loud:t.loud,top})
+ });
+ return {parts,beat:60/bpm,origin:first+(bar-1)*240/bpm}
+}
+$('hearRecording').onclick=()=>{hearing=!hearing;$('hearRecording').setAttribute('aria-pressed',String(hearing));if(hearing)followRecording(beat);else stopRecording();levelRecording();
+ $('status').textContent=hearing?'Playing your recording. Press Recording again for the synths.':'Playing the synths.'};
 // The source array defines stable IDs. Never sort it when editing the draft.
 // The initial V4 snapshot is taken before the panel is mounted.
 let silkSession=null;
@@ -8357,6 +8416,7 @@ function restoreSession(input){
  $('suggest').disabled=clip.imported;
  clearReview();$('reply').value=$('receipt').textContent=$('msg').textContent=$('io').textContent='';
  labelParts();silkSession.restore(s.silk);
+ setRecording(null);
  drawKeys();edit();window.midimancy.insert(tone);
  (s.samples??sampled.map(()=>null)).forEach((r,k)=>sampled[k]=r&&{id:r.id,name:r.name,gain:r.gain});nameRows();syncSampled();update();handoff();
  $('status').textContent='Loaded '+clip.title+' · '+source.length+' notes. Press Play to listen.';
@@ -8428,6 +8488,7 @@ async function openRecordings(files,id){
   try{
    if(!(bpm>=20&&bpm<=400)||!(first>=0))throw Error('Set a tempo from 20 to 400 BPM and a start time of zero or later.');
    offerSong(listenSong(tracks,{bpm,first,clean:$('listenClean').checked,snap:$('listenSnap').checked}),title);
+   pending.recording={tracks,bpm,first};
    if(again){$('startBar').value=bar;if(pending.song.lanes[lead]){$('melody').value=lead;mapParts()}}
    describeFile()
   }catch(e){$('fileStatus').textContent=e.message;$('loadClip').disabled=true}
@@ -8457,7 +8518,8 @@ $('loadClip').onclick=()=>{
  if(!pending)return;
  const s=describeFile();if(!s)return;
  if(recovery.dirty()&&!window.confirm('Replace the current session? Its unsaved changes will be lost. Save it first if you want to keep them.'))return;
- try{restoreSession(s);clearFile();$('filePanel').close()}catch(err){$('fileStatus').textContent=err.message}
+ const {recording:kept,song}=pending,bar=+$('startBar').value,picks=kept&&[+$('melody').value,...pending.selectors.map(el=>+el.value)];
+ try{restoreSession(s);if(kept)setRecording(recordingFor(kept,song,bar,picks));clearFile();$('filePanel').close()}catch(err){$('fileStatus').textContent=err.message}
 };
 Object.assign(window.midimancy,{session,restoreSession,history:()=>structuredClone(lineage)});
 // Decorative vector board. Rebuild only on a seed change, never on the audio clock.

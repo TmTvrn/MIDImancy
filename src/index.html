@@ -84,9 +84,9 @@
 </section>
 <section id="screen"><div id="tracks"><small>Arrangement</small></div><div class="map"><div id="bars"></div><canvas id="roll" title="Click to edit a pair of bars"></canvas><div id="window"></div></div></section>
 <section id="review">
-<div class="row strip"><button id="showBay" hidden>Instrument</button><h2>Note editor</h2><select id="partPick" aria-label="Part in the note editor" title="Choose which part to edit"></select><div class="row pager"><button id="prev">‹</button><span id="page"></span><button id="next">›</button></div><div class="row" id="compare" role="group" aria-label="Audition"><button id="original">Original</button><button id="draft">Draft</button></div><div class="row tools"><button id="harmony" title="Show the keyboard part behind the notes" aria-pressed="false">Chords</button><button id="suggest" title="Cycle through two built-in variations">✦ &nbsp; Suggest riff</button><button id="focusMode" title="Expand editor">⛶ Focus</button></div></div>
+<div class="row strip"><button id="showBay" hidden>Instrument</button><h2>Note editor</h2><select id="partPick" aria-label="Part in the note editor" title="Choose which part to edit"></select><div class="row pager"><button id="prev">‹</button><span id="page"></span><button id="next">›</button></div><div class="row" id="compare" role="group" aria-label="Audition"><button id="original">Original</button><button id="draft">Draft</button></div><div class="row tools"><button id="hearRecording" title="Play your recording in place of the synths, at the same playhead" aria-pressed="false" hidden>Recording</button><button id="harmony" title="Show the keyboard part behind the notes" aria-pressed="false">Chords</button><button id="suggest" title="Cycle through two built-in variations">✦ &nbsp; Suggest riff</button><button id="focusMode" title="Expand editor">⛶ Focus</button></div></div>
 <div class="ruler"><small>Beat</small><div id="beats"></div></div>
-<div class="keys"><div id="keyboard"></div><div id="grid" tabindex="0" role="group" aria-label="Notes"><i id="cursor"></i></div></div>
+<div class="keys"><div id="keyboard"></div><div id="grid" tabindex="0" role="group" aria-label="Notes"><canvas id="heard" aria-hidden="true" hidden></canvas><i id="cursor"></i></div></div>
 <div class="velocity"><small>Vel</small><div id="vel"></div></div>
 <div class="row note"><div class="row nudge"><button id="left" aria-label="Earlier">←</button><button id="right" aria-label="Later">→</button><button id="up" aria-label="Higher">↑</button><button id="down" aria-label="Lower">↓</button><select id="step" aria-label="Time grid"><option value="30">1/64</option><option value="60">1/32</option><option value="120">1/16</option></select></div><div id="noteInfo" aria-live="polite"></div><div class="row acts"><button id="approve" title="A">Approve</button><button id="revert" title="Back to the original note">Revert</button><button id="undo" title="Ctrl+Z or ⌘Z" aria-keyshortcuts="Control+Z Meta+Z">Undo</button></div></div>
 <div class="row foot"><div class="row edits"><button id="add" title="Add a note after the chosen one · N">Add</button><button id="remove" title="Delete the chosen note · Delete">Delete</button><button id="octaveUp" aria-label="Octave up" title="Octave up · O">8va ↑</button><button id="octaveDown" aria-label="Octave down" title="Octave down · L">8va ↓</button><select id="moveTo" aria-label="Move the chosen note to another part"></select></div><span id="hint" role="status"></span><span id="count"></span><button id="nextFlag" title="Next note flagged for review, in any part · F">Next flag</button></div>
@@ -227,6 +227,7 @@ const Loom=typeof AudioWorkletProcessor==='undefined'?null:createLoom(sampleRate
 /* @include page/ear-model.js */
 /* @include page/ear.js */
 /* @include page/listen.js */
+/* @include page/source.js */
 /* @include page/session.js */
 /* @include page/finish.js */
 /* @include page/museum-score.js */

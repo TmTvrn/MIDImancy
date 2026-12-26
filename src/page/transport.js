@@ -55,7 +55,7 @@ function paint(t,values,l,r){
 // The options Play sends to the processor. The QA renderer uses the same function.
 function mainOptions(){return {silk:silkState(),polish:{...polish},bpm:bpm(),frozen,mix:parts.map((_,i)=>+audible(i)),notes:performed(notes),curves,held,auto,tone:currentCart().id,...clip.tempos&&{tempos:clip.tempos},...sampledPlay()}}
 // Sleep, a phone call or the browser can stop the sound without the button. Follow it.
-let speaker=null,trim=1;
+let speaker=null,monitor=null,trim=1;
 function followAudio(){
  const now=ctx;
  now.onstatechange=()=>{
@@ -73,8 +73,8 @@ async function toggle(){
  if(!node){
  ctx=new AudioContext();followAudio();await ctx.resume();await loadEngine(ctx);
  node=engineNode(ctx,{...mainOptions(),lite:slowDevice()});playedBefore([]);
- node.port.onmessage=e=>{if(playing)paint(...e.data)};
- speaker=ctx.createGain();speaker.gain.value=trim;node.connect(speaker);speaker.connect(ctx.destination)
+ node.port.onmessage=e=>{if(playing){paint(...e.data);followRecording(e.data[0])}};
+ speaker=ctx.createGain();speaker.gain.value=trim;node.connect(speaker);monitor=ctx.createGain();speaker.connect(monitor);monitor.connect(ctx.destination);levelRecording()
  }
  if(playing){await ctx.suspend();playing=false;paint(beat,p,0,0)}else{await ctx.resume();playing=true}
  $('status').textContent='Drag to take control. Release a knob to return it to the score. ';showPlaying()

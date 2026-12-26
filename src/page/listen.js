@@ -46,7 +46,7 @@ async function listenTo(files,progress){
  stopListening();const job=listening={workers:[]};
  if(files.length>listenFiles)throw Error('Choose up to six recordings, one for each melodic part.');
  const decoder=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,22050),code=URL.createObjectURL(new Blob([createEar+`;
-onmessage=async({data:{packed,sound}})=>{try{const ear=createEar(packed),heard=await ear.hear(sound,x=>postMessage({x}));postMessage({notes:ear.decode(heard,{echo:6})})}catch(e){postMessage({error:e.message})}}`],{type:'text/javascript'}));
+onmessage=async({data:{packed,sound}})=>{try{const ear=createEar(packed),heard=await ear.hear(sound,x=>postMessage({x}));const loud=heard.loud.slice(0,heard.frames*88);postMessage({notes:ear.decode(heard,{echo:6}),loud},[loud.buffer])}catch(e){postMessage({error:e.message})}}`],{type:'text/javascript'}));
  const packed=Uint8Array.from(atob(earWeights),c=>c.charCodeAt(0)),done=files.map(()=>0),queue=files.map((f,i)=>i),tracks=[];
  try{
   const one=async()=>{
@@ -58,11 +58,11 @@ onmessage=async({data:{packed,sound}})=>{try{const ear=createEar(packed),heard=a
     const sound=audio.getChannelData(0).slice();for(let c=1;c<audio.numberOfChannels;c++){const d=audio.getChannelData(c);for(let j=0;j<sound.length;j++)sound[j]+=d[j]}
     if(audio.numberOfChannels>1)for(let j=0;j<sound.length;j++)sound[j]/=audio.numberOfChannels;
     const worker=new Worker(code);job.workers.push(worker);
-    const notes=await new Promise((resolve,reject)=>{
-     worker.onmessage=({data})=>{if(data.x!==undefined){done[i]=data.x;progress(done.reduce((a,b)=>a+b)/files.length)}else if(data.error)reject(Error(data.error));else resolve(data.notes)};
+    const heard=await new Promise((resolve,reject)=>{
+     worker.onmessage=({data})=>{if(data.x!==undefined){done[i]=data.x;progress(done.reduce((a,b)=>a+b)/files.length)}else if(data.error)reject(Error(data.error));else resolve(data)};
      worker.onerror=()=>reject(Error('The listener stopped unexpectedly.'));worker.postMessage({packed,sound})
     });
-    worker.terminate();tracks[i]={name:file.name.replace(/\.[^.]+$/,'').slice(0,60)||'Part '+(i+1),notes}
+    worker.terminate();tracks[i]={name:file.name.replace(/\.[^.]+$/,'').slice(0,60)||'Part '+(i+1),notes:heard.notes,loud:heard.loud,sound}
    }
   };
   await Promise.all(Array.from({length:Math.min(files.length,Math.max(1,Math.min(3,(navigator.hardwareConcurrency||2)-1)))},one));
