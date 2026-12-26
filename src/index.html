@@ -42,7 +42,7 @@
 <!-- @include page/session/handoff.html -->
 <!-- @include page/museum/gallery.html -->
 <!-- @include page/produce/desk.html -->
-<!-- @include page/boost/polish.html -->
+<!-- @include page/boost/boost-panel.html -->
 <!-- @include page/silk/panel.html -->
 <!-- @include page/samples/library.html -->
 </main>
@@ -85,6 +85,7 @@ const Loom=typeof AudioWorkletProcessor==='undefined'?null:createLoom(sampleRate
 </script>
 <script>
 /* @include page/studio/song.js */
+/* @include page/midi/note-names.js */
 /* @include shared/bank.js */
 /* @include shared/boost.js */
 /* @include page/silk/phrases.js */
@@ -93,12 +94,14 @@ const Loom=typeof AudioWorkletProcessor==='undefined'?null:createLoom(sampleRate
 /* @include page/samples/sampled.js */
 /* @include page/studio/transport.js */
 /* @include page/studio/audio.js */
-/* @include page/studio/clip.js */
-/* @include page/studio/review.js */
+/* @include page/editor/clip.js */
+/* @include page/editor/take.js */
+/* @include page/editor/grid.js */
+/* @include page/editor/edit.js */
 /* @include page/midi/midi-write.js */
-/* @include page/studio/handoff.js */
-/* @include page/studio/loudness.js */
-/* @include page/studio/compare.js */
+/* @include page/session/handoff.js */
+/* @include page/boost/loudness.js */
+/* @include page/editor/compare.js */
 /* @include page/studio/arrangement.js */
 /* @include page/studio/cartridges.js */
 /* @include page/studio/layout.js */
@@ -107,8 +110,8 @@ const Loom=typeof AudioWorkletProcessor==='undefined'?null:createLoom(sampleRate
 /* @include page/listen/ear.js */
 /* @include page/listen/ear-drums.js */
 /* @include page/listen/listen.js */
-/* @include page/listen/source.js */
-/* @include page/studio/session.js */
+/* @include page/listen/recording.js */
+/* @include page/session/session.js */
 /* @include page/studio/finish.js */
 /* @include page/museum/museum-score.js */
 /* @include page/museum/museum.js */
@@ -118,8 +121,8 @@ const Loom=typeof AudioWorkletProcessor==='undefined'?null:createLoom(sampleRate
 /* @include page/samples/sfz.js */
 /* @include page/samples/sf2.js */
 /* @include page/samples/library.js */
-/* @include page/boost/polish-ui.js */
+/* @include page/boost/boost-panel.js */
 /* @include page/studio/shortcuts.js */
-/* @include page/studio/autosave.js */
+/* @include page/session/autosave.js */
 /* @include page/studio/qa.js */
 </script></html>

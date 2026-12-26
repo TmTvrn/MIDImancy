@@ -82,4 +82,4 @@ $('accept').onclick=()=>{
  }catch(e){$('receipt').textContent=e.message}
  finally{clearReview()}
 };
-$('harmony').onclick=()=>{harmony=!harmony;$('harmony').setAttribute('aria-pressed',harmony);renderReview()};
+

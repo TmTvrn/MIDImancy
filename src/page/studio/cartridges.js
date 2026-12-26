@@ -56,11 +56,11 @@ async function audition(){
   await Promise.all([previewContext.resume(),previewReady]);
   if(preview!==take)return;
   // The phrase as Play hears it: pedal, CC11, bends and tempo-crossing lengths included.
-  const start=page*3840,phrase=performed(notes).filter(n=>n[4]===0&&n[0]>=start&&n[0]<start+1920).map(n=>[n[0]-start,...n.slice(1)]);
+  const start=page*pageTicks,bar=1920,phrase=performed(notes).filter(n=>n[4]===0&&n[0]>=start&&n[0]<start+bar).map(n=>[n[0]-start,...n.slice(1)]);
   const gain=take.gain=previewContext.createGain();
   const params=(auto?targets(start/480):p).slice();
   take.base=params;take.node=engineNode(previewContext,{silk:silkState(),polish:{...polish},bpm:bpm(),notes:phrase,curves,held:params,auto:false,tone:currentCart().id,...clip.tempos&&{bpm:tempoAt(start/480),tempos:tempoSlice(start)}});
-  const t=previewContext.currentTime,barTime=clipSeconds(start+1920,start);
+  const t=previewContext.currentTime,barTime=clipSeconds(start+bar,start);
   gain.gain.setValueAtTime(.88,t);gain.gain.setValueAtTime(.88,t+barTime);gain.gain.linearRampToValueAtTime(0,t+barTime+.33);
   take.node.connect(gain);gain.connect(previewContext.destination);
   take.timer=setTimeout(()=>{if(take===preview)stopPreview()},barTime*1000+380)

@@ -27,7 +27,7 @@ function draftMidi(builtin){
  const chunk=events=>{
   const body=[];let last=0;
   for(const [t,,...data] of events.sort((a,b)=>a[0]-b[0]||a[1]-b[1])){body.push(...vlq(t-last),...data);last=t}
-  body.push(...vlq(Math.max(0,15360-last)),255,47,0);
+  body.push(...vlq(Math.max(0,clipTicks-last)),255,47,0);
   return [77,84,114,107,body.length>>>24,body.length>>>16&255,body.length>>>8&255,body.length&255,...body]
  };
  const conductor=[named(clip.file?.name||clip.title),[0,1,255,88,4,4,2,24,8],

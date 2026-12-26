@@ -1,10 +1,10 @@
 // Note editor keyboard: #grid is one Tab stop (roving tabindex), focus follows the chosen note,
 // plain arrows still move the note, Alt+Left/Right and Home/End choose another note.
-// Runs the real renderReview/choose/key handlers from src/page/studio/review.js against a small fake DOM.
+// Runs the real renderReview/choose/key handlers from src/page/editor against a small fake DOM.
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
-const base=fs.readFileSync(new URL('../src/page/studio/review.js',import.meta.url),'utf8');
+const base=['grid','edit'].map(f=>fs.readFileSync(new URL(`../src/page/editor/${f}.js`,import.meta.url),'utf8')).join('');
 const a=base.indexOf('function renderReview(){'),b=base.indexOf("for(const [id,d] of [['prev'",a);
 assert(a>0&&b>a);
 const doc={activeElement:null};
@@ -25,7 +25,7 @@ class El{
 const els={},$=id=>els[id]??=new El('div');
 // Six lead notes over two pages; index order differs from time order on purpose.
 const source=[[0,100,60,90,6],[3900,100,62,90,6],[480,100,64,90,6],[960,100,65,90,6],[5000,100,67,90,6],[1440,100,60,90,6]];
-const ctx=vm.createContext({$,document:{createElement:t=>new El(t),get activeElement(){return doc.activeElement}},source,draft:source.map(n=>n.slice()),shown:[0,1,2,3,4,5],editing:6,gone:new Set(),
+const ctx=vm.createContext({$,pageTicks:3840,clipTicks:15360,pageAt:t=>Math.floor(t/3840),document:{createElement:t=>new El(t),get activeElement(){return doc.activeElement}},source,draft:source.map(n=>n.slice()),shown:[0,1,2,3,4,5],editing:6,gone:new Set(),
  locks:new Set(),chosen:0,page:0,original:false,history:[],harmony:false,lanes:Array.from({length:25},(_,i)=>72-i),rows:25,rowOf:n=>72-n,rowPitch:(n,up)=>n+up,noteName:n=>'n'+n[2],drawKeys(){},drawRecording(){},regroup(){},beat:0,clip:{bar:1},moves:[],
  order:(a,b)=>a[0]-b[0],changes:()=>false,flagOf:()=>null,flagCount:()=>0,flags:null,lineage:[],grab(){},decorate(){},checkpoint(){},update(){ctx.renderReview()},
  amend(i,row){const n=ctx.draft[i];ctx.moves.push([i,...row.map((v,j)=>v-n[j]).slice(0,4)]);ctx.draft[i]=row;return true}});
