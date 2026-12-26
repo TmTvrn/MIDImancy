@@ -87,6 +87,9 @@ h2{margin:0;font-size:15px}
 #grid .locked{--fill:#238c73;color:#a0ffcb}
 #grid .chosen{z-index:1}
 #cursor{position:absolute;background:white;width:1px;top:0;bottom:0;z-index:2;pointer-events:none}
+/* These change on every frame of playback. On layers of their own they leave the metal under them alone.
+   Opacity rather than transform, which would snap them to whole pixels. */
+#cursor,#bar,.meter,.dial{will-change:opacity}
 #vel{height:clamp(36px,6vh,73px)}#vel i{position:absolute;bottom:0;width:4px;border-radius:2px;background:linear-gradient(white,currentColor 10%,transparent 145%)}
 .foot{gap:12px;min-height:var(--control)}
 dialog{max-width:min(640px,95vw);color:inherit;line-height:1.5}dialog::backdrop{background:#060a12aa}form{float:right}#assist{background:none;box-shadow:none;border:none}#assist .row{justify-content:flex-start}textarea{width:100%;color:white}details{border-top:1px solid #495461;padding:12px 0}summary{cursor:pointer}a,#io{color:var(--ice)}
@@ -183,7 +186,8 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
 @media(prefers-reduced-motion:no-preference){#compare:before{transition:transform .14s ease-out}}
 /* Machined dial with a static engraved scale */
 .dial{/*drawn*/margin:4px 0;background:conic-gradient(from 225deg,var(--ice) var(--v),#59616a var(--v) 270deg,transparent 270deg)}
-.dial .scale{position:absolute;inset:-13%;overflow:visible;width:126%;height:126%;pointer-events:none}
+/* The ticks never turn. Resetting --v here keeps each turn from restyling all 41 of them. */
+.scale{--v:0deg;position:absolute;inset:-13%;overflow:visible;width:126%;height:126%;pointer-events:none}
 .dial:before{inset:2px;border:3px solid #171b21;background:repeating-radial-gradient(circle,#ffffff12 0 .45px,#00000012 .6px 1.2px),conic-gradient(from 13deg,#6d737b,#b6bcc3 12%,#42484f 24%,#626972 36%,#a7aeb7 47%,#646a73 61%,#383e46 76%,#9ca1aa 92%,#6d737b);box-shadow:inset 0 0 0 1px #0009,inset 0 0 0 2px #ffffff35,0 4px 5px #000b}
 .dial:after{background:linear-gradient(#fff,#e7ecf3) center 2px/2.5px 29% no-repeat;filter:drop-shadow(0 1px 1px #0009)}
 #rack small{text-shadow:0 1px 2px #000}

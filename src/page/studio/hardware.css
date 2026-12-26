@@ -152,7 +152,6 @@ header .levels div{display:flex;align-items:center;gap:6px}
 :is(.silk-faders,.boost-dials) input{position:absolute;left:50%;top:30px;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
 :is(.silk-faders,.boost-dials) label:focus-within .silk-dial{outline:2px solid #f9edc9;outline-offset:7px}
 .silk-dial{/*drawn*/--size:52px;display:block;position:relative;width:var(--size);height:var(--size);margin:6px 0 5px;border-radius:50%;cursor:ns-resize;touch-action:none;background:conic-gradient(from 225deg,var(--honey) var(--v,0deg),#4b535c var(--v,0deg) 270deg,transparent 270deg)}
-.silk-dial .scale{position:absolute;inset:-13%;width:126%;height:126%;overflow:visible;pointer-events:none}
 .silk-dial:before,.silk-dial:after{content:"";position:absolute;border-radius:50%}
 .silk-dial:before{inset:2px;border:3px solid #171b21;background:repeating-radial-gradient(circle,#ffffff12 0 .45px,#00000012 .6px 1.2px),conic-gradient(from 13deg,#6d737b,#b6bcc3 12%,#42484f 24%,#626972 36%,#a7aeb7 47%,#646a73 61%,#383e46 76%,#9ca1aa 92%,#6d737b);box-shadow:inset 0 0 0 1px #0009,inset 0 0 0 2px #ffffff35,0 5px 6px #000b}
 .silk-dial:after{inset:6px;transform:rotate(calc(var(--v,0deg) - 135deg));background:linear-gradient(#fff,#e7ecf3) center 2px/2.5px 29% no-repeat;filter:drop-shadow(0 1px 1px #0009)}
