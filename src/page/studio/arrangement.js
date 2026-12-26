@@ -23,19 +23,21 @@ function nameParts(){
  }
  $('partPick').value=editing;$('moveTo').value=''
 }
+// The pitch at the foot of each row but the drums.
+const lowest=[65,48,32,66,48,48];
 function arrangement(){
- let [g,w,h]=draw('roll'),row=h/7;
+ const [g,w,h]=draw('roll'),row=h/7;if(!g)return;
  for(let k=0;k<7;k++){
   g.fillStyle=colors[k]+'12';g.fillRect(0,k*row,w,row-1)
  }
  for(let i=0;i<32;i++){g.fillStyle=i%4?'#ffffff0b':'#ffffff29';g.fillRect(w*i/32,0,1,h)}
- // Edited notes take the editor's violet and a thicker bar. notes shares its rows with the draft.
- const moved=new Set(original?[]:draft.filter((_,i)=>changes(i)));
+ // Edited notes take the editor's violet and a thicker bar.
+ const heard=parts.map((_,k)=>audible(k)),now=480*beat,scale=w/clipTicks;
  for(const note of notes){
-  const [a,d,n,,k]=note,edited=moved.has(note);
-  g.fillStyle=edited?'#cdb3ff':colors[k];g.globalAlpha=audible(k)?a<=480*beat&&a+d>=480*beat?1:.8:.18;
-  let y=k===6?(n===36?.77:n===38?.49:.14):.76-.56*Math.min(1,Math.max(0,(n-[65,48,32,66,48,48][k])/17));
-  g.fillRect(a*w/clipTicks,k*row+y*(row-3)-(edited?1:0),Math.max(2,d*w/clipTicks-1),edited?5:3)
+  const [a,d,n,,k]=note,mark=edited.has(note);
+  g.fillStyle=mark?'#cdb3ff':colors[k];g.globalAlpha=heard[k]?a<=now&&a+d>=now?1:.8:.18;
+  const y=k===6?(n===36?.77:n===38?.49:.14):.76-.56*Math.min(1,Math.max(0,(n-lowest[k])/17));
+  g.fillRect(a*scale,k*row+y*(row-3)-(mark?1:0),Math.max(2,d*scale-1),mark?5:3)
  }
  g.globalAlpha=1;g.fillStyle='white';g.fillRect(w*beat/32,0,1.6,h)
 }

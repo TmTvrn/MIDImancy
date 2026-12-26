@@ -1,6 +1,7 @@
 // What a script or an agent can read and change. Other files add their own parts.
 window.midimancy={revision,propose,apply,set:(name,v)=>hold(names.indexOf(name),v),read:()=>structuredClone({silk:silkState(),part:editing,lead:lead.map(id=>({id,ticks:draft[id][0],pitch:draft[id][2],locked:locks.has(id),flag:flagOf(id),sourceSeconds:flags?.[id]?.sourceSeconds??null})),original,beat,playing,auto,controls:Object.fromEntries(names.map((n,i)=>[n,p[i]])),held,muted:[...muted],solo:[...solo],tone:library[installed].id,previewTone:trial===null?null:currentCart().id,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]]))})};
-// The AI handoff dialog: prompts out, replies in.
+// The AI handoff dialog: prompts out, replies in. The prompts hash the whole take, so they
+// are written when the dialog opens and after a change made inside it, not at every edit.
 function handoff(){
  const state=window.midimancy.read(),rev=revision(),[low,high]=leadRange();
  const prompts=[
@@ -10,7 +11,7 @@ function handoff(){
  ];$('instructions').value=prompts[$('task').selectedIndex]
 }
 $('ai').onclick=()=>{handoff();$('panel').showModal()};
-$('more').onclick=()=>{handoff();$('panel').querySelector(':scope > details').open=true;$('panel').showModal();$('score').focus()};
+$('more').onclick=()=>{$('panel').querySelector(':scope > details').open=true;handoff();$('panel').showModal();$('score').focus()};
 $('task').onchange=handoff;
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('instructions').value);$('io').textContent='Copied. Paste into your AI session.'}catch(e){$('instructions').select();$('io').textContent='Text selected. Press Command+C or Ctrl+C.'}};
 // Content-based revision IDs survive reopening a session and returning to a take.

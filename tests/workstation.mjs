@@ -33,7 +33,7 @@ for(let sampleRate of [44100,48000]){
 }
 // Test note approval, reversible suggestions, MIDI and playback selection.
 const review=vm.createContext({structuredClone,document:{getElementById(){return {addEventListener(){}}}}});
-vm.runInContext(ui.slice(0,ui.indexOf('const knobs='))+ui.slice(ui.indexOf('// Identity'),ui.indexOf('window.midimancy='))+'\nrenderReview=()=>{};function paint(){}',review);
+vm.runInContext(ui.slice(0,ui.indexOf('const knobs='))+ui.slice(ui.indexOf('// Identity'),ui.indexOf('window.midimancy='))+'\nrenderReview=()=>{};function paint(){}const library=[{id:"prism"}],installed=0',review);
 const run=s=>vm.runInContext(s,review);
 assert.equal(run('lead.length'),46);
 assert.equal(run('propose(proposal()).length'),9);

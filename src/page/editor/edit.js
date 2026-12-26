@@ -95,7 +95,7 @@ $('approve').onclick=()=>{
  checkpoint();
  // Approving a note answers its review flag. Undo brings the flag back.
  if(locks.has(chosen))locks.delete(chosen);else{locks.add(chosen);if(flagOf(chosen))flags={...flags,[chosen]:{...flags[chosen],reason:null}}}
- renderReview();handoff()
+ renderReview()
 };
 // Back to the source row, in its own part. An added note has none, so it goes.
 $('revert').onclick=()=>{

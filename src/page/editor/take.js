@@ -9,6 +9,8 @@ const maxNotes=4096,maxRows=8192;
 let draft=source.map(n=>n.slice()),locks=new Set(),chosen=lead[0],page=0,original=false,history=[],variant=0;
 // Review notes from a Spectrum trace: note ID → {reason, sourceSeconds}. A null reason is not flagged.
 let flags=null;
+// The rows of notes that differ from the source, for the arrangement. update() keeps both.
+let edited=new Set();
 // Where each take came from: {id, parent, seed, kind} per accepted reply or suggestion.
 // It is not hashed. Undo checkpoints record how many entries had ever been added, not the
 // length, which stops changing at the 256-entry cap, so undo trims it there too.
@@ -79,7 +81,7 @@ function controlCheckpoint(gesture){
 function update(){
  regroup();
  const seq=(original?source.slice():draft.filter((_,i)=>!gone.has(i))).sort(order);
- notes.splice(0,notes.length,...seq);send({notes:performed(seq)});renderReview();if($('task').selectedIndex===1)handoff();
+ notes.splice(0,notes.length,...seq);edited=new Set(original?[]:draft.filter((_,i)=>changes(i)));send({notes:performed(seq)});renderReview();
  if(!playing)paint(beat,p,0,0)
 }
 const notesUpdated=n=>n+(n===1?' note':' notes')+' updated.';
@@ -101,7 +103,7 @@ $('undo').onclick=()=>{
   curves=h.curves;held=h.held;auto=h.auto;frozen=h.frozen;send({curves,held,auto,frozen});edit();
   $('auto').textContent=auto?'Pause moves':'Resume moves';$('undo').disabled=!history.length;
   if(!playing)paint(beat,targets(beat),0,0);
-  handoff();$('status').textContent='Restored previous controls.';return
+  $('status').textContent='Restored previous controls.';return
  }
  draft=h.notes;gone=new Set(h.gone);editing=h.editing;locks=new Set(h.locks);chosen=h.chosen;variant=h.variant;if(h.flags)flags=h.flags;
  if(draft[chosen])page=pageAt(draft[chosen][0]);original=false;update()

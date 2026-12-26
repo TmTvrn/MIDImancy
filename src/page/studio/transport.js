@@ -4,23 +4,27 @@ function send(m){
  if(m.held&&preview?.node)preview.node.port.postMessage({held:m.held.map((v,i)=>v??preview.base[i])})
 }
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
-// A canvas sized to its box, cleared and ready to draw in CSS pixels.
+// Sizes of the canvases in CSS pixels. layout.js observes them, because asking for a size
+// in the middle of a frame makes the browser lay out the whole page.
+const canvasSizes=new Map();
+// A canvas sized to its box, cleared and ready to draw in CSS pixels. Nothing while it is hidden.
 function draw(id){
- let c=$(id),d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
+ let c=$(id),d=devicePixelRatio||1,[w,h]=canvasSizes.get(c)??[0,0];if(!w||!h)return [];
  if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
  let g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);return [g,w,h]
 }
-const meters=document.querySelectorAll('.meter i');
+// Writes a property only when it changes. An equal write still costs style and layout.
+function put(el,key,value){if(el[key]!==value)el[key]=value}
 // Everything that follows the playhead: the readouts, the dials and the canvases.
 function paint(t,values,l,r){
  beat=t;p=values;cursorAt(t);
- if(clip.tempos)$('tempo').textContent=+tempoAt(t).toFixed(2);
+ if(clip.tempos)put($('tempo'),'textContent',String(+tempoAt(t).toFixed(2)));
  $('bar').textContent=String(clip.bar+Math.floor(t/4)).padStart(3,'0')+'.'+(1+Math.floor(t%4))+'.'+String(Math.floor(t%1*480)).padStart(3,'0');
  meters.forEach((e,i)=>e.style.width=Math.max(0,100+40*Math.log10(.00001+(i?r:l)))+'%');
- knobs.forEach(([box,input,button,output],k)=>{
+ knobs.forEach(([box,input,button,output,dial],k)=>{
   const v=Math.round(p[k]),taken=held[k]!==null;
-  box.style.setProperty('--v',p[k]*2.7+'deg');output.value=v+'%';if(!taken||!playing)input.value=v;input.ariaValueText=input.value+'%';
-  box.classList.toggle('held',taken);button.textContent=taken?'Release':auto?'Score':'Hold'
+  dial.style.setProperty('--v',p[k]*2.7+'deg');put(output,'value',v+'%');if(!taken||!playing)put(input,'value',String(v));put(input,'ariaValueText',input.value+'%');
+  box.classList.toggle('held',taken);put(button,'textContent',taken?'Release':auto?'Score':'Hold')
  });
  arrangement(); drawScope(p[0]/100)
 }
@@ -36,7 +40,7 @@ const tau=6.283185,shapes={
   return 48+z*4-38*(x+(y-x)*m)
  }};
 function drawScope(morph){
- const [g,w,h]=draw('scope'),shape=shapes[currentCart().id]??shapes.table;if(!w||!h)return;
+ const [g,w,h]=draw('scope'),shape=shapes[currentCart().id]??shapes.table;if(!g)return;
  g.scale(1,h/100);g.strokeStyle='#393349';g.beginPath();g.moveTo(0,50);g.lineTo(w,50);g.stroke();
  for(let z=4;z>=0;z--){
   g.beginPath();for(let i=0;i<=w;i+=2)g.lineTo(i,shape(i*4*Math.PI/w+.08*z,z,morph));
@@ -64,7 +68,10 @@ async function toggle(){
  if(!node){
  ctx=new AudioContext();followAudio();await ctx.resume();await loadEngine(ctx);
  node=engineNode(ctx,{...mainOptions(),lite:slowDevice()});playedBefore([]);
- node.port.onmessage=e=>{if(playing){paint(...e.data);followRecording(e.data[0],e.data[5])}};
+ node.port.onmessage=e=>{if(playing){
+  // A hidden page keeps its place and draws nothing.
+  if(document.hidden)[beat,p]=e.data;else paint(...e.data);
+  followRecording(e.data[0],e.data[5])}};
  speaker=ctx.createGain();speaker.gain.value=trim;node.connect(speaker);monitor=ctx.createGain();speaker.connect(monitor);monitor.connect(ctx.destination);levelRecording()
  }
  if(playing){await ctx.suspend();playing=false;paint(beat,p,0,0)}else{await ctx.resume();playing=true}

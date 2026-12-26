@@ -11,7 +11,12 @@ function apply(obj){
 function curveValues(b){return curves.map(c=>{let i=c.findIndex(q=>q[0]>b);if(i<1)i=c.length-1;let [a,x]=c[i-1],[d,y]=c[i];return x+(y-x)*(b-a)/(d-a)})}
 function targets(b){return (frozen??curveValues(b)).map((v,k)=>held[k]??v)}
 function hold(k,v,gesture){if(!Number.isInteger(k)||k<0||k>5||!(v===null||Number.isFinite(v)&&v>=0&&v<=100))throw Error('Invalid control');if(held[k]===v)return;controlCheckpoint(gesture);held[k]=v;send({held});if(!playing)paint(beat,targets(beat),0,0)}
-const scale='<svg class="scale" viewBox="0 0 100 100" aria-hidden="true">'+Array.from({length:41},(_,i)=>'<path transform="rotate('+(i*6.75-135)+' 50 50)" d="M50 7V'+(i%5?4:1)+'" stroke="'+(i%5?'#85919e':'#e1ebf3')+'" stroke-width="'+(i%5?1:1.6)+'"/>').join('')+'</svg>';
+// 41 ticks over 270 degrees, every fifth one longer. One path for each kind keeps two dozen dials light.
+const scale=(()=>{
+ const ticks=(long,end)=>Array.from({length:41},(_,i)=>i).filter(i=>i%5===0===long).map(i=>{
+  const a=(i*6.75-135)*Math.PI/180,at=r=>(50+r*Math.sin(a)).toFixed(3)+' '+(50-r*Math.cos(a)).toFixed(3);return 'M'+at(43)+'L'+at(end)}).join('');
+ return '<svg class="scale" viewBox="0 0 100 100" aria-hidden="true"><path d="'+ticks(false,46)+'" stroke="#85919e"/><path d="'+ticks(true,49)+'" stroke="#e1ebf3" stroke-width="1.6"/></svg>'
+})();
 // A machined dial over a hidden range input. Drag up or down to turn, with Shift for
 // fine steps, or double-click to go home. set receives whole numbers from 0 to 100.
 function turnable(face,input,{set,done,home,grab=()=>{}}){
@@ -39,8 +44,8 @@ const knobs=names.map((n,k)=>{
   dial.onpointerup=dial.onpointercancel=()=>dial.onpointermove=null
  };
  dial.ondblclick=()=>hold(k,null);
- return [box,input,button,output]
-});
+ return [box,input,button,output,dial]
+}),meters=document.querySelectorAll('.meter i');
 $('auto').onclick=()=>{controlCheckpoint();auto=!auto;frozen=auto?null:curveValues(beat);send({auto,frozen});$('auto').textContent=auto?'Pause moves':'Resume moves';paint(beat,p,0,0)};
 $('release').onclick=()=>{if(!held.some(v=>v!==null))return;controlCheckpoint();held.fill(null);send({held});if(!playing)paint(beat,targets(beat),0,0)};
 $('apply').onclick=()=>{try{apply(JSON.parse($('score').value))}catch(e){$('msg').textContent=e.message}};
