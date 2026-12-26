@@ -172,7 +172,7 @@ function offerSong(song,title){
   if(lane.channel!==9){const option=document.createElement('option');option.value=i;option.textContent=lane.label;select.append(option)}
  });
  pending={song,title};
- select.value=song.lanes.findIndex(l=>l.channel!==9);
+ select.value=defaultLead(song);
  mapParts();$('startBar').value=openingBar(song);$('importOptions').hidden=false
 }
 // Recordings: listen once, then rebuild the song whenever a timing choice changes.
@@ -183,12 +183,13 @@ async function openRecordings(files,id){
  $('listenBpm').value=beat.bpm;$('listenFirst').value=+beat.first.toFixed(3);$('listenClean').checked=true;$('listenSnap').checked=false;
  const title=files.length>1?'Recordings':tracks[0].name;
  const build=()=>{
-  const bpm=+$('listenBpm').value,first=+$('listenFirst').value,bar=$('startBar').value,lead=$('melody').value,again=!!pending;
+  const bpm=+$('listenBpm').value,first=+$('listenFirst').value,bar=$('startBar').value,lead=$('melody').value,parts=pending?.selectors.map(el=>el.value),shape=song=>song.lanes.map(l=>l.track).join(),was=pending&&shape(pending.song);
   try{
    if(!(bpm>=20&&bpm<=400)||!(first>=0))throw Error('Set a tempo from 20 to 400 BPM and a start time of zero or later.');
    offerSong(listenSong(tracks,{bpm,first,clean:$('listenClean').checked,snap:$('listenSnap').checked}),title);
    pending.recording={tracks,bpm,first};
-   if(again){$('startBar').value=bar;if(pending.song.lanes[lead]){$('melody').value=lead;mapParts()}}
+   // A timing change keeps the chosen parts, unless it changed which files have notes.
+   if(was!==null){$('startBar').value=bar;if(was===shape(pending.song)){$('melody').value=lead;mapParts();pending.selectors.forEach((el,k)=>{el.value=parts[k]})}}
    describeFile()
   }catch(e){$('fileStatus').textContent=e.message;$('loadClip').disabled=true}
  };

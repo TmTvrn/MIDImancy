@@ -459,3 +459,16 @@ try{
 if(json)console.log(JSON.stringify({fixtures:report,edges,passed:!failure,...failure&&{error:String(failure.message)}}));
 if(failure){if(!json)throw failure;process.exitCode=1}
 else say('Interchange passed.');
+// Names choose parts. Unnamed tracks fill the rest in order.
+{
+ const {readFileSync}=await import('node:fs'),{default:check}=await import('node:assert/strict');
+ const src=readFileSync(new URL('../src/page/midi-read.js',import.meta.url),'utf8'),cut=src.slice(src.indexOf('// The part a track'),src.indexOf('function mapParts'));
+ const {defaultLead,defaultParts}=new Function(cut+';return {defaultLead,defaultParts}')();
+ const plan=(...names)=>{const song={lanes:names.map(n=>({title:n,channel:/drum/.test(n)?9:0}))},lead=defaultLead(song);return [lead,...defaultParts(song,lead)]};
+ check.deepEqual(plan('bass','drums','piano','vocals'),[3,2,0,-1,-1,-1,1]);
+ check.deepEqual(plan('song_guitar','song_bass','song_other'),[2,-1,1,-1,-1,0,-1]);
+ check.deepEqual(plan('','','',''),[0,1,2,3,-1,-1,-1]);
+ check.deepEqual(plan('Lead Guitar','Backing Vocals','Guitar L','Guitar R'),[0,3,-1,-1,1,2,-1]);
+ check.deepEqual(plan('bass','drums'),[0,-1,-1,-1,-1,-1,1]);
+ console.log('Tracks land on the parts they are named for.')
+}

@@ -7964,10 +7964,24 @@ function parseMidi(bytes){
  const name=!format||!lanes.some(l=>l.track===1)?names[0]:'';
  return {format,division,us:changes[0][1],tempos:changes,meters,lanes,names,name,dropped}
 }
+// The part a track or file name asks for: -1 for lead, 0 to 4 for keys to pluck.
+const partWords=[[/back(ing|up)? ?(vocal|vox)|harmony|choir|\bpads?\b|string|atmos|drone/,3],[/bass(?!oon|et)|\bsub\b/,1],[/\blead|vocal|\bvox\b|\bvoice|melod|\btopline/,-1],[/reply|answer|counter|whistle|flute|recorder/,2],[/pluck|guitar|\bgtr\b|harp(?!s)|kalimba|\barp|clav/,4],[/\bkeys?\b|keyboard|piano|\bep\b|rhodes|organ/,0]];
+const askedPart=title=>{const t=(title||'').toLowerCase().replace(/[\W_]+/g,' ');return partWords.find(([words])=>words.test(t))?.[1]};
+// The lead is the track named so, or the first one that asks for no other part.
+function defaultLead(song){
+ const melodic=song.lanes.map((l,i)=>i).filter(i=>song.lanes[i].channel!==9),asks=melodic.map(i=>askedPart(song.lanes[i].title));
+ const at=asks.indexOf(-1);return melodic[at>=0?at:Math.max(0,asks.indexOf(undefined))]
+}
+// Named tracks take their part. The rest fill what is left, in file order.
 function defaultParts(song,index){
- const melodic=[],kit=[];
- song.lanes.forEach((lane,i)=>{if(i!==index)(lane.channel===9?kit:melodic).push(i)});
- return Array.from({length:6},(_,i)=>(i===5?kit[0]:melodic[i])??-1)
+ const parts=Array(6).fill(-1),rest=[];
+ song.lanes.forEach((lane,i)=>{
+  if(i===index)return;
+  if(lane.channel===9){if(parts[5]<0)parts[5]=i;return}
+  const k=askedPart(lane.title);if(k>=0&&parts[k]<0)parts[k]=i;else rest.push(i)
+ });
+ for(let k=0;k<5&&rest.length;k++)if(parts[k]<0)parts[k]=rest.shift();
+ return parts
 }
 function mapParts(){
  const {song}=pending,index=+$('melody').value,defaults=defaultParts(song,index);
@@ -8510,7 +8524,7 @@ function offerSong(song,title){
   if(lane.channel!==9){const option=document.createElement('option');option.value=i;option.textContent=lane.label;select.append(option)}
  });
  pending={song,title};
- select.value=song.lanes.findIndex(l=>l.channel!==9);
+ select.value=defaultLead(song);
  mapParts();$('startBar').value=openingBar(song);$('importOptions').hidden=false
 }
 // Recordings: listen once, then rebuild the song whenever a timing choice changes.
@@ -8521,12 +8535,13 @@ async function openRecordings(files,id){
  $('listenBpm').value=beat.bpm;$('listenFirst').value=+beat.first.toFixed(3);$('listenClean').checked=true;$('listenSnap').checked=false;
  const title=files.length>1?'Recordings':tracks[0].name;
  const build=()=>{
-  const bpm=+$('listenBpm').value,first=+$('listenFirst').value,bar=$('startBar').value,lead=$('melody').value,again=!!pending;
+  const bpm=+$('listenBpm').value,first=+$('listenFirst').value,bar=$('startBar').value,lead=$('melody').value,parts=pending?.selectors.map(el=>el.value),shape=song=>song.lanes.map(l=>l.track).join(),was=pending&&shape(pending.song);
   try{
    if(!(bpm>=20&&bpm<=400)||!(first>=0))throw Error('Set a tempo from 20 to 400 BPM and a start time of zero or later.');
    offerSong(listenSong(tracks,{bpm,first,clean:$('listenClean').checked,snap:$('listenSnap').checked}),title);
    pending.recording={tracks,bpm,first};
-   if(again){$('startBar').value=bar;if(pending.song.lanes[lead]){$('melody').value=lead;mapParts()}}
+   // A timing change keeps the chosen parts, unless it changed which files have notes.
+   if(was!==null){$('startBar').value=bar;if(was===shape(pending.song)){$('melody').value=lead;mapParts();pending.selectors.forEach((el,k)=>{el.value=parts[k]})}}
    describeFile()
   }catch(e){$('fileStatus').textContent=e.message;$('loadClip').disabled=true}
  };

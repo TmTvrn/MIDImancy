@@ -101,10 +101,24 @@ function parseMidi(bytes){
  const name=!format||!lanes.some(l=>l.track===1)?names[0]:'';
  return {format,division,us:changes[0][1],tempos:changes,meters,lanes,names,name,dropped}
 }
+// The part a track or file name asks for: -1 for lead, 0 to 4 for keys to pluck.
+const partWords=[[/back(ing|up)? ?(vocal|vox)|harmony|choir|\bpads?\b|string|atmos|drone/,3],[/bass(?!oon|et)|\bsub\b/,1],[/\blead|vocal|\bvox\b|\bvoice|melod|\btopline/,-1],[/reply|answer|counter|whistle|flute|recorder/,2],[/pluck|guitar|\bgtr\b|harp(?!s)|kalimba|\barp|clav/,4],[/\bkeys?\b|keyboard|piano|\bep\b|rhodes|organ/,0]];
+const askedPart=title=>{const t=(title||'').toLowerCase().replace(/[\W_]+/g,' ');return partWords.find(([words])=>words.test(t))?.[1]};
+// The lead is the track named so, or the first one that asks for no other part.
+function defaultLead(song){
+ const melodic=song.lanes.map((l,i)=>i).filter(i=>song.lanes[i].channel!==9),asks=melodic.map(i=>askedPart(song.lanes[i].title));
+ const at=asks.indexOf(-1);return melodic[at>=0?at:Math.max(0,asks.indexOf(undefined))]
+}
+// Named tracks take their part. The rest fill what is left, in file order.
 function defaultParts(song,index){
- const melodic=[],kit=[];
- song.lanes.forEach((lane,i)=>{if(i!==index)(lane.channel===9?kit:melodic).push(i)});
- return Array.from({length:6},(_,i)=>(i===5?kit[0]:melodic[i])??-1)
+ const parts=Array(6).fill(-1),rest=[];
+ song.lanes.forEach((lane,i)=>{
+  if(i===index)return;
+  if(lane.channel===9){if(parts[5]<0)parts[5]=i;return}
+  const k=askedPart(lane.title);if(k>=0&&parts[k]<0)parts[k]=i;else rest.push(i)
+ });
+ for(let k=0;k<5&&rest.length;k++)if(parts[k]<0)parts[k]=rest.shift();
+ return parts
 }
 function mapParts(){
  const {song}=pending,index=+$('melody').value,defaults=defaultParts(song,index);

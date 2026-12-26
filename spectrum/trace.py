@@ -97,7 +97,7 @@ def chunk(tag, body):
 
 
 def marker(status, seconds):
-    # MIDImancy reads these text events back as review flags on the lead.
+    # MIDImancy reads these text events back as review flags on whichever part takes the track.
     text = (f'flag: {status}' if status != 'candidate' else 'source') + f' @{seconds:.4f}'
     return b'\xff\x01' + vlq(len(text)) + text.encode()
 
