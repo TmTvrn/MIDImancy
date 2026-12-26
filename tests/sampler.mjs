@@ -569,7 +569,7 @@ const render=(zones,notes,seconds)=>{const s=new S.Sampler(32);s.load('i',zones)
  const doc={activeElement:null,getElementById:id=>ids[id]||null,createElement:t=>new El(t),createElementNS:(_,t)=>new El(t)};
  const ctx=vm.createContext({document:doc,TextEncoder,TextDecoder,crypto,console,Float32Array,Uint8Array,ArrayBuffer,DataView,Map,Set,Promise,setTimeout,performance});
  ctx.window=ctx;ctx.globalThis=ctx;ctx.fetch=async()=>({ok:false});
- vm.runInContext('var sampleRate=48000;\n'+read('src/engine/sampler.js')+'\n'+read('src/page/flac.js')+'\n'+read('src/page/sfz.js')+'\n'+read('src/page/sf2.js')+"\nconst partNames=Array(7).fill('Part'),parts=partNames,partLabels=[],send=()=>{};let node=null;"+read('src/page/sampled.js')+'\n'+read('src/page/library.js'),ctx);
+ vm.runInContext('var sampleRate=48000;\n'+read('src/engine/sampler.js')+'\n'+read('src/page/flac.js')+'\n'+read('src/page/sfz.js')+'\n'+read('src/page/sf2.js')+"\nconst partNames=Array(7).fill('Part'),parts=partNames,partLabels=[],send=()=>{},nameParts=()=>{};let node=null;"+read('src/page/sampled.js')+'\n'+read('src/page/library.js'),ctx);
  const api=ctx.midimancy.sampler,text=id=>ids[id].textContent,plain=x=>JSON.parse(JSON.stringify(x));
  assert.equal(typeof ctx.openLibrary,'function');
  await api.open();

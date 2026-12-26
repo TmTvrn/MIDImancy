@@ -1,4 +1,4 @@
-// Lead editor keyboard: #grid is one Tab stop (roving tabindex), focus follows the chosen note,
+// Note editor keyboard: #grid is one Tab stop (roving tabindex), focus follows the chosen note,
 // plain arrows still move the note, Alt+Left/Right and Home/End choose another note.
 // Runs the real renderReview/choose/key handlers from src/page/review.js against a small fake DOM.
 import fs from 'node:fs';
@@ -25,10 +25,10 @@ class El{
 const els={},$=id=>els[id]??=new El('div');
 // Six lead notes over two pages; index order differs from time order on purpose.
 const source=[[0,100,60,90,6],[3900,100,62,90,6],[480,100,64,90,6],[960,100,65,90,6],[5000,100,67,90,6],[1440,100,60,90,6]];
-const ctx=vm.createContext({$,document:{createElement:t=>new El(t),get activeElement(){return doc.activeElement}},source,draft:source.map(n=>n.slice()),lead:[0,1,2,3,4,5],
- locks:new Set(),chosen:0,page:0,original:false,history:[],harmony:false,low:48,high:72,rows:25,beat:0,clip:{bar:1},moves:[],
- changes:()=>false,flagOf:()=>null,flagCount:()=>0,flags:null,lineage:[],pname:n=>'n'+n,grab(){},decorate(){},checkpoint(){},update(){ctx.renderReview()},
- revise(i,dt,dp){ctx.moves.push([i,dt,dp]);ctx.draft[i][0]+=dt;ctx.draft[i][2]+=dp;return true}});
+const ctx=vm.createContext({$,document:{createElement:t=>new El(t),get activeElement(){return doc.activeElement}},source,draft:source.map(n=>n.slice()),shown:[0,1,2,3,4,5],editing:6,gone:new Set(),
+ locks:new Set(),chosen:0,page:0,original:false,history:[],harmony:false,lanes:Array.from({length:25},(_,i)=>72-i),rows:25,rowOf:n=>72-n,rowPitch:(n,up)=>n+up,noteName:n=>'n'+n[2],drawKeys(){},regroup(){},beat:0,clip:{bar:1},moves:[],
+ order:(a,b)=>a[0]-b[0],changes:()=>false,flagOf:()=>null,flagCount:()=>0,flags:null,lineage:[],grab(){},decorate(){},checkpoint(){},update(){ctx.renderReview()},
+ amend(i,row){const n=ctx.draft[i];ctx.moves.push([i,...row.map((v,j)=>v-n[j]).slice(0,4)]);ctx.draft[i]=row;return true}});
 $('step').value='120';
 vm.runInContext(base.slice(a,b).replace('function move','var chosenNow=()=>chosen,pageNow=()=>page;function move'),ctx);
 const grid=$('grid'),stops=()=>[grid,...grid.kids].filter(e=>e.tabIndex===0),state=()=>[ctx.chosenNow(),ctx.pageNow()];
@@ -45,10 +45,14 @@ grid.key('ArrowLeft',{altKey:true});assert.deepEqual(state(),[0,0],'stops at the
 assert(grid.key('End'));assert.deepEqual(state(),[5,0],'End is the last note on this page');synced();
 assert.equal(ctx.moves.length,0);
 // Existing shortcuts: plain arrows move the chosen note by the time grid or a semitone, and focus survives the re-render.
-for(const [k,dt,dp] of [['ArrowLeft',-120,0],['ArrowRight',120,0],['ArrowUp',0,1],['ArrowDown',0,-1]]){
- assert(grid.key(k));assert.deepEqual(ctx.moves.pop(),[5,dt,dp]);synced()
+for(const [k,...by] of [['ArrowLeft',-120,0,0,0],['ArrowRight',120,0,0,0],['ArrowUp',0,0,1,0],['ArrowDown',0,0,-1,0]]){
+ assert(grid.key(k));assert.deepEqual(ctx.moves.pop(),[5,...by]);synced()
 }
-assert(!grid.key('a')&&!grid.key('Home',{ctrlKey:true})&&!grid.key('Tab'),'other keys pass through');
+// Shift changes the length and velocity instead, and never moves the note as well.
+for(const [k,...by] of [['ArrowRight',0,120,0,0],['ArrowLeft',0,-120,0,0],['ArrowUp',0,0,0,5],['ArrowDown',0,0,0,-5]]){
+ assert(grid.key(k,{shiftKey:true}));assert.deepEqual(ctx.moves.splice(0),[[5,...by]]);synced()
+}
+assert(!grid.key('x')&&!grid.key('a',{ctrlKey:true})&&!grid.key('Home',{ctrlKey:true})&&!grid.key('Tab'),'other keys pass through');
 // A page with no chosen note: the grid itself is the single stop.
 vm.runInContext('page=1;renderReview()',ctx);
 assert.deepEqual(stops(),[grid]);assert.equal(doc.activeElement,grid);

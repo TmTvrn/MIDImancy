@@ -152,6 +152,10 @@ async function sessionSeeds(){
  ids.files.onclick();
  await ids.songFile.onchange(file('expressive.mid',fixtures()['expressive.mid']));
  if(!ids.loadClip.disabled){ids.loadClip.onclick();sessions.push(plain(studio.session()))}
+ // Edits in another part: a deleted, an added and a longer note.
+ studio.restoreSession(plain(sessions[0]));
+ vm.runInContext('showPart(6);remove();addNote(961,51);showPart(2);stretch(30)',ctx);
+ sessions.push(plain(studio.session()));
  studio.restoreSession(plain(sessions[0]))
 }
 const deep=n=>{let v=0;for(let i=0;i<n;i++)v=[v];return v};

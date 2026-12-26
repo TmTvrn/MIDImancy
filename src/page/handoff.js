@@ -1,5 +1,5 @@
 function handoff(){
- const state=window.midimancy.read(),rev=revision();
+ const state=window.midimancy.read(),rev=revision(),[low,high]=leadRange();
  const prompts=[
  'Transcribe the audio I attach into editable MIDI for MIDImancy. Inspect the actual audio, estimate tempo, downbeat, groove and time signature. Distinguish fundamentals from overtones by following partials across time. Compare recurring phrases. Separate melody, chords, bass, answer and percussion. Preserve expressive microtiming. Flag uncertain notes with timestamps and alternatives. Render a plain piano audition directly from the MIDI and compare against the recording. Return a type 1 MIDI, a listening preview, a short uncertainty list and your method. If audio or rendering tools are unavailable, state the limitation. Do not pretend to hear it.',
  'Propose a restrained melodic variation on this eight-bar phrase. Keep the recognisable hook, leave space for the reply and preserve approved notes. Use chord tones at structural arrivals and resolve passing dissonance. Favor a few timing or pitch changes over rewriting. Return ONLY JSON in the form {"revision":"'+rev+'","edits":[{"id":17,"ticks":342,"pitch":74}]} containing only changed notes, with real IDs, absolute integer starts 0–15359 and MIDI pitches '+low+'–'+high+'. No crossing the next attack. 480 ticks per quarter, 4/4, '+(clip.tempos?clip.tempos.map(([t,us])=>(60000000/us).toFixed(2)+' BPM from tick '+t).join(', '):bpm().toFixed(2)+' BPM')+'. '+(clip.imported?'':'Chords Cmaj9 D9 Em9 Gadd9 Cmaj9 D9 Am9 B7. ')+'Current lead including durations: '+JSON.stringify(state.lead.map(x=>({...x,duration:draft[x.id][1]}))),
@@ -14,7 +14,7 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('instructi
 const clipExtras=['tempos','parts','file','controls'];
 function revision(){
  const data=JSON.stringify([clip.title,clip.bar,clip.us,clip.imported,source,draft,[...locks].sort((a,b)=>a-b),library[installed].id,curves,held,auto,frozen,silkPrint(),
-  ...clipExtras.filter(k=>clip[k]!==undefined).map(k=>[k,clip[k]]),...flags?[['flags',Object.entries(flags).map(([id,f])=>[+id,f.reason,f.sourceSeconds])]]:[]]);
+  ...gone.size?[['deleted',[...gone].sort((a,b)=>a-b)]]:[],...clipExtras.filter(k=>clip[k]!==undefined).map(k=>[k,clip[k]]),...flags?[['flags',Object.entries(flags).map(([id,f])=>[+id,f.reason,f.sourceSeconds])]]:[]]);
  let a=0x811c9dc5,b=0x9e3779b9;
  for(let i=0;i<data.length;i++){
   const unit=data.charCodeAt(i);
@@ -27,15 +27,16 @@ function reviewReply(x){
  const lines=[];
  if(Array.isArray(x.edits)&&!('score' in x)){
   if(!x.edits.length||x.edits.length>lead.length)throw Error('Check the number of edits.');
-  const seen=new Set(),trialNotes=draft.map(n=>n.slice());
+  const seen=new Set(),range=leadRange(),trialNotes=draft.map(n=>n.slice());
   for(const e of x.edits){
    const n=trialNotes[e?.id];
    if(!n||!lead.includes(e.id)||seen.has(e.id)||!Number.isInteger(e.ticks)||!Number.isInteger(e.pitch))
     throw Error('Each edit needs a unique lead ID, integer ticks and pitch.');
    seen.add(e.id);
    const before=pname(n[2])+' @ '+n[0];
-   if(!revise(e.id,e.ticks-n[0],e.pitch-n[2],trialNotes))throw Error('Note '+e.id+' is locked, unchanged or outside the allowed range.');
-   lines.push('#'+e.id+'   '+before+' → '+pname(n[2])+' @ '+n[0]+' ticks')
+   if(!revise(e.id,e.ticks-n[0],e.pitch-n[2],trialNotes,range))throw Error('Note '+e.id+' is locked, unchanged or outside the allowed range.');
+   const after=trialNotes[e.id];
+   lines.push('#'+e.id+'   '+before+' → '+pname(after[2])+' @ '+after[0]+' ticks')
   }
  }else if(x.score&&!('edits' in x)){
   const next=validateScore(x.score);

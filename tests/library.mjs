@@ -47,7 +47,7 @@ function world({serve=null,idb=fakeIdb(),estimate=()=>({quota:1e9,usage:0}),audi
   createBufferSource(){const n={stopped:false,connect(){},start(){},stop(){n.stopped=true}};nodes.push(n);return n}}
  const g={AudioContext:audio?AC:undefined},navigator={storage:{estimate:async()=>estimate()}};
  const lib=new Function('document','indexedDB','IDBKeyRange','navigator','globalThis','window','sampleRate','fetch',
-  read('src/engine/sampler.js')+read('src/page/flac.js')+read('src/page/sfz.js')+read('src/page/sf2.js')+"const partNames=Array(7).fill('Part'),parts=partNames,partLabels=[],send=()=>{};let node=null;"+read('src/page/sampled.js')+read('src/page/library.js')+'\nsampleLibrary.sampled=sampled;return sampleLibrary')(document,idb.indexedDB,idb.IDBKeyRange,navigator,g,undefined,48000,async url=>{const b=serve?.(url);return {ok:!!b,status:b?200:404,json:async()=>JSON.parse(new TextDecoder().decode(b)),arrayBuffer:async()=>b.slice().buffer}});
+  read('src/engine/sampler.js')+read('src/page/flac.js')+read('src/page/sfz.js')+read('src/page/sf2.js')+"const partNames=Array(7).fill('Part'),parts=partNames,partLabels=[],send=()=>{},nameParts=()=>{};let node=null;"+read('src/page/sampled.js')+read('src/page/library.js')+'\nsampleLibrary.sampled=sampled;return sampleLibrary')(document,idb.indexedDB,idb.IDBKeyRange,navigator,g,undefined,48000,async url=>{const b=serve?.(url);return {ok:!!b,status:b?200:404,json:async()=>JSON.parse(new TextDecoder().decode(b)),arrayBuffer:async()=>b.slice().buffer}});
  const text=id=>document.getElementById(id).textContent;
  return {lib,idb,document,nodes,alert:()=>text('libAlert'),status:()=>text('libStatus'),stored:()=>[idb.data.instruments.size,idb.data.files.size]}
 }

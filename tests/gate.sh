@@ -29,7 +29,7 @@ check 'Build reproduces MIDImancy.html' bash -c 'python3 build.py && git diff --
 # Longest first, so the parallel stage ends evenly.
 printf '%s\n' 'tests/dsp.mjs --quick --half 1' 'tests/dsp.mjs --quick --half 2' tests/controls.mjs 'tests/balance.mjs --compare' tests/fuzz.mjs 'tests/tuning.mjs --full' \
  tests/panel.mjs tests/produce.mjs tests/tree.mjs tests/workstation.mjs tests/interchange.mjs tests/sampler.mjs tests/contrast.mjs \
- tests/acoustics.mjs tests/cartridges.mjs tests/handoff.mjs tests/session.mjs tests/autosave.mjs tests/workflow.mjs tests/flight-edit.mjs tests/banks.mjs tests/editor-keys.mjs tests/sf2.mjs \
+ tests/acoustics.mjs tests/cartridges.mjs tests/handoff.mjs tests/session.mjs tests/autosave.mjs tests/workflow.mjs tests/flight-edit.mjs tests/banks.mjs tests/editor-keys.mjs tests/parts.mjs tests/sf2.mjs \
  tests/library.mjs tests/packs.mjs tests/ear.mjs tests/style.mjs tests/flight.mjs tests/pocket.mjs tests/polish.mjs tests/foundry.mjs tests/rework.mjs tests/production-space.mjs spectrum checksums rights |
  xargs -d '\n' -P "$jobs" -I{} bash -c 'one "$1"' _ {}
 check 'node tests/load.mjs' node tests/load.mjs

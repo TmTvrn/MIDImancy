@@ -6,7 +6,7 @@ const recovery=(()=>{
  let clean=null,timer=0,failed=false,warned=false,offered=null;
  // What a musician would miss. Selections and the page on screen are left out.
  const content=(s=session())=>{
-  for(const k of ['chosen','page','original','variant'])delete s[k];
+  for(const k of ['chosen','page','original','variant','part'])delete s[k];
   if(s.silk)delete s.silk.selected;
   return JSON.stringify(s)
  };
@@ -38,7 +38,7 @@ const recovery=(()=>{
  const drop=()=>{try{localStorage.removeItem(offered.key)}catch{}};
  const plural=(n,one,many)=>n+' '+(n===1?one:many);
  function describe({saved,session:s}){
-  const n=(s.draft??[]).filter((d,i)=>String(d)!==String(s.source?.[i])).length,k=s.locks?.length??0;
+  const off=new Set(s.noteEdits?.deleted),n=(s.draft??[]).filter((d,i)=>off.has(i)||String(d)!==String(s.source?.[i])).length,k=s.locks?.length??0;
   const parts=[n&&plural(n,'note changed','notes changed'),k&&k+' approved'].filter(Boolean);
   return (s.clip?.title??'Untitled')+' · '+(parts.join(' · ')||'Sound or control changes')+' · '+new Date(saved).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})
  }

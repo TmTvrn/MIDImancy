@@ -16,7 +16,8 @@ function nameRows(){
  partLabels.forEach((label,k)=>{
   const synth=k?silkBank.find(v=>v.id===silkRoutes[k])?.name:clip.parts?.[0]?.title||currentCart().name;
   label.textContent=sampled[k]?.name??synth??parts[k]
- })
+ });
+ nameParts()
 }
 // Decode what the parts need, let go of the rest and tell the running engine.
 let sampledTurn=0;

@@ -44,8 +44,11 @@ button[aria-pressed=true]{color:#a6f1ff;border-color:#47859a;background:linear-g
 #status,.foot{font:12px/1.35 -apple-system,Arial;letter-spacing:0;text-transform:none}
 #screen{display:grid;grid-template-columns:155px minmax(0,1fr)}
 #tracks{display:grid;grid-template:22px repeat(7,1fr)/minmax(0,1fr);padding-right:8px}
-#tracks small{padding:4px 0}#tracks div{min-width:0;border-bottom:1px solid #ffffff10;gap:4px;font-size:12px}#tracks b{flex:1;font-weight:500;border-left:3px solid var(--c);padding-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tracks small{padding:4px 0}#tracks div{min-width:0;border-bottom:1px solid #ffffff10;gap:4px;font-size:12px}#tracks b{display:block;font-weight:500;border-left:3px solid var(--c);padding-left:6px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tracks button{flex:none;padding:0;width:var(--mute,24px);height:var(--mute,24px);min-height:0;border-radius:4px;font-size:11px}
+/* The name of a row opens that part in the note editor. */
+#tracks button.open{flex:1;min-width:0;width:auto;min-height:24px;text-align:left;font-size:12px;color:inherit;border-color:transparent;background:none;box-shadow:none;text-shadow:inherit}
+#tracks button.open[aria-current=true] b{color:var(--ice);font-weight:700}
 .map{position:relative;overflow:hidden}
 #roll{position:absolute;width:100%;height:calc(100% - 22px);bottom:0;left:0;cursor:pointer}
 #bars,#beats{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));font:11px Menlo,monospace;letter-spacing:0;height:22px}
@@ -55,17 +58,19 @@ button[aria-pressed=true]{color:#a6f1ff;border-color:#47859a;background:linear-g
 h2{margin:0;font-size:15px}
 /* Tool rows. Each group stays packed and one gap takes the spare width. */
 .strip,.note{gap:16px;padding-bottom:4px}.note{padding:8px 0 0}
-.strip h2{white-space:nowrap}
+.strip h2{position:absolute;clip-path:inset(50%);pointer-events:none}
+#partPick{width:148px;font-size:13px;text-overflow:ellipsis}#moveTo{width:104px}
+.edits{flex:none;gap:4px}#hint{flex:1;min-width:0}
 .pager,.nudge{gap:4px}
 #prev,#next,.nudge button{width:var(--control);padding:0}.nudge button{font-size:15px}
-.tools,#count{margin-left:auto}
+.tools,.note .acts,#count{margin-left:auto}
 #page,#noteInfo{font:12px/1.25 Menlo,monospace;color:#dfeaf5}#page{white-space:nowrap;padding-inline:4px}
 #count{font-size:12px;line-height:1.25;color:#b6c5d5;text-align:right}
-@media(max-width:1280px){.strip,.note{gap:12px}#review button,#review select{padding-inline:8px}#count{max-width:76px}}
+@media(max-width:1280px){.strip,.note{gap:12px}#review button,#review select{padding-inline:8px}#count{max-width:140px}}
 #suggest{color:#dccbff;border-color:#6d5f8c}
 #approve{color:#a0ffcb;border-color:#3d7560}
 #approve:before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;vertical-align:-.5px;background:radial-gradient(circle at 40% 30%,#6f9d88,#2c5043 60%);box-shadow:0 0 0 1px #0a120e,0 1px 0 1px #fff3}
-#approve:has(+#revert:disabled):before{background:#a5ffd0;box-shadow:0 0 0 1px #0a120e,0 0 7px 1px #82efbe}
+#approve:not(:disabled):has(+#revert:disabled):before{background:#a5ffd0;box-shadow:0 0 0 1px #0a120e,0 0 7px 1px #82efbe}
 .ruler,.keys,.velocity{gap:0;align-items:stretch}.ruler small,.velocity small,#keyboard{width:55px;text-align:center;align-content:center}
 #beats,#grid,#vel{flex:1}#beats span:nth-child(4n+1){color:var(--ice)}
 .keys{flex:1;min-height:210px}#keyboard{display:grid;grid-template-rows:repeat(25,1fr);background:#d5dae0;border-radius:6px 0 0 6px;overflow:hidden}
@@ -78,11 +83,12 @@ h2{margin:0;font-size:15px}
 #grid .event{position:absolute;height:var(--rowHeight,4%);min-width:4px;border-radius:4px;padding:0;color:#8ce3ff;--fill:#277ba6;background:linear-gradient(#dcfaffaa,transparent 45%,#0003 55%,transparent),var(--fill);border:1px solid currentColor;box-shadow:0 0 6px #62d9ff44,inset 0 0 4px #fff6;touch-action:none;cursor:grab}
 #grid .ghost{border:1px dashed #c7c0da;background:#9991aa36;pointer-events:none;box-shadow:none}
 #grid .moved{--fill:#895ecd;color:#dfbdff}
+#grid .deleted{--fill:transparent;color:#c7c0da}
 #grid .locked{--fill:#238c73;color:#a0ffcb}
 #grid .chosen{z-index:1}
 #cursor{position:absolute;background:white;width:1px;top:0;bottom:0;z-index:2;pointer-events:none}
 #vel{height:clamp(36px,6vh,73px)}#vel i{position:absolute;bottom:0;width:4px;border-radius:2px;background:linear-gradient(white,currentColor 10%,transparent 145%)}
-.foot{min-height:18px}
+.foot{gap:12px;min-height:var(--control)}
 dialog{max-width:min(640px,95vw);color:inherit;line-height:1.5}dialog::backdrop{background:#060a12aa}form{float:right}#assist{background:none;box-shadow:none;border:none}#assist .row{justify-content:flex-start}textarea{width:100%;color:white}details{border-top:1px solid #495461;padding:12px 0}summary{cursor:pointer}a,#io{color:var(--ice)}
 .noBay #module,.focus #screen,.focus #module{display:none}.noBay #studio,.focus #studio{grid-template-columns:1fr}.focus #studio{grid-template-rows:1fr}
 @media(max-width:990px){:root{--control:40px}}
@@ -157,12 +163,16 @@ header:after{background:linear-gradient(124deg,#edf7ff33 4%,transparent 4.1% 31%
 #grid button.event:before,#grid button.event:after{content:"";position:absolute;inset:var(--reach) var(--reach-x);border-radius:4px;pointer-events:none}
 #grid button.event:before{border:1px solid currentColor;background:linear-gradient(#f8ffff66,transparent 44%,#0416212b 66%,#fff3),var(--fill);box-shadow:0 0 6px color-mix(in srgb,currentColor 32%,transparent),inset 0 0 4px #fff8,inset 0 0 0 1px #ffffff30}
 #grid button.event:after{inset:calc(var(--reach) + 2px) calc(var(--reach-x) + 3px);border-radius:2px;border-top:1px solid #ffffff45}
+#grid button.deleted:before{border-style:dashed;background:#9991aa24;box-shadow:none}#grid button.deleted:after{border:0}
+#grid .edge{position:absolute;inset:0 0 0 auto;width:min(calc(var(--reach-x) + 8px),40%);cursor:ew-resize;touch-action:none}
 /* Selected is a solid white frame. Keyboard focus adds a separate ice halo outside it. */
 #grid button.chosen:before{outline:2px solid white;outline-offset:2px}
 #grid button.event:focus-visible:before{box-shadow:inset 0 0 4px #fff8,inset 0 0 0 1px #ffffff30,0 0 0 4px #0b1118,0 0 0 7px var(--ice),0 0 14px 6px #88e3ff70}
 @media(max-width:990px){#grid button.event{--reach-x:9px}}
 @media(forced-colors:active){#grid button.event:focus-visible:before{outline:3px solid Highlight;outline-offset:4px}}
 #grid .context{background:#75c6cf14;border-color:#9ad9e255}
+#vel{cursor:ns-resize;touch-action:none}#vel i{pointer-events:none}#vel .chosen{z-index:1;outline:1px solid white;outline-offset:1px}
+.kit :is(.ruler small,.velocity small,#keyboard){width:80px}.kit #keyboard i{background:linear-gradient(90deg,#a9b0b9,#e7e9ee)}
 #vel i{box-shadow:0 0 6px color-mix(in srgb,currentColor 38%,transparent)}
 /* A single sliding audition switch, still operable as two buttons */
 #compare{position:relative;flex:none;align-items:stretch;height:var(--control);gap:0;background:linear-gradient(#11151b,#21272e);padding:2px;border-radius:8px;border:1px solid #0b0f15;box-shadow:inset 0 2px 5px #0009,0 1px #ffffff30;touch-action:pan-y;user-select:none;-webkit-user-select:none}
@@ -805,12 +815,12 @@ h1#projectTitle{margin:0;font:inherit}
 </section>
 <section id="screen"><div id="tracks"><small>Arrangement</small></div><div class="map"><div id="bars"></div><canvas id="roll" title="Click to edit a pair of bars"></canvas><div id="window"></div></div></section>
 <section id="review">
-<div class="row strip"><button id="showBay" hidden>Instrument</button><h2>Lead editor</h2><div class="row pager"><button id="prev">‹</button><span id="page"></span><button id="next">›</button></div><div class="row" id="compare" role="group" aria-label="Audition"><button id="original">Original</button><button id="draft">Draft</button></div><div class="row tools"><button id="harmony" title="Show backing keyboard notes behind the lead" aria-pressed="false">Chords</button><button id="suggest" title="Cycle through two built-in variations">✦ &nbsp; Suggest riff</button><button id="focusMode" title="Expand editor">⛶ Focus</button></div></div>
+<div class="row strip"><button id="showBay" hidden>Instrument</button><h2>Note editor</h2><select id="partPick" aria-label="Part in the note editor" title="Choose which part to edit"></select><div class="row pager"><button id="prev">‹</button><span id="page"></span><button id="next">›</button></div><div class="row" id="compare" role="group" aria-label="Audition"><button id="original">Original</button><button id="draft">Draft</button></div><div class="row tools"><button id="harmony" title="Show the keyboard part behind the notes" aria-pressed="false">Chords</button><button id="suggest" title="Cycle through two built-in variations">✦ &nbsp; Suggest riff</button><button id="focusMode" title="Expand editor">⛶ Focus</button></div></div>
 <div class="ruler"><small>Beat</small><div id="beats"></div></div>
-<div class="keys"><div id="keyboard"></div><div id="grid" tabindex="0" role="group" aria-label="Lead notes. Arrow keys move the chosen note. Alt+Left and Alt+Right, Home and End choose another note."><i id="cursor"></i></div></div>
+<div class="keys"><div id="keyboard"></div><div id="grid" tabindex="0" role="group" aria-label="Notes"><i id="cursor"></i></div></div>
 <div class="velocity"><small>Vel</small><div id="vel"></div></div>
-<div class="row note"><div class="row nudge"><button id="left" aria-label="Earlier">←</button><button id="right" aria-label="Later">→</button><button id="up" aria-label="Higher">↑</button><button id="down" aria-label="Lower">↓</button><select id="step" aria-label="Time grid"><option value="30">1/64</option><option value="60">1/32</option><option value="120">1/16</option></select></div><div id="noteInfo" aria-live="polite"></div><span id="count"></span><div class="row acts"><button id="approve">Approve</button><button id="revert">Revert</button><button id="undo" title="Ctrl+Z or ⌘Z" aria-keyshortcuts="Control+Z Meta+Z">Undo</button></div></div>
-<div class="row foot"><span id="hint"></span></div>
+<div class="row note"><div class="row nudge"><button id="left" aria-label="Earlier">←</button><button id="right" aria-label="Later">→</button><button id="up" aria-label="Higher">↑</button><button id="down" aria-label="Lower">↓</button><select id="step" aria-label="Time grid"><option value="30">1/64</option><option value="60">1/32</option><option value="120">1/16</option></select></div><div id="noteInfo" aria-live="polite"></div><div class="row acts"><button id="approve" title="A">Approve</button><button id="revert" title="Back to the original note">Revert</button><button id="undo" title="Ctrl+Z or ⌘Z" aria-keyshortcuts="Control+Z Meta+Z">Undo</button></div></div>
+<div class="row foot"><div class="row edits"><button id="add" title="Add a note after the chosen one · N">Add</button><button id="remove" title="Delete the chosen note · Delete">Delete</button><button id="octaveUp" aria-label="Octave up" title="Octave up · O">8va ↑</button><button id="octaveDown" aria-label="Octave down" title="Octave down · L">8va ↓</button><select id="moveTo" aria-label="Move the chosen note to another part"></select></div><span id="hint" role="status"></span><span id="count"></span><button id="nextFlag" title="Next note flagged for review, in any part · F">Next flag</button></div>
 </section></div>
 <dialog id="finish" aria-label="Panel finish" closedby="any">
 <form method="dialog"><button>Done</button></form><h2>Panel finish</h2>
@@ -963,10 +973,10 @@ header .levels div{display:flex;align-items:center;gap:6px}
  .keys{min-height:340px}
  .focus #review{min-height:80vh}
  :where(dialog) .row{flex-wrap:wrap}
- .strip{flex-wrap:wrap;row-gap:8px}.strip h2{position:absolute;clip-path:inset(50%);pointer-events:none}
+ .strip,.foot{flex-wrap:wrap;row-gap:8px}#hint{flex:1 0 100%;order:1}
  #count{max-width:none}
  .note{display:grid;grid-template-columns:auto 1fr;gap:8px 16px}
- #noteInfo,#count{grid-row:1}.nudge,.acts{grid-row:2}.acts{justify-self:end}
+ #noteInfo{grid-area:1/1/2/3}.nudge,.acts{grid-row:2}.acts{justify-self:end}
  #module{padding:12px;gap:12px}
  #module #hideBay{width:var(--control)}
  #module #shelfActions button{min-height:var(--control)}
@@ -1009,7 +1019,7 @@ header .levels div{display:flex;align-items:center;gap:6px}
  .pager{flex:1 0 auto}#page{flex:1;text-align:center}
  #compare{flex:1 0 132px}
  .tools{width:100%}.tools button,.acts button{flex:1}
- .note{grid-template-columns:1fr auto}#count{max-width:76px}
+ .note{grid-template-columns:1fr auto}#partPick,#nextFlag{flex:1}.edits{width:100%;flex-wrap:wrap}.edits>*{flex:1 0 auto}
  .nudge,.acts{grid-column:1/-1;width:100%}.acts{grid-row:3}
  .nudge button,#step{flex:1}
 }
@@ -6637,7 +6647,8 @@ function nameRows(){
  partLabels.forEach((label,k)=>{
   const synth=k?silkBank.find(v=>v.id===silkRoutes[k])?.name:clip.parts?.[0]?.title||currentCart().name;
   label.textContent=sampled[k]?.name??synth??parts[k]
- })
+ });
+ nameParts()
 }
 // Decode what the parts need, let go of the rest and tell the running engine.
 let sampledTurn=0;
@@ -6818,36 +6829,76 @@ function tempoText(c=clip){
  const all=c.tempos.map(([,us])=>60000000/us);
  return Math.min(...all).toFixed(2)+'–'+Math.max(...all).toFixed(2)+' BPM, '+(c.tempos.length-1)+' tempo change'+(c.tempos.length>2?'s':'')
 }
-let low=60,high=84,rows=25;
+// The rows of the editor, top to bottom, as MIDI pitches.
+let lanes=[],rows=25;
 let source=notes.map(n=>n.slice()),lead=source.map((n,i)=>n[4]===0?i:-1).filter(i=>i>=0);
 let harmony=false;
+// draft holds one row per source ID, then a row for each added note. Rows are replaced, never
+// changed in place, so an undo step can share them. A deleted note keeps its row and its ID and
+// is listed in gone. lead holds the live notes of part 0. shown holds every note of the part in
+// the editor, deleted ones included. chosen is -1 when that part is empty.
+let editing=0,gone=new Set(),shown=lead.slice();
+const maxNotes=4096,maxRows=8192;
 let draft=source.map(n=>n.slice()),locks=new Set(),chosen=lead[0],page=0,original=false,history=[],variant=0;
-// Review notes from a Spectrum trace: lead ID → {reason, sourceSeconds}. A null reason is not flagged.
+// Review notes from a Spectrum trace: note ID → {reason, sourceSeconds}. A null reason is not flagged.
 let flags=null;
 // Where each take came from: {id, parent, seed, kind} per accepted reply or suggestion.
 // It is not hashed. Undo checkpoints record how many entries had ever been added, not the
 // length, which stops changing at the 256-entry cap, so undo trims it there too.
 let lineage=[],descents=0;
 function descend(parent,kind,seed=null){lineage.push({id:revision(),parent,seed,kind});descents++;if(lineage.length>256)lineage.shift()}
-const flagOf=i=>flags?.[i]?.reason??null,flagCount=()=>lead.filter(flagOf).length;
+const flagOf=i=>gone.has(i)?null:flags?.[i]?.reason??null,flagCount=()=>draft.reduce((n,_,i)=>n+!!flagOf(i),0);
 const order=(a,b)=>a[0]-b[0];
-const changes=i=>draft[i][0]!==source[i][0]||draft[i][2]!==source[i][2];
+const changes=i=>i>=source.length||gone.has(i)||source[i].some((v,j)=>v!==draft[i][j]);
+function regroup(){
+ lead=[];shown=[];
+ draft.forEach((n,i)=>{if(n[4]===0&&!gone.has(i))lead.push(i);if(n[4]===editing)shown.push(i)})
+}
+// True when the draft moves lead notes in pitch or start only, in order and in range. Sessions
+// made before the other parts could be edited all pass, and are still written the same way.
+function leadOnly(from,take,off,[min,max]){
+ let last=0;
+ return !off.size&&take.length===from.length&&take.every((d,i)=>{
+  const n=from[i],free=n[4]===0;
+  if(free&&(d[0]<last||d[2]<min||d[2]>max))return false;
+  if(free)last=d[0];
+  return n.every((v,j)=>v===d[j]||free&&(j===0||j===2))
+ })
+}
+const leadSpan=(from,imported)=>imported?pitchRange(from.filter(n=>n[4]===0).map(n=>n[2])):[60,84];
+// The pitches a pasted reply may use: the original range, plus any lead note already outside it.
+function leadRange(){
+ const [min,max]=leadSpan(source,clip.imported),own=lead.map(i=>draft[i][2]);
+ return [Math.min(min,...own),Math.max(max,...own)]
+}
 const pname=p=>'C C♯ D D♯ E F F♯ G G♯ A A♯ B'.split(' ')[p%12]+(Math.floor(p/12)-1);
-function revise(i,dt,dp,take=draft){
- if(!lead.includes(i)||locks.has(i)||!Number.isInteger(dt)||!Number.isInteger(dp))return false;
- const n=take[i],a=n[0]+dt,p=n[2]+dp;
- if(a<0||a+n[1]>15360||p<low||p>high||(!dt&&!dp))return false;
- const j=lead.indexOf(i),before=take[lead[j-1]],after=take[lead[j+1]];
- if(dt&&((before&&a<before[0]+(clip.imported?0:24))||(after&&a>after[0]-(clip.imported?0:24))))return false;
- if(lead.some(k=>k!==i&&take[k][2]===p&&Math.max(a,take[k][0])<Math.min(a+n[1],take[k][0]+take[k][1])))return false;
- n[0]=a;n[2]=p;return true
+// Whether a row can stand as note i: inside the clip and clear of its own pitch in that part.
+function fits(i,[t,d,n,v,k],take=draft){
+ return [t,d,n,v,k].every(Number.isInteger)&&t>=0&&d>0&&t+d<=15360&&n>=0&&n<=127&&v>0&&v<=127&&k>=0&&k<=6&&
+  !take.some((o,j)=>j!==i&&o[2]===n&&o[4]===k&&Math.max(t,o[0])<Math.min(t+d,o[0]+o[1])&&!gone.has(j))
+}
+function amend(i,row,take=draft){
+ if(!take[i]||locks.has(i)||gone.has(i)||String(row)===String(take[i])||!fits(i,row,take))return false;
+ take[i]=row;return true
+}
+// The stricter rule for suggestions and pasted replies: lead only, in range, no crossing the next attack.
+function revise(i,dt,dp,take=draft,[min,max]=leadRange()){
+ if(!lead.includes(i)||!Number.isInteger(dt)||!Number.isInteger(dp))return false;
+ const [t,d,n,v,k]=take[i],a=t+dt,p=n+dp,gap=clip.imported?0:24;
+ if(p<min||p>max)return false;
+ if(dt)for(const j of lead){
+  if(j===i)continue;
+  const at=take[j][0];if(at<t||at===t&&j<i?a<at+gap:a>at-gap)return false
+ }
+ return amend(i,[a,d,p,v,k],take)
 }
 function proposal(){
  if(clip.imported)return [];
  const edits=variant%2===0?[[1,-30,0],[3,60,2],[8,30,0],[14,-60,4],[19,0,-2],[24,60,0],[29,-30,3],[38,30,0],[41,0,3]]:[[1,0,2],[3,-30,0],[8,0,3],[14,30,0],[19,0,-4],[24,-30,4],[29,0,6],[38,-30,2],[41,30,0]];
- return edits.map(([j,t,p])=>({id:lead[j],ticks:source[lead[j]][0]+t,pitch:source[lead[j]][2]+p}))
+ const ids=source.flatMap((n,i)=>n[4]===0?[i]:[]);
+ return edits.map(([j,t,p])=>({id:ids[j],ticks:source[ids[j]][0]+t,pitch:source[ids[j]][2]+p})).filter(e=>lead.includes(e.id))
 }
-function snapshot(){return {notes:lead.map(i=>draft[i].slice()),locks:[...locks],chosen,variant,lineage:descents,...flags&&{flags:structuredClone(flags)}}}
+function snapshot(){return {notes:draft.slice(),gone:[...gone],editing,locks:[...locks],chosen,variant,lineage:descents,...flags&&{flags:structuredClone(flags)}}}
 function checkpoint(entry=snapshot()){
  history.push(entry);if(history.length>64)history.shift()
 }
@@ -6885,50 +6936,64 @@ function performed(seq){
  })
 }
 function update(){
- const seq=(original?source:draft).slice().sort(order);
+ regroup();
+ const seq=(original?source.slice():draft.filter((_,i)=>!gone.has(i))).sort(order);
  notes.splice(0,notes.length,...seq);send({notes:performed(seq)});renderReview();if(typeof handoff==='function'&&$('task').selectedIndex===1)handoff();
  if(!playing)paint(beat,p,0,0)
 }
 const notesUpdated=n=>n+(n===1?' note':' notes')+' updated.';
 function propose(edits){
  if(!Array.isArray(edits)||edits.length>lead.length)throw Error('Invalid edits');
- checkpoint();let applied=[];
+ checkpoint();let applied=[];const range=leadRange();
  for(const e of edits){
   if(!e||!lead.includes(e.id)||!Number.isInteger(e.ticks)||!Number.isInteger(e.pitch))continue;
-  let n=draft[e.id];if(revise(e.id,e.ticks-n[0],e.pitch-n[2]))applied.push(e.id)
+  let n=draft[e.id];if(revise(e.id,e.ticks-n[0],e.pitch-n[2],draft,range))applied.push(e.id)
  }
- if(applied.length){chosen=applied[0];page=Math.floor(draft[chosen][0]/3840);original=false;update()}else history.pop();
+ if(applied.length){chosen=applied[0];editing=0;page=Math.floor(draft[chosen][0]/3840);original=false;update()}else history.pop();
  $('hint').textContent=notesUpdated(applied.length)+' Approved notes stay locked. Undo restores the previous take.';
  return applied
 }
 function renderReview(){
+ drawKeys();
  const grid=$('grid'),had=!!document.activeElement?.closest?.('#grid');grid.querySelectorAll('.event').forEach(e=>e.remove());
  const start=page*3840;
- if(harmony)for(const [a,d,n,,k] of source){
-  if(k!==1||n<low||n>high||a+d<=start||a>=start+3840)continue;
-  const x=document.createElement('span');x.className='event context';
-  x.style.left=Math.max(0,(a-start)/38.4)+'%';x.style.width=(Math.min(a+d,start+3840)-Math.max(a,start))/38.4+'%';x.style.top=(high-n)*100/rows+'%';grid.append(x)
- }
- for(let ghost of [true,false])for(let i of lead){
-  const [a,d,n]=ghost?source[i]:draft[i];if(a+d<=start||a>=start+3840)continue;
-  const x=document.createElement(ghost?'span':'button');x.className='event '+(ghost?'ghost':locks.has(i)?'locked':changes(i)?'moved':'')+(i===chosen&&!ghost?' chosen':'')+(!ghost&&flagOf(i)?' flagged':'');
+ const place=(x,[a,d,n])=>{
+  x.style.left=Math.max(0,(a-start)/38.4)+'%';x.style.width=(Math.min(a+d,start+3840)-Math.max(a,start))/38.4+'%';x.style.top=rowOf(n)*100/rows+'%';grid.append(x)
+ };
+ const here=([a,d])=>a+d>start&&a<start+3840;
+ if(harmony&&editing!==1&&editing!==6)(original?source:draft).forEach((n,i)=>{
+  if(n[4]!==1||rowOf(n[2])<0||!here(n)||!original&&gone.has(i))return;
+  const x=document.createElement('span');x.className='event context';place(x,n)
+ });
+ source.forEach((n,i)=>{
+  if(n[4]!==editing||!here(n)||!changes(i)||gone.has(i)&&draft[i][4]===editing)return;
+  const x=document.createElement('span');x.className='event ghost';place(x,n)
+ });
+ for(const i of shown){
+  const n=draft[i],off=gone.has(i),flag=flagOf(i);if(!here(n))continue;
+  const x=document.createElement('button');x.className='event '+(off?'deleted':locks.has(i)?'locked':changes(i)?'moved':'')+(i===chosen?' chosen':'')+(flag?' flagged':'');
   // A dashed amber edge, the review colour of the Spectrum pitch map. The chosen outline stays white.
-  if(!ghost&&flagOf(i))x.style.border='2px dashed #ffb152';
-  x.style.left=Math.max(0,(a-start)/38.4)+'%';x.style.width=(Math.min(a+d,start+3840)-Math.max(a,start))/38.4+'%';x.style.top=(high-n)*100/rows+'%';
-  if(!ghost){grab(x,i);x.title=pname(n)+' · tick '+a+(flagOf(i)?' · Flag: '+flagOf(i):'');x.setAttribute('aria-label',x.title);x.tabIndex=i===chosen?0:-1;x.onclick=()=>{chosen=i;renderReview();gridFocus()}}
-  grid.append(x)
+  if(flag)x.style.border='2px dashed #ffb152';
+  if(!off)grab(x,i);
+  x.title=noteName(n)+' · tick '+n[0]+(off?' · Deleted':'')+(flag?' · Flag: '+flag:'');x.setAttribute('aria-label',x.title);x.tabIndex=i===chosen?0:-1;x.onclick=()=>{chosen=i;renderReview();gridFocus()};
+  place(x,n)
  }
- const n=draft[chosen],o=source[chosen],delta=n[0]-o[0],locked=locks.has(chosen);
- const mark=flags?.[chosen];
- $('noteInfo').textContent=pname(o[2])+' → '+pname(n[2])+'   ·   '+(delta>=0?'+':'')+delta+' ticks   ·   '+(locked?'Approved':changes(chosen)?'Edited':'Unchanged')+
-  (mark?.reason?'   ·   Flag: '+mark.reason:'')+(mark&&mark.sourceSeconds!==null?'   ·   '+mark.sourceSeconds.toFixed(2)+' s in source':'');
+ const n=draft[chosen],o=source[chosen],off=gone.has(chosen),locked=locks.has(chosen);
+ if(n){
+  const mark=off?null:flags?.[chosen],signed=x=>(x>=0?'+':'')+x,from=o??n;
+  $('noteInfo').textContent=[noteName(from)+(o?' → '+noteName(n):''),o?signed(n[0]-o[0])+' ticks':'',n[1]!==from[1]?'length '+signed(n[1]-from[1]):'','vel '+n[3],
+   off?'Deleted':locked?'Approved':!o?'Added':changes(chosen)?'Edited':'Unchanged',mark?.reason?'Flag: '+mark.reason:'',mark&&mark.sourceSeconds!==null?mark.sourceSeconds.toFixed(2)+' s in source':''].filter(Boolean).join('   ·   ')
+ }else $('noteInfo').textContent='No notes in this part';
  $('page').textContent='Bars '+(clip.bar+page*2)+' – '+(clip.bar+1+page*2);
- $('count').textContent=lead.filter(changes).length+' changed  /  '+locks.size+' approved'+(flagCount()?'  /  '+flagCount()+' flagged':'');
+ const flagged=flagCount();
+ $('count').textContent=draft.filter((_,i)=>changes(i)).length+' changed  /  '+locks.size+' approved'+(flagged?'  /  '+flagged+' flagged':'');
  $('approve').textContent=locked?'Unlock':'Approve';
- for(let id of ['up','down','left','right','revert'])$(id).disabled=locked;
+ for(let id of ['up','down','left','right','remove','moveTo'])$(id).disabled=!n||off||locked;
+ for(let id of ['octaveUp','octaveDown'])$(id).disabled=!n||off||locked||editing===6;
+ $('approve').disabled=!n||off;$('revert').disabled=!n||locked;$('nextFlag').disabled=!flagged;$('harmony').disabled=editing===1||editing===6;
  $('undo').disabled=!history.length;
  $('original').setAttribute('aria-pressed',original);$('draft').setAttribute('aria-pressed',!original);
- $('hint').textContent=original?'Hearing original. Editing switches to draft.':locked?'Unlock to edit this note.':'Select a note and use arrows to move it. Approve to protect it. '+(clip.imported?'Imported MIDI.':'Suggestions are prewritten.');
+ $('hint').textContent=original?'Hearing original. Editing switches to draft.':!n?'Choose Add, or double-click the grid.':off?'Revert brings this note back.':locked?'Unlock to edit this note.':'Drag a note or its right edge. Double-click to add one.';
  // Roving tabindex: the grid is one Tab stop. The chosen note holds it; the grid itself only when that note is on another page.
  grid.tabIndex=grid.querySelector('.chosen')?-1:0;if(had)gridFocus();
  decorate();cursorAt(beat)
@@ -6936,7 +7001,7 @@ function renderReview(){
 function gridFocus(){($('grid').querySelector('.chosen')||$('grid')).focus({preventScroll:true})}
 // Plain arrows already move the note, so Alt+Left/Right step to the previous/next note in time and Home/End to the first/last on this page.
 function choose(d,edge){
- const order=lead.slice().sort((a,b)=>draft[a][0]-draft[b][0]||draft[a][2]-draft[b][2]||a-b),here=order.filter(i=>Math.floor(draft[i][0]/3840)===page);
+ const order=shown.slice().sort((a,b)=>draft[a][0]-draft[b][0]||draft[a][2]-draft[b][2]||a-b),here=order.filter(i=>Math.floor(draft[i][0]/3840)===page);
  const i=edge?here.at(d<0?0:-1):order[order.indexOf(chosen)+d];
  if(i===undefined)return;
  chosen=i;page=Math.floor(draft[i][0]/3840);renderReview();gridFocus()
@@ -6946,22 +7011,100 @@ $('grid').addEventListener('keydown',e=>{
  if(d||edge){e.preventDefault();choose(d||edge,!d)}
 });
 function cursorAt(t){let x=t/8-page;$('cursor').style.left=(x*100)+'%';$('cursor').hidden=x<0||x>=1}
-function move(dt,dp){
- checkpoint();if(!revise(chosen,dt,dp)){history.pop();$('hint').textContent='Move blocked by a lock, pitch limit, or neighbouring note.';return}
- page=Math.floor(draft[chosen][0]/3840);original=false;update()
+// Every edit of the chosen note ends here. It takes one undo step, or none when it is refused.
+function change(row,why='Blocked by a lock, the edge of the clip or a note of the same pitch.'){
+ checkpoint();if(!row||!amend(chosen,row)){history.pop();$('hint').textContent=why;return false}
+ page=Math.floor(row[0]/3840);original=false;update();return true
+}
+const alter=(...at)=>{const n=draft[chosen]?.slice();if(n)for(const [i,v] of at)n[i]=v;return n};
+// Up and down follow the rows, which skip unused keys in the drum part.
+function move(dt,up){const n=draft[chosen];if(n)change(alter([0,n[0]+dt],[2,up?rowPitch(n[2],up):n[2]]))}
+function stretch(by){const n=draft[chosen];if(n)change(alter([1,n[1]+by]),by<0&&n[1]+by<1?'Too short for this step. Choose a finer one.':undefined)}
+function setVelocity(v){if(draft[chosen]&&draft[chosen][3]!==v)change(alter([3,v]))}
+const louder=by=>{const v=draft[chosen]?.[3];if(v)setVelocity(Math.max(1,Math.min(127,v+by)))};
+const octave=by=>{const n=draft[chosen];if(n&&editing!==6)change(alter([2,n[2]+by]))};
+// The note to choose once the chosen one leaves: the next live one on this page, or the one before.
+function moveOn(t){
+ const near=shown.filter(i=>i!==chosen&&!gone.has(i)).sort((a,b)=>draft[a][0]-draft[b][0]),here=near.filter(i=>Math.floor(draft[i][0]/3840)===page);
+ return here.find(i=>draft[i][0]>=t)??here.at(-1)??near[0]
+}
+function remove(){
+ const n=draft[chosen];
+ if(!n||locks.has(chosen)||gone.has(chosen))return;
+ checkpoint();const next=moveOn(n[0]);gone.add(chosen);
+ // Added notes at the end of the list leave no trace, so adding and deleting one restores the take.
+ while(draft.length>source.length&&gone.has(draft.length-1)){gone.delete(draft.length-1);draft.pop()}
+ chosen=next??(draft[chosen]?chosen:shown.find(i=>i<draft.length)??-1);original=false;update();
+ $('hint').textContent='Deleted. Undo brings it back.'
+}
+// Add at a tick and pitch, or after the chosen note at its pitch.
+function addNote(t,pitch){
+ const k=editing,near=draft[chosen],at=Number.isInteger(t),n=at?pitch:near?.[2]??lanes[lanes.length>>1];
+ const same=draft.filter((o,i)=>o[2]===n&&o[4]===k&&!gone.has(i)).sort(order);
+ if(!at){
+  t=near?gone.has(chosen)?near[0]:near[0]+near[1]:page*3840;
+  for(const o of same)if(t>=o[0]&&t<o[0]+o[1])t=o[0]+o[1]
+ }
+ const until=same.find(o=>o[0]>=t)?.[0]??15360,row=[t,Math.min(240,until-t),n,near?.[3]??90,k];
+ if(draft.length-gone.size>=maxNotes||draft.length>=maxRows||!fits(-1,row)){$('hint').textContent=draft.length-gone.size>=maxNotes||draft.length>=maxRows?'This excerpt is full.':'No room for a note here.';return}
+ checkpoint();chosen=draft.push(row)-1;page=Math.floor(t/3840);original=false;update()
+}
+function moveToPart(k){
+ const n=draft[chosen];if(!n||k===editing)return;
+ const next=moveOn(n[0]),name=partName(k);
+ if(!change(alter([4,k]),'Blocked. '+name+' already has this pitch here.'))return;
+ chosen=next??shown[0]??-1;renderReview();$('hint').textContent='Moved to '+name+'. Undo brings it back.'
+}
+function showPart(k){
+ editing=k;regroup();
+ const live=shown.filter(i=>!gone.has(i));
+ chosen=live.find(i=>Math.floor(draft[i][0]/3840)===page)??live[0]??shown[0]??-1;
+ renderReview()
+}
+// Flags are visited part by part, so one voice is finished before the next.
+function nextFlag(){
+ const key=i=>draft[i][4]*2e8+draft[i][0]*1e4+i,all=draft.flatMap((_,i)=>flagOf(i)?[i]:[]).sort((a,b)=>key(a)-key(b));
+ if(!all.length)return;
+ const now=draft[chosen]?key(chosen):editing*2e8;
+ chosen=all.find(i=>key(i)>now)??all[0];editing=draft[chosen][4];page=Math.floor(draft[chosen][0]/3840);regroup();renderReview()
 }
 for(const [key,id,t,n] of [['ArrowLeft','left',-1,0],['ArrowRight','right',1,0],['ArrowUp','up',0,1],['ArrowDown','down',0,-1]]){
  $(id).onclick=()=>move(t*Number($('step').value),n);
- $('grid').addEventListener('keydown',e=>{if(e.key===key&&!e.altKey){e.preventDefault();$(id).click()}})
+ $('grid').addEventListener('keydown',e=>{if(e.key===key&&!e.altKey&&!e.shiftKey){e.preventDefault();$(id).click()}})
 }
-for(const [id,d] of [['prev',-1],['next',1]])$(id).onclick=()=>{page=(page+d+4)%4;chosen=lead.find(i=>Math.floor(draft[i][0]/3840)===page)??chosen;renderReview()};
+// The rest of the keys work while a note has focus. See the table in README.md.
+$('grid').addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const step=Number($('step').value),many=e.shiftKey?{ArrowLeft:()=>stretch(-step),ArrowRight:()=>stretch(step),ArrowUp:()=>louder(5),ArrowDown:()=>louder(-5)}:{o:()=>octave(12),l:()=>octave(-12)};
+ const once=e.shiftKey?{}:{Delete:remove,Backspace:remove,n:()=>addNote(),f:nextFlag,a:()=>$('approve').click()};
+ const key=e.key.length===1?e.key.toLowerCase():e.key,act=Object.hasOwn(many,key)?many[key]:Object.hasOwn(once,key)?once[key]:null;
+ if(act){e.preventDefault();if(!e.repeat||Object.hasOwn(many,key))act()}
+});
+$('grid').addEventListener('dblclick',e=>{
+ if(e.target.closest('button'))return;
+ const box=$('grid').getBoundingClientRect(),step=Number($('step').value),t=page*3840+Math.floor((e.clientX-box.left)/box.width*3840/step)*step;
+ addNote(Math.max(0,Math.min(15359,t)),lanes[Math.max(0,Math.min(rows-1,Math.floor((e.clientY-box.top)/box.height*rows)))]);gridFocus()
+});
+$('add').onclick=()=>addNote();$('remove').onclick=remove;$('nextFlag').onclick=nextFlag;
+$('octaveUp').onclick=()=>octave(12);$('octaveDown').onclick=()=>octave(-12);
+$('partPick').onchange=()=>showPart(+$('partPick').value);
+$('moveTo').onchange=()=>{const k=$('moveTo').value;$('moveTo').value='';if(k!=='')moveToPart(+k)};
+const onPage=()=>shown.find(i=>!gone.has(i)&&Math.floor(draft[i][0]/3840)===page)??chosen;
+for(const [id,d] of [['prev',-1],['next',1]])$(id).onclick=()=>{page=(page+d+4)%4;chosen=onPage();renderReview()};
 $('approve').onclick=()=>{
  checkpoint();
  // Approving a note answers its review flag. Undo brings the flag back.
  if(locks.has(chosen))locks.delete(chosen);else{locks.add(chosen);if(flagOf(chosen))flags={...flags,[chosen]:{...flags[chosen],reason:null}}}
  renderReview();handoff()
 };
-$('revert').onclick=()=>move(source[chosen][0]-draft[chosen][0],source[chosen][2]-draft[chosen][2]);
+// Back to the source row, in its own part. An added note has none, so it goes.
+$('revert').onclick=()=>{
+ const o=source[chosen];if(!o){remove();return}
+ if(locks.has(chosen))return;
+ const why=!changes(chosen)?'This note is unchanged.':fits(chosen,o)?'':'Another note now has this place. Move it first.';
+ if(why){$('hint').textContent=why;return}
+ checkpoint();gone.delete(chosen);draft[chosen]=o.slice();editing=o[4];page=Math.floor(o[0]/3840);original=false;update()
+};
 $('undo').onclick=()=>{
  const h=history.pop();if(!h)return;
  if(h.lineage<descents){lineage.length=Math.max(0,lineage.length-(descents-h.lineage));descents=h.lineage}
@@ -6971,8 +7114,8 @@ $('undo').onclick=()=>{
   if(!playing)paint(beat,targets(beat),0,0);
   handoff();$('status').textContent='Restored previous controls.';return
  }
- lead.forEach((i,j)=>draft[i]=h.notes[j]);locks=new Set(h.locks);chosen=h.chosen;variant=h.variant;if(h.flags)flags=h.flags;
- page=Math.floor(draft[chosen][0]/3840);original=false;update()
+ draft=h.notes;gone=new Set(h.gone);editing=h.editing;locks=new Set(h.locks);chosen=h.chosen;variant=h.variant;if(h.flags)flags=h.flags;
+ if(draft[chosen])page=Math.floor(draft[chosen][0]/3840);original=false;update()
 };
 $('original').onclick=()=>{original=true;update()};$('draft').onclick=()=>{original=false;update()};
 $('suggest').onclick=()=>{const parent=revision();if(propose(proposal()).length)descend(parent,'suggest',variant);variant++};
@@ -7011,7 +7154,7 @@ function draftMidi(builtin){
  const conductor=[named(clip.file?.name||clip.title),[0,1,255,88,4,4,2,24,8],
   ...(clip.tempos||[[0,clip.us]]).map(([t,us])=>[t,2,255,81,3,us>>16,us>>8&255,us&255])],tracks=[];
  for(let k=0;k<7;k++){
-  const own=draft.filter(n=>n[4]===k);if(!own.length)continue;
+  if(!draft.some((n,i)=>n[4]===k&&!gone.has(i)))continue;
   const ch=k===6?9:k,from=clip.parts?.[k],program=from?.program??builtin[k],c=clip.controls?.[k]||{};
   const events=[named(from?.title||partNames[k])];
   if(program!==undefined)events.push([0,1,192+ch,program]);
@@ -7020,7 +7163,7 @@ function draftMidi(builtin){
   // Review flags go back out as the text markers trace.py writes, each just before its own
   // note-on, so the flags of a chord stay on their own notes. The sort keeps this order.
   draft.forEach(([t,d,n,v,part],i)=>{
-   if(part!==k)return;const f=!k&&flags?.[i];
+   if(part!==k||gone.has(i))return;const f=flags?.[i];
    if(f&&f.sourceSeconds!==null)events.push([t,4,...meta(1,(f.reason?'flag: '+f.reason:'source')+' @'+f.sourceSeconds.toFixed(4))]);
    events.push([t,4,144+ch,n,v],[t+d,2,128+ch,n,0])
   });
@@ -7030,9 +7173,9 @@ function draftMidi(builtin){
  return new Uint8Array([77,84,104,100,0,0,0,6,0,one?0:1,0,all.length,1,224,...all.flatMap(chunk)])
 }
 $('midi').onclick=()=>download(midiBytes(),'audio/midi',fileStem()+'-draft.mid');
-window.midimancy={revision,propose,apply,set:(name,v)=>hold(names.indexOf(name),v),read:()=>structuredClone({silk:silkState(),lead:lead.map(id=>({id,ticks:draft[id][0],pitch:draft[id][2],locked:locks.has(id),flag:flagOf(id),sourceSeconds:flags?.[id]?.sourceSeconds??null})),original,beat,playing,auto,controls:Object.fromEntries(names.map((n,i)=>[n,p[i]])),held,muted:[...muted],solo:[...solo],tone:library[installed].id,previewTone:trial===null?null:currentCart().id,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]]))})};
+window.midimancy={revision,propose,apply,set:(name,v)=>hold(names.indexOf(name),v),read:()=>structuredClone({silk:silkState(),part:editing,lead:lead.map(id=>({id,ticks:draft[id][0],pitch:draft[id][2],locked:locks.has(id),flag:flagOf(id),sourceSeconds:flags?.[id]?.sourceSeconds??null})),original,beat,playing,auto,controls:Object.fromEntries(names.map((n,i)=>[n,p[i]])),held,muted:[...muted],solo:[...solo],tone:library[installed].id,previewTone:trial===null?null:currentCart().id,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]]))})};
 function handoff(){
- const state=window.midimancy.read(),rev=revision();
+ const state=window.midimancy.read(),rev=revision(),[low,high]=leadRange();
  const prompts=[
  'Transcribe the audio I attach into editable MIDI for MIDImancy. Inspect the actual audio, estimate tempo, downbeat, groove and time signature. Distinguish fundamentals from overtones by following partials across time. Compare recurring phrases. Separate melody, chords, bass, answer and percussion. Preserve expressive microtiming. Flag uncertain notes with timestamps and alternatives. Render a plain piano audition directly from the MIDI and compare against the recording. Return a type 1 MIDI, a listening preview, a short uncertainty list and your method. If audio or rendering tools are unavailable, state the limitation. Do not pretend to hear it.',
  'Propose a restrained melodic variation on this eight-bar phrase. Keep the recognisable hook, leave space for the reply and preserve approved notes. Use chord tones at structural arrivals and resolve passing dissonance. Favor a few timing or pitch changes over rewriting. Return ONLY JSON in the form {"revision":"'+rev+'","edits":[{"id":17,"ticks":342,"pitch":74}]} containing only changed notes, with real IDs, absolute integer starts 0–15359 and MIDI pitches '+low+'–'+high+'. No crossing the next attack. 480 ticks per quarter, 4/4, '+(clip.tempos?clip.tempos.map(([t,us])=>(60000000/us).toFixed(2)+' BPM from tick '+t).join(', '):bpm().toFixed(2)+' BPM')+'. '+(clip.imported?'':'Chords Cmaj9 D9 Em9 Gadd9 Cmaj9 D9 Am9 B7. ')+'Current lead including durations: '+JSON.stringify(state.lead.map(x=>({...x,duration:draft[x.id][1]}))),
@@ -7047,7 +7190,7 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('instructi
 const clipExtras=['tempos','parts','file','controls'];
 function revision(){
  const data=JSON.stringify([clip.title,clip.bar,clip.us,clip.imported,source,draft,[...locks].sort((a,b)=>a-b),library[installed].id,curves,held,auto,frozen,silkPrint(),
-  ...clipExtras.filter(k=>clip[k]!==undefined).map(k=>[k,clip[k]]),...flags?[['flags',Object.entries(flags).map(([id,f])=>[+id,f.reason,f.sourceSeconds])]]:[]]);
+  ...gone.size?[['deleted',[...gone].sort((a,b)=>a-b)]]:[],...clipExtras.filter(k=>clip[k]!==undefined).map(k=>[k,clip[k]]),...flags?[['flags',Object.entries(flags).map(([id,f])=>[+id,f.reason,f.sourceSeconds])]]:[]]);
  let a=0x811c9dc5,b=0x9e3779b9;
  for(let i=0;i<data.length;i++){
   const unit=data.charCodeAt(i);
@@ -7060,15 +7203,16 @@ function reviewReply(x){
  const lines=[];
  if(Array.isArray(x.edits)&&!('score' in x)){
   if(!x.edits.length||x.edits.length>lead.length)throw Error('Check the number of edits.');
-  const seen=new Set(),trialNotes=draft.map(n=>n.slice());
+  const seen=new Set(),range=leadRange(),trialNotes=draft.map(n=>n.slice());
   for(const e of x.edits){
    const n=trialNotes[e?.id];
    if(!n||!lead.includes(e.id)||seen.has(e.id)||!Number.isInteger(e.ticks)||!Number.isInteger(e.pitch))
     throw Error('Each edit needs a unique lead ID, integer ticks and pitch.');
    seen.add(e.id);
    const before=pname(n[2])+' @ '+n[0];
-   if(!revise(e.id,e.ticks-n[0],e.pitch-n[2],trialNotes))throw Error('Note '+e.id+' is locked, unchanged or outside the allowed range.');
-   lines.push('#'+e.id+'   '+before+' → '+pname(n[2])+' @ '+n[0]+' ticks')
+   if(!revise(e.id,e.ticks-n[0],e.pitch-n[2],trialNotes,range))throw Error('Note '+e.id+' is locked, unchanged or outside the allowed range.');
+   const after=trialNotes[e.id];
+   lines.push('#'+e.id+'   '+before+' → '+pname(after[2])+' @ '+after[0]+' ticks')
   }
  }else if(x.score&&!('edits' in x)){
   const next=validateScore(x.score);
@@ -7182,16 +7326,29 @@ function labelParts(){
  });
  for(const [button,set,k] of monitorButtons)button.title=(set===muted?'Mute ':'Solo ')+parts[k]
 }
-const monitorButtons=[],muted=new Set(),solo=new Set();
+const partButtons=[],monitorButtons=[],muted=new Set(),solo=new Set();
 const audible=k=>!muted.has(k)&&(!solo.size||solo.has(k));
+// What each row is called on screen, for the two part pickers. Silk and imports rename rows.
+const partName=k=>partLabels[k]?.textContent||parts[k];
+let pickerNames='';
+function nameParts(){
+ const all=parts.map((_,k)=>partName(k)),now=all.join('\n');if(now===pickerNames)return;
+ pickerNames=now;
+ for(const [id,rows] of [['partPick',all.map((name,k)=>[k,name])],['moveTo',[['','Move to…'],...all.map((name,k)=>[k,name])]]]){
+  $(id).innerHTML='';
+  for(const [value,text] of rows){const o=document.createElement('option');o.value=value;o.textContent=text;$(id).append(o)}
+ }
+ $('partPick').value=editing;$('moveTo').value=''
+}
 function arrangement(){
+ nameParts();
  let [g,w,h]=draw('roll'),row=h/7;
  for(let k=0;k<7;k++){
   g.fillStyle=colors[k]+'12';g.fillRect(0,k*row,w,row-1)
  }
  for(let i=0;i<32;i++){g.fillStyle=i%4?'#ffffff0b':'#ffffff29';g.fillRect(w*i/32,0,1,h)}
- // Moved lead notes take the editor's violet and a thicker bar. notes shares its rows with the draft.
- const moved=new Set(original?[]:lead.filter(changes).map(i=>draft[i]));
+ // Edited notes take the editor's violet and a thicker bar. notes shares its rows with the draft.
+ const moved=new Set(original?[]:draft.filter((_,i)=>changes(i)));
  for(const note of notes){
   const [a,d,n,,k]=note,edited=moved.has(note);
   g.fillStyle=edited?'#cdb3ff':colors[k];g.globalAlpha=audible(k)?a<=480*beat&&a+d>=480*beat?1:.8:.18;
@@ -7201,7 +7358,8 @@ function arrangement(){
  g.globalAlpha=1;g.fillStyle='white';g.fillRect(w*beat/32,0,1.6,h)
 }
 parts.forEach((part,k)=>{
- const row=document.createElement('div');row.style.setProperty('--c',colors[k]);let title=document.createElement('b');title.id='part'+k;title.textContent=part;row.append(title);
+ const row=document.createElement('div');row.style.setProperty('--c',colors[k]);let title=document.createElement('b');title.id='part'+k;title.textContent=part;
+ const open=document.createElement('button');open.className='open';open.title='Edit this part';open.onclick=()=>showPart(k);open.append(title);row.append(open);partButtons.push(open);
  for(let [label,set] of [['Mute',muted],['Solo',solo]]){
   let btn=document.createElement('button');btn.textContent=label[0];btn.title=label+' '+part;btn.id=label.toLowerCase()+k;btn.setAttribute('aria-label',label);btn.setAttribute('aria-labelledby',btn.id+' part'+k);btn.setAttribute('aria-pressed',false);
   monitorButtons.push([btn,set,k]);btn.onclick=()=>{if(set.has(k))set.delete(k);else set.add(k);btn.setAttribute('aria-pressed',set.has(k));send({mix:parts.map((_,i)=>+audible(i))});arrangement();if(trial!==null)previewControls()};row.append(btn)
@@ -7213,27 +7371,83 @@ function pitchRange(pitches){
  const min=Math.max(0,Math.min(103,Math.min(...pitches)-3));
  return [min,Math.min(127,Math.max(min+24,Math.max(...pitches)+3))]
 }
+// General MIDI drum keys 35 to 81, short enough for the key column. The common ones are always shown.
+const drumNames='Kick 2,Kick,Rim,Snare,Clap,Snare 2,Floor tom,Closed hat,Floor tom 2,Pedal hat,Low tom,Open hat,Mid tom,Mid tom 2,Crash,High tom,Ride,China,Ride bell,Tambourine,Splash,Cowbell,Crash 2,Vibraslap,Ride 2,High bongo,Low bongo,Mute conga,High conga,Low conga,High timbale,Low timbale,High agogo,Low agogo,Cabasa,Maracas,Whistle,Long whistle,Guiro,Long guiro,Claves,High block,Low block,Mute cuica,Open cuica,Mute triangle,Triangle'.split(',');
+const commonDrums=[36,37,38,39,42,44,45,46,48,49,50,51];
+const drumName=n=>drumNames[n-35]??'Key '+n;
+const noteName=n=>n[4]===6?drumName(n[2]):pname(n[2]);
+const rowOf=n=>lanes.indexOf(n);
+// The pitch some rows away. Past the last row, the drum part opens the next key.
+function rowPitch(n,up){
+ if(editing!==6)return n+up;
+ return lanes[rowOf(n)-up]??(up>0?lanes[0]+1:lanes.at(-1)-1)
+}
+let drawnKeys='';
+// Rows for the part in the editor: its drum keys, or a range that holds its notes in both takes.
 function drawKeys(){
- [low,high]=clip.imported?pitchRange(lead.map(i=>source[i][2])):[60,84];
- rows=high-low+1;
+ const used=[source,draft].flatMap(take=>take.filter(n=>n[4]===editing).map(n=>n[2]));
+ if(editing===6)lanes=[...new Set([...used,...commonDrums])].sort((a,b)=>b-a);
+ else{
+  let [min,max]=editing?used.length?pitchRange(used):[48,72]:leadSpan(source,clip.imported);
+  if(!editing&&used.length){const [a,b]=pitchRange(used);if(Math.min(...used)<min)min=a;if(Math.max(...used)>max)max=b}
+  lanes=Array.from({length:max-min+1},(_,i)=>max-i)
+ }
+ const now=editing+':'+lanes.join();if(now===drawnKeys)return;
+ drawnKeys=now;rows=lanes.length;
+ $('review').classList.toggle('kit',editing===6);
  $('keyboard').style.gridTemplateRows='repeat('+rows+',1fr)';
  for(const id of ['keyboard','grid'])$(id).querySelectorAll('.lane').forEach(el=>el.remove());
  $('grid').style.setProperty('--rowHeight',100/rows+'%');
- for(let n=high;n>=low;n--){
- const black=pname(n).includes('♯');
- for(let id of ['grid','keyboard']){
-  let lane=document.createElement('i');lane.className='lane'+(black?' black':'');if(id==='keyboard'&&n%12===0)lane.textContent=pname(n);$(id).append(lane)
- }
-}
+ const every=Math.ceil(rows/16);
+ lanes.forEach((n,i)=>{
+  const drum=editing===6,black=!drum&&pname(n).includes('♯');
+  for(const id of ['grid','keyboard']){
+   const lane=document.createElement('i');lane.className='lane'+(black?' black':'');
+   if(id==='keyboard'){if(drum){lane.title=drumName(n);if(i%every===0)lane.textContent=drumName(n)}else if(n%12===0)lane.textContent=pname(n)}
+   $(id).append(lane)
+  }
+ })
 }
 drawKeys();
 function decorate(){
  $('beats').innerHTML=Array.from({length:8},(_,i)=>'<span>'+(clip.bar+2*page+Math.floor(i/4))+'.'+(i%4+1)+'</span>').join('');
  $('window').style.left=page*25+'%';
- $('vel').innerHTML=lead.filter(i=>Math.floor(draft[i][0]/3840)===page).map(i=>'<i style="left:'+((draft[i][0]%3840)/38.4)+'%;height:'+draft[i][3]/1.27+'%;color:'+(locks.has(i)?'#82efbe':changes(i)?'#cdb3ff':'#88e3ff')+'"></i>').join('');
+ nameParts();$('partPick').value=editing;
+ partButtons.forEach((b,k)=>b.setAttribute('aria-current',k===editing));
+ $('grid').setAttribute('aria-label',partName(editing)+' notes. Arrow keys move the chosen note, with Shift they change its length and velocity. Alt+Left and Alt+Right, Home and End choose another note. N adds, Delete removes.');
+ $('vel').innerHTML=velocityBars().map(i=>'<i'+(i===chosen?' class="chosen"':'')+' style="left:'+((draft[i][0]%3840)/38.4)+'%;height:'+draft[i][3]/1.27+'%;color:'+(locks.has(i)?'#82efbe':changes(i)?'#cdb3ff':'#88e3ff')+'"></i>').join('');
 }
-$('roll').onclick=e=>{page=Math.min(3,Math.floor(e.offsetX*4/$('roll').clientWidth));chosen=lead.find(i=>Math.floor(draft[i][0]/3840)===page)??chosen;renderReview()};
+$('roll').onclick=e=>{page=Math.min(3,Math.floor(e.offsetX*4/$('roll').clientWidth));chosen=onPage();renderReview()};
+const velocityBars=()=>shown.filter(i=>!gone.has(i)&&Math.floor(draft[i][0]/3840)===page);
+// Drag up or down in the lane to set the velocity of the nearest note. A click only chooses it.
+$('vel').onpointerdown=e=>{
+ if(e.button!==0)return;
+ const lane=$('vel'),box=lane.getBoundingClientRect(),at=(e.clientX-box.left)/box.width*3840+page*3840,far=i=>Math.abs(draft[i][0]-at);
+ const i=velocityBars().sort((a,b)=>far(a)-far(b)||(b===chosen)-(a===chosen)||draft[b][2]-draft[a][2])[0];
+ if(i===undefined||far(i)/3840*box.width>24)return;
+ e.preventDefault();chosen=i;renderReview();if(locks.has(i))return;
+ const was=draft[i][3],bar=lane.querySelector('.chosen');let v=was;
+ lane.setPointerCapture(e.pointerId);
+ lane.onpointermove=ev=>{v=Math.max(1,Math.min(127,Math.round(was+(e.clientY-ev.clientY)*127/box.height)));bar.style.height=v/1.27+'%';$('hint').textContent='Velocity '+v};
+ lane.onpointerup=lane.onpointercancel=ev=>{
+  lane.onpointermove=lane.onpointerup=lane.onpointercancel=null;
+  if(ev.type==='pointerup'&&v!==was)setVelocity(v);else renderReview()
+ }
+};
 function grab(x,i){
+ // The last few pixels of a note change its length.
+ const edge=document.createElement('i');edge.className='edge';x.append(edge);
+ edge.onpointerdown=e=>{
+  if(e.button!==0||locks.has(i))return;
+  e.stopPropagation();
+  const grid=$('grid'),step=+$('step').value,wide=x.clientWidth,startX=e.clientX,reach=parseFloat(getComputedStyle(x).paddingLeft)*2;let by=0;
+  edge.setPointerCapture(e.pointerId);
+  edge.onpointermove=ev=>{by=Math.round((ev.clientX-startX)*3840/grid.clientWidth/step)*step;x.style.width=Math.max(4,wide-reach+by*grid.clientWidth/3840)+'px'};
+  edge.onpointerup=edge.onpointercancel=ev=>{
+   edge.onpointermove=edge.onpointerup=edge.onpointercancel=null;
+   if(ev.type==='pointerup'&&by){chosen=i;renderReview();stretch(by);gridFocus()}else if(by)renderReview()
+  }
+ };
  x.onpointerdown=e=>{
   if(e.button!==0||locks.has(i))return;
   const grid=$('grid'),step=+$('step').value,startX=e.clientX,startY=e.clientY;
@@ -7832,7 +8046,7 @@ function excerpt(song,index,bar,title,backing=defaultParts(song,index)){
   for(const [a,b,pitch,v,review] of lane.events){
    if(b<=origin||a>=origin+division*32)continue;
    const start=Math.max(0,Math.min(15359,toTick(a))),row=[start,Math.max(1,Math.min(15360,toTick(b))-start),pitch,v];
-   if(review&&!part)marks.set(row,review);rows.push(row)
+   if(review)marks.set(row,review);rows.push(row)
   }
   if(!rows.length){if(lane===melody)throw Error('The selected lead is silent here. Try another bar.');continue}
   if(events.length+rows.length>4096)throw Error('Choose a less dense excerpt (4,096 notes maximum).');
@@ -8033,7 +8247,9 @@ let silkSession=null;
 let produceChanged=()=>false;
 function session(){
  return structuredClone({format:'MIDImancy',version:1,silk:silkSession?.capture(),clip,source,draft,locks:[...locks],chosen,page,original,variant,
-  tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]])),...flags&&{flags},...lineage.length&&{lineage},...polishSaved()&&{polish:polishSaved()},...sampledSaved()&&{samples:sampledSaved()}})
+  tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]])),...flags&&{flags},...lineage.length&&{lineage},
+  // Written only when used, so a session with plain lead edits keeps its older form.
+  ...editing&&{part:editing},...!leadOnly(source,draft,gone,leadSpan(source,clip.imported))&&{noteEdits:{deleted:[...gone].sort((a,b)=>a-b)}},...polishSaved()&&{polish:polishSaved()},...sampledSaved()&&{samples:sampledSaved()}})
 }
 function validateSession(s){
  const integer=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
@@ -8054,18 +8270,23 @@ function validateSession(s){
     Object.keys(x).length&&Object.entries(x).every(([kind,list])=>Object.hasOwn(controlRest,kind)&&Array.isArray(list)&&list.length&&(controlled+=list.length)<=16384&&
     list.every((e,i)=>Array.isArray(e)&&e.length===2&&integer(e[0],0,15360)&&(kind==='bend'?integer(e[1],-8192,8191):integer(e[1],0,127))&&(!i||e[0]>=list[i-1][0]))))))
   throw Error('Invalid controller data.');
- if(!Array.isArray(s.source)||!integer(s.source.length,1,4096)||!Array.isArray(s.draft)||s.draft.length!==s.source.length)
+ if(!Array.isArray(s.source)||!integer(s.source.length,1,4096)||!Array.isArray(s.draft)||
+    (s.noteEdits===undefined?s.draft.length!==s.source.length:!integer(s.draft.length,s.source.length,maxRows)))
   throw Error('Invalid note count.');
  const valid=n=>Array.isArray(n)&&n.length===5&&integer(n[0],0,15359)&&integer(n[1],1,15360-n[0])&&
   integer(n[2],0,127)&&integer(n[3],1,127)&&integer(n[4],0,6);
- const ids=[];
- for(let i=0;i<s.source.length;i++){
-  const n=s.source[i],d=s.draft[i];
-  if(!valid(n)||!valid(d)||(i&&s.source[i-1][0]>n[0])||n[1]!==d[1]||n[3]!==d[3]||n[4]!==d[4]||
-     (n[4]&&(n[0]!==d[0]||n[2]!==d[2])))throw Error('Invalid note at ID '+i+'.');
-  if(!n[4])ids.push(i)
+ // noteEdits opens every part to every edit and lists the deleted IDs. Rows after the source are added notes.
+ const free=s.noteEdits!==undefined,ids=[];
+ if(free&&!(s.noteEdits&&typeof s.noteEdits==='object'&&list(s.noteEdits.deleted,s.draft.length,i=>integer(i,0,s.draft.length-1))))throw Error('Invalid note edits.');
+ const off=new Set(free?s.noteEdits.deleted:[]);
+ for(let i=0;i<s.draft.length;i++){
+  const n=s.source[i],d=s.draft[i],own=i<s.source.length;
+  if(!valid(d)||own&&(!valid(n)||i&&s.source[i-1][0]>n[0]))throw Error('Invalid note at ID '+i+'.');
+  if(!free&&(n[1]!==d[1]||n[3]!==d[3]||n[4]!==d[4]||(n[4]&&(n[0]!==d[0]||n[2]!==d[2]))))throw Error('Invalid note at ID '+i+'.');
+  if(own&&!n[4])ids.push(i)
  }
- for(const seq of [s.source,s.draft]){
+ if(!ids.length||s.draft.length-off.size>maxNotes)throw Error('Invalid note count.');
+ for(const seq of [s.source,s.draft.filter((_,i)=>!off.has(i))]){
   const ends=new Map();
   for(const [t,d,n,,k] of seq.slice().sort(order)){
    const key=k*128+n;
@@ -8073,24 +8294,25 @@ function validateSession(s){
    ends.set(key,t+d)
   }
  }
- if(!c.imported&&(c.us!==571429||c.bar!==17||JSON.stringify(s.source)!==JSON.stringify(factoryNotes)||ids.some(i=>s.draft[i][2]<60||s.draft[i][2]>84)))throw Error('The original V4 notes have changed.');
- if(ids.some((id,j)=>j&&s.draft[id][0]<s.draft[ids[j-1]][0]))throw Error('Lead notes are out of order.');
- if(c.imported){
-  const pitches=ids.map(i=>s.source[i][2]),[min,max]=pitchRange(pitches);
+ if(!c.imported&&(c.us!==571429||c.bar!==17||JSON.stringify(s.source)!==JSON.stringify(factoryNotes)||!free&&ids.some(i=>s.draft[i][2]<60||s.draft[i][2]>84)))throw Error('The original V4 notes have changed.');
+ if(!free&&ids.some((id,j)=>j&&s.draft[id][0]<s.draft[ids[j-1]][0]))throw Error('Lead notes are out of order.');
+ if(c.imported&&!free){
+  const [min,max]=leadSpan(s.source,true);
   if(ids.some(i=>s.draft[i][2]<min||s.draft[i][2]>max))throw Error('Draft outside lead range.');
  }
- const idSet=new Set(ids);
  const hex=v=>typeof v==='string'&&/^[0-9a-f]{16}$/.test(v);
  if(s.lineage!==undefined&&!(Array.isArray(s.lineage)&&s.lineage.length<=256&&s.lineage.every(e=>e&&typeof e==='object'&&hex(e.id)&&hex(e.parent)&&
     (e.seed===null||integer(e.seed,0,Number.MAX_SAFE_INTEGER))&&['edits','score','suggest'].includes(e.kind))))throw Error('Invalid revision lineage.');
  if(s.flags!==undefined){
   const entries=s.flags&&typeof s.flags==='object'&&!Array.isArray(s.flags)?Object.entries(s.flags):[null];
-  if(!entries.every(e=>e&&idSet.has(+e[0])&&String(+e[0])===e[0]&&e[1]&&typeof e[1]==='object'&&
+  if(!entries.every(e=>e&&integer(+e[0],0,s.source.length-1)&&String(+e[0])===e[0]&&e[1]&&typeof e[1]==='object'&&
      (e[1].reason===null||typeof e[1].reason==='string'&&/^[\w .,:;()+#'-]{1,40}$/.test(e[1].reason))&&
      (e[1].sourceSeconds===null||Number.isFinite(e[1].sourceSeconds)&&e[1].sourceSeconds>=0)))throw Error('Invalid review flags.')
  }
- if(!idSet.has(s.chosen)||!list(s.locks,ids.length,i=>idSet.has(i))||!integer(s.variant,0,Number.MAX_SAFE_INTEGER)||
-    !integer(s.page,0,3)||typeof s.original!=='boolean')throw Error('Invalid lead selection or locks.');
+ const part=s.part??0;
+ if(!integer(part,0,6)||!(s.chosen===-1?!s.draft.some(n=>n[4]===part):integer(s.chosen,0,s.draft.length-1)&&s.draft[s.chosen][4]===part))throw Error('Invalid note selection.');
+ if(!list(s.locks,s.draft.length,i=>integer(i,0,s.draft.length-1)&&!off.has(i))||!integer(s.variant,0,Number.MAX_SAFE_INTEGER)||
+    !integer(s.page,0,3)||typeof s.original!=='boolean')throw Error('Invalid approvals or page.');
  if(s.auto?s.frozen!==null:!Array.isArray(s.frozen)||s.frozen.length!==6||
     !s.frozen.every(v=>Number.isFinite(v)&&v>=0&&v<=100))throw Error('Invalid paused automation.');
  const tone=silkSession?.resolve(s.tone)??s.tone;
@@ -8103,10 +8325,10 @@ function validateSession(s){
  }
  if(s.polish!==undefined&&!validPolish(s.polish))throw Error('Invalid Boost settings.');
  if(s.samples!==undefined&&!validSampled(s.samples))throw Error('Invalid sampled instruments.');
- return {ids,tone,lanes:validateScore(s.score)}
+ return {tone,lanes:validateScore(s.score)}
 }
 function restoreSession(input){
- const s=structuredClone(input),{ids,lanes,tone}=validateSession(s);
+ const s=structuredClone(input),{lanes,tone}=validateSession(s);
  if($('play').disabled)throw Error('Wait for playback to finish starting.');
  stopPreview();playing=false;
  if(node){node.port.onmessage=null;node.port.postMessage({dispose:true});node.disconnect();node=null}
@@ -8114,9 +8336,10 @@ function restoreSession(input){
  $('play').textContent='▶ Play';beat=0;
  // Keep only known fields, so unknown data in a file is not carried into later saves.
  const pick=(o,keys)=>Object.fromEntries(keys.filter(k=>o[k]!==undefined).map(k=>[k,o[k]]));
- clip=pick(s.clip,['title','bar','us','imported','tempos','parts','file','controls']);source=s.source;draft=s.draft.map(n=>n.slice());lead=ids;locks=new Set(s.locks);
+ clip=pick(s.clip,['title','bar','us','imported','tempos','parts','file','controls']);source=s.source;draft=s.draft.map(n=>n.slice());gone=new Set(s.noteEdits?.deleted);editing=s.part??0;locks=new Set(s.locks);
  chosen=s.chosen;page=s.page;original=s.original;variant=s.variant;history=[];
  flags=s.flags?Object.fromEntries(Object.entries(s.flags).map(([id,f])=>[id,pick(f,['reason','sourceSeconds'])])):null;
+ regroup();
  lineage=(s.lineage??[]).map(e=>pick(e,['id','parent','seed','kind']));
  polishRestore(s.polish);
  curves=lanes;held=s.held;auto=s.auto;frozen=s.frozen;p=targets(0);
@@ -8774,7 +8997,7 @@ function unpackSlice(s){
   });
   clearSampled(routes.flatMap((id,k)=>id&&k?[k]:[]));nameRows();
   if(lead&&lead!==library[installed].id)window.midimancy.insert(lead);
-  broadcast();refresh();
+  nameParts();broadcast();refresh();
   if(player?.mode==='mix')play()
  }
  const keep=()=>initial??={lead:library[installed].id,routes:silkRoutes.slice(),forms:{...silkForms},kit:structuredClone(polish.kit)};
@@ -10741,7 +10964,7 @@ const recovery=(()=>{
  let clean=null,timer=0,failed=false,warned=false,offered=null;
  // What a musician would miss. Selections and the page on screen are left out.
  const content=(s=session())=>{
-  for(const k of ['chosen','page','original','variant'])delete s[k];
+  for(const k of ['chosen','page','original','variant','part'])delete s[k];
   if(s.silk)delete s.silk.selected;
   return JSON.stringify(s)
  };
@@ -10773,7 +10996,7 @@ const recovery=(()=>{
  const drop=()=>{try{localStorage.removeItem(offered.key)}catch{}};
  const plural=(n,one,many)=>n+' '+(n===1?one:many);
  function describe({saved,session:s}){
-  const n=(s.draft??[]).filter((d,i)=>String(d)!==String(s.source?.[i])).length,k=s.locks?.length??0;
+  const off=new Set(s.noteEdits?.deleted),n=(s.draft??[]).filter((d,i)=>off.has(i)||String(d)!==String(s.source?.[i])).length,k=s.locks?.length??0;
   const parts=[n&&plural(n,'note changed','notes changed'),k&&k+' approved'].filter(Boolean);
   return (s.clip?.title??'Untitled')+' · '+(parts.join(' · ')||'Sound or control changes')+' · '+new Date(saved).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})
  }

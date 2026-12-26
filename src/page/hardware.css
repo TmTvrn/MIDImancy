@@ -74,10 +74,10 @@ header .levels div{display:flex;align-items:center;gap:6px}
  .keys{min-height:340px}
  .focus #review{min-height:80vh}
  :where(dialog) .row{flex-wrap:wrap}
- .strip{flex-wrap:wrap;row-gap:8px}.strip h2{position:absolute;clip-path:inset(50%);pointer-events:none}
+ .strip,.foot{flex-wrap:wrap;row-gap:8px}#hint{flex:1 0 100%;order:1}
  #count{max-width:none}
  .note{display:grid;grid-template-columns:auto 1fr;gap:8px 16px}
- #noteInfo,#count{grid-row:1}.nudge,.acts{grid-row:2}.acts{justify-self:end}
+ #noteInfo{grid-area:1/1/2/3}.nudge,.acts{grid-row:2}.acts{justify-self:end}
  #module{padding:12px;gap:12px}
  #module #hideBay{width:var(--control)}
  #module #shelfActions button{min-height:var(--control)}
@@ -120,7 +120,7 @@ header .levels div{display:flex;align-items:center;gap:6px}
  .pager{flex:1 0 auto}#page{flex:1;text-align:center}
  #compare{flex:1 0 132px}
  .tools{width:100%}.tools button,.acts button{flex:1}
- .note{grid-template-columns:1fr auto}#count{max-width:76px}
+ .note{grid-template-columns:1fr auto}#partPick,#nextFlag{flex:1}.edits{width:100%;flex-wrap:wrap}.edits>*{flex:1 0 auto}
  .nudge,.acts{grid-column:1/-1;width:100%}.acts{grid-row:3}
  .nudge button,#step{flex:1}
 }
