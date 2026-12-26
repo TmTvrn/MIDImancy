@@ -17,6 +17,9 @@ __pycache__/
 # Only the documented Glasshouse collection belongs in the public sample shelf.
 !/Samples/Glasshouse/WAV/*.wav
 
+# Source recordings for the sample packs. tools/packs/ downloads and trims them.
+/Samples/Packs/**/*.wav
+
 # Generated MIDI, compressed audio and saved projects. The cartridge tour is tracked project media.
 *.mid
 *.midi
@@ -27,6 +30,7 @@ __pycache__/
 *.m4a
 *.midimancy.json
 !/Studio/Cartridge-tour.mp3
+!/Samples/Packs/*/*.flac
 
 # The kits are their own repositories. tools/refresh-kits.mjs installs them.
 /kits/agent-kit/
