@@ -39,6 +39,7 @@ class PolishStrip{
  }
 }
 const polishMaster={glue:{at:-15,ratio:1.7,attack:35,release:140,make:1,key:110},eq:[['hp',29],['bell',1200,1,.6],['bell',4200,-1.5,.9],['high',9500,2.5]],side:2.5,push:1.6,heat:[2,.05,.3],ceiling:-1.4};
+let polishWarm=false;
 class Polish{
  constructor(bpm=105,o={}){
   this.strips=(o.strips??mixLanes.map(k=>polishStrips[k])).map(s=>new PolishStrip(s));
@@ -65,7 +66,18 @@ class Polish{
   this.curve=Float64Array.from({length:Math.floor(.34*sampleRate)+1},(_,t)=>{const s=t/sampleRate;return s<.003?s/.003:s<.045?1:(.5+.5*Math.cos(Math.PI*(s-.045)/.295))**1.35});
   this.look=96;this.dl=new Float64Array(96);this.dr=new Float64Array(96);this.att=1-Math.exp(-6/96);
   this.lowCut=onePole(130);this.sideCut=onePole(420);this.follow=settle(.012);this.fall=settle(.16);
-  this.reset()
+  this.reset();if(!polishWarm)this.warm()
+ }
+ // Mix a moment of noise and kicks before the first block, once per engine, so that
+ // playback starts with compiled code.
+ warm(){
+  polishWarm=true;const outL=new Float32Array(polishBlock),outR=new Float32Array(polishBlock);let seed=1;
+  for(let k=0;k<160;k++){
+   if(k%40===0)this.drum(36,1);
+   for(const s of this.strips)for(let i=0;i<polishBlock;i++){seed=scramble(seed);s.L[i]=seed*1e-10;s.R[i]=s.L[i]*.7}
+   this.run(outL,outR,polishBlock)
+  }
+  this.reset();this.beat=0
  }
  configure(o){if('power' in o)this.power=o.power?1:0;for(const k of polishStages)if(k in o)this.on[k]=o[k]?1:0;if(o.character)this.dress(o.character);if(o.pedal)this.plug(o.pedal)}
  // Rows of a whole state, so a part that is not listed has no pedal.
