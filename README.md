@@ -184,7 +184,7 @@ Use `session()` and `restoreSession(object)` for versioned project data. The han
 | --- | --- |
 | `src/shared/` | The instruments, the drum versions and the lanes of the mix. The engine and the page both read these. |
 | `src/engine/` | Everything that makes sound. `studio/` keeps time, joins the parts and plays the V4 tones and Flight. `silk/`, `samples/`, `boost/` and `produce/` hold the synths, sampled parts, mixer and Produce. |
-| `src/page/` | One folder per part of the app: `studio/` (the main screen, editor and sessions), `silk/`, `samples/`, `boost/`, `produce/`, `midi/`, `listen/` (recordings to notes) and `museum/` (the title theme). `studio/audio.js` is the only place that starts the engine. |
+| `src/page/` | One folder per part of the app: `studio/` (the main screen), `editor/` (the note grid), `session/` (files and autosave), `silk/`, `samples/`, `boost/`, `produce/`, `midi/`, `listen/` (recordings to notes) and `museum/` (the title theme). `studio/audio.js` is the only place that starts the engine. |
 | `tests/` | One file per subject. `lib/` holds what they share. |
 | `tools/` | The sample pack builders and checks. `source.mjs` finds a source file by name for scores and tests. |
 | `docs/` | Guides to Silk and Produce, the roadmap and the review loop. |

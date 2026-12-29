@@ -99,7 +99,8 @@ const soundInfo=b=>isFlac(b)?flacInfo(b):wavInfo(b),decodeSound=b=>isFlac(b)?dec
 async function decodeSounds(list){
  const out=[],here=i=>{try{out[i]=decodeSound(list[i])}catch(e){out[i]={error:e.message}}};
  const queue=[...list.keys()].filter(i=>typeof Worker!=='undefined'&&isFlac(list[i])||here(i));
- const code=queue.length&&URL.createObjectURL(new Blob([flacInfo+'\n'+decodeFlac+`;
+ if(!queue.length)return out;
+ const code=URL.createObjectURL(new Blob([flacInfo+'\n'+decodeFlac+`;
 onmessage=({data})=>{let sound;try{sound=decodeFlac(data)}catch(e){sound={error:e.message}}postMessage(sound,(sound.data??[]).map(d=>d.buffer))}`],{type:'text/javascript'}));
  const one=()=>new Promise(done=>{
   const worker=new Worker(code);let i;
@@ -109,6 +110,6 @@ onmessage=({data})=>{let sound;try{sound=decodeFlac(data)}catch(e){sound={error:
   worker.onerror=()=>{here(i);while((i=queue.shift())!==undefined)here(i);worker.terminate();done()};next()
  });
  await Promise.all(Array.from({length:Math.min(queue.length,Math.max(1,Math.min(3,(navigator.hardwareConcurrency||2)-1)))},one));
- if(code)URL.revokeObjectURL(code);
+ URL.revokeObjectURL(code);
  return out
 }

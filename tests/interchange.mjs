@@ -69,9 +69,9 @@ try{
   };
   assert((await load('tempo-map.mid',all['tempo-map.mid'])).imported);
   assert.deepEqual(plain(run('clip.tempos')),[[0,625000],[7680,500000]]);
-  assert.equal(run('bpm()'),96);assert.equal(ids.tempo.textContent,96);
-  run('paint(17,p,0,0)');assert.equal(ids.tempo.textContent,120);
-  run('paint(15.9,p,0,0)');assert.equal(ids.tempo.textContent,96);
+  assert.equal(run('bpm()'),96);assert.equal(+ids.tempo.textContent,96);
+  run('paint(17,p,0,0)');assert.equal(+ids.tempo.textContent,120);
+  run('paint(15.9,p,0,0)');assert.equal(+ids.tempo.textContent,96);
   assert.equal(run('clipSeconds()'),18);
   // A note that crosses the change is measured at its starting tempo: 680 ticks at 96 BPM, then 680 at 120.
   assert(Math.abs(run('performed([[7000,1360,60,100,3]])[0][1]')-1224)<1e-9);
