@@ -28,7 +28,7 @@
   // Six additional beats leave the last chord room to decay.
   const duration=38;
   return {bpm:bpm(),frozen:frozen?.slice(),once:true,duration,notes:performed(notes).map(n=>n.slice()),...clip.tempos&&{tempos:clip.tempos},
-   silk:silkState(),polish:{...polish},...sampledPlay(),tone:currentCart().id,mix:parts.map((_,i)=>+audible(i)),
+   silk:silkState(),polish:{...polish},...sampledPlay(),tone:currentCart().id,mix:mixLevels(),
    auto,held:auto?held.slice():p.slice(),
    curves:curves.map(c=>[...c.map(pt=>pt.slice()),[duration,c.at(-1)[1]]])}
  }
@@ -36,24 +36,28 @@
  const waveform=new Float32Array(1024);
  // One control: the hidden range input keeps the value, the dial shows it.
  function turn(x,j){$('sf'+j).value=x;$('sv'+j).textContent=x;$('dsv'+j).style.setProperty('--v',x*2.7+'deg')}
- let shown='';
+ let shown='',drawn='';
  function scopePaint(){
   const canvas=$('silkScope'),g=canvas.getContext('2d');
   if(!g||!canvas.clientWidth)return;
   const w=canvas.clientWidth,h=canvas.clientHeight,r=Math.min(window.devicePixelRatio||1,2);
   if(canvas.width!==Math.round(w*r)||canvas.height!==Math.round(h*r)){canvas.width=Math.round(w*r);canvas.height=Math.round(h*r)}
-  g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
-  const tint=active.ink,fade=g.createLinearGradient(0,0,w,0);
-  fade.addColorStop(0,tint+'50');fade.addColorStop(.25,tint);fade.addColorStop(.75,tint);fade.addColorStop(1,tint+'50');
-  const bloom=g.createRadialGradient(w*.5,h*.5,2,w*.5,h*.5,w*.6);
-  bloom.addColorStop(0,tint+'27');bloom.addColorStop(1,tint+'00');g.fillStyle=bloom;g.fillRect(0,0,w,h);
   let peak=0,start=0;
   if(scope){
    scope.getFloatTimeDomainData(waveform);
    for(let i=0;i<waveform.length;i++)peak=Math.max(peak,Math.abs(waveform[i]));
    for(let i=1;i<350;i++)if(waveform[i-1]<0&&waveform[i]>=0){start=i;break}
   }
-  const liveDisplay=peak>.0002,m=order.indexOf(active.id)+1;
+  // With no sound the picture depends only on the instrument and the size.
+  const liveDisplay=peak>.0002,still=liveDisplay?'':[active.id,w,h,r].join();
+  if(still&&still===drawn)return;
+  drawn=still;
+  g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
+  const tint=active.ink,fade=g.createLinearGradient(0,0,w,0);
+  fade.addColorStop(0,tint+'50');fade.addColorStop(.25,tint);fade.addColorStop(.75,tint);fade.addColorStop(1,tint+'50');
+  const bloom=g.createRadialGradient(w*.5,h*.5,2,w*.5,h*.5,w*.6);
+  bloom.addColorStop(0,tint+'27');bloom.addColorStop(1,tint+'00');g.fillStyle=bloom;g.fillRect(0,0,w,h);
+  const m=order.indexOf(active.id)+1;
   g.strokeStyle=fade;
   for(let j=0;j<18;j++){
    g.globalAlpha=j===9?.94:.10+.17*(1-Math.abs(j-9)/9);
@@ -96,7 +100,11 @@
   $('silkName').textContent=active.name;
   const page=pageOf(active);
   $('silkPage').value=String(page);
-  tabs.forEach((el,j)=>{el.hidden=pageOf(silkBank[j])!==page});
+  tabs.forEach((el,j)=>{
+   el.hidden=pageOf(silkBank[j])!==page;
+   // A page of sounds is painted the first time it shows.
+   const plate=el.querySelector('.plate');if(!el.hidden&&!plate.firstChild)plate.innerHTML=artwork(order[j])
+  });
   $('silkFamily').textContent=String(i+1).padStart(2,'0')+'  /  '+active.voice;
   const pairName=byId(silkPairs[active.id][0]).name;
   $('silkInfo').textContent=active.description;
@@ -119,7 +127,7 @@
   if(panel.open)scopePaint()
  }
  // To every running engine: the song, the keys, the audition and the cartridge preview.
- function tell(m){send(m);for(const x of [live,player,preview])if(x?.node)sendTo(x,m);handoff()}
+ function tell(m){send(m);for(const x of [live,player,preview])if(x?.node)sendTo(x,m)}
  function broadcast(){
   moved.clear();if(frame)cancelAnimationFrame(frame);frame=0;
   tell({silk:silkState()})
@@ -300,7 +308,7 @@
   if(tabs.length)return;
   order.forEach(id=>{
    const p=byId(id),el=document.createElement('button');
-   el.innerHTML='<i class="plate">'+artwork(id)+'</i><b>'+p.name+'</b><span>'+p.family+'</span>';
+   el.innerHTML='<i class="plate"></i><b>'+p.name+'</b><span>'+p.family+'</span>';
    el.style.setProperty('--tint',p.ink);el.onclick=()=>patch(id);$('silkBank').append(el);tabs.push(el)
   });
   // --x places a black key on the 15-key keyboard, --xr within its octave row on phones.
@@ -343,9 +351,10 @@
  $('silkPage').onchange=e=>patch(silkPages[Number(e.target.value)][0].id);
  $('silkOpen').onclick=async()=>{
   stopPreview();if(trial!==null)seat(false,false);if(playing)await toggle();
-  setup();panel.showModal();octave(oct);refresh();
+  // Filled in before it opens, so the browser lays it out once.
+  setup();octave(oct);refresh();panel.showModal();
   if(!initial)status('Choose a sound or load all six parts.');
-  window.addEventListener('blur',onBlur);animate()
+  window.addEventListener('blur',onBlur);drawn='';drawCounter=0;animate()
  };
  $('silkDone').onclick=()=>panel.close();
  panel.onclose=()=>{

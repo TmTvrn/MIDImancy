@@ -99,14 +99,15 @@ const sampleLibrary=(()=>{
   for(const z of zones)for(const d of z.data)if(!seen.has(d.buffer)){seen.add(d.buffer);n+=d.buffer.byteLength}
   return n
  }
- function decodeAll(regions,files){
+ async function decodeAll(regions,files){
   // SoundFont regions carry their preset and zone; sf2Decode finds the audio again.
   if(regions[0]?.sf2)return sf2Decode(regions,files);
   const decoded=new Map(),warnings=[];
-  for(const f of files)if(regions.some(r=>r.file===f.path)){
-   try{const w=decodeSound(f.bytes);decoded.set(f.path,w);for(const x of w.warnings)warnings.push((f.name||f.path)+': '+x)}
-   catch(e){warnings.push((f.name||f.path)+': '+e.message)}
-  }
+  const used=new Set(regions.map(r=>r.file)),wanted=files.filter(f=>used.has(f.path)),sounds=await decodeSounds(wanted.map(f=>f.bytes));
+  wanted.forEach((f,i)=>{
+   const w=sounds[i];if(!w.error)decoded.set(f.path,w);
+   for(const x of w.error?[w.error]:w.warnings)warnings.push((f.name||f.path)+': '+x)
+  });
   const built=sampleZones(regions,decoded);
   return {zones:built.zones,warnings:[...warnings,...built.warnings],decoded}
  }
@@ -116,7 +117,7 @@ const sampleLibrary=(()=>{
   if(busy){warn('An import is already running. Wait for it to finish, then import again.');return {instruments:[],errors:['An import is already running.'],notes:[]}}
   if(!list.length)return {instruments:[],errors:['No files were chosen.'],notes:[]};
   busy=true;draw();say(`Reading ${list.length} file${list.length>1?'s':''}…`);
-  // The presets of one SoundFont share its bytes: hash them once.
+  // The presets of one SoundFont share its bytes: hash them once. A pack's files were hashed as they arrived.
   const sums=new Map(),sum=bytes=>sums.get(bytes)||sums.set(bytes,digest(bytes)).get(bytes);
   try{
    await connect();
@@ -132,7 +133,7 @@ const sampleLibrary=(()=>{
     // Real Files first: newer browsers give Blob a bytes() method of its own.
     const bytes=typeof f.arrayBuffer==='function'?new Uint8Array(await f.arrayBuffer()):
      ArrayBuffer.isView(f.bytes)?new Uint8Array(f.bytes.buffer,f.bytes.byteOffset,f.bytes.byteLength):new Uint8Array(f.bytes||0);
-    files.push({name:label,path:String(f.webkitRelativePath||f.path||f.name).replace(/\\/g,'/'),size:f.size??bytes.byteLength,bytes})
+    files.push({name:label,path:String(f.webkitRelativePath||f.path||f.name).replace(/\\/g,'/'),size:f.size??bytes.byteLength,bytes});if(f.sha256)sums.set(bytes,f.sha256)
     }catch(e){refused.push(`${label} could not be read. ${e?.message||''}`.trim())}
    }
    const plan=files.length?planSampleImport(files):{instruments:[],errors:[],notes:[]};
@@ -140,7 +141,7 @@ const sampleLibrary=(()=>{
    for(const p of plan.instruments){
     if(p.downloadBytes>INSTRUMENT_CAP){plan.errors.push(`${p.name} is ${bytesText(p.downloadBytes)}. The limit is ${bytesText(INSTRUMENT_CAP)} per instrument.`);continue}
     let zones,warnings,decoded;
-    try{({zones,warnings,decoded}=decodeAll(p.regions,p.files))}catch(e){plan.errors.push(p.name+': '+(e?.message||'could not be decoded.'));continue}
+    try{({zones,warnings,decoded}=await decodeAll(p.regions,p.files))}catch(e){plan.errors.push(p.name+': '+(e?.message||'could not be decoded.'));continue}
     if(!zones.length){plan.errors.push(p.name+': no zone could be decoded. '+(warnings[0]||''));continue}
     // Ask before writing: a refused import costs nothing, a half-written one would.
     const free=await room();
@@ -186,10 +187,10 @@ const sampleLibrary=(()=>{
   const meta=items.find(m=>m.id===id);if(!meta)throw Error('No such instrument.');
   loaded=null;draw();
   const files=(await store.files(id)).map(f=>({...f,name:meta.files.find(x=>x.path===f.path)?.name}));
+  const {zones}=await decodeAll(meta.regions,files);
   // An uninstall may have finished while the files were being read. By id: a
   // refresh in the meantime replaces every item with a fresh copy.
   if(gone.has(id))throw Error(meta.name+' was uninstalled.');
-  const {zones}=decodeAll(meta.regions,files);
   if(!zones.length)throw Error(meta.name+' has no decodable zones. Its stored files may be damaged. Uninstall it and import it again.');
   if(selected===id||!loaded)loaded={id,zones};
   draw();return zones
@@ -202,7 +203,7 @@ const sampleLibrary=(()=>{
   if(!ready(meta))throw Error('Add a source and license before use.');
   if(loaded?.id===id)return loaded.zones;
   const files=(await store.files(id)).map(f=>({...f,name:meta.files.find(x=>x.path===f.path)?.name}));
-  const list=decodeAll(meta.regions,files).zones;if(!list.length)throw Error('Its stored files may be damaged.');
+  const list=(await decodeAll(meta.regions,files)).zones;if(!list.length)throw Error('Its stored files may be damaged.');
   return list
  }
  // Sample packs. The list sits beside the page. A page opened from disk asks the published site.
@@ -231,7 +232,7 @@ const sampleLibrary=(()=>{
      const r=await fetch(packBase+pack.folder+'/'+encodeURIComponent(f.name),{signal:stop.signal});if(!r.ok)throw Error(f.name+' could not be downloaded ('+r.status+').');
      const bytes=new Uint8Array(await r.arrayBuffer()),sum=await digest(bytes);
      if(bytes.byteLength!==f.size||sum&&sum!==f.sha256)throw Error(f.name+' arrived damaged. Try again.');
-     files.push({name:f.name,path:pack.id+'/'+f.name,size:f.size,bytes});job.done+=f.size;drawPacks();
+     files.push({name:f.name,path:pack.id+'/'+f.name,size:f.size,bytes,sha256:sum});job.done+=f.size;drawPacks();
      say('Installing '+pack.name+' · '+Math.round(100*job.done/pack.bytes)+'%')
     }
    };

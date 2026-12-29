@@ -27,7 +27,7 @@ function decodeFlac(bytes){
  if(channels>2)info.warnings.push(`Only the first two of ${channels} channels are used.`);
  const whole=info.bits<=16,data=Array.from({length:used},()=>whole?new Int16Array(total):new Float32Array(total));
  const scale=whole?2**(16-info.bits):2**(1-info.bits);
- const block=Array.from({length:channels},()=>new Int32Array(65536)),coefs=new Int32Array(32),fixed=[[],[1],[2,-1],[3,-3,1],[4,-6,4,-1]];
+ const block=Array.from({length:channels},()=>new Int32Array(65536)),coefs=new Float64Array(36),wave=new Float64Array(65540),fixed=[[],[1],[2,-1],[3,-3,1],[4,-6,4,-1]];
  let at=info.dataOffset*8;
  // The next 32 bits, left aligned. At least 25 of them are valid.
  const peek=()=>{const p=at>>>3;return (u8[p]<<24|u8[p+1]<<16|u8[p+2]<<8|u8[p+3])<<(at&7)};
@@ -41,8 +41,10 @@ function decodeFlac(bytes){
    const stop=(part+1)*size,k=bits(wide?5:4);
    if(k===(wide?31:15)){const w=bits(5);for(;i<stop;i++)x[i]=signed(w)}
    else for(;i<stop;i++){
-    const q=unary();let v;
-    if(k<=16){v=q<<k|(k?peek()>>>32-k:0);at+=k}else v=q*2**k+bits(k)|0;
+    // Most codes fit in one look: zeros, a one, then k bits.
+    const p=at>>>3,look=(u8[p]<<24|u8[p+1]<<16|u8[p+2]<<8|u8[p+3])<<(at&7),z=Math.clz32(look);let v;
+    if(z+k<25){at+=z+1+k;v=z<<k|look<<z+1>>>1>>>31-k}
+    else{const q=unary();if(k<=16){v=q<<k|(k?peek()>>>32-k:0);at+=k}else v=q*2**k+bits(k)|0}
     x[i]=v>>>1^-(v&1)
    }
    if(at>end)throw Error('The FLAC file is cut off.')
@@ -60,8 +62,13 @@ function decodeFlac(bytes){
    if(lpc){precision=bits(4)+1;shift=signed(5);if(precision>15||shift<0)throw Error('The FLAC file is damaged.');for(let i=0;i<order;i++)coefs[i]=signed(precision)}
    else for(let i=0;i<order;i++)coefs[i]=fixed[order][i];
    residual(x,order,n);
-   if(bps+precision+Math.ceil(Math.log2(order+1))<=32)for(let i=order;i<n;i++){let s=0;for(let j=0;j<order;j++)s+=coefs[j]*x[i-j-1];x[i]+=s>>shift}
-   else{const q=2**shift;for(let i=order;i<n;i++){let s=0;for(let j=0;j<order;j++)s+=coefs[j]*x[i-j-1];x[i]+=Math.floor(s/q)}}
+   // Sums can pass 32 bits, and stay exact as doubles. Four taps a pass; coefficients past the last are zero.
+   const q=2**-shift;coefs.fill(0,order,order+3);
+   for(let i=0;i<order;i++)wave[i+4]=x[i];
+   for(let i=order;i<n;i++){
+    let s=0;for(let j=0,k=i+3;j<order;j+=4,k-=4)s+=coefs[j]*wave[k]+coefs[j+1]*wave[k-1]+coefs[j+2]*wave[k-2]+coefs[j+3]*wave[k-3];
+    wave[i+4]=x[i]+=Math.floor(s*q)
+   }
   }
   if(waste)for(let i=0;i<n;i++)x[i]<<=waste
  }
@@ -87,3 +94,21 @@ function decodeFlac(bytes){
 }
 const isFlac=b=>b.length>3&&b[0]===0x66&&b[1]===0x4c&&b[2]===0x61&&b[3]===0x43;
 const soundInfo=b=>isFlac(b)?flacInfo(b):wavInfo(b),decodeSound=b=>isFlac(b)?decodeFlac(b):decodeWav(b);
+// Decodes several files and gives {error} for one that fails. FLAC goes to workers, which
+// need only the two functions above, so the page keeps answering. WAV is a plain copy.
+async function decodeSounds(list){
+ const out=[],here=i=>{try{out[i]=decodeSound(list[i])}catch(e){out[i]={error:e.message}}};
+ const queue=[...list.keys()].filter(i=>typeof Worker!=='undefined'&&isFlac(list[i])||here(i));
+ const code=queue.length&&URL.createObjectURL(new Blob([flacInfo+'\n'+decodeFlac+`;
+onmessage=({data})=>{let sound;try{sound=decodeFlac(data)}catch(e){sound={error:e.message}}postMessage(sound,(sound.data??[]).map(d=>d.buffer))}`],{type:'text/javascript'}));
+ const one=()=>new Promise(done=>{
+  const worker=new Worker(code);let i;
+  const next=()=>{i=queue.shift();if(i===undefined){worker.terminate();done()}else worker.postMessage(list[i])};
+  worker.onmessage=({data})=>{out[i]=data;next()};
+  // A browser that will not run the worker decodes on the page.
+  worker.onerror=()=>{here(i);while((i=queue.shift())!==undefined)here(i);worker.terminate();done()};next()
+ });
+ await Promise.all(Array.from({length:Math.min(queue.length,Math.max(1,Math.min(3,(navigator.hardwareConcurrency||2)-1)))},one));
+ if(code)URL.revokeObjectURL(code);
+ return out
+}

@@ -184,7 +184,7 @@ function excerpt(song,index,bar,title,backing=defaultParts(song,index)){
  const tempos=[[0,song.us]];
  for(const [t,u] of song.tempos||[]){
   if(t<=origin)tempos[0][1]=u;
-  else if(t<origin+division*32){const at=toTick(t);if(at>=15360)continue;if(tempos.at(-1)[0]===at)tempos.at(-1)[1]=u;else tempos.push([at,u])}
+  else if(t<origin+division*32){const at=toTick(t);if(at>=clipTicks)continue;if(tempos.at(-1)[0]===at)tempos.at(-1)[1]=u;else tempos.push([at,u])}
  }
  const map=tempos.filter(([,u],i)=>!i||u!==tempos[i-1][1]),us=map[0][1];
  if(map.some(([,u])=>u<150000||u>3000000))throw Error('Use tempos between 20 and 400 BPM.');
@@ -200,7 +200,7 @@ function excerpt(song,index,bar,title,backing=defaultParts(song,index)){
   const rows=[];
   for(const [a,b,pitch,v,review] of lane.events){
    if(b<=origin||a>=origin+division*32)continue;
-   const start=Math.max(0,Math.min(15359,toTick(a))),row=[start,Math.max(1,Math.min(15360,toTick(b))-start),pitch,v];
+   const start=Math.max(0,Math.min(clipTicks-1,toTick(a))),row=[start,Math.max(1,Math.min(clipTicks,toTick(b))-start),pitch,v];
    if(review)marks.set(row,review);rows.push(row)
   }
   if(!rows.length){if(lane===melody)throw Error('The selected lead is silent here. Try another bar.');continue}
@@ -216,6 +216,6 @@ function excerpt(song,index,bar,title,backing=defaultParts(song,index)){
  events.forEach((n,i)=>{if(marks.has(n))review[i]=marks.get(n)});
  return {format:'MIDImancy',version:1,clip:{title,bar,us,imported:true,...map.length>1&&{tempos:map},...sources.some(Boolean)&&{parts:sources},...controls.some(Boolean)&&{controls},
   ...Number.isInteger(song.format)&&{file:{format:song.format,name:song.name||''}}},source:events,draft:events,locks:[],chosen:first,
-  page:Math.floor(events[first][0]/3840),original:false,variant:0,tone:'prism',muted:[],solo:[],auto:true,frozen:null,
+  page:pageAt(events[first][0]),original:false,variant:0,tone:'prism',muted:[],solo:[],auto:true,frozen:null,
   held:names.map(()=>null),score:demo,...Object.keys(review).length&&{flags:review}}
 }

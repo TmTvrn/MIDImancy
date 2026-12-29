@@ -47,7 +47,15 @@ async function listenTo(files,progress){
  const beats=files.filter(f=>isDrums(f.name)).length;
  if(beats>1||files.length-beats>listenFiles)throw Error('Choose up to six recordings of melodic parts and one of drums.');
  const decoder=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,22050),code=URL.createObjectURL(new Blob([createEar+'\n'+hearDrums+'\n'+decodeDrums+`;
-onmessage=async({data:{packed,sound,drums}})=>{try{if(drums)return postMessage({notes:decodeDrums(hearDrums(sound)),loud:null});const ear=createEar(packed),heard=await ear.hear(sound,x=>postMessage({x}));const loud=heard.loud.slice(0,heard.frames*88);postMessage({notes:ear.decode(heard,{echo:6}),loud},[loud.buffer])}catch(e){postMessage({error:e.message})}}`],{type:'text/javascript'}));
+let ear;
+onmessage=async({data:{packed,sound,drums,share,parts}})=>{try{
+ if(drums)return postMessage({notes:decodeDrums(hearDrums(sound)),loud:null});
+ if(parts){const heard=ear.join(parts);return postMessage({notes:ear.decode(heard,{echo:6}),loud:heard.loud},[heard.loud.buffer])}
+ ear=createEar(packed);const {note,onset,loud,frames}=await ear.hear(sound,x=>postMessage({x}),share);
+ postMessage({note,onset,loud,frames},[note.buffer,onset.buffer,loud.buffer])
+}catch(e){postMessage({error:e.message})}}`],{type:'text/javascript'}));
+ // One core stays with the page. Several files take a worker each; one alone takes them all.
+ const spare=Math.max(1,Math.min(3,(navigator.hardwareConcurrency||2)-1)),share=Math.max(1,Math.floor(spare/files.length));
  const packed=Uint8Array.from(atob(earWeights),c=>c.charCodeAt(0)),done=files.map(()=>0),queue=files.map((f,i)=>i),tracks=[];
  try{
   const one=async()=>{
@@ -58,15 +66,19 @@ onmessage=async({data:{packed,sound,drums}})=>{try{if(drums)return postMessage({
     if(audio.duration>listenLimit)throw Error(file.name+' is longer than eight minutes.');
     const sound=audio.getChannelData(0).slice();for(let c=1;c<audio.numberOfChannels;c++){const d=audio.getChannelData(c);for(let j=0;j<sound.length;j++)sound[j]+=d[j]}
     if(audio.numberOfChannels>1)for(let j=0;j<sound.length;j++)sound[j]/=audio.numberOfChannels;
-    const worker=new Worker(code);job.workers.push(worker);
-    const heard=await new Promise((resolve,reject)=>{
-     worker.onmessage=({data})=>{if(data.x!==undefined){done[i]=data.x;progress(done.reduce((a,b)=>a+b)/files.length)}else if(data.error)reject(Error(data.error));else resolve(data)};
-     worker.onerror=()=>reject(Error('The listener stopped unexpectedly.'));worker.postMessage({packed,sound,drums:isDrums(file.name)})
+    // Spare workers share one recording. The first of them puts the parts together.
+    const drums=isDrums(file.name),workers=Array.from({length:drums?1:share},()=>new Worker(code)),shares=workers.map(()=>0);job.workers.push(...workers);
+    const ask=(k,message,give)=>new Promise((resolve,reject)=>{
+     const worker=workers[k];
+     worker.onmessage=({data})=>{if(data.x!==undefined){shares[k]=data.x;done[i]=shares.reduce((a,b)=>a+b)/shares.length;progress(done.reduce((a,b)=>a+b)/files.length)}else if(data.error)reject(Error(data.error));else resolve(data)};
+     worker.onerror=()=>reject(Error('The listener stopped unexpectedly.'));worker.postMessage(message,give)
     });
-    worker.terminate();tracks[i]={name:file.name.replace(/\.[^.]+$/,'').slice(0,60)||'Part '+(i+1),notes:heard.notes,loud:heard.loud,sound,drums:isDrums(file.name)}
+    const parts=await Promise.all(workers.map((_,k)=>ask(k,{packed,sound,drums,share:[k,workers.length]})));
+    const heard=drums?parts[0]:await ask(0,{parts},parts.flatMap(p=>[p.note.buffer,p.onset.buffer,p.loud.buffer]));
+    for(const w of workers)w.terminate();tracks[i]={name:file.name.replace(/\.[^.]+$/,'').slice(0,60)||'Part '+(i+1),notes:heard.notes,loud:heard.loud,sound,drums}
    }
   };
-  await Promise.all(Array.from({length:Math.min(files.length,Math.max(1,Math.min(3,(navigator.hardwareConcurrency||2)-1)))},one));
+  await Promise.all(Array.from({length:Math.min(files.length,spare)},one));
   return tracks
  }finally{URL.revokeObjectURL(code);if(listening===job)stopListening()}
 }

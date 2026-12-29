@@ -17,7 +17,7 @@ function validateSession(s){
  if(typeof c?.title!=='string'||!c.title.trim()||c.title.length>160||typeof c.imported!=='boolean'||
     !integer(c.bar,1,99992)||!integer(c.us,150000,3000000))throw Error('Invalid clip information.');
  if(c.tempos!==undefined&&!(c.imported&&Array.isArray(c.tempos)&&integer(c.tempos.length,2,1024)&&c.tempos.every((e,i)=>Array.isArray(e)&&e.length===2&&
-    integer(e[0],0,15359)&&integer(e[1],150000,3000000)&&(i?e[0]>c.tempos[i-1][0]&&e[1]!==c.tempos[i-1][1]:e[0]===0&&e[1]===c.us))))throw Error('Invalid tempo map.');
+    integer(e[0],0,clipTicks-1)&&integer(e[1],150000,3000000)&&(i?e[0]>c.tempos[i-1][0]&&e[1]!==c.tempos[i-1][1]:e[0]===0&&e[1]===c.us))))throw Error('Invalid tempo map.');
  const text=v=>typeof v==='string'&&v.length<=80;
  if(c.parts!==undefined&&!(c.imported&&Array.isArray(c.parts)&&c.parts.length===7&&c.parts.every((x,k)=>x===null||typeof x==='object'&&integer(x.track,1,256)&&
     integer(x.channel,0,15)&&(x.channel===9)===(k===6)&&text(x.title)&&(x.program===null||integer(x.program,0,127)))&&
@@ -26,12 +26,12 @@ function validateSession(s){
  let controlled=0;
  if(c.controls!==undefined&&!(c.imported&&Array.isArray(c.controls)&&c.controls.length===7&&c.controls.every(x=>x===null||typeof x==='object'&&!Array.isArray(x)&&
     Object.keys(x).length&&Object.entries(x).every(([kind,list])=>Object.hasOwn(controlRest,kind)&&Array.isArray(list)&&list.length&&(controlled+=list.length)<=16384&&
-    list.every((e,i)=>Array.isArray(e)&&e.length===2&&integer(e[0],0,15360)&&(kind==='bend'?integer(e[1],-8192,8191):integer(e[1],0,127))&&(!i||e[0]>=list[i-1][0]))))))
+    list.every((e,i)=>Array.isArray(e)&&e.length===2&&integer(e[0],0,clipTicks)&&(kind==='bend'?integer(e[1],-8192,8191):integer(e[1],0,127))&&(!i||e[0]>=list[i-1][0]))))))
   throw Error('Invalid controller data.');
  if(!Array.isArray(s.source)||!integer(s.source.length,1,4096)||!Array.isArray(s.draft)||
     (s.noteEdits===undefined?s.draft.length!==s.source.length:!integer(s.draft.length,s.source.length,maxRows)))
   throw Error('Invalid note count.');
- const valid=n=>Array.isArray(n)&&n.length===5&&integer(n[0],0,15359)&&integer(n[1],1,15360-n[0])&&
+ const valid=n=>Array.isArray(n)&&n.length===5&&integer(n[0],0,clipTicks-1)&&integer(n[1],1,clipTicks-n[0])&&
   integer(n[2],0,127)&&integer(n[3],1,127)&&integer(n[4],0,6);
  // noteEdits opens every part to every edit and lists the deleted IDs. Rows after the source are added notes.
  const free=s.noteEdits!==undefined,ids=[];
@@ -117,7 +117,7 @@ function restoreSession(input){
  labelParts();silkSession.restore(s.silk);
  setRecording(null);
  drawKeys();edit();window.midimancy.insert(tone);
- restoreSampled((s.samples??sampled.map(()=>null)).map(r=>r&&{id:r.id,name:r.name,gain:r.gain}));update();handoff();
+ restoreSampled((s.samples??sampled.map(()=>null)).map(r=>r&&{id:r.id,name:r.name,gain:r.gain}));update();
  $('status').textContent='Loaded '+clip.title+' · '+source.length+' notes. Press Play to listen.';
  recovery.markClean()
 }

@@ -2,6 +2,8 @@
  ;(()=>{
  const desk=$('pd'),q=id=>$('pd'+id),info=msg=>q('Info').textContent=msg;
  let solo=false,p,kept,api,handle,ref,source,sample,prior,clipboard,bar=0,row=5,pos=0,tab=0,serial=0,rendering=0,at=0;
+ // The engine's own parts, for the pages that draw or print with them.
+ const engine=()=>api??=offlineEngine(48000);
  const ids=['Kick','Bass','Perc','Melody','Harmony','Voice','Slice'];
  const inks=['#ffbb85','#f3d180','#dbb0ec','#a4cef9','#94b5fe','#83e5ca','#f6a6ba'];
  const tabs=['Arrange','Kick & bass','Voice','Resample','Inserts','Space'];
@@ -167,7 +169,7 @@
    el(controls,'span','Phase 50 follows the kick tail. Orange kick · mint bass · one beat at the selected kick pitch.');
    const canvas=el(b,'canvas');canvas.width=960;canvas.height=100;
    const draw=()=>{
-    const ctx=canvas.getContext('2d'),k=new api.Pocket(p.bpm,p.low),n=Math.round(k.beat),pitch=p.pitch[0][pos-pos%4];
+    const ctx=canvas.getContext('2d'),k=new (engine().Pocket)(p.bpm,p.low),n=Math.round(k.beat),pitch=p.pitch[0][pos-pos%4];
     const curves=[[],[]];k.kick(pitch);
     for(let i=0;i<n;i++){
      if(i===Math.round(n/4))k.bass(pitch,90,.75);
@@ -182,7 +184,7 @@
    const input=el(controls,'input');input.className='pdtext';input.maxLength=256;input.value=p.words;
    input.setAttribute('aria-label','Words or phonemes');
    btn(controls,'Fit notes',()=>{
-    const count=api.syllables(p.words).length;
+    const count=engine().syllables(p.words).length;
     if(!count||count>16*p.bars){info('Use one to '+(16*p.bars)+' syllables for this loop.');return}
     if(p.rows[5].slice(0,p.bars*16).some(Boolean)&&!window.confirm('Replace Voice notes in the active bars?'))return;
     const width=Math.min(3,Math.floor(p.bars*16/count));
@@ -195,7 +197,7 @@
    btn(controls,'Voice solo',()=>{if(solo)halt();else play(true)},solo).className='pdsolo';
    const parsed=el(b,'p');
    const parse=()=>{
-    const list=api.syllables(p.words),hits=p.rows[5].slice(0,p.bars*16).filter(Boolean).length;
+    const list=engine().syllables(p.words),hits=p.rows[5].slice(0,p.bars*16).filter(Boolean).length;
     parsed.textContent=(list.map(s=>s.join(' ')).join(' / ')||'No recognized phonemes')+'  ·  '+list.length+' syllables / '+hits+' notes. One syllable per Voice hit, repeating from the first.'
    };
    input.oninput=()=>{p.words=input.value;parse();sync()};parse();
@@ -256,7 +258,7 @@
   }
   const row=line();
   btn(row,p.slice.reverse?'Reverse':'Forward',()=>{p.slice.reverse=!p.slice.reverse;sync();tools()},p.slice.reverse);
-  const print=()=>{const deck=new api.Rework(p.fx,48000);deck.load(sample);return deck.print(p.slice)};
+  const print=()=>{const deck=new (engine().Rework)(p.fx,48000);deck.load(sample);return deck.print(p.slice)};
   btn(row,'Hear slice',()=>{
    const clip=print();if(!clip.left.length){info('Choose a longer slice.');return}
    audition(clip,0,clip.left.length/clip.rate)
@@ -306,13 +308,12 @@
  q('Open').onclick=async()=>{
   stopPreview();if(trial!==null)seat(false,false);if(playing)await toggle();
   if(!p){
-   api=offlineEngine(48000);
    p=currentScore();keep();
    for(let i=1;i<=8;i++)el(q('Bars'),'option',i).value=i
   }
-  desk.showModal();refresh();
+  refresh();desk.showModal();
   // The library is declared further down, so a #produce link waits for the script to finish.
-  Promise.resolve().then(()=>sampleLibrary.installed()).then(list=>{offers=list;if(tab===0&&desk.open)tools()},()=>{})
+  Promise.resolve().then(()=>sampleLibrary.installed()).then(list=>{const none=!list.length&&!offers.length;offers=list;if(!none&&tab===0&&desk.open)tools()},()=>{})
  };
  // Roving focus over the step grid: arrows move, Enter/Space toggle natively, Shift+Enter inspects.
  q('Grid').onkeydown=e=>{

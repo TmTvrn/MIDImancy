@@ -4,7 +4,7 @@
   <button id="libClose" aria-label="Close sample library">Close &nbsp;×</button>
  </div>
  <div class="lib-intake">
-  <p class="lib-note" id="libNote">Install a sample pack, or import your own .sfz with its WAV or FLAC files, those files on their own, or an .sf2 SoundFont. Everything stays on this device and nothing is uploaded. Limits: 64 MB per file, 256 MB per instrument.</p>
+  <p class="lib-note">Install a sample pack, or import your own .sfz with its WAV or FLAC files, those files on their own, or an .sf2 SoundFont. Everything stays on this device and nothing is uploaded. Limits: 64 MB per file, 256 MB per instrument.</p>
   <div class="lib-actions">
    <input type="file" id="libFiles" multiple accept=".sfz,.wav,.wave,.flac,.sf2,audio/wav,audio/flac" hidden>
    <input type="file" id="libFolder" multiple webkitdirectory hidden>
@@ -25,15 +25,15 @@
    <p id="libTotals"></p>
    <p id="libSpace"></p>
   </div>
-  <div class="lib-detail" id="libDetail">
+  <div class="lib-detail">
    <div class="lib-head"><small id="libFormat">LIBRARY</small><h2 id="libName">No instrument selected</h2></div>
-   <div class="lib-use" id="libUse">
+   <div class="lib-use">
     <h3>Play on</h3>
     <div class="lib-parts" id="libParts" role="group" aria-label="Play on"></div>
     <label class="lib-velocity">Level <input id="libLevel" type="range" min="-24" max="12" step="1" value="0"><output id="libLevelValue">0 dB</output></label>
     <p id="libUseNote" role="status"></p>
    </div>
-   <dl class="lib-stats" id="libStats">
+   <dl class="lib-stats">
     <div><dt>Zones</dt><dd id="libZones">—</dd></div>
     <div><dt>Installed</dt><dd id="libInstalled">—</dd></div>
     <div><dt>Download</dt><dd id="libDownload">—</dd></div>

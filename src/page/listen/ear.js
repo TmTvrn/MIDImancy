@@ -9,9 +9,10 @@ function createEar(packed){
  const sin=take(36*256),cos=take(36*256),low=take(256),scale=take(309),[gain]=take(1),[shift]=take(1);
  const conv=(out,inp,h,w,stride,ph,pw)=>({w:take(out*inp*h*w),b:take(out),out,inp,h,wide:w,stride,ph,pw});
  const contourA=conv(8,8,3,39,1,1,19),contourB=conv(1,8,5,5,1,2,2),noteA=conv(32,1,7,7,3,3,2),noteB=conv(1,32,7,3,1,3,1),onsetA=conv(32,8,5,5,3,2,1),onsetB=conv(1,33,3,3,1,1,1);
- // Two-dimensional convolution over [channel, frame, bin].
- function run(c,x,bins){
-  const cols=Math.floor((bins+2*c.pw-c.wide)/c.stride)+1,y=new Float32Array(c.out*FRAMES*cols),{stride}=c;
+ // Two-dimensional convolution over [channel, frame, bin]. A window keeps only its middle
+ // frames, so each layer fills those and the few beside them that later layers look at.
+ function run(c,x,bins,beside){
+  const from=EDGE-beside,to=FRAMES-from,cols=Math.floor((bins+2*c.pw-c.wide)/c.stride)+1,y=new Float32Array(c.out*FRAMES*cols),{stride}=c;
   const wide=bins+2*c.pw,rows=FRAMES+2*c.ph,p=new Float32Array(c.inp*rows*wide+4);
   for(let i=0;i<c.inp;i++)for(let t=0;t<FRAMES;t++)p.set(x.subarray((i*FRAMES+t)*bins,(i*FRAMES+t+1)*bins),(i*rows+t+c.ph)*wide+c.pw);
   for(let o=0;o<c.out;o++){
@@ -19,7 +20,7 @@ function createEar(packed){
    for(let i=0;i<c.inp;i++)for(let kh=0;kh<c.h;kh++)for(let kw=0;kw<c.wide;kw+=4){
     // Four taps a pass. Missing taps at the end count as zero.
     const k=((o*c.inp+i)*c.h+kh)*c.wide,g=c.w[k+kw],g1=kw+1<c.wide?c.w[k+kw+1]:0,g2=kw+2<c.wide?c.w[k+kw+2]:0,g3=kw+3<c.wide?c.w[k+kw+3]:0;
-    for(let t=0;t<FRAMES;t++){
+    for(let t=from;t<to;t++){
      let a=(i*rows+t+kh)*wide+kw;const row=(o*FRAMES+t)*cols;
      for(let j=row,end=row+cols;j<end;j++,a+=stride)y[j]+=g*p[a]+g1*p[a+1]+g2*p[a+2]+g3*p[a+3]
     }
@@ -52,23 +53,29 @@ function createEar(packed){
  function window(x){
   const {q,loud}=spectrum(x),stack=new Float32Array(8*FRAMES*264);
   shifts.forEach((s,c)=>{for(let t=0;t<FRAMES;t++)for(let k=0;k<264;k++){const j=k+s;if(j>=0&&j<309)stack[(c*FRAMES+t)*264+k]=q[t*309+j]}});
-  const contour=sigmoid(run(contourB,relu(run(contourA,stack,264)),264)),note=sigmoid(run(noteB,relu(run(noteA,contour,264)),88));
-  const both=new Float32Array(33*FRAMES*88);both.set(note);both.set(relu(run(onsetA,stack,264)),FRAMES*88);
-  return {note,loud,onset:sigmoid(run(onsetB,both,88))}
+  const contour=sigmoid(run(contourB,relu(run(contourA,stack,264,9)),264,7)),note=sigmoid(run(noteB,relu(run(noteA,contour,264,4)),88,1));
+  const both=new Float32Array(33*FRAMES*88);both.set(note);both.set(relu(run(onsetA,stack,264,1)),FRAMES*88);
+  return {note,loud,onset:sigmoid(run(onsetB,both,88,0))}
  }
  const time=k=>{const w=Math.floor(k/KEEP);return Math.max(0,(w*STEP+(k-w*KEEP-LEAD)*HOP)/RATE)};
  // Frame-by-frame likelihoods for 88 keys. progress may be async, so a caller can breathe.
- async function hear(x,progress){
+ // Windows do not depend on each other: share [k, n] hears the kth of n parts, for join to put together.
+ async function hear(x,progress,[k,n]=[0,1]){
   // A little silence first, so a note on the very first frame still has an attack.
-  const pad=(EDGE+LEAD)*HOP,n=x.length,windows=Math.ceil((n+pad)/STEP),note=new Float32Array(windows*KEEP*88),onset=new Float32Array(windows*KEEP*88),loud=new Float32Array(windows*KEEP*88);
+  const pad=(EDGE+LEAD)*HOP,size=x.length,all=Math.ceil((size+pad)/STEP),first=Math.floor(all*k/n),windows=Math.floor(all*(k+1)/n)-first,note=new Float32Array(windows*KEEP*88),onset=new Float32Array(windows*KEEP*88),loud=new Float32Array(windows*KEEP*88);
   for(let w=0;w<windows;w++){
-   const part=new Float32Array(WIN),s=w*STEP-pad;for(let i=Math.max(0,-s);i<WIN&&s+i<n;i++)part[i]=x[s+i];
+   const part=new Float32Array(WIN),s=(first+w)*STEP-pad;for(let i=Math.max(0,-s);i<WIN&&s+i<size;i++)part[i]=x[s+i];
    const y=window(part);note.set(y.note.subarray(EDGE*88,(FRAMES-EDGE)*88),w*KEEP*88);onset.set(y.onset.subarray(EDGE*88,(FRAMES-EDGE)*88),w*KEEP*88);
    loud.set(y.loud.subarray(EDGE*88,(FRAMES-EDGE)*88),w*KEEP*88);
    if(progress)await progress((w+1)/windows)
   }
-  let frames=windows*KEEP;while(frames&&time(frames-1)>n/RATE)frames--;
+  let frames=windows*KEEP;while(frames&&time(first*KEEP+frames-1)>size/RATE)frames--;
   return {note,onset,loud,frames}
+ }
+ function join(parts){
+  const whole={frames:parts.reduce((n,p)=>n+p.frames,0)};
+  for(const k of ['note','onset','loud']){let at=0;whole[k]=new Float32Array(whole.frames*88);for(const p of parts){whole[k].set(p[k].subarray(0,p.frames*88),at);at+=p.frames*88}}
+  return whole
  }
  // Likelihoods to notes, after Basic Pitch's own decoder. Then a pass of ours marks doubtful notes:
  // an echo repeats a louder note of the same pitch, an overtone starts with a louder note
@@ -97,5 +104,5 @@ function createEar(packed){
   }
   return found
  }
- return {hear,decode,window,rate:RATE}
+ return {hear,join,decode}
 }
