@@ -145,132 +145,21 @@ header .levels div{display:flex;align-items:center;gap:6px}
 @media(max-width:600px){#library,#filePanel,#panel,#finish,#recover{padding:24px 16px}}
 #silkPanel :is(button,select):not(#silkKeys button,#silkBank button),#pd button:not(#pdGrid button),#library button:not(#libKeys button,#libList button){border:1px solid #0b0e14;box-shadow:inset 0 1px #ffffff55,inset 0 -2px 2px #0005,0 2px 3px #000a;text-shadow:0 1px 1px #000a}
 #silkPanel :is(button,select):active:not(#silkKeys button),#pd button:active{box-shadow:inset 0 2px 4px #000a}
-/* Silk. Walnut cheeks around a machined face. */
-#silkPanel{--cheek:28px;padding:0 32px;background:linear-gradient(90deg,#0009,transparent 5px calc(100% - 6px),#0008) left/var(--cheek) 100% no-repeat,linear-gradient(-90deg,#0009,transparent 5px calc(100% - 6px),#0008) right/var(--cheek) 100% no-repeat,linear-gradient(90deg,#ffffff26,transparent 40%) left/var(--cheek) 100% no-repeat,var(--walnut) left/var(--cheek) 420px repeat-y,var(--walnut) right/var(--cheek) 420px repeat-y,var(--chassis)}
-#silkPanel .silk-top{border-bottom:1px solid #11161c;box-shadow:0 1px #ffffff2b;background:var(--screw) 5px 50%/13px no-repeat}
-#silkPanel .silk-sign{text-shadow:0 -1px #000a,0 1px #ffffff2e}
-#silkPanel .silk-sign svg{filter:drop-shadow(0 1px #000)}
-#silkPanel .silk-pages{border-right:1px solid #11161c;box-shadow:1px 0 #ffffff24;background:#0a0e1340}
-#silkPanel #silkBank button{border:1px solid color-mix(in srgb,var(--tint) 34%,#0b0e14);background:#0b0f16;box-shadow:inset 0 1px 1px #ffffff66,inset 0 -2px 4px #000a,0 2px 3px #000b;text-shadow:0 1px 3px #000,0 0 6px #000}
-#silkPanel #silkBank button[aria-pressed=true]{border-color:var(--tint);box-shadow:inset 0 0 0 1px var(--tint),inset 0 0 14px #ffffff30,0 0 9px color-mix(in srgb,var(--tint) 50%,transparent)}
-#silkBank .plate{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit}
-#silkBank .plate:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#070a14e0,#070a14a6 40%,transparent 72%),linear-gradient(115deg,#ffffff2e,transparent 24%)}
-#silkBank .plate svg{display:block;position:absolute;inset:0;width:100%;height:100%}
-#silkPanel .silk-screen{border-radius:12px;box-shadow:0 0 0 1px #05070a,0 0 0 5px #1a1f26,0 0 0 6px #78828d99,0 4px 5px 6px #0007}
-#silkArt{position:absolute;inset:0;z-index:-1}
-/* The picture sits right of the words and fades out before it reaches them. */
-#silkArt svg{position:absolute;inset:0 0 0 auto;width:78%;height:100%;mask:linear-gradient(90deg,transparent,#000 45%)}
-#silkArt:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#060912ec,#060912c4 42%,transparent 70%),linear-gradient(122deg,#ffffff30,#ffffff08 24%,transparent 24.3% 60%,#ffffff14 60.3% 70%,transparent 70.3%);box-shadow:inset 0 2px 8px #000b,inset 0 0 0 1px #ffffff2e}
-#silkPanel .silk-heading{text-shadow:0 1px 3px #000,0 0 9px #000c}
-#silkPanel .silk-tube{/*drawn*/border-radius:16px/20px;background:linear-gradient(#79f0c31c 1px,transparent 1px) 0 0/100% 12.5%,linear-gradient(90deg,#79f0c31c 1px,transparent 1px) 0 0/10% 100%,radial-gradient(ellipse at 50% 45%,#14302c,#060d0f 76%);box-shadow:0 0 0 1px #05070a,0 0 0 5px #1a1f26,0 0 0 6px #78828d99,0 4px 5px 6px #0007,inset 0 0 26px #000}
-#silkPanel .silk-tube:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(156deg,#ffffff33,#ffffff0a 27%,transparent 27.5%),repeating-linear-gradient(#0003 0 1px,transparent 1px 3px)}
-#silkMeter{z-index:1;color:var(--honey);text-shadow:0 0 7px var(--honey)}
 /* A machined dial between its name and its readout */
-#silkPanel .silk-faders{background:#0a0e1338;box-shadow:inset 0 1px 3px #0009,0 1px #ffffff24}
 :is(.silk-faders,.boost-dials) label{position:relative;display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;text-align:center;text-shadow:0 1px 2px #000}
 .silk-cap{font-size:12px;white-space:nowrap}
 :is(.silk-faders,.boost-dials) .silk-value{min-width:36px;padding:2px 4px;border-radius:4px;background:#0c1218;box-shadow:var(--well);color:var(--honey);font:600 12px ui-monospace,monospace;text-shadow:0 0 6px var(--honey)}
 :is(.silk-faders,.boost-dials) input{position:absolute;left:50%;top:30px;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
 :is(.silk-faders,.boost-dials) label:focus-within .silk-dial{outline:2px solid #f9edc9;outline-offset:7px}
 .silk-dial{/*drawn*/--size:52px;display:block;position:relative;width:var(--size);height:var(--size);margin:6px 0 5px;border-radius:50%;cursor:ns-resize;touch-action:none;background:conic-gradient(from 225deg,var(--honey) var(--v,0deg),#4b535c var(--v,0deg) 270deg,transparent 270deg)}
-.silk-dial .scale{position:absolute;inset:-13%;width:126%;height:126%;overflow:visible;pointer-events:none}
 .silk-dial:before,.silk-dial:after{content:"";position:absolute;border-radius:50%}
 .silk-dial:before{inset:2px;border:3px solid #171b21;background:repeating-radial-gradient(circle,#ffffff12 0 .45px,#00000012 .6px 1.2px),conic-gradient(from 13deg,#6d737b,#b6bcc3 12%,#42484f 24%,#626972 36%,#a7aeb7 47%,#646a73 61%,#383e46 76%,#9ca1aa 92%,#6d737b);box-shadow:inset 0 0 0 1px #0009,inset 0 0 0 2px #ffffff35,0 5px 6px #000b}
 .silk-dial:after{inset:6px;transform:rotate(calc(var(--v,0deg) - 135deg));background:linear-gradient(#fff,#e7ecf3) center 2px/2.5px 29% no-repeat;filter:drop-shadow(0 1px 1px #0009)}
-#silkPanel .silk-faders label:has(input:disabled){opacity:.45}
-#silkPanel .silk-faders label:has(input:disabled) .silk-dial{cursor:default}
-#silkPanel .silk-rail{height:7px;border-radius:4px;background:#070a0e;box-shadow:var(--well);overflow:hidden}
-#silkPanel #silkProgress{box-shadow:0 0 7px var(--honey)}
-#silkPanel .silk-transport #silkPlay{text-shadow:0 1px #ffffff66;background:linear-gradient(#ffffff80,transparent 46%,#0002 50%,transparent),var(--honey)}
-#silkPanel #silkUse{color:var(--honey)}
 /* A chosen key stays down, with a lit legend over a small lamp. */
 #silkPanel .silk-room :is(#silkDry,#silkHold,#silkLayer,.silk-forms button)[aria-pressed=true],#boost .boost-keys [aria-pressed=true]{border-color:#06090c;color:var(--honey);text-shadow:0 0 8px color-mix(in srgb,var(--honey) 60%,transparent);background:linear-gradient(var(--honey),var(--honey)) 50% calc(100% - 2px)/16px 2px no-repeat,linear-gradient(#0c1015,#1a2027);box-shadow:inset 0 2px 5px #000c,0 1px #ffffff2e}
-#silkPanel :is(.silk-play,.silk-route){border-top:1px solid #11161c;box-shadow:0 -1px #ffffff24}
-#silkPanel #silkKeys{background:linear-gradient(#5d1420 0 5px,#050709 5px);box-shadow:0 0 0 3px #080b0f,0 0 0 4px #6b757f88,0 5px 7px 3px #0008}
-#silkPanel #silkKeys button{background:linear-gradient(#8d8d89,#e9e6de 9%,#fffdf6 40%,#efece4 88%,#d2cec4);box-shadow:inset 0 -6px 3px -2px #a9a69e,inset 1px 0 #fff,inset -1px 0 1px #0003}
-#silkPanel #silkKeys button.black{background:linear-gradient(90deg,#0a0c0f,#3b4149 16% 80%,#0a0c0f);box-shadow:inset 0 -8px 2px -1px #0a0c0f,inset 0 -9px #59616b,0 4px 5px #000a}
-#silkPanel #silkKeys button.held{background:linear-gradient(#fff6,transparent 60%),var(--honey);box-shadow:inset 0 3px 6px #0007,0 0 12px var(--honey)}
-@media(max-width:990px){
- #silkPanel{--cheek:12px;padding:0 12px}
- #silkPanel .silk-top{background:none}
- #silkPanel .silk-pages{border:0;border-bottom:1px solid #11161c;box-shadow:0 1px #ffffff24}
-}
-@media(max-width:600px){
- /* The picture moves above the description */
- #silkArt{bottom:auto;height:112px}
- #silkArt svg{width:64%;mask:linear-gradient(90deg,transparent,#000 40%),linear-gradient(#000 70%,transparent);mask-composite:intersect}
- #silkArt:after{background:none;box-shadow:none}
- #silkPanel #silkKeys{background:#050709}
-}
 /* Metal faders wherever a slider remains */
 #pd input[type=range],#silkPanel .silk-tools input[type=range],#library input[type=range],#finish input[type=range],#gallery #songSeek{-webkit-appearance:none;appearance:none;height:26px;background:none;cursor:pointer}
 #pd input[type=range]::-webkit-slider-runnable-track,#silkPanel .silk-tools input::-webkit-slider-runnable-track,#library input[type=range]::-webkit-slider-runnable-track,#finish input::-webkit-slider-runnable-track,#gallery #songSeek::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#ffffff38 calc(10% - 1px) 10%) 0 100%/100% 2px no-repeat,#06090d;box-shadow:var(--well)}
 #pd input[type=range]::-moz-range-track,#silkPanel .silk-tools input::-moz-range-track,#library input[type=range]::-moz-range-track,#finish input::-moz-range-track,#gallery #songSeek::-moz-range-track{height:8px;border-radius:4px;background:#06090d;box-shadow:var(--well)}
 #pd input[type=range]::-webkit-slider-thumb,#silkPanel .silk-tools input::-webkit-slider-thumb,#library input[type=range]::-webkit-slider-thumb,#finish input::-webkit-slider-thumb,#gallery #songSeek::-webkit-slider-thumb{/*drawn*/-webkit-appearance:none;width:27px;height:22px;margin-top:-7px;border:1px solid #0a0d11;border-radius:4px;background:var(--cap);box-shadow:inset 0 1px #fff9,0 3px 4px #000b}
 #pd input[type=range]::-moz-range-thumb,#silkPanel .silk-tools input::-moz-range-thumb,#library input[type=range]::-moz-range-thumb,#finish input::-moz-range-thumb,#gallery #songSeek::-moz-range-thumb{width:25px;height:20px;border:1px solid #0a0d11;border-radius:4px;background:var(--cap);box-shadow:inset 0 1px #fff9,0 3px 4px #000b}
-/* Produce. Rubber pads lit from below, with a lamp on each lane. */
-#pd .pdtop{border-bottom:1px solid #11161c;box-shadow:0 1px #ffffff2b}
-.pdlogo{text-shadow:0 -1px #000a,0 0 12px #6fffd266}
-#pd #pdClock{padding:0 12px;border-radius:6px;background:#07100f;box-shadow:var(--well);text-shadow:0 0 8px #69ffd3}
-#pdScroll,#pdEdit{padding:8px;border-radius:8px;background:#090d12;box-shadow:var(--well)}
-#pd #pdGrid button:not(.pdname){border:1px solid #05070a;border-radius:6px;background:linear-gradient(#4a545f,#323a44 60%,#272e37);box-shadow:inset 0 1px 1px #ffffff40,inset 0 -2px 3px #0008,0 2px 2px #000a}
-#pd #pdGrid button:not(.pdname):is(:nth-child(17n+2),:nth-child(17n+6),:nth-child(17n+10),:nth-child(17n+14)){background:linear-gradient(#66727f,#465160 60%,#38424d)}
-#pd #pdGrid button.on:not(.pdname){background:radial-gradient(ellipse at 50% 35%,#ffffffa6,transparent 62%),color-mix(in srgb,var(--ink) var(--vel),#1c2b39)!important;box-shadow:inset 0 1px 1px #fffc,inset 0 -2px 3px #0005,0 0 11px color-mix(in srgb,var(--ink) 62%,transparent)}
-#pd #pdGrid button:not(.pdname):active{transform:translateY(1px);box-shadow:inset 0 3px 5px #000a}
-#pd #pdGrid button.pdname{border-color:#05070a;border-radius:6px;background:linear-gradient(#232a33,#161c23);box-shadow:inset 0 1px #ffffff2e;text-shadow:0 0 8px color-mix(in srgb,var(--ink) 70%,transparent)}
-#pd #pdGrid button.mute{text-shadow:none}
-#pdGrid .pdtick.lit{border-radius:2px;text-shadow:0 0 7px #87fad0}
-#pd #pdPlay{text-shadow:0 1px #fff8;background:linear-gradient(#ffffff80,transparent 46%,#0002 50%,transparent),#7be3c6}
-#pd input:not([type=range]){border-color:#05080b;box-shadow:var(--well)}
-#pdInfo{border-color:#11161c;box-shadow:inset 0 1px #ffffff1c}
-#pdTools canvas{box-shadow:var(--well)}
-/* Samples, session files, handoff and finish */
-#library .lib-top{border-color:#11161c;box-shadow:0 1px #ffffff2b}
-#library .lib-sign span{text-shadow:0 -1px #000a,0 1px #ffffff2e}
-#library :is(.lib-shelf,.lib-stats div,.lib-map){box-shadow:var(--well)}
-#library .lib-actions #libImport{text-shadow:0 1px #fff8}
-/* The Thirteenth Room, a brass music box */
-#gallery{/*drawn*/padding:16px;border:19px solid transparent;border-radius:14px;box-shadow:0 26px 90px #000c;background:var(--screw) 4px 4px/14px no-repeat border-box,var(--screw) calc(100% - 4px) 4px/14px no-repeat border-box,var(--screw) 4px calc(100% - 4px)/14px no-repeat border-box,var(--screw) calc(100% - 4px) calc(100% - 4px)/14px no-repeat border-box,linear-gradient(#0b2529,#0a1726) padding-box,var(--filing,none) border-box,linear-gradient(118deg,#f8e2a4,#a87632 16%,#e8c578 31%,#85571f 50%,#dcb364 68%,#80531e 84%,#f0d490) border-box}
-#gallery h1{text-shadow:0 1px 2px #000,0 0 18px #ffce7a55}
-#gallery button{border-radius:6px;box-shadow:inset 0 1px #ffffff52,inset 0 -2px 3px #0006,0 2px 3px #000a}
-#gallery #chapters button{background:linear-gradient(#23505a,#143240 55%,#102733);border-color:#a5803f}
-#gallery #songPlay{background:linear-gradient(#fff3cb,#f5cc7c 48%,#dfa84f 52%,#f0c476)}
-/* The chapter playing lights its legend and a lamp. Only Play is lit whole. */
-#gallery #chapters button.active{border-color:#ffda98;background:radial-gradient(ellipse 60% 6px at 50% 100%,#ffe9b8,#f0b35a66 60%,transparent),linear-gradient(#0c2028,#143038);box-shadow:inset 0 2px 5px #000a,0 0 9px #ffce7a40}
-@media(max-width:600px){#pd{padding:24px 12px 16px}}
-/* Boost. A rack of flip switches, each with a lamp in its toggle plate. */
-#boost{--honey:#ffc36b;width:min(640px,96vw);color:#e4ecf4}
-#boost h2{margin:0;font-size:26px;color:#ffd488;text-shadow:0 0 12px #ffae4666,0 -1px #000}
-.boost-lead{margin:4px 0 0;color:#b9c6d3}
-#boost small{font-size:12px;font-weight:400;line-height:1.35;letter-spacing:0;text-transform:none;color:#a9b7c5}
-#boost button:not([role=switch]){height:var(--control);padding-block:0}
-.boost-body,.boost-switches,.boost-units{display:grid;gap:16px;align-content:start;min-width:0}
-.boost-body{margin:16px 0 12px}
-#boostRack{display:grid;gap:8px;grid-auto-rows:1fr}
-.boost-switches{grid-template-rows:auto auto auto 1fr;row-gap:8px}
-.boost-set{gap:12px;margin-bottom:8px}
-#boost [role=switch]{display:grid;grid-template-columns:44px 1fr;align-content:center;gap:2px 12px;width:100%;height:auto;min-height:60px;text-align:left;white-space:normal;padding:8px 12px;color:#dfe8f0;background:linear-gradient(#12171d,#1a2129);border:1px solid #06090c;border-radius:8px;box-shadow:var(--well);cursor:pointer}
-#boost [role=switch]>b{align-self:end;font-size:15px}
-#boost [role=switch]>small{align-self:start}
-#boost [role=switch]>i{/*drawn*/grid-row:1/3;align-self:center;width:44px;height:42px;border-radius:7px;border:1px solid #05070a;background:radial-gradient(circle at 80% 16%,#3a1712 0 3px,#0000 4px),radial-gradient(ellipse 9px 7px at 50% 72%,#fff,#aab3bd 45%,#4b535d 90%,#0000),linear-gradient(#0000 48%,#59626c 48% 70%,#0000 70%) 50% 0/9px 100% no-repeat,radial-gradient(circle at 50% 50%,#0b0e12 0 9px,#7b858f 10px 11px,#0000 12px),linear-gradient(#4b535d,#2a3038);box-shadow:inset 0 1px #ffffff40,0 2px 4px #000a}
-#boost [aria-checked=true]>i{background:radial-gradient(circle at 80% 16%,#fff2cf 0 1px,#ffb13c 2px 3px,#ff9d1e55 5px,#0000 9px),radial-gradient(ellipse 9px 7px at 50% 28%,#fff,#c3cbd4 45%,#5b646e 90%,#0000),linear-gradient(#0000 30%,#8b949e 30% 52%,#0000 52%) 50% 0/9px 100% no-repeat,radial-gradient(circle at 50% 50%,#0b0e12 0 9px,#98a2ad 10px 11px,#0000 12px),linear-gradient(#4b535d,#2a3038)}
-#boost [role=switch]:disabled{opacity:.45;cursor:default}
-#boost .boost-power{border-color:#7e5a26;background:linear-gradient(#251c10,#1b1712)}
-#boost .boost-power>b{font-size:18px;color:#ffd488}
-.boost-set small{flex:1}
-@media(min-width:991px){#boost{width:1040px;max-width:96vw}.boost-body{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}.boost-switches{align-content:stretch}}
-/* Version keys, drum designer and character box */
-#silkPanel .silk-forms:not([hidden]),.boost-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-#silkPanel .silk-forms:not([hidden]){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-#silkPanel .silk-forms [hidden]{display:none}
-#silkPanel .silk-forms button,#boost .boost-keys button{min-width:0;padding-inline:4px}
-.boost-unit{display:grid;gap:12px;padding:12px;border:1px solid #06090c;border-radius:8px;background:linear-gradient(#171d24,#1f262f)}
-.boost-unit h3{margin:0;font-size:15px;color:#ffd488;text-shadow:0 -1px #000}
-.boost-unit :is(h3,.boost-tabs)+button{margin-left:auto}
-#boost .boost-tabs{grid-template-columns:repeat(2,96px)}
-:is(.boost-keys,.boost-dials)[hidden]{display:none}
-#pedalDials>button{align-self:center}
-#boost #pedalDials>button[aria-pressed=true]{color:var(--honey)}
-.boost-dials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-.boost-keys button.worn:after{content:"";display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:#ff9d3c;box-shadow:0 0 6px #ff9d3c;vertical-align:middle}
-@media(max-width:600px){#pedalForm:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}#pedalDials:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}#pedalDials>button{grid-column:1/-1}.boost-unit .row{flex-wrap:wrap}.boost-unit h3:has(+button+button){flex:1 0 100%}.boost-unit h3:has(+button+button)~button{flex:1;margin:0}#boost .boost-keys button{padding-inline:0;white-space:normal;line-height:1.1}.boost-set{flex-wrap:wrap}.boost-set>*{flex:1 0 100%}}

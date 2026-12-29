@@ -1,0 +1,34 @@
+/* Boost. A rack of flip switches, each with a lamp in its toggle plate. */
+#boost{--honey:#ffc36b;width:min(640px,96vw);color:#e4ecf4}
+#boost h2{margin:0;font-size:26px;color:#ffd488;text-shadow:0 0 12px #ffae4666,0 -1px #000}
+.boost-lead{margin:4px 0 0;color:#b9c6d3}
+#boost small{font-size:12px;font-weight:400;line-height:1.35;letter-spacing:0;text-transform:none;color:#a9b7c5}
+#boost button:not([role=switch]){height:var(--control);padding-block:0}
+.boost-body,.boost-switches,.boost-units{display:grid;gap:16px;align-content:start;min-width:0}
+.boost-body{margin:16px 0 12px}
+#boostRack{display:grid;gap:8px;grid-auto-rows:1fr}
+.boost-switches{grid-template-rows:auto auto auto 1fr;row-gap:8px}
+.boost-set{gap:12px;margin-bottom:8px}
+#boost [role=switch]{display:grid;grid-template-columns:44px 1fr;align-content:center;gap:2px 12px;width:100%;height:auto;min-height:60px;text-align:left;white-space:normal;padding:8px 12px;color:#dfe8f0;background:linear-gradient(#12171d,#1a2129);border:1px solid #06090c;border-radius:8px;box-shadow:var(--well);cursor:pointer}
+#boost [role=switch]>b{align-self:end;font-size:15px}
+#boost [role=switch]>small{align-self:start}
+#boost [role=switch]>i{/*drawn*/grid-row:1/3;align-self:center;width:44px;height:42px;border-radius:7px;border:1px solid #05070a;background:radial-gradient(circle at 80% 16%,#3a1712 0 3px,#0000 4px),radial-gradient(ellipse 9px 7px at 50% 72%,#fff,#aab3bd 45%,#4b535d 90%,#0000),linear-gradient(#0000 48%,#59626c 48% 70%,#0000 70%) 50% 0/9px 100% no-repeat,radial-gradient(circle at 50% 50%,#0b0e12 0 9px,#7b858f 10px 11px,#0000 12px),linear-gradient(#4b535d,#2a3038);box-shadow:inset 0 1px #ffffff40,0 2px 4px #000a}
+#boost [aria-checked=true]>i{background:radial-gradient(circle at 80% 16%,#fff2cf 0 1px,#ffb13c 2px 3px,#ff9d1e55 5px,#0000 9px),radial-gradient(ellipse 9px 7px at 50% 28%,#fff,#c3cbd4 45%,#5b646e 90%,#0000),linear-gradient(#0000 30%,#8b949e 30% 52%,#0000 52%) 50% 0/9px 100% no-repeat,radial-gradient(circle at 50% 50%,#0b0e12 0 9px,#98a2ad 10px 11px,#0000 12px),linear-gradient(#4b535d,#2a3038)}
+#boost [role=switch]:disabled{opacity:.45;cursor:default}
+#boost .boost-power{border-color:#7e5a26;background:linear-gradient(#251c10,#1b1712)}
+#boost .boost-power>b{font-size:18px;color:#ffd488}
+.boost-set small{flex:1}
+@media(min-width:991px){#boost{width:1040px;max-width:96vw}.boost-body{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}.boost-switches{align-content:stretch}}
+/* Drum designer and character box */
+.boost-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#boost .boost-keys button{min-width:0;padding-inline:4px}
+.boost-unit{display:grid;gap:12px;padding:12px;border:1px solid #06090c;border-radius:8px;background:linear-gradient(#171d24,#1f262f)}
+.boost-unit h3{margin:0;font-size:15px;color:#ffd488;text-shadow:0 -1px #000}
+.boost-unit :is(h3,.boost-tabs)+button{margin-left:auto}
+#boost .boost-tabs{grid-template-columns:repeat(2,96px)}
+:is(.boost-keys,.boost-dials)[hidden]{display:none}
+#pedalDials>button{align-self:center}
+#boost #pedalDials>button[aria-pressed=true]{color:var(--honey)}
+.boost-dials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.boost-keys button.worn:after{content:"";display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:#ff9d3c;box-shadow:0 0 6px #ff9d3c;vertical-align:middle}
+@media(max-width:600px){#pedalForm:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}#pedalDials:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}#pedalDials>button{grid-column:1/-1}.boost-unit .row{flex-wrap:wrap}.boost-unit h3:has(+button+button){flex:1 0 100%}.boost-unit h3:has(+button+button)~button{flex:1;margin:0}#boost .boost-keys button{padding-inline:0;white-space:normal;line-height:1.1}.boost-set{flex-wrap:wrap}.boost-set>*{flex:1 0 100%}}

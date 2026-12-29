@@ -1,18 +1,20 @@
-#gallery{width:min(600px,95vw);color:#fbefcf}
+/* The Thirteenth Room, a brass music box */
+#gallery{/*drawn*/padding:16px;border:19px solid transparent;border-radius:14px;box-shadow:0 26px 90px #000c;background:var(--screw) 4px 4px/14px no-repeat border-box,var(--screw) calc(100% - 4px) 4px/14px no-repeat border-box,var(--screw) 4px calc(100% - 4px)/14px no-repeat border-box,var(--screw) calc(100% - 4px) calc(100% - 4px)/14px no-repeat border-box,linear-gradient(#0b2529,#0a1726) padding-box,var(--filing,none) border-box,linear-gradient(118deg,#f8e2a4,#a87632 16%,#e8c578 31%,#85571f 50%,#dcb364 68%,#80531e 84%,#f0d490) border-box;width:min(600px,95vw);color:#fbefcf}
 #gallery[open],.song-head{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .song-head{gap:8px}
 #gallery::backdrop{background:#030913cb;backdrop-filter:blur(5px)}
 #gallery form{float:none}
-#gallery h1{font:italic 40px/1.15 Georgia,serif;color:#ffebbe;margin:0}
+#gallery h1{font:italic 40px/1.15 Georgia,serif;color:#ffebbe;margin:0;text-shadow:0 1px 2px #000,0 0 18px #ffce7a55}
 #gallery small,#songPosition{font:12px monospace;color:#9be6d8;letter-spacing:1px}
-#songSeek{width:100%;margin:0;cursor:pointer}
+#songSeek{width:100%;margin:0}
 #gallery .song-head .row{flex-wrap:nowrap}
 #gallery form,#songChord,#songExport{margin-left:auto}
-#gallery button{font:15px Georgia,serif;padding:0 12px;height:var(--control);background:#122d3d;color:#fff1cd;border:1px solid #547172}
-#gallery #songPlay{color:#182633}
+#gallery button{font:15px Georgia,serif;padding:0 12px;height:var(--control);background:#122d3d;color:#fff1cd;border:1px solid #547172;border-radius:6px;box-shadow:inset 0 1px #ffffff52,inset 0 -2px 3px #0006,0 2px 3px #000a}
+#gallery #songPlay{color:#182633;background:linear-gradient(#fff3cb,#f5cc7c 48%,#dfa84f 52%,#f0c476)}
 #chapters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-#gallery #chapters button{text-align:left;height:auto;min-height:64px;padding:8px 12px;white-space:normal}
-#gallery #chapters button.active{color:#ffda98}
+#gallery #chapters button{text-align:left;height:auto;min-height:64px;padding:8px 12px;white-space:normal;background:linear-gradient(#23505a,#143240 55%,#102733);border-color:#a5803f}
+/* The chapter playing lights its legend and a lamp. Only Play is lit whole. */
+#gallery #chapters button.active{color:#ffda98;border-color:#ffda98;background:radial-gradient(ellipse 60% 6px at 50% 100%,#ffe9b8,#f0b35a66 60%,transparent),linear-gradient(#0c2028,#143038);box-shadow:inset 0 2px 5px #000a,0 0 9px #ffce7a40}
 #chapters span{display:block;font:11px monospace;opacity:.8;margin-bottom:4px}
 #songChord{font:22px Georgia,serif;color:#ffda98}
 #gallery label{display:flex;align-items:center;gap:8px;min-height:var(--control)}
