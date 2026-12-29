@@ -1,6 +1,6 @@
 // Every version of every instrument that has them, the drum designer, and a character box that is exactly transparent at zero.
 import assert from 'node:assert/strict';
-import {make,render,send,pageValue} from './lib/engine.mjs';
+import {make,render,send,strays,pageValue} from './lib/engine.mjs';
 import {loudness} from './lib/measure.mjs';
 const rate=48000,{instantiate,opts,ui}=make(rate);
 const {bank,phrase,options}=pageValue(ui,'{bank:silkBank,phrase:silkPhrase,options:silkOptions}');
@@ -27,7 +27,7 @@ const plain=phrase('comet','compare',{}),first=render(instantiate(plain),rate).d
 assert.deepEqual(render(instantiate(phrase('comet','compare',{forms:{comet:9}})),rate).data,first);
 const back=instantiate(phrase('comet','compare',{forms:{comet:2}}));send(back,{silk:{routes:Array(6).fill(null),settings:{},layers:{}}});assert.deepEqual(render(back,rate).data,first);
 // Drum designer.
-const on={power:true,carve:true,pump:true,punch:true,wide:true,master:true},play=(p,n=4)=>render(instantiate({...opts,polish:{...on,...p}}),rate*n).data,base=play({});
+const on={power:true,carve:true,pump:true,punch:true,wide:true,master:true},boosted=p=>instantiate({...opts,polish:{...on,...p}}),play=p=>render(boosted(p),rate*4).data,base=play({});
 const names=['kick','snare','clap','hats'],Loom=instantiate({...opts,polish:on}).constructor;
 assert.deepEqual(play({kit:Object.fromEntries(names.map(k=>[k,[0,50,50,50,50]]))}),base,'Middle settings are the stock kit');
 for(const k of names){
@@ -35,7 +35,7 @@ for(const k of names){
  for(let f=0;f<4;f++){
   const hits=Object.values(Loom.bakeFamily(k,[f,50,50,50,50]))[0][0][0];assert(hits.every(Number.isFinite));
   for(const s of seen){let d=0;for(let i=0;i<Math.min(s.length,hits.length);i++)d+=Math.abs(s[i]-hits[i]);assert(d>5,k+' versions must differ')}seen.push(hits);
-  if(f&&heard)assert.notDeepEqual(play({kit:{[k]:[f,50,50,50,50]}}),base)
+  if(f&&heard)assert(strays(boosted({kit:{[k]:[f,50,50,50,50]}}),base),k+' '+f+' is not heard')
  }
  for(let j=1;j<5;j++)for(const v of [0,100]){const row=[0,50,50,50,50];row[j]=v;const h=Object.values(Loom.bakeFamily(k,row)).flat(2);assert(h.every(x=>x.every(Number.isFinite)));assert(Math.max(...h.map(x=>x.reduce((m,y)=>Math.max(m,Math.abs(y)),0)))<=.7401)}
 }

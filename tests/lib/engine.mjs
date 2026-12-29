@@ -36,6 +36,12 @@ export function render(proc,frames,callback){
  }
  return {data,ms:Math.round(time),peak,rms:Math.sqrt(energy/data.length),dc:dc/data.length,width:Math.sqrt(side/mid),delta,high}
 }
+// Whether a processor plays anything other than data. It stops rendering at the first second that differs.
+export function strays(proc,data){
+ for(let at=0;at<data.length;at+=96000)
+  if(render(proc,Math.min(96000,data.length-at)/2).data.some((x,j)=>x!==data[at+j]))return true;
+ return false
+}
 export const send=(proc,message)=>proc.port.onmessage({data:message});
 export function save(file,pcm){
  fs.mkdirSync(root+'renders',{recursive:true});

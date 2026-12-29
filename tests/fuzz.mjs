@@ -13,6 +13,8 @@ const seeds=arg('seed')!==undefined?[+arg('seed')]:[1,2,3,4];
 const iterations=+arg('iterations',250),only=arg('only');
 const LIMIT=200,HANG=2000;
 const {ids,ctx}=openPage();
+// No reader depends on the pictures, so leave them undrawn.
+ids.scope.clientWidth=ids.roll.clientWidth=0;
 // The sample readers run from source in their own realm, as tests/sampler.mjs loads them.
 const sfzCtx=vm.createContext({TextDecoder});
 vm.runInContext(read('src/page/samples/flac.js')+read('src/page/samples/sfz.js'),sfzCtx);

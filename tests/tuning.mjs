@@ -21,9 +21,9 @@ for(const rate of rates){
     }
     return Math.atan2(im,re)
    }
-   let diff=0;
-   for(let i=3;i<12;i++){
-    const d=phase((i+1)/10)-phase(i/10);diff+=Math.atan2(Math.sin(d),Math.cos(d))
+   let diff=0,last=phase(.3);
+   for(let i=4;i<13;i++){
+    const next=phase(i/10),d=next-last;diff+=Math.atan2(Math.sin(d),Math.cos(d));last=next
    }
    const cents=1200*Math.log2(1+diff/(.9*2*Math.PI*hz));
    freq.push(+cents.toFixed(2));phases.push(+width.toFixed(2));peaks.push(+peak.toFixed(2));

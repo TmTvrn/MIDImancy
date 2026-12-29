@@ -29,7 +29,7 @@ function stats(times){
  return {p50:ms(pct(s,.5)),p99:ms(pct(s,.99)),max:ms(s.at(-1)),over:times.filter(t=>t>budget).length}
 }
 
-async function profile({bank,alloc}){
+async function profile({bank,alloc,enough}){
  const {instantiate}=make(rate);
  const proc=instantiate(bankOptions(readBank(bank)));
  const out=[[new Float32Array(128),new Float32Array(128)]];
@@ -55,9 +55,13 @@ async function profile({bank,alloc}){
  }
  const warm=time(Math.ceil(loopFrames/256));
  // The same bars again, from the same point of the loop: the slower of the two times of a block is usually a stall
- // of the machine rather than the engine, so the faster one is its steady cost.
- proc.port.onmessage({data:{reset:true}});time(Math.round(2*rate/128));
- const again=time(warm.length),steady=warm.map((t,i)=>Math.min(t,again[i]));
+ // of the machine rather than the engine, so the faster one is its steady cost. The faster time can only be lower,
+ // so a first pass already under the limit settles the test on its own.
+ let steady=warm,passes=1;
+ if(!(stats(warm).p99<enough)){
+  proc.port.onmessage({data:{reset:true}});time(Math.round(2*rate/128));
+  const again=time(warm.length);steady=warm.map((t,i)=>Math.min(t,again[i]));passes=2
+ }
  if(alloc){
   const {profile}=await session.post('HeapProfiler.stopSampling');
   sampled=profile.samples.reduce((a,s)=>a+s.size,0)
@@ -65,8 +69,8 @@ async function profile({bank,alloc}){
  await new Promise(r=>setTimeout(r,20));
  const loopGc=gc.slice(gc0);
  return {bank,cold:stats(cold),warm:stats(warm),steady:stats(steady),voices,steals:proc.silk.steals,
-  // Collections and allocation per loop, averaged over the two warm loops.
-  gc:loopGc.length/2,gcMs:ms(loopGc.reduce((a,e)=>a+e.duration,0)/2),
+  // Collections per pass, and allocation over both.
+  gc:loopGc.length/passes,gcMs:ms(loopGc.reduce((a,e)=>a+e.duration,0)/passes),
   allocMB:sampled==null?null:+(sampled/2e6).toFixed(1),heapDeltaMB:+((process.memoryUsage().heapUsed-heap)/1e6).toFixed(1)}
 }
 if(!isMainThread){parentPort.postMessage(await profile(workerData));process.exit(0)}
@@ -105,7 +109,7 @@ if(flag('--save')||flag('--null')){
 const speed=(()=>{const src=fs.readFileSync(root+'src/page/silk/phrases.js','utf8');return new Function(src.slice(src.indexOf('function voiceSpeed'),src.indexOf('function slowDevice'))+';return Math.min(voiceSpeed(),voiceSpeed())')()/3.3})();
 const limit={warmP99:ms(1.3*Math.max(1,speed)),speed:ms(speed)};
 const time=bank=>new Promise((ok,fail)=>{
- const w=new Worker(new URL(import.meta.url),{workerData:{bank,alloc:flag('--alloc')}});
+ const w=new Worker(new URL(import.meta.url),{workerData:{bank,alloc:flag('--alloc'),enough:json||flag('--alloc')||flag('--report')?0:limit.warmP99}});
  w.once('message',ok);w.once('error',fail)
 });
 const results=[];
