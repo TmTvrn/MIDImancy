@@ -1,21 +1,22 @@
 // Renders the Blood demo: a stem for each part of the song, the mix, a phrase on each
 // instrument and a groove on each kit, and the page that plays them. Needs FFmpeg.
-//   node demos/blood/render.mjs [--out DIR] [--song] [--page]
-// The result goes to renders/blood-demo/, which Git ignores. index.html there is the page.
+//   node demos/blood/render.mjs [--score duath] [--out DIR] [--song] [--page]
+// The result goes to renders/blood-demo/ or renders/blood-duath/, which Git ignores. index.html there is the page.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {Worker,isMainThread,parentPort} from 'node:worker_threads';
 import {source} from '../../tools/source.mjs';
-import * as song from './song.mjs';
+// Another score than Six Rooms: --score duath
+const named=process.argv[process.argv.indexOf('--score')+1],score=process.argv.includes('--score')&&/^[a-z]+$/.test(named)?named:'song',song=isMainThread?await import('./'+score+'.mjs'):null;
 const root=fileURLToPath(new URL('../..',import.meta.url)),rate=48000,strip=s=>s.replace(/\/\* @data .*? \*\//,'null');
 const wasm=name=>zlib.gunzipSync(fs.readFileSync(root+'blood/modules/'+name+'.wasm.gz')),code=strip(source('blood','catalog'));
 if(!isMainThread){
  const {createCatalog}=new Function(code+';return {createCatalog}')(),catalog=createCatalog(new WebAssembly.Module(wasm('catalog')));
  parentPort.on('message',({i,job})=>{try{const out=catalog.render(job);parentPort.postMessage({i,out},[out.left.buffer,out.right.buffer])}catch(e){parentPort.postMessage({i,error:e.message})}})
 }else{
- const flag=n=>process.argv.includes(n),out=(process.argv[process.argv.indexOf('--out')+1]&&flag('--out')?process.argv[process.argv.indexOf('--out')+1]:root+'renders/blood-demo').replace(/\/?$/,'/');
+ const flag=n=>process.argv.includes(n),out=(process.argv[process.argv.indexOf('--out')+1]&&flag('--out')?process.argv[process.argv.indexOf('--out')+1]:root+'renders/blood-'+(score==='song'?'demo':score)).replace(/\/?$/,'/');
  for(const d of ['','stems/','shelf/','rooms/'])fs.mkdirSync(out+d,{recursive:true});
  const list=JSON.parse(fs.readFileSync(root+'src/page/blood/catalog.json','utf8'));
  const {BloodMeter}=new Function(source('blood','meter')+';return {BloodMeter}')(),meterModule=new WebAssembly.Module(wasm('meter'));
@@ -52,7 +53,7 @@ if(!isMainThread){
   for(let j=0;j<length;j++){dryL[j]+=wet.left[j]*roomGain;dryR[j]+=wet.right[j]*roomGain}
   const m=measure(dryL,dryR),master=10**((-15-m.lufs)/20);
   console.log('mix',m.lufs.toFixed(1),'LUFS, true peak',m.truePeak.toFixed(1),'range',m.range.toFixed(1),'seconds',(length/rate).toFixed(1));
-  mp3(out+'Six-Rooms.mp3',dryL,dryR,master,256,['-af','alimiter=limit=0.74:level=false:attack=4:release=80']);
+  mp3(out+song.title.replace(/ /g,'-')+'.mp3',dryL,dryR,master,256,['-af','alimiter=limit=0.74:level=false:attack=4:release=80']);
   fs.writeFileSync(out+'song.json',JSON.stringify({title:song.title,seconds:length/rate,master,roomGain,scenes:song.scenes.map(s=>({...s,at:sec(s.bar*4)})),beats:Array.from({length:song.bars+1},(_,i)=>sec(i*4)),tracks:rows}))
  }
  if(!flag('--song')&&!flag('--page')||flag('--shelf')){
@@ -76,6 +77,9 @@ if(!isMainThread){
   });
   // The page runs the workstation's own host and catalog code.
   fs.writeFileSync(out+'engine.js',code.slice(0,code.indexOf('// Renders a job in its own worker')));
-  fs.copyFileSync(root+'demos/blood/index.html',out+'index.html')
+  // The page is written for Six Rooms. Another score brings its own name and words.
+  let page=fs.readFileSync(root+'demos/blood/index.html','utf8');
+  if(song.about)page=page.replaceAll('Six Rooms',song.title).replace(/One tune, six scenes, 31 parts\./,song.about+' '+song.tracks.length+' parts.').replace('The song was written for this demo.','The arrangement was made for this demo.').replace('31 separate parts',song.tracks.length+' separate parts');
+  fs.writeFileSync(out+'index.html',page)
  }
 }

@@ -23,3 +23,5 @@ Both projects are early and change without notice. Read the compiler's upgrade n
 ## Hear it all
 
 `node demos/blood/render.mjs` writes `renders/blood-demo/`: the song *Six Rooms* as a mix and 31 stems, a phrase on each of the 74 instruments, a groove on each kit, and a page to play with them. It needs FFmpeg and takes about four minutes. Serve the folder over HTTP to open the page. The [score](../demos/blood/song.mjs) is plain data: change an instrument's id there and run it again.
+
+`node demos/blood/render.mjs --score duath` does the same for Duath Maethor: the opening and verse of transcription V3 and the chorus of V4, with six bands in turn. The page and files go to `renders/blood-duath/`. Its [score](../demos/blood/duath.mjs) also needs Python 3.
