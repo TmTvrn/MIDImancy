@@ -23,8 +23,10 @@ function tempoText(c=clip){
 // to its release, bends and modulation become the voice's per-note expression
 // (slot 5), CC11 scales velocity, and a note that crosses a tempo change is
 // measured at the tempo where it starts. Stored notes never change.
+// review.js leaves out what it added to the controllers while Original plays.
+let playedControls=()=>clip.controls;
 function performed(seq){
- const map=clip.tempos,controls=clip.controls;
+ const map=clip.tempos,controls=playedControls();
  if(!map&&!controls)return seq;
  const last=(list,t)=>{let lo=0,hi=list.length;while(lo<hi){const m=lo+hi>>1;if(list[m][0]<=t)lo=m+1;else hi=m}return lo-1};
  const at=(list,t,rest)=>{const i=list?last(list,t):-1;return i<0?rest:list[i][1]};

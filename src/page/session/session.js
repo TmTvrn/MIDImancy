@@ -7,7 +7,7 @@ function session(){
  return structuredClone({format:'MIDImancy',version:1,silk:silkSession?.capture(),clip,source,draft,locks:[...locks],chosen,page,original,variant,
   tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]])),...flags&&{flags},...lineage.length&&{lineage},
   // Written only when used, so a session with plain lead edits keeps its older form.
-  ...editing&&{part:editing},...!leadOnly(source,draft,gone,leadSpan(source,clip.imported))&&{noteEdits:{deleted:[...gone].sort((a,b)=>a-b)}},...polishSaved()&&{polish:polishSaved()},...sampledSaved()&&{samples:sampledSaved()},...modeledSaved()&&{instruments:modeledSaved()}})
+  ...editing&&{part:editing},...!leadOnly(source,draft,gone,leadSpan(source,clip.imported))&&{noteEdits:{deleted:[...gone].sort((a,b)=>a-b)}},...polishSaved()&&{polish:polishSaved()},...sampledSaved()&&{samples:sampledSaved()},...modeledSaved()&&{instruments:modeledSaved()},...opinionsSaved()&&{opinions:opinionsSaved()}})
 }
 function validateSession(s){
  const integer=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
@@ -84,6 +84,7 @@ function validateSession(s){
  if(s.polish!==undefined&&!validPolish(s.polish))throw Error('Invalid Boost settings.');
  if(s.samples!==undefined&&!validSampled(s.samples))throw Error('Invalid sampled instruments.');
  if(s.instruments!==undefined&&!validModeled(s.instruments,s.samples))throw Error('Invalid modeled instruments.');
+ if(s.opinions!==undefined&&!validOpinions(s.opinions,s))throw Error('Invalid second opinion.');
  return {tone,lanes:validateScore(s.score)}
 }
 function restoreSession(input){
@@ -116,7 +117,7 @@ function restoreSession(input){
  $('suggest').disabled=clip.imported;
  clearReview();$('reply').value=$('receipt').textContent=$('msg').textContent=$('io').textContent='';
  labelParts();silkSession.restore(s.silk);
- setRecording(null);
+ restoreOpinions(s.opinions);setRecording(null);
  drawKeys();edit();window.midimancy.insert(tone);
  restoreModeled(s.instruments);restoreSampled((s.samples??sampled.map(()=>null)).map(r=>r&&{id:r.id,name:r.name,gain:r.gain}));update();
  $('status').textContent='Loaded '+clip.title+' · '+source.length+' notes. Press Play to listen.';
@@ -189,7 +190,7 @@ async function openRecordings(files,id){
   try{
    if(!(bpm>=20&&bpm<=400)||!(first>=0))throw Error('Set a tempo from 20 to 400 BPM and a start time of zero or later.');
    offerSong(listenSong(tracks,{bpm,first,clean:$('listenClean').checked,snap:$('listenSnap').checked}),title);
-   pending.recording={tracks,bpm,first};
+   pending.recording={tracks,bpm,first,snap:$('listenSnap').checked};
    // A timing change keeps the chosen parts, unless it changed which files have notes.
    if(was!==null){$('startBar').value=bar;if(was===shape(pending.song)){$('melody').value=lead;mapParts();pending.selectors.forEach((el,k)=>{el.value=parts[k]})}}
    describeFile()

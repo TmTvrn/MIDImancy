@@ -7,52 +7,28 @@
 import fs from 'node:fs';
 import {spawnSync,execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {make,render} from '../tests/lib/engine.mjs';
+import {R,unit,noise,solo,mix,tune,plain,voice,inside,hz,shape,sung,withNoise} from './material.mjs';
 import {bloodModule} from '../tests/lib/blood.mjs';
 import {source} from '../tools/source.mjs';
 process.chdir(fileURLToPath(new URL('..',import.meta.url)));
 const {BloodVoice,createEar,earWeights,hearDrums,decodeDrums,findBeat,compareNotes}=new Function(source('blood','blood-voice','ear-model','ear','ear-drums','listen','compare-notes')+';return {BloodVoice,createEar,earWeights,hearDrums,decodeDrums,findBeat,compareNotes}')();
-const R=48000,module=bloodModule('voice'),ear=createEar(Uint8Array.from(Buffer.from(earWeights,'base64'))),{instantiate,opts}=make(),out='renders/compare/',args=process.argv.slice(2),unit=60/105/480;
+const module=bloodModule('voice'),ear=createEar(Uint8Array.from(Buffer.from(earWeights,'base64'))),out='renders/compare/',args=process.argv.slice(2);
 fs.mkdirSync(out,{recursive:true});
 const median=a=>a.length?[...a].sort((x,y)=>x-y)[a.length>>1]:NaN,pct=x=>Number.isFinite(x)?Math.round(100*x)+'%':'–',f1=(p,r)=>p+r?2*p*r/(p+r):0;
-let seed=7;const noise=()=>(seed=seed*16807%2147483647)/1073741823.5-1;
-const mono=({data})=>Float32Array.from({length:data.length/2},(_,i)=>(data[2*i]+data[2*i+1])/2);
 // Down to the 22,050 Hz the note model hears, through FFmpeg, and the WAV file for trace.py beside it.
 function files(name,x){
  const path=out+name.replace(/\W+/g,'-')+'.wav';execFileSync('ffmpeg',['-v','error','-y','-f','f32le','-ar',R,'-ac','1','-i','-','-c:a','pcm_f32le',path],{input:Buffer.from(x.buffer,x.byteOffset,x.byteLength)});
  const b=execFileSync('ffmpeg',['-v','error','-i',path,'-ar','22050','-f','f32le','-'],{maxBuffer:1<<28});return {path,low:new Float32Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.length))}
 }
 
-// ---- Material. Notes are [start, end, key]. f0 gives the true pitch in Hz at a time, or 0.
-const V4={polish:{power:true,carve:true,pump:true,punch:true,wide:true,master:true}};
-const solo=(k,seconds,o={})=>({x:mono(render(instantiate({...opts,...V4,mix:Array.from({length:7},(_,i)=>+(i===k)),...o}),R*seconds)),notes:(o.notes??opts.notes).filter(n=>n[4]===k).map(n=>[n[0]*unit,(n[0]+n[1])*unit,n[2]]).filter(n=>n[0]<seconds-.4)});
-const tune=[[0,69],[1,71],[2,72],[3,76],[4,74],[5,72],[6,71],[7,67],[8,69],[9.5,69],[10,72],[11,71],[12,69],[13,64],[14,69]];
-const plain=(k,gap)=>solo(k,11,{notes:tune.map(([b,p])=>[b*360,360*gap,p,90,k])});
-// A voice from first principles: harmonics of a gliding pitch through the three formants of a vowel.
-const vowels={a:[730,1090,2440],i:[270,2290,3010],o:[570,840,2410],e:[530,1840,2480],u:[300,870,2240]};
-function voice(seconds,f0,loud,vowel){
- const x=new Float32Array(R*seconds);let phase=0;
- for(let i=0;i<x.length;i++){
-  const t=i/R,f=f0(t),a=f?loud(t):0;if(!a)continue;phase+=f/R;let v=0;
-  for(let h=1;h*f<5000;h++){let g=0;for(const [k,c] of vowels[vowel(t)].entries())g+=[1,.5,.25][k]/(1+((h*f-c)/(60+40*k))**2);v+=(g+.02)*Math.sin(2*Math.PI*h*phase)/h**.5}
-  x[i]=.25*a*v
- }
- return x
-}
-const inside=(list,t)=>list.find(n=>t>=n[0]&&t<n[1]),hz=key=>440*2**((key-69)/12),shape=(n,t,rise=.03,fall=.05)=>Math.min(1,(t-n[0])/rise,(n[1]-t)/fall);
-function sung({cents=0,scoop=0,slide=0}={}){
- const notes=tune.map(([b,p],i)=>[.3+b*.45,.3+(tune[i+1]?.[0]??15.5)*.45-(i%4===3?.12:.015),p-12]);
- const f0=t=>{const n=inside(notes,t);if(!n)return 0;const u=t-n[0],k=notes.indexOf(n),from=notes[k-1],begin=from&&slide&&u<slide?(from[2]-n[2])*100*(1-u/slide):0;return hz(n[2]+(cents*Math.sin(2*Math.PI*5.6*u)*Math.min(1,u/.12)-scoop*Math.max(0,1-u/.07)+begin)/100)};
- return {x:voice(7.8,f0,t=>shape(inside(notes,t),t),t=>'aioeu'[notes.indexOf(inside(notes,t))%5]),notes,f0}
-}
-const withNoise=(s,db)=>{const e=Math.sqrt(s.x.reduce((a,v)=>a+v*v,0)/s.x.length),gain=e*10**(-db/20)*Math.sqrt(3);return {...s,x:s.x.map(v=>v+gain*noise())}};
+// ---- Material, from material.mjs.
 // One long slide each way: no key is right, so only the line counts.
 function glide(){const f0=t=>t>.3&&t<4.3?hz(57+12*(t-.3)/4):t>4.7&&t<8.7?hz(69-12*(t-4.7)/4):0;return {x:voice(9,f0,t=>Math.min(1,(t%4.4-.3)/.05,1),()=>'a'),notes:[],f0}}
 const cases={
  'plain tune, lead':()=>plain(0,.9),'plain tune, staccato':()=>plain(0,.4),'V4 lead':()=>solo(0,13),'V4 reply':()=>solo(3,13),
  'sung, steady':()=>sung(),'sung, vibrato and scoops':()=>sung({cents:60,scoop:150}),'sung, sliding between notes':()=>sung({slide:.12}),'glide, an octave each way':glide,
  'sung, noise 20 dB below':()=>withNoise(sung({cents:40}),20),'sung, noise 6 dB below':()=>withNoise(sung({cents:40}),6),
- 'V4 pad chords':()=>({...solo(1,13),chords:true}),'V4 mix, lead wanted':()=>({...solo(0,13),x:mono(render(instantiate({...opts,...V4}),R*13)),chords:true})
+ 'V4 pad chords':()=>({...solo(1,13),chords:true}),'V4 mix, lead wanted':()=>({...solo(0,13),x:mix(13),chords:true})
 };
 
 // ---- Listeners.

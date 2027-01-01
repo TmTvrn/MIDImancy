@@ -1,0 +1,38 @@
+/* Second opinion, a strip in the note editor, and the vocal repair dialog. */
+#opinion{display:grid;gap:8px;padding:8px 12px;border-radius:8px;background:#0d10154f;box-shadow:var(--well)}
+#opinion[hidden],#opinionItem[hidden]{display:none}
+#opinion p{flex:1;min-width:0;margin:0;font-size:12px;line-height:1.35;color:#c6d2dd}
+#opinionName{color:#f4fbff}#opinionCount{font:12px Menlo,monospace;color:#dfeaf5;white-space:nowrap}
+#opinion .row .row{gap:4px}#opinionItem{gap:16px}
+#opinionPrev,#opinionNext,#opinionClose{width:var(--control);padding:0}
+#opinion [aria-pressed=true]{color:var(--mint,#82efbe)}#opinion .waiting{opacity:.6}
+#opinionItem .pager,#opinionItem [role=group]{flex:none}
+/* Mint is the second listener. Amber stays with the flags of the draft. */
+#grid .proposal{z-index:2;border:2px dashed #82efbe;background:#82efbe2e;box-shadow:0 0 0 1px #0b1118;cursor:pointer}
+#grid .proposal.at{border-style:solid;box-shadow:0 0 0 1px #0b1118,0 0 8px 2px #82efbe80}
+#grid :is(.remove,.join,.slide).proposal{pointer-events:none}
+#grid :is(.remove,.join).proposal{background:linear-gradient(to top right,transparent 46%,#f4fbff 46% 54%,transparent 54%)}
+@media(max-width:990px){#opinion .row{flex-wrap:wrap}#opinion p{flex:1 0 100%}#opinionItem{gap:8px 16px}}
+@media(max-width:600px){.tools{flex-wrap:wrap}#opinion>.row:first-child>p{flex:1 0 calc(100% - 56px)}#opinion>.row:first-child>button{order:2;flex:1}#opinion #opinionClose{order:1;flex:none}#opinionItem>.row{width:100%}#opinionItem>.row button{flex:1}#opinionItem>.pager button{flex:0 0 var(--control)}#opinionCount{flex:1;text-align:center}}
+#repair{width:min(640px,94vw);color:#e6eef6;scrollbar-width:thin;scrollbar-color:#8399a8 #131822;border:1px solid #05080b;border-radius:12px;padding:24px;background:var(--screw) 5px 5px/13px no-repeat,var(--screw) calc(100% - 5px) 5px/13px no-repeat,var(--screw) 5px calc(100% - 5px)/13px no-repeat,var(--screw) calc(100% - 5px) calc(100% - 5px)/13px no-repeat,var(--chassis)}
+#repair[open]{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+#repair form{position:absolute;top:24px;right:24px}
+#repair h2{margin:0;font-size:15px;line-height:var(--control);letter-spacing:.14em;text-transform:uppercase;color:#f1f7fd}
+#repair p{margin:0;font-size:13px;color:#c6d2dd}#repair :is(button,select,input){min-height:var(--control)}
+#repair label{display:grid;gap:4px;min-width:0;font-size:12px;color:#a9bccb;flex:1}
+#repair label[hidden],#repair [hidden]{display:none}
+#repair :is(select,input){width:100%;min-width:0;padding:4px 8px;border:1px solid #47596a;border-radius:6px;background:#0d141c;color:#e5f3ff;box-shadow:inset 0 2px 5px #000a}
+#repair input::file-selector-button{margin:0 8px 0 0;padding:0 8px;border:1px solid #0b0f15;border-radius:4px;background:#424d59;color:#f4fbff;font:600 12px -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+#repair .row{align-items:end;gap:12px}#repair section .row{align-items:center}#repair section .row .row{gap:4px}
+#repair [aria-pressed=true]{color:var(--mint,#82efbe)}
+#repair .repair-ask label:first-child{flex:2}
+#repairStatus:not(:empty){padding:6px 12px;border-left:2px solid var(--ice);border-radius:0 6px 6px 0;background:#88e3ff12;color:#b4ecff}
+#repairStatus:empty,#repairAbout:empty{display:none}
+#repairResult{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:16px;border-color:#3f4d5b;border-radius:8px}
+#repairTime{font:12px Menlo,monospace;color:#dfeaf5;margin-right:auto}
+#repairStage{position:relative;border-radius:6px;background:#0d1319;box-shadow:var(--well);overflow:hidden;cursor:pointer}
+#repairWave{display:block;width:100%;height:120px}#repairHead{position:absolute;top:0;bottom:0;width:1px;background:#f4fbff}
+#repairResult small{font-weight:400;letter-spacing:0;text-transform:none}
+#repairTable{width:100%;border-collapse:collapse;font-size:12px}#repairTable :is(th,td){padding:4px 8px 4px 0;text-align:left;border-bottom:1px solid #3c4652}#repairTable td{font-family:Menlo,monospace;color:#dfeaf5}
+#filePanel #repairOpen{justify-self:start}
+@media(max-width:600px){#repair{padding:24px 16px}#repair form{right:16px}.repair-files,.repair-ask,#repairResult>.row{flex-wrap:wrap}#repair .repair-files label,#repair .repair-ask label:first-child{flex:1 0 100%}#repairResult{padding:12px}#repairSave{flex:1 0 100%}}

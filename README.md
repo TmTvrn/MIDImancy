@@ -94,6 +94,20 @@ After you load the draft, each part shows its recording as a green trace behind 
 
 How well it hears depends on the recording. On eight bars of our own V4, where every note is known, separated lead, reply and pluck parts scored 0.90 to 0.96 (F1), keys and bass about 0.8 to 0.9. The soft pad was mostly missed, and the full mix reached only about 0.4. So separate a song into stems first. File and track names such as vocals, bass, piano or guitar choose the part, and you can change each one before loading. Name the drum file with “drums” to have it read as kick, snare, toms and hats: on V4 it found every kick and 35 of 38 snares, but only half the hats, because a hat that lands with a snare or kick is hidden.
 
+Listen cannot pull instruments apart. One recording of a whole band is an experiment: all its notes land on one part, and you have to check each one.
+
+**Second opinion** checks a part against its recording with another listener, which follows one sung, hummed or played line. It runs when you press it, takes a second or two, and **Cancel** stops it. Differences appear as dashed mint frames over the notes, and nothing changes until you say so.
+
+- **Recording**, **Draft** and **Proposal** play that place alone at one level, once or looped. The line beside them gives the time in the recording, how sure the listener was, and why it differs. The four arrows adjust the proposal.
+- **Accept** and **Reject** settle one proposal. **Accept all** appears only for a part that sounds like a single voice and that the listener followed surely. On made-up singing that mended drafts in which up to two notes in three were wrong. On our own instruments more than half of the changes were wrong, so there it asks you to go one by one.
+- **Approve the agreed** locks the notes both listeners heard. Approved notes are never changed. Undo takes back any step, and Original still plays the first draft.
+- A slide into a note becomes a pitch bend if the part has a Silk sound, the slide is two semitones or less and no other note sounds there. Otherwise it stays in the proposal. Our synths play the start of a bend and let it settle. MIDI export carries the whole curve.
+- It refuses parts with chords and drums. Sessions and the AI handoff keep the open proposals, but not the recording.
+
+**Repair a vocal**, under Files, cleans one voice and lets you compare before and after at the same place and loudness. It reads your file again at its own sample rate, shows what was taken out, and saves a separate WAV with one channel. Your file stays as it is. It takes up to 5:33 at 48 kHz at once, or 2:05 on a device with 4 GB of memory or less.
+
+Both use a 167 KB module that sits beside the page. A downloaded page fetches it from the published site on first use, so they need a connection once. Your recording never leaves the device.
+
 The model is [Basic Pitch](https://github.com/spotify/basic-pitch) by Spotify, under the [Apache License 2.0](LICENSES/Basic-Pitch.txt). The [Spectrum](spectrum/README.md) tools remain the way to check doubtful notes against the sound.
 
 ## Bring in a song

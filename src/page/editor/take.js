@@ -70,7 +70,9 @@ function proposal(){
  const ids=source.flatMap((n,i)=>n[4]===0?[i]:[]);
  return edits.map(([j,t,p])=>({id:ids[j],ticks:source[ids[j]][0]+t,pitch:source[ids[j]][2]+p})).filter(e=>lead.includes(e.id))
 }
-function snapshot(){return {notes:draft.slice(),gone:[...gone],editing,locks:[...locks],chosen,variant,lineage:descents,...flags&&{flags:structuredClone(flags)}}}
+// What other files want an undo step to hold: {save, load}. save returns fields for the snapshot.
+const takeKeeps=[];
+function snapshot(){return {...Object.assign({},...takeKeeps.map(k=>k.save())),notes:draft.slice(),gone:[...gone],editing,locks:[...locks],chosen,variant,lineage:descents,...flags&&{flags:structuredClone(flags)}}}
 function checkpoint(entry=snapshot()){
  history.push(entry);if(history.length>64)history.shift()
 }
@@ -105,7 +107,7 @@ $('undo').onclick=()=>{
   if(!playing)paint(beat,targets(beat),0,0);
   $('status').textContent='Restored previous controls.';return
  }
- draft=h.notes;gone=new Set(h.gone);editing=h.editing;locks=new Set(h.locks);chosen=h.chosen;variant=h.variant;if(h.flags)flags=h.flags;
+ draft=h.notes;gone=new Set(h.gone);editing=h.editing;locks=new Set(h.locks);chosen=h.chosen;variant=h.variant;if(h.flags)flags=h.flags;for(const k of takeKeeps)k.load(h);
  if(draft[chosen])page=pageAt(draft[chosen][0]);original=false;update()
 };
 $('original').onclick=()=>{original=true;update()};$('draft').onclick=()=>{original=false;update()};
