@@ -18,7 +18,9 @@ for(const [name,m] of Object.entries(list.modules)){
  for(const n of ['memory','blood_alloc','blood_free'])assert(names.includes(n),name+' has no '+n);
  console.log(name,m.bytes,'bytes,',names.length,'exports')
 }
-// The piano travels inside the page, byte for byte.
-const inside=/<script type="text\/plain" id="blood-piano">\n([A-Za-z0-9+/=]+)\n<\/script>/.exec(page);
-assert(inside,'The page holds the piano');assert.equal(sha(Buffer.from(inside[1],'base64')),list.modules.piano.packedSha256);
+// The piano and the meter travel inside the page, byte for byte.
+for(const name of ['piano','meter']){
+ const inside=new RegExp('<script type="text/plain" id="blood-'+name+'">\\n([A-Za-z0-9+/=]+)\\n</script>').exec(page);
+ assert(inside,'The page holds '+name);assert.equal(sha(Buffer.from(inside[1],'base64')),list.modules[name].packedSha256)
+}
 assert.match(read('LICENSES/blood-sound.txt'),/MIT License[\s\S]*Anomaly/);assert.match(read('LICENSES/blood-sound-THIRD-PARTY-NOTICES.md'),/Salamander/);

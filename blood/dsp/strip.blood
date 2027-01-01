@@ -1,0 +1,141 @@
+/// What the channel strips of Boost repeat most: cascades of two-pole filters and
+/// saturation, over a block of up to 128 samples. Same arithmetic as strip-parts.js.
+namespace dsp
+
+/// From one line of a block to the next: 128 samples and a gap. Without the gap every
+/// fourth line would share its place in a memory page, and the processor would make reads
+/// of one wait for writes to another.
+const LINE: u64 = 136
+/// The head of the block: the sample rate, then the sine table at 16.
+const TABLE: u64 = 16
+
+@inline(always) fn two(a: f64, b: f64) -> simd<f64, 2> { std.simd.f64x2.from_array([a, b]) }
+@inline(always) fn both(a: f64) -> simd<f64, 2> { std.simd.f64x2.splat(a) }
+@inline(always) fn at2(m: [f64], i: u64) -> simd<f64, 2> { std.simd.f64x2.load_slice(m, i) }
+@inline(always) fn put2(mut m: [f64], i: u64, v: simd<f64, 2>) { std.simd.f64x2.store_slice(v, mut m, i) }
+@inline(always) fn root(v: simd<f64, 2>) -> simd<f64, 2> { std.simd.f64x2.sqrt(v) }
+@inline(always) fn least(a: f64, b: f64) -> f64 { if a < b { a } else { b } }
+@inline(always) fn most(a: f64, b: f64) -> f64 { if a > b { a } else { b } }
+@inline(always) fn tiny(x: f64) -> f64 { if x < 1e-15 && x > -1e-15 { 0.0 } else { x } }
+/// The whole part of 0 <= x < 2^52 and what is left, read from the bits of a sum. The
+/// checked conversion the language offers costs some fifteen nanoseconds in a browser.
+@inline(always) @overflow(wrap)
+fn parts(x: f64) -> (u64, f64) {
+    let y = x + 4503599627370496.0
+    let f = x - (y - 4503599627370496.0)
+    let i = y.to_bits() & 0xffffffff
+    if f < 0.0 && i > 0 { (i - 1, f + 1.0) } else { (i, f) }
+}
+@inline(always) @overflow(wrap)
+fn whole(x: f64) -> u64 { let (i, f) = parts(x); i }
+/// The shared sine table, at x turns.
+@inline(always) @overflow(wrap)
+fn sine(m: [f64], x: f64) -> f64 {
+    let (i, f) = parts((x - x.floor()) * 4096.0)
+    let p = at2(m, TABLE + 2 * (i & 4095))
+    p.lane(0) + f * p.lane(1)
+}
+
+/// The five coefficients of a filter, and after them its four states: two per side.
+const FILTER: u64 = 9
+/// One sample of both sides through a filter. Returns the sample and the newest state.
+@inline(always)
+fn pole(s: simd<f64, 2>, x: simd<f64, 2>, y: simd<f64, 2>, a: f64, b: f64, c: f64, d: f64, e: f64) -> (simd<f64, 2>, simd<f64, 2>) {
+    let p = s + both(b) * y + both(a) * x
+    (s + (both(c) * p + both(d) * x + both(e) * y), p)
+}
+@inline(always) @overflow(wrap)
+fn rest(mut m: [f64], o: u64, x: simd<f64, 2>, y: simd<f64, 2>) {
+    m[o + 5] = tiny(x.lane(0))
+    m[o + 6] = tiny(y.lane(0))
+    m[o + 7] = tiny(x.lane(1))
+    m[o + 8] = tiny(y.lane(1))
+}
+/// A cascade. Each filter alone waits for its own last output. Three in one pass fill that
+/// wait with each other's work.
+@export("mm_filters") @overflow(wrap)
+pub fn filters(mut m: [f64], l: u32, r: u32, n: u32, row: u32, count: u32, amount: f64) {
+    let (left, right, many) = (l.to_u64(), r.to_u64(), n.to_u64())
+    let o = row.to_u64()
+    let end = o + FILTER * count.to_u64()
+    if left + many > m.len() || right + many > m.len() || end > m.len() { return }
+    while o + 3 * FILTER <= end {
+        let (q, w) = (o + FILTER, o + 2 * FILTER)
+        let (a1, b1, c1, d1, e1) = (m[o], m[o + 1], m[o + 2] * amount, m[o + 3] * amount, m[o + 4] * amount)
+        let (a2, b2, c2, d2, e2) = (m[q], m[q + 1], m[q + 2] * amount, m[q + 3] * amount, m[q + 4] * amount)
+        let (a3, b3, c3, d3, e3) = (m[w], m[w + 1], m[w + 2] * amount, m[w + 3] * amount, m[w + 4] * amount)
+        let (x1, y1) = (two(m[o + 5], m[o + 7]), two(m[o + 6], m[o + 8]))
+        let (x2, y2) = (two(m[q + 5], m[q + 7]), two(m[q + 6], m[q + 8]))
+        let (x3, y3) = (two(m[w + 5], m[w + 7]), two(m[w + 6], m[w + 8]))
+        for i in 0..many {
+            let (s1, p1) = pole(two(m[left + i], m[right + i]), x1, y1, a1, b1, c1, d1, e1)
+            let (s2, p2) = pole(s1, x2, y2, a2, b2, c2, d2, e2)
+            let (s3, p3) = pole(s2, x3, y3, a3, b3, c3, d3, e3)
+            y1 = x1; x1 = p1
+            y2 = x2; x2 = p2
+            y3 = x3; x3 = p3
+            m[left + i] = s3.lane(0)
+            m[right + i] = s3.lane(1)
+        }
+        rest(mut m, o, x1, y1)
+        rest(mut m, q, x2, y2)
+        rest(mut m, w, x3, y3)
+        o += 3 * FILTER
+    }
+    if o + 2 * FILTER == end {
+        let q = o + FILTER
+        let (a1, b1, c1, d1, e1) = (m[o], m[o + 1], m[o + 2] * amount, m[o + 3] * amount, m[o + 4] * amount)
+        let (a2, b2, c2, d2, e2) = (m[q], m[q + 1], m[q + 2] * amount, m[q + 3] * amount, m[q + 4] * amount)
+        let (x1, y1) = (two(m[o + 5], m[o + 7]), two(m[o + 6], m[o + 8]))
+        let (x2, y2) = (two(m[q + 5], m[q + 7]), two(m[q + 6], m[q + 8]))
+        for i in 0..many {
+            let (s1, p1) = pole(two(m[left + i], m[right + i]), x1, y1, a1, b1, c1, d1, e1)
+            let (s2, p2) = pole(s1, x2, y2, a2, b2, c2, d2, e2)
+            y1 = x1; x1 = p1
+            y2 = x2; x2 = p2
+            m[left + i] = s2.lane(0)
+            m[right + i] = s2.lane(1)
+        }
+        rest(mut m, o, x1, y1)
+        rest(mut m, q, x2, y2)
+    } else if o + FILTER == end {
+        let (a1, b1, c1, d1, e1) = (m[o], m[o + 1], m[o + 2] * amount, m[o + 3] * amount, m[o + 4] * amount)
+        let (x1, y1) = (two(m[o + 5], m[o + 7]), two(m[o + 6], m[o + 8]))
+        for i in 0..many {
+            let (s1, p1) = pole(two(m[left + i], m[right + i]), x1, y1, a1, b1, c1, d1, e1)
+            y1 = x1; x1 = p1
+            m[left + i] = s1.lane(0)
+            m[right + i] = s1.lane(1)
+        }
+        rest(mut m, o, x1, y1)
+    }
+}
+/// Antialiased soft saturation. The row holds the last input and its root, left and right.
+@export("mm_heat") @overflow(wrap)
+pub fn heat(mut m: [f64], l: u32, r: u32, n: u32, row: u32, drive: f64, bias: f64, off: f64, norm: f64, amount: f64) {
+    let (left, right, many) = (l.to_u64(), r.to_u64(), n.to_u64())
+    let o = row.to_u64()
+    if left + many > m.len() || right + many > m.len() || o + 4 > m.len() { return }
+    let x = at2(m, o)
+    let q = at2(m, o + 2)
+    for i in 0..many {
+        let s = two(m[left + i], m[right + i])
+        let a = both(drive) * s + both(bias)
+        let t = root(both(1.0) + a * a)
+        let y = s + both(amount) * (both(norm) * ((a + x) / (t + q) - both(off)) - s)
+        x = a
+        q = t
+        m[left + i] = y.lane(0)
+        m[right + i] = y.lane(1)
+    }
+    put2(mut m, o, x)
+    put2(mut m, o + 2, q)
+}
+/// Between two samples of a delay line, where places below 0 count from its end.
+@inline(always) @overflow(wrap)
+fn tap(t: [f32], start: u64, size: u64, at: f64) -> f64 {
+    let (i, f) = parts(if at < 0.0 { at + size.to_f64() } else { at })
+    let j = std.num.min(i, size - 1)
+    let a = t[start + j].to_f64()
+    a + f * (t[start + on(j, size)].to_f64() - a)
+}

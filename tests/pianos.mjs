@@ -64,4 +64,8 @@ const wurli=(pedals,o)=>({module,routes:on(row('wurlitzer_200',o)),pedals:pedals
 // The dial defaults and ranges are the ones the module has.
 for(const [,own] of bank.pianoPresets)for(const k in own)assert(own[k]>=bank.pianoKnobs[k][2]&&own[k]<=bank.pianoKnobs[k][3]);
 for(const bad of [null,{},row('grand'),row('jazz_grand',{preset:9}),row('jazz_grand',{knobs:{16:1}}),row('jazz_grand',{knobs:{0:2}}),row('jazz_grand',{gain:NaN}),row('jazz_grand',{touch:0})])assert(!bank.validPiano(bad));
+// Seven of the largest fit in the memory the module starts with. Growing would slow the engine.
+{const api=new WebAssembly.Instance(module,{}).exports;api.__wasm_call_ctors();const memory=api.memory.buffer;
+ for(let k=0;k<6;k++)for(const h of Array.from({length:7},()=>api.bs_piano_create(k,96000,128,0,0,-1,1n)))api.bs_piano_destroy(h);
+ assert.equal(api.memory.buffer,memory,'The module grew its memory')}
 console.log('Pianos: onset, pedals, loop, retrigger, seek, panic, overflow, stem and failure passed.');

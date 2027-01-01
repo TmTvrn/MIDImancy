@@ -1,0 +1,11 @@
+/// The costly loops of the engine, for the JavaScript in src/engine. The host owns one
+/// block of f64 and one of f32 in the module's memory and passes places in them, so
+/// nothing is copied and nothing is kept here between calls. Each loop follows the
+/// JavaScript function of the same name.
+Package {
+    name: "dsp"
+    caps: []
+    test_caps: []
+    deps: []
+    ffi: Ffi { symbols: ["mm_*"] }
+}

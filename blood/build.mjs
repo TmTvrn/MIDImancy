@@ -48,15 +48,30 @@ function workspace(dir){
  const members=['pkg/sounds','pkg/sounds/verify','live',...ours.map(d=>'midimancy/'+d)].map(m=>'"'+m+'"').join(', ');
  fs.writeFileSync(dir+'/workspace.blood',`Workspace {\n    toolchain: "${blood.version}"\n    members: [${members}]\n    default: [${members}]\n}\n`)
 }
+// Raises the memory a module starts with. Growing later empties every view of the old
+// memory, and one emptied buffer makes the JavaScript engine beside it about 15 % slower.
+function roomy(code,megabytes){
+ const read=at=>{let v=0,shift=0,b;do{b=code[at++];v+=(b&127)*2**shift;shift+=7}while(b&128);return [v,at]};
+ const write=v=>{const out=[];do{const b=v%128;v=Math.floor(v/128);out.push(v?b|128:b)}while(v);return out};
+ for(let at=8;at<code.length;){
+  const id=code[at],[size,body]=read(at+1),end=body+size;
+  if(id===5){
+   const [least,rest]=read(body+2),section=[code[body],code[body+1],...write(Math.max(least,megabytes*16)),...code.subarray(rest,end)];
+   return Buffer.concat([code.subarray(0,at),Buffer.from([5,...write(section.length),...section]),code.subarray(end)])
+  }
+  at=end
+ }
+ throw Error('The module has no memory of its own.')
+}
 function compile(names){
  compiler();revision();
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'midimancy-blood-'));
  try{
   workspace(dir);
   return Object.fromEntries(names.map(name=>{
-   const {package:entry,flags}=registry[name]??(()=>{throw Error('No module is named '+name)})(),out=dir+'/'+name+'.wasm';
+   const {package:entry,flags,memory}=registry[name]??(()=>{throw Error('No module is named '+name)})(),out=dir+'/'+name+'.wasm';
    run(binary(),['--db',dir+'/store','build',entry,'--release','--target','wasm32-unknown-unknown','--emit','cdylib',...flags,'-o',out],{cwd:dir,env:{...process.env,BLOOD_OFFLINE:'1'},stdio:['ignore','ignore','inherit']});
-   const code=fs.readFileSync(out),imports=WebAssembly.Module.imports(new WebAssembly.Module(code));
+   const built=fs.readFileSync(out),code=memory?roomy(built,memory):built,imports=WebAssembly.Module.imports(new WebAssembly.Module(code));
    if(imports.length)throw Error(name+' asks the host for '+imports.map(i=>i.name).join(', '));
    return [name,code]
   }))

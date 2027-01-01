@@ -13,10 +13,10 @@ const leadTrim={opal:1.1,cedar:1.33};
 const silkBlock=128,silkLanes=9;
 let silkWarm=false;
 class SilkRack{
- constructor(options,bpm){
+ constructor(options,bpm,kernels=null){
   this.duration=options.duration;this.bpm=bpm||105;this.stage=options.mirage?new Mirage(this.bpm):null;
   this.solo=!!options.silkSolo;this.concert=!!options.concert;this.enabled=!this.concert;
-  this.lite=!!options.lite;this.fx=new SilkSpace(this.bpm,this.lite);this.cabinet=new SilkCabinet();
+  this.lite=!!options.lite;this.fx=kernels?new KernelSpace(kernels,this.bpm,this.lite):new SilkSpace(this.bpm,this.lite);this.cabinet=new SilkCabinet();
   this.voices=Array.from({length:32},()=>new SilkVoice());
   this.retiring=Array.from({length:32},()=>new SilkVoice());
   // The voices that sound, in slot order: own of them from voices, the rest fading.
