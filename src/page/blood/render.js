@@ -29,7 +29,7 @@
   shown=i;const file=made.files[i],m=made.measured[i],notes=renderNotes(m,file,made.frame),stats=$('rnStats');
   [...$('rnFiles').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));$('rnName').textContent=file.name;
   $('rnSheet').src=sheets[i];$('rnSheet').alt='Waveform and loudness of '+file.name;stats.replaceChildren();
-  for(const [name,value] of [['Loudness',level(m.lufs,'LUFS')],['Range',m.range.toFixed(1)+' LU'],['True peak',level(m.truePeak,'dBTP')],['Over full scale',m.clipped?m.clipped+' sample'+(m.clipped>1?'s':''):'None'],['Loop seam',made.frame.form!=='loop'?'Not a loop':m.seam?.ok!==false?'Smooth':'Clicks'],['Clicks',m.clicks.length?m.clicks.length+' possible':'None']]){
+  for(const [name,value] of [['Loudness',level(m.lufs,'LUFS')],['Range',m.range.toFixed(1)+' LU'],['True peak',level(m.truePeak,'dBTP')],['Over full scale',m.clipped?m.clipped+' sample'+(m.clipped>1?'s':''):'None'],['Loop seam',made.frame.form!=='loop'?'Not a loop':!m.seam?'Not measured':m.seam.ok?'Smooth':'Clicks'],['Clicks',m.clicks.length?m.clicks.length+' possible':'None']]){
    const box=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=name;dd.textContent=value;box.append(dt,dd);stats.append(box)
   }
   $('rnNotes').className=notes.length?'':'good';$('rnNotes').replaceChildren(...(notes.length?notes:['Nothing to fix in this file.']).map(t=>{const li=document.createElement('li');li.textContent=t;return li}))
@@ -38,7 +38,7 @@
  // Renders and measures. The panel and scripts share it.
  async function run(o,{progress=()=>{},signal}={}){
   const r=await renderArrangement(o,{signal,progress}),measured=[];
-  for(const [i,f] of r.files.entries())measured.push(await measureFile(f,r.frame,clip.title,{signal,progress:x=>progress(.85+.15*(i+x)/r.files.length,'Measuring '+f.name)}));
+  for(const [i,f] of r.files.entries())measured.push(await measureFile(f,r.frame,r.title,{signal,progress:x=>progress(.85+.15*(i+x)/r.files.length,'Measuring '+f.name)}));
   return {...r,measured,report:renderReport(r,measured)}
  }
  async function make(){
@@ -46,6 +46,7 @@
   const stop=job=new AbortController(),started=performance.now();$('rnTrouble').hidden=true;clear();draw();
   try{
    made=await run({...wants,rate:+$('rnRate').value,form:$('rnForm').value,lead:+$('rnLead').value,tail:+$('rnTail').value},{signal:stop.signal,progress:(x,text)=>{$('rnStatus').textContent=text+' · '+Math.round(100*x)+'%'}});
+   if(stop.signal.aborted)throw Error('Stopped.');
    sheets=made.measured.map(m=>URL.createObjectURL(new Blob([m.sheet],{type:'image/png'})));
    $('rnFiles').replaceChildren(...made.files.map((f,i)=>{
     const b=document.createElement('button'),name=document.createElement('b'),info=document.createElement('span'),bad=renderNotes(made.measured[i],f,made.frame).length;
@@ -53,7 +54,7 @@
    }));
    $('rnMade').hidden=!made.files.length;if(made.files.length)show(0);$('rnZip').hidden=made.files.length<2;
    const muted=wants.stems?made.skipped.filter(s=>s.why==='muted').map(s=>words[mixLanes.indexOf(s.part)]):[],{frames,rate}=made.frame;
-   $('rnStatus').textContent=made.files.length?'Done in '+((performance.now()-started)/1000).toFixed(0)+' s. Each file is '+(frames/rate).toFixed(2)+' s at '+rate/1000+' kHz.'+(muted.length?' Muted, so left out: '+muted.join(', ')+'.':''):'There is nothing to render. Every part is silent.';
+   $('rnStatus').textContent=made.files.length?'Done in '+((performance.now()-started)/1000).toFixed(0)+' s. Each file is '+(frames/rate).toFixed(2)+' s at '+rate/1000+' kHz.'+(muted.length?' Muted, so left out: '+muted.join(', ')+'.':''):made.missing.length?'No files were made.':wants.room&&!wants.mix&&!wants.stems?'There is nothing to render. No part you hear goes to the room.':'There is nothing to render. Every part is silent.';
    if(made.missing.length){const out=made.missing.filter(m=>m.kind==='room'),synth=made.missing.filter(m=>m.kind!=='room').map(m=>m.name);$('rnTrouble').hidden=false;
     $('rnTrouble').textContent=[...out.map(m=>m.name+' is not in these files. '+m.why),...synth.length?[synth.join(', ')+(synth.length>1?' are':' is')+' not available here, so the synth plays instead.']:[]].join(' ')}
   }catch(e){if(stop.signal.aborted)$('rnStatus').textContent='Cancelled.';else{$('rnStatus').textContent='';$('rnTrouble').hidden=false;$('rnTrouble').textContent='The render failed. '+e.message}}

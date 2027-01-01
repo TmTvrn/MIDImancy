@@ -39,6 +39,19 @@ for(const o of [{rate:44100,form:'song',lead:.25,tail:2},{rate:48000,form:'loop'
 // A render can be stopped, and refuses what it does not know.
 ctx.stop=new AbortController();const halted=run('renderArrangement({},{signal:stop.signal,progress:()=>stop.abort()})');await assert.rejects(halted,/Stopped/);
 for(const o of [{rate:22050},{form:'round'},{lead:-1},{tail:1e3}]){ctx.o=o;await assert.rejects(run('renderArrangement(o)'))}
+// A sound card may run at any rate, and the room follows it.
+ctx.s=saved;run('restoreSession(s)');assert.deepEqual(plain(run('roomPlay(96000)')),{room:{rows:{},sends:saved.room.sends}});
+// Without a room the song is never left silent by the switch that hears the room alone.
+run('hearRoom("room");setRoom(null)');assert.equal(run('roomHear'),'both');
+// A song that is edited during a render gives a message, not files from two versions.
+{await assert.rejects(run('renderArrangement({tail:0},{progress:(x,text)=>{if(/^Rendering ./.test(text))clip.title="Edited"}})'),/changed while/);ctx.s=factory;run('restoreSession(s)')}
+// Waiting for a download ends at once when it is cancelled.
+run('globalThis.halt=new AbortController();globalThis.hung=orStop(new Promise(()=>{}),halt.signal);halt.abort()');await assert.rejects(run('hung'),/Stopped/);
+// Two parts render at once. Stopping one leaves the other, and another rate leaves the frozen stem in place.
+{const ins=Array(7).fill(null);ins[0]={id:'felt_upright',preset:3,room:1,mix:null,gain:0,touch:1,knobs:{},frozen:true};ctx.s={...factory,instruments:ins};run('restoreSession(s)');await run('modeledSettled(48000)');
+ run('globalThis.halt=new AbortController();globalThis.one=partStem(0,48000,{signal:halt.signal});globalThis.two=partStem(0,44100);halt.abort()');
+ await assert.rejects(run('one'),/Stopped/);assert((await run('two')).left.length>44100);assert(!run('stemsReady.get(0)?.rate===44100'));
+ await run('partStem(0,48000)');await run('partStem(0,44100)');assert(run('stemFits(0)'))}
 // The zip opens, and its checksums hold.
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'render-'));
 try{
@@ -49,6 +62,8 @@ try{
  for(const out of ['one','two']){const r=tool(saved,out,'--stems','--room','--tail','1');assert.equal(r.status,0,r.stderr)}
  assert.deepEqual(tree(dir+'/one'),tree(dir+'/two'));assert.equal(tree(dir+'/one').length,19);for(const f of tree(dir+'/one'))assert(fs.readFileSync(dir+'/one/'+f).equals(fs.readFileSync(dir+'/two/'+f)),f+' differs');
  const report=JSON.parse(fs.readFileSync(dir+'/one/report.json'));assert.equal(report.files.length,9);assert(report.sum.residualPeakDb<-120);assert.equal(report.input.sha256.length,64);assert.equal(report.room.sends.lead,.5);assert(report.files.every(f=>f.seconds===report.seconds));
+ // A second render into the same folder leaves no file of the first that it did not make, and no other file is touched.
+ fs.writeFileSync(dir+'/two/mine.wav','');assert.equal(tool(saved,'two','--tail','0').status,0);assert.deepEqual(tree(dir+'/two'),['mine.wav','mix.png','mix.wav','report.json']);
  const foreign=tool({...factory,samples:[null,{id:'s1',name:'My harp',gain:0},null,null,null,null,null]},'no');assert.equal(foreign.status,1);assert.match(foreign.stderr,/My harp.*imported in a browser/);
  assert.match(tool(factory,'no','--room').stderr,/nothing to a room/);assert(!fs.existsSync(dir+'/no'))
 }finally{fs.rmSync(dir,{recursive:true})}

@@ -392,14 +392,14 @@
   const token=++renderId,scene=mode(),id=active.id;
   exporting=true;btn.textContent='Cancel';
   try{
-   const missing=scene==='mix'?[...await sampledSettled(),...await modeledSettled(48000),...await roomSettled(48000)]:[];if(token!==renderId)return;
+   const missing=scene==='mix'?[...await sampledSettled(),...await modeledSettled(48000)]:[],dry=scene==='mix'?await roomSettled(48000):[];if(token!==renderId)return;
    const options=auditionOptions(id,scene);
    const wave=await silkWave(options,f=>{
     if(renderId!==token)return false;
     status('Rendering 24-bit WAV · '+Math.floor(100*f)+'%');return true
    });
    if(!wave||token!==renderId)return;
-   download(wave,'audio/wav',(scene==='mix'?'V4-Mix':scene==='song'?'Glasshouse-Express':scene==='astral'?'The-Listening-Tree':'Silk-'+byId(id).name+'-'+scene)+'.wav');status('WAV ready · 48 kHz stereo'+(missing.length?'. Left out: '+missing.join(', ')+', not available here':''))
+   download(wave,'audio/wav',(scene==='mix'?'V4-Mix':scene==='song'?'Glasshouse-Express':scene==='astral'?'The-Listening-Tree':'Silk-'+byId(id).name+'-'+scene)+'.wav');status('WAV ready · 48 kHz stereo'+(missing.length?'. The synth plays for '+missing.join(', ')+', not installed here':'')+(dry.length?'. It has no room, because '+dry[0]+' is not available here':''))
   }catch(e){status('Render failed. '+e.message)}
   finally{if(token===renderId){exporting=false;btn.textContent='WAV ↓'}}
  };

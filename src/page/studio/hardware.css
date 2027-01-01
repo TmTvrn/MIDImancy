@@ -109,7 +109,7 @@ header .levels div{display:flex;align-items:center;gap:6px}
  #status{grid-area:4/2;align-self:center}
 }
 @media(max-width:600px){
- header{column-gap:8px}header>.row.keypad button{font-size:11px;padding:0 1px}
+ header{column-gap:8px}header>.row.keypad{grid-template-columns:repeat(5,auto)}header>.row.keypad button{font-size:11px;padding:0 1px}
  .brand{flex-basis:calc(100% - 172px);min-width:140px;padding-left:16px}.brand strong{font-size:22px}
  .project{flex:1 1 160px;padding:0 8px}
  .transport,#play,.lcd{flex:1 0 auto}#play{width:72px}.transport{gap:4px}

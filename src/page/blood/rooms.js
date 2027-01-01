@@ -19,10 +19,10 @@ function roomKey(k,rate,{base}=roomDry(rate)){
 const roomSings=k=>roomSend.sends[k]>0&&notes.some(n=>n[4]===k);
 const roomFits=(k,rate=stemRate(),dry)=>roomWets.has(k)&&roomWets.get(k).key===roomKey(k,rate,dry);
 // The return of part k at full level: {key,left,right,rate}.
-async function roomWet(k,rate,{signal,progress=()=>{}}={}){
+async function roomWet(k,rate,{made,signal,progress=()=>{}}={}){
  const dry=roomDry(rate),key=roomKey(k,rate,dry),had=roomWets.get(k),id=roomSend.id;if(had?.key===key)return had;
- const made=await partStem(k,rate,{signal}),[{left,right}]=await runEngines(rate,[runOf(dry.frame,dryOptions(dry.base,k,made&&{[k]:made}))],{signal,progress:x=>progress(.6*x)});
- const wet=await renderCatalog({room:id,rate,left,right},{signal,progress:x=>progress(.6+.4*x)});
+ made??=await partStem(k,rate,{signal});const [{left,right}]=await runEngines(rate,[runOf(dry.frame,dryOptions(dry.base,k,made&&{[k]:made}))],{signal,progress:x=>progress(.6*x)});
+ const wet=await orStop(renderCatalog({room:id,rate,left,right},{signal,progress:x=>progress(.6+.4*x)}),signal);
  let end=wet.frames;while(end>rate&&Math.abs(wet.left[end-1])<1e-6&&Math.abs(wet.right[end-1])<1e-6)end--;
  const row={key,rate,left:wet.left.slice(0,end),right:wet.right.slice(0,end)};if(rate===stemRate())roomWets.set(k,row);return row
 }
@@ -54,7 +54,7 @@ async function roomNext(){
  if(k===undefined){roomTrouble='';sendRoom();drawRoom();return}
  const stop=new AbortController(),job=roomJob={part:k,share:0,stop};drawRoom();
  try{
-  await sampledSettled();await modeledSettled(rate);
+  await orStop(sampledSettled(),stop.signal);await orStop(modeledSettled(rate),stop.signal);
   await roomWet(k,rate,{signal:stop.signal,progress:x=>{job.share=x;drawRoom()}})
  }catch(e){if(!stop.signal.aborted){roomTrouble=e.message;$('status').textContent='The room could not be made, so the song plays dry. '+e.message}}
  finally{roomJob=null}
@@ -65,6 +65,8 @@ function setRoom(row){
  if(row&&!validRoom({id:row.id,sends:row.sends.some(x=>x>0)?row.sends:[1,0,0,0,0,0,0]}))throw Error('Choose a room and seven sends from 0 to 1.');
  if(row?.id!==roomSend.id)roomJob?.stop.abort();
  roomSend.id=row?.id??null;roomSend.sends=row?.sends.slice()??Array(7).fill(0);roomTrouble='';if(!roomUsed()){roomJob?.stop.abort();roomWets.clear()}
+ // Without a room its own switch is off, so it must not stay on a room that is silent.
+ if(!roomUsed()&&roomHear!=='both')hearRoom('both');
  sendRoom();roomMoved();drawRoom()
 }
 function restoreRoom(row){roomJob?.stop.abort();roomWets.clear();roomSent=new Map();roomSend.id=null;setRoom(row??null)}

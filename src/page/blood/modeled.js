@@ -70,7 +70,8 @@ function strained(load){
 function scoreMoved(){
  if(!modeled.some(Boolean))return;
  const stale=modeled.some((r,k)=>freezes(k)&&!stemFits(k));
- if(stale||stemsSent.size)sendModeled();
+ // A render may have left a stem that fits already. It only has to be sent.
+ if(modeled.some((r,k)=>freezes(k))||stemsSent.size)sendModeled();
  clearTimeout(stemTimer);if(stale)stemTimer=setTimeout(()=>freezeNext().catch(()=>{}),500)
 }
 async function freezeNext(){
@@ -81,7 +82,7 @@ async function freezeNext(){
  sendModeled();drawModeled();return freezeNext()
 }
 // Renders part k as it enters the mixer, in a worker that runs the same engine.
-async function makeStem(k,rate){
+async function makeStem(k,rate,{signal}={}){
  const key=stemKey(k,rate),had=stemsReady.get(k);if(had?.key===key)return had;
  const tail=8*(clip.tempos?tempoAt(31.99):bpm())/60,pedals=Array(7).fill(null),routes=Array(7).fill(null),rest={};
  // The song goes round with its pedals back where they start. So does the tail of a stem.
@@ -91,8 +92,11 @@ async function makeStem(k,rate){
  const options={raw:true,once:true,duration:32+tail,bpm:bpm(),...clip.tempos&&{tempos:clip.tempos},tone:'prism',notes:performed(notes).filter(n=>n[4]===k),auto:false,held:level,curves:level.map(x=>[[0,x],[32+tail,x]]),silk:silkState(),pianos:{module:pianoModule,routes,pedals}};
  const job=stemJob={part:k,share:0,worker:null};
  job.done=renderAway(options,rate,(clipSeconds()+8)*rate|0,job).finally(()=>{if(stemJob===job)stemJob=null;drawModeled()});
- const made={key,rate,...await job.done};
- if(modeled[k]){stemsReady.set(k,made);drawModeled()}return made
+ // job.stop is this render's own: another part may be rendering for the room or a frozen part.
+ const stop=()=>job.stop();if(signal?.aborted)stop();signal?.addEventListener('abort',stop);
+ let made;try{made={key,rate,...await job.done}}finally{signal?.removeEventListener('abort',stop)}
+ // A render at another rate must not push out the stem that plays now.
+ if(modeled[k]&&rate===stemRate()){stemsReady.set(k,made);drawModeled()}return made
 }
 // Runs an engine faster than real time, away from the page. Resolves to the two channels
 // with the silence at the end cut off.

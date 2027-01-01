@@ -109,7 +109,7 @@ It writes `mix.wav`, `stems/`, `room.wav`, a `.png` sheet beside each and `repor
 
 To use it in a review loop, save a session, render it, and read `report.json`. `files[].notes` says in plain words what needs a look, and an empty list means nothing was found. The numbers beside it are the full measurements. `input`, `git`, `page` and `modules` identify what made the files, and `git.changed` is true when tracked files differ from the revision. `sum.residualPeakDb` says how closely the stems add up. Listen before you decide: the report can find a click, not a dull chorus.
 
-The command stops and writes nothing when something is missing. It installs the sample packs of this repository by itself. Instruments you imported into a browser stay there, so only that browser can render them.
+Rendering into the same folder again replaces the files of the earlier render and leaves any others alone. The command stops and writes nothing when something is missing. It installs the sample packs of this repository by itself. Instruments you imported into a browser stay there, so only that browser can render them.
 
 ## Turn a recording into notes
 

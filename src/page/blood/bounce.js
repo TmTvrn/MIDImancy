@@ -15,7 +15,6 @@
 // The form 'song' plays once and lets the sound die away. 'loop' is one exact pass, with
 // the end of the pass before it still ringing at the start, as it is when the song goes round.
 function renderFrame({rate=48000,form='song',lead=0,tail=6}={}){
- if(rate!==44100&&rate!==48000)throw Error('Choose 44100 or 48000 for the sample rate.');
  if(form!=='song'&&form!=='loop')throw Error('The form is song or loop.');
  if(!(lead>=0&&lead<=30)||!(tail>=0&&tail<=60))throw Error('The lead-in can be 0 to 30 seconds and the tail 0 to 60.');
  const song=Math.round(clipSeconds()*rate);if(form==='loop')lead=tail=0;
@@ -57,6 +56,11 @@ onmessage=({data:{rate,run}})=>{try{
   await Promise.race([halted,Promise.all(Array.from({length:Math.min(runs.length,3,Math.max(1,(globalThis.navigator?.hardwareConcurrency||2)-1))},work))]);return out
  }finally{for(const w of workers)w.terminate();URL.revokeObjectURL(url);signal?.removeEventListener('abort',stop)}
 }
+// Waits for work that has no way to stop, such as a download. Stopping ends the wait at once.
+async function orStop(work,signal){
+ if(signal?.aborted)throw Error('Stopped.');let stop;
+ try{return await Promise.race([work,new Promise((_,fail)=>signal?.addEventListener('abort',stop=()=>fail(Error('Stopped.'))))])}finally{signal?.removeEventListener('abort',stop)}
+}
 // Every part with a modeled row is rendered once, ahead of time, and the mix, its stem and the
 // room all use that. This is the one way to ask for it, whatever kind of row it is:
 // {left,right,rate,gain}, from the first bar, with its tail. makeStem picks the renderer.
@@ -64,8 +68,7 @@ onmessage=({data:{rate,run}})=>{try{
 // that stands in while the piano module is missing.
 async function partStem(k,rate,{signal}={}){
  if(!modeled[k]||isPiano(modeled[k])&&!pianoModule)return null;
- const stop=()=>stemJob?.stop?.();signal?.addEventListener('abort',stop);
- try{const {left,right}=await makeStem(k,rate);return {left,right,rate,gain:modeled[k].gain}}finally{signal?.removeEventListener('abort',stop)}
+ const {gain}=modeled[k],{left,right}=await makeStem(k,rate,{signal});return {left,right,rate,gain}
 }
 // The take, the sounds and the automation as they are now, without what is rendered ahead.
 // songOptions is what Play sends, so nothing the song gains later can be missing here.
@@ -75,6 +78,8 @@ function bounceBase(frame){
  return {song:{...song,duration:end,once:!loop,curves:loop?song.curves:song.curves.map(c=>[...c,[end,c.at(-1)[1]]])},
   samples:samples&&{routes:structuredClone(samples.routes),load:samples.load}}
 }
+// Everything a render reads from the page while it works. It differs when someone edits meanwhile.
+const songMark=({song,samples})=>JSON.stringify([song,samples?.routes,modeledSaved(),!!pianoModule,roomSaved(),clip.title,original]);
 const only=(list,k)=>list.map((x,i)=>i===k?x:null);
 // Everything the engine needs to play part k alone and dry. ahead holds the parts from partStem.
 function dryOptions({song,samples},k,ahead){
@@ -88,22 +93,25 @@ function dryOptions({song,samples},k,ahead){
   ...shared?ahead&&{stems:ahead}:ahead?.[k]&&{stems:{[k]:ahead[k]}}}
 }
 const runOf=(frame,options)=>({options,skip:frame.form==='loop'?frame.song:0,lead:frame.lead,frames:frame.frames,fade:frame.form==='loop'?0:Math.round(.025*frame.rate)});
-// Gives {frame, take, files, skipped, missing, room, raw}. files hold planar audio: {id,kind,part,name,left,right}.
+// Gives {frame, title, boost, take, files, skipped, missing, room, raw}. files hold planar audio: {id,kind,part,name,left,right}.
 // want says which files: {mix,stems,room}. check adds raw, the sum inside the mixer before its last
 // stages, to measure the stems against.
 // strict stops before rendering when an instrument or the room is not available. Otherwise the
 // synth plays or the room stays out, and missing says so.
 async function renderArrangement({mix=true,stems=false,room=false,check=false,strict=false,...shape}={},{progress=()=>{},signal}={}){
- const frame=renderFrame(shape),{rate}=frame,stopped=()=>{if(signal?.aborted)throw Error('Stopped.')},missing=[];
+ const frame=renderFrame(shape),{rate}=frame;if(rate!==44100&&rate!==48000)throw Error('Choose 44100 or 48000 for the sample rate.');
+ const stopped=()=>{if(signal?.aborted)throw Error('Stopped.')},missing=[];
  const say=(x,text)=>{stopped();progress(x,text)};say(0,'Getting the instruments ready');
- for(const name of [...await sampledSettled(),...await modeledSettled(rate)])missing.push({kind:'instrument',name});
+ for(const name of [...await orStop(sampledSettled(),signal),...await orStop(modeledSettled(rate),signal)])missing.push({kind:'instrument',name});
  if(strict&&missing.length)throw Error(missing.map(m=>m.name).join(', ')+(missing.length>1?' are':' is')+' not available here.');
- const levels=mixLevels(),base=bounceBase(frame),take=original?'original':'draft',names=parts.map((_,k)=>partName(k)),used=new Set(base.song.notes.map(n=>n[4])),places=roomUsed()?{id:roomSend.id,sends:roomSend.sends.slice()}:null;
+ const levels=mixLevels(),base=bounceBase(frame),mark=songMark(base),title=clip.title,boost=!!polish.power,take=original?'original':'draft',names=parts.map((_,k)=>partName(k)),used=new Set(base.song.notes.map(n=>n[4])),places=roomUsed()?{id:roomSend.id,sends:roomSend.sends.slice()}:null;
  const heard=[0,1,2,3,4,5,6].filter(k=>used.has(k)&&levels[k]),skipped=[0,1,2,3,4,5,6].filter(k=>!heard.includes(k)).map(k=>({part:mixLanes[k],why:used.has(k)?'muted':'no notes'}));
  const ahead={};for(const k of heard){say(.02,'Rendering '+names[k]);try{const made=await partStem(k,rate,{signal});if(made)ahead[k]=made}catch(e){stopped();if(strict)throw e;missing.push({kind:'instrument',name:names[k],why:e.message})}}
  const rows={},wet=places?heard.filter(k=>places.sends[k]>0):[];
- if(mix||room||check)for(const [i,k] of wet.entries())try{rows[k]=await roomWet(k,rate,{signal,progress:x=>say(.05+.35*(i+x)/wet.length,'Rendering the room · '+names[k])})}
+ if(mix||room||check)for(const [i,k] of wet.entries())try{rows[k]=await roomWet(k,rate,{made:ahead[k],signal,progress:x=>say(.05+.35*(i+x)/wet.length,'Rendering the room · '+names[k])})}
   catch(e){stopped();if(strict)throw e;missing.push({kind:'room',name:catalogList.rooms.find(r=>r.id===places.id).name,why:e.message});for(const k in rows)delete rows[k];break}
+ // Parts and the room are made one after another, so an edit in between would mix two versions of the song.
+ if(songMark(bounceBase(frame))!==mark)throw Error('The song changed while it was being rendered. Render it again.');
  const returned=Object.keys(rows).length?{room:{rows,sends:places.sends}}:{},whole={...base.song,...base.samples&&{samples:base.samples},...Object.keys(ahead).length&&{stems:ahead},...returned};
  const files=[],runs=[],add=(file,options)=>{files.push(file);runs.push(runOf(frame,options))};
  if(mix)add({id:'mix',kind:'mix',name:'Mix'},whole);
@@ -112,7 +120,7 @@ async function renderArrangement({mix=true,stems=false,room=false,check=false,st
  if(room&&returned.room)add({id:'room',kind:'room',name:'Room'},{...base.song,polish:undefined,notes:[],raw:true,...returned});
  if(check)runs.push(runOf(frame,{...whole,raw:true}));
  const made=await runEngines(rate,runs,{signal,progress:x=>say(.4+.45*x,'Rendering')});
- return {frame,take,files:files.map((f,i)=>({...f,...made[i]})),...check&&{raw:made[files.length]},skipped,missing,room:returned.room?places:null}
+ return {frame,title,boost,take,files:files.map((f,i)=>({...f,...made[i]})),...check&&{raw:made[files.length]},skipped,missing,room:returned.room?places:null}
 }
 // Measures a file and draws its sheet.
 const measureFile=(file,{rate,form},title,how)=>measureRender({L:file.left,R:file.right,rate,title:title+' · '+file.name+(form==='loop'?' · loop':'')},how);
@@ -155,11 +163,11 @@ function zipFiles(list){
  return new Blob([...parts,...index,end],{type:'application/zip'})
 }
 // What a render was and how each file measures, as plain data for report.json.
-function renderReport({frame,take,files,skipped,missing,room},measured){
+function renderReport({frame,title,boost,take,files,skipped,missing,room},measured){
  const place=room&&catalogList.rooms.find(r=>r.id===room.id);
- return {format:'MIDImancy render',version:1,title:clip.title,revision:revision(),take,...frame,seconds:frame.frames/frame.rate,
+ return {format:'MIDImancy render',version:1,title,revision:revision(),take,...frame,seconds:frame.frames/frame.rate,
   room:place?{id:place.id,name:place.name,...place.credit&&{credit:place.credit},sends:Object.fromEntries(mixLanes.map((n,k)=>[n,room.sends[k]]))}:null,
-  relation:polish.power?'stems + room = the parts before Boost. Boost is on, so the mix is not a sum of the files.':'mix = 0.92*tanh(stems + room)',
+  relation:boost?'stems + room = the parts before Boost. Boost is on, so the mix is not a sum of the files.':'mix = 0.92*tanh(stems + room)',
   files:files.map((f,i)=>{const {sheet,...m}=measured[i];return {id:f.id,file:renderPath(f),kind:f.kind,...f.part&&{part:f.part},instrument:f.name,format:f.kind==='mix'?'24-bit':'32-bit float',...m,notes:renderNotes(m,f,frame)}}),skipped,missing}
 }
 const renderPath=f=>(f.kind==='stem'?'stems/':'')+f.id+'.wav';

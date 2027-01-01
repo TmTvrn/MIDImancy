@@ -38,6 +38,7 @@ async function main(){
  if(options.room&&!saved.room)throw Error('This session sends nothing to a room. Set one in the Render panel, or add "room" to the session.');
  ctx.options={...options,check:options.stems,strict:true};let last='';ctx.how={progress:(x,text)=>{if(text!==last)say(last=text)}};
  const {files,frame,report,measured,raw}=await run('midimancy.render.run(options,how)');
+ if(options.room&&!files.some(f=>f.kind==='room'))say('No part that is heard goes to the room, so there is no room.wav.');
  let sum=null;
  if(raw){
   // How far the stems and the room are from the raw sum the mix is made of.
@@ -46,6 +47,10 @@ async function main(){
   sum=!room&&report.room?{note:'Add --room to compare. The mix has a room and its file was not asked for.'}:{residualPeakDb:peak?+(20*Math.log10(peak)).toFixed(1):null,note:'The raw sum minus the stems'+(room?' and the room':'')+', as a peak in dBFS. null means every sample is equal.'}
  }
  fs.mkdirSync(out,{recursive:true});const sums={};
+ // An earlier render in this folder may have files that this one does not. They must not pass for part of it.
+ let before=null;try{before=JSON.parse(fs.readFileSync(path.join(out,'report.json')))}catch{}
+ if(before?.format===report.format&&Array.isArray(before.files))for(const {file} of before.files)if(/^(mix|room|stems\/[1-7]-[a-z]+)\.wav$/.test(file))for(const f of [file,file.replace('.wav','.png')])fs.rmSync(path.join(out,f),{force:true});
+ fs.rmSync(path.join(out,'report.json'),{force:true});
  const put=(name,data)=>{const file=path.join(out,name);fs.mkdirSync(path.dirname(file),{recursive:true});const b=Buffer.from(data);fs.writeFileSync(file,b);return sums[name]=sha(b)};
  ctx.rate=frame.rate;
  for(const [i,f] of files.entries()){ctx.file=f;const name=report.files[i].file;report.files[i].sha256=put(name,run('waveFile(file,rate)'));put(name.replace('.wav','.png'),measured[i].sheet)}
