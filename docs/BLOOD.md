@@ -48,7 +48,7 @@ On a shared 4-core Linux machine with headless Chromium. Nobody has judged any o
 - **Listening.** Levels, rooms, bands and the mapping of the modulation wheel were set from measurements.
 - **Hardware.** M2 MacBook Air, phones, Safari, Firefox and a real sound card are untested.
 - **Real voices.** The second opinion and the repair were tried on made-up singers only.
-- **From disk.** A page opened as a file fetches the catalog, rooms and voice module from the published site. Until this version is published there, those report that they could not be downloaded, and the synths play. The pianos and everything else work offline.
+- **From disk.** A page opened as a file fetches the catalog, rooms and voice module from the published site, so those need a connection the first time. This was checked in Chromium on 1 January 2027. Without one, the synths play and the page says why. The pianos and everything else work offline.
 - **Late attacks.** Brass and chamber strings speak up to 6 ms after the note, as played instruments do. They were not moved.
 - **Long pads.** A synth note that is sounding when its stem arrives runs to its end beside it.
 - **Renders are not saved**, so a session that is opened again renders again.
