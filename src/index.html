@@ -51,6 +51,7 @@
 function createLoom(sampleRate,AudioWorkletProcessor,registerProcessor){
 /* @include shared/bank.js */
 /* @include shared/boost.js */
+/* @include shared/blood.js */
 /* @include engine/dsp.js */
 /* @include engine/silk/voicing.js */
 /* @include engine/silk/voice.js */
@@ -93,6 +94,8 @@ const Loom=typeof AudioWorkletProcessor==='undefined'?null:createLoom(sampleRate
 /* @include page/silk/silk-state.js */
 /* @include page/boost/boost-state.js */
 /* @include page/samples/sampled.js */
+/* @include shared/blood.js */
+/* @include page/blood/modules.js */
 /* @include page/studio/transport.js */
 /* @include page/studio/controls.js */
 /* @include page/studio/audio.js */
@@ -127,4 +130,7 @@ const Loom=typeof AudioWorkletProcessor==='undefined'?null:createLoom(sampleRate
 /* @include page/studio/shortcuts.js */
 /* @include page/session/autosave.js */
 /* @include page/studio/qa.js */
+</script>
+<script type="text/plain" id="blood-piano">
+<!-- @base64 blood/modules/piano.wasm.gz -->
 </script></html>

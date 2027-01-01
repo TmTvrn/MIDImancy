@@ -37,6 +37,8 @@ jobs:
           cp MIDImancy.html _site/index.html
           mkdir _site/Samples
           cp -r LICENSES _site/LICENSES
+          mkdir _site/blood
+          cp -r blood/modules _site/blood/modules
           cp -r Samples/Packs _site/Samples/Packs
       - uses: actions/upload-pages-artifact@v4
         with:

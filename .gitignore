@@ -35,3 +35,6 @@ __pycache__/
 # The kits are their own repositories. tools/refresh-kits.mjs installs them.
 /kits/agent-kit/
 /kits/design-kit/
+
+# The pinned Blood compiler and blood-sound. blood/build.mjs setup fetches them.
+/blood/vendor/

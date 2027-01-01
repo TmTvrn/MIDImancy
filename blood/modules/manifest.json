@@ -1,0 +1,13 @@
+{
+ "modules": {
+  "piano": {
+   "bytes": 1932368,
+   "sha256": "87fb4e62363b285c2e8eb15942126d64ca759e8b4f70dadd0c0cc225fc982a2e",
+   "packed": 1274541,
+   "packedSha256": "7c8bc1b753beb369a1e0903a5abb9d6ed5d1f69731304c358dc910ccd19b3972"
+  }
+ },
+ "compiler": "blood 0.0.29 (#60aab0c7, store vintage #0a10e4f8)",
+ "sound": "003677f8ff1ff4ad05efcfe40b01a74fa529e98f",
+ "linker": "LLD 18.1.3 (clang 16 or later also builds)"
+}

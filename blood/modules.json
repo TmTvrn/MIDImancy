@@ -1,0 +1,7 @@
+{
+ "piano": {
+  "package": "sounds.live",
+  "flags": ["--opt", "3", "--wasm-stack-size", "4194304"],
+  "about": "Six modeled pianos, played live. The upstream engine, unchanged."
+ }
+}

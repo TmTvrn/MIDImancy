@@ -22,6 +22,9 @@ Resolved on December 15, 2026:
 | `src/**` | Technomancy Tavern | Written for MIDImancy | Not chosen | Project |
 | `src/page/listen/ear-model.js` | Spotify AB | Basic Pitch model weights (ICASSP 2022), stored as 16-bit floats by `tools/ear-model.py`. `src/page/listen/ear.js` runs it and follows its published note decoder. | Apache 2.0 | Cleared |
 | `LICENSES/*` | Spotify AB | License and notices for Basic Pitch | Apache 2.0 | Cleared |
+| `LICENSES/blood-sound*` | Anomaly | License and source notices for blood-sound | MIT, with the notices it lists | Cleared |
+| `blood/**` | Technomancy Tavern | Blood source, pins and build script written for MIDImancy | Not chosen | Project |
+| `blood/modules/*.wasm.gz` | Anomaly, and Technomancy Tavern for the parts in `blood/` | Compiled from [blood-sound](https://github.com/anomalyco/blood-sound/tree/003677f8ff1ff4ad05efcfe40b01a74fa529e98f) 0.1.0 by `blood/build.mjs`. Its instrument tables and room responses come from openly licensed recordings, credited in [the notices](LICENSES/blood-sound-THIRD-PARTY-NOTICES.md). | MIT, with CC BY 3.0, CC BY 4.0 and CC0 data | Cleared |
 | `src/page/silk/phrases.js` | Technomancy Tavern. The "mix" audition plays the Duath V4 notes; the showcase phrases have no recorded author. | Written for MIDImancy | Not chosen | Open (authorship) |
 | `src/page/studio/song.js` | Technomancy Tavern. It contains the Duath Maethor V4 chorus notes (`const notes=`). | Written for MIDImancy, with a V4 transcription | Not chosen | Open (authorship) |
 | `src/page/museum/museum-score.js` | Technomancy Tavern. The Flight arrangement. | Written for MIDImancy | Not chosen | Open (authorship) |
