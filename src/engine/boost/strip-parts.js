@@ -32,6 +32,19 @@ class PolishFilter{
  }
  settle(x,y,u,v){this.x=tiny(x);this.y=tiny(y);this.u=tiny(u);this.v=tiny(v)}
 }
+// Filters in a row over lines of a block. With kernels the lines lie in their memory, and
+// so do the numbers of each filter: its five coefficients and four states.
+class PolishCascade{
+ constructor(filters,kernels=null){
+  this.filters=filters;this.kernels=kernels;if(!kernels)return;
+  this.rows=filters.map(f=>{const x=kernels.f64(9);x.set([f.a,f.b,f.c,f.d,f.e]);return x});this.at=filters.length?kernels.spot(this.rows[0]):0
+ }
+ reset(){if(this.kernels)for(const x of this.rows)x.fill(0,5);else for(const f of this.filters)f.reset()}
+ run(L,R,n,amount=1){
+  const k=this.kernels;if(k)k.filters(k.a,k.nums,k.spot(L),k.spot(R),n,this.at,this.filters.length,amount);
+  else for(const f of this.filters)f.run(L,R,n,amount)
+ }
+}
 // Feed-forward compressor, linked in stereo. Gain is worked out every eight
 // samples and interpolated. mix below one keeps some of the dry signal.
 class PolishComp{
@@ -60,10 +73,11 @@ class PolishComp{
 // Antialiased soft saturation (the slope between neighbouring samples of the
 // curve's integral). bias adds even harmonics, the warm half of the effect.
 class PolishHeat{
- constructor(drive,bias=.12,mix=1){this.d=db(drive);this.bias=bias;this.mix=mix;this.off=soft(bias);this.norm=(1+bias*bias)**1.5/this.d**.62;this.reset()}
+ constructor(drive,bias=.12,mix=1,kernels=null){this.kernels=kernels;this.s=kernels?.f64(4);this.d=db(drive);this.bias=bias;this.mix=mix;this.off=soft(bias);this.norm=(1+bias*bias)**1.5/this.d**.62;this.reset()}
  reset(){this.x=this.bias;this.y=this.bias;this.r=this.q=Math.sqrt(1+this.bias**2)}
  run(L,R,n,amount){
   const {d,bias,off,norm}=this,m=amount*this.mix;let {x,y,r,q}=this;if(!m)return;
+  const k=this.kernels;if(k){const s=this.s;s[0]=x;s[1]=y;s[2]=r;s[3]=q;k.heat(k.a,k.nums,k.spot(L),k.spot(R),n,k.spot(s),d,bias,off,norm,m);this.x=s[0];this.y=s[1];this.r=s[2];this.q=s[3];return}
   for(let i=0;i<n;i++){
    const a=d*L[i]+bias,b=d*R[i]+bias,s=Math.sqrt(1+a*a),t=Math.sqrt(1+b*b);
    L[i]+=m*(norm*((a+x)/(s+r)-off)-L[i]);R[i]+=m*(norm*((b+y)/(t+q)-off)-R[i]);x=a;y=b;r=s;q=t

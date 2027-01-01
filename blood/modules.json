@@ -3,5 +3,10 @@
   "package": "sounds.live",
   "flags": ["--opt", "3", "--wasm-stack-size", "4194304"],
   "about": "Six modeled pianos, played live. The upstream engine, unchanged."
+ },
+ "dsp": {
+  "package": "dsp",
+  "flags": ["--opt", "3", "--wasm-stack-size", "12582912"],
+  "about": "The block loops of the JavaScript engine: the hall of Silk, the filters and saturation of Boost."
  }
 }

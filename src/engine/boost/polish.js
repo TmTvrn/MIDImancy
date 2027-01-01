@@ -24,14 +24,14 @@ const polishStrips={
  drums:{gain:1,eq:[['bell',350,-4,.9],['bell',5200,1.5,.8]],comp:{at:-13,ratio:2.5,attack:28,release:80,make:1.5,mix:.6},heat:[3,.08,.5],wide:0,send:.03,duck:0}
 };
 class PolishStrip{
- constructor(o){
+ constructor(o,kernels){
   this.gain=db(o.gain??0);this.duck=o.duck??0;this.send=o.send??0;
-  this.eq=(o.eq??[]).map(([k,f,g,q])=>new PolishFilter(k,f,g,q));
+  this.eq=new PolishCascade((o.eq??[]).map(([k,f,g,q])=>new PolishFilter(k,f,g,q)),kernels);
   this.dip=o.yield?new PolishFilter('bell',o.yieldAt??1900,-o.yield,.75):null;
-  this.comp=o.comp?new PolishComp(o.comp):null;this.heat=o.heat?new PolishHeat(...o.heat):null;this.width=o.wide?new PolishWidth(o.wide):null;
-  this.L=new Float64Array(polishBlock);this.R=new Float64Array(polishBlock);this.still=0
+  this.comp=o.comp?new PolishComp(o.comp):null;this.heat=o.heat?new PolishHeat(o.heat[0],o.heat[1],o.heat[2],kernels):null;this.width=o.wide?new PolishWidth(o.wide):null;
+  const line=()=>kernels?kernels.f64(polishBlock):new Float64Array(polishBlock);this.L=line();this.R=line();this.still=0
  }
- reset(){for(const x of [...this.eq,this.dip,this.comp,this.heat,this.width])x?.reset();this.L.fill(0);this.R.fill(0);this.still=0}
+ reset(){for(const x of [this.eq,this.dip,this.comp,this.heat,this.width])x?.reset();this.L.fill(0);this.R.fill(0);this.still=0}
  // Seconds after a lane goes silent every stage has settled and gives exactly zero.
  rests(n){
   const {L,R}=this;for(let i=0;i<n;i++)if(L[i]||R[i]){this.still=0;return false}
@@ -42,13 +42,14 @@ const polishMaster={glue:{at:-15,ratio:1.7,attack:35,release:140,make:1,key:110}
 let polishWarm=false;
 class Polish{
  constructor(bpm=105,o={}){
-  this.strips=(o.strips??mixLanes.map(k=>polishStrips[k])).map(s=>new PolishStrip(s));
+  const kernels=this.kernels=o.kernels??null,line=()=>kernels?kernels.f64(polishBlock):new Float64Array(polishBlock);
+  this.strips=(o.strips??mixLanes.map(k=>polishStrips[k])).map(s=>new PolishStrip(s,kernels));
   this.on=Object.fromEntries(polishStages.map(k=>[k,1]));this.now={...this.on};
   this.key=new Float64Array(polishBlock);this.voice=new Float64Array(polishBlock);
-  this.sendL=new Float64Array(polishBlock);this.sendR=new Float64Array(polishBlock);
-  this.L=new Float64Array(polishBlock);this.R=new Float64Array(polishBlock);
+  this.sendL=line();this.sendR=line();
+  this.L=line();this.R=line();
   // Echo and hall returns that belong to no single lane.
-  this.backL=new Float64Array(polishBlock);this.backR=new Float64Array(polishBlock);this.kitLevel=1;this.power=1;
+  this.backL=line();this.backR=line();this.kitLevel=1;this.power=1;
   // The V4 voices of one sample, by lane and side, and the Air low-pass behind them.
   this.sum=new Float64Array(12);this.low=new Float64Array(12);this.lo=this.ro=0;
   this.leadAt=o.lead??0;this.kit=new PolishKit(o.kitSound);this.beat=0;this.step=bpm/60/sampleRate;
@@ -57,9 +58,9 @@ class Polish{
   this.room=new OrbitSpace(sampleRate,bpm,{room:.6,hall:.07,delay:.08,feedback:.15,motion:.2,tone:.5});
   // Only the band from 500 Hz to 7 kHz reaches the room, so it adds depth without
   // mud. Echo and hall returns lose their low mids too.
-  this.sendCut=[new PolishFilter('hp',500),new PolishFilter('lp',7000)];this.backCut=new PolishFilter('hp',380);
+  this.sendCut=new PolishCascade([new PolishFilter('hp',500),new PolishFilter('lp',7000)],kernels);this.backCut=new PolishCascade([new PolishFilter('hp',380)],kernels);
   const m={...polishMaster,...o.master};
-  this.glue=new PolishComp(m.glue);this.tone=m.eq.map(([k,f,g,q])=>new PolishFilter(k,f,g,q));this.heat=new PolishHeat(...m.heat);
+  this.glue=new PolishComp(m.glue);this.tone=new PolishCascade(m.eq.map(([k,f,g,q])=>new PolishFilter(k,f,g,q)),kernels);this.heat=new PolishHeat(m.heat[0],m.heat[1],m.heat[2],kernels);
   this.side=db(m.side)-1;this.push=db(m.push);this.ceiling=db(m.ceiling);
   this.release=settle(.13);
   // Duck curve, by samples since the kick: down in 3 ms, held, then a smooth climb over about a quarter second.
@@ -83,7 +84,7 @@ class Polish{
  // Rows of a whole state, so a part that is not listed has no pedal.
  plug(rows){
   for(let i=0;i<this.pedals.length;i++){
-   const row=rows[mixLanes[i]];if(row?.[0]&&!this.pedals[i])this.pedals[i]=new Pedal();
+   const row=rows[mixLanes[i]];if(row?.[0]&&!this.pedals[i])this.pedals[i]=new Pedal(this.kernels);
    this.pedals[i]?.set(row??[0,50,50,50,1])
   }
  }
@@ -95,7 +96,7 @@ class Polish{
   }
  }
  reset(){
-  for(const s of this.strips)s.reset();for(const b of this.boxes)b?.reset();for(const p of this.pedals)p?.reset();for(const f of [...this.tone,...this.sendCut,this.backCut])f.reset();this.glue.reset();this.heat.reset();this.kit.reset();this.room.reset?.();
+  for(const s of this.strips)s.reset();for(const b of this.boxes)b?.reset();for(const p of this.pedals)p?.reset();for(const f of [this.tone,this.sendCut,this.backCut])f.reset();this.glue.reset();this.heat.reset();this.kit.reset();this.room.reset?.();
   this.backL.fill(0);this.backR.fill(0);this.low.fill(0);this.sum.fill(0);this.dl.fill(0);this.dr.fill(0);this.at=this.timer=this.env=this.s1=this.s2=this.s3=0;this.hold=this.g=1;this.since=1e9;this.next=-1;this.amount=1;this.faults=0;
   this.a1=this.a2=this.a3=this.b1=this.b2=this.b3=0
  }
@@ -137,7 +138,7 @@ class Polish{
   for(const s of this.strips){
    if(s.rests(n)){s.width?.skip(n);continue}
    const A=s.L,B=s.R;
-   if(w.carve){for(const f of s.eq)f.run(A,B,n,w.carve);s.dip?.follow(A,B,n,w.carve,voice)}
+   if(w.carve){s.eq.run(A,B,n,w.carve);s.dip?.follow(A,B,n,w.carve,voice)}
    if(w.punch){s.comp?.run(A,B,n,w.punch);s.heat?.run(A,B,n,w.punch)}
    if(w.wide)s.width?.run(A,B,n,w.wide);
    const d=s.duck*w.pump,g=s.gain,e=s.send*w.wide;
@@ -145,7 +146,7 @@ class Polish{
    A.fill(0);B.fill(0)
   }
   const A=this.backL,B=this.backR;if(w.carve)this.backCut.run(A,B,n,w.carve);for(let i=0;i<n;i++){const q=1-.5*w.pump*key[i];L[i]+=q*A[i];R[i]+=q*B[i]}A.fill(0);B.fill(0);
-  if(w.wide){for(const f of this.sendCut)f.run(sl,sr,n);const r=this.room;for(let i=0;i<n;i++){r.process(sl[i],sr[i]);const q=1-.55*w.pump*key[i];L[i]+=q*(r.left-sl[i]);R[i]+=q*(r.right-sr[i])}
+  if(w.wide){this.sendCut.run(sl,sr,n);const r=this.room;for(let i=0;i<n;i++){r.process(sl[i],sr[i]);const q=1-.55*w.pump*key[i];L[i]+=q*(r.left-sl[i]);R[i]+=q*(r.right-sr[i])}
    // Everything under 130 Hz is centred. The sides rise above 420 Hz.
    let {s1,s2,s3}=this;const c=this.lowCut,h=this.sideCut,q=this.side;
    for(let i=0;i<n;i++){const m=.5*(L[i]+R[i]),d=.5*(L[i]-R[i]);s1+=c*(d-s1);s2+=c*(d-s1-s2);s3+=h*(d-s3);const e=d+w.wide*(q*(d-s3)-s1-s2);L[i]=m+e;R[i]=m-e}
@@ -153,7 +154,7 @@ class Polish{
   }
   const all=boxes[this.strips.length];if(all&&!all.idle)all.run(L,R,n,beat,step);
   const M=w.master;
-  if(M){this.glue.run(L,R,n,M);for(const f of this.tone)f.run(L,R,n,M);const p=1+M*(this.push-1);for(let i=0;i<n;i++){L[i]*=p;R[i]*=p}this.heat.run(L,R,n,M)}
+  if(M){this.glue.run(L,R,n,M);this.tone.run(L,R,n,M);const p=1+M*(this.push-1);for(let i=0;i<n;i++){L[i]*=p;R[i]*=p}this.heat.run(L,R,n,M)}
   this.limit(L,R,outL,outR,n)
  }
  // Look-ahead limiter. It also estimates the peak between two samples.

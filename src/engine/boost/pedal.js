@@ -26,11 +26,11 @@ class PedalSide{
  reset(){this.up.reset();this.down.reset();this.first.reset();this.second.reset();this.low=this.mid=this.dc=this.env=0;this.gate=1}
 }
 class Pedal{
- constructor(){
+ constructor(kernels=null){
   this.row=[0,50,50,50,1];this.sides=[new PedalSide(),new PedalSide()];this.wet=0;this.to=0;this.form=1;this.next=0;
   this.drive=this.pre=1;this.level=1;this.now=new Float64Array(3).fill(-1);
-  this.box=[new PolishFilter('hp',85,0,.9),new PolishFilter('bell',125,3,1.1),new PolishFilter('bell',420,-4,.8),new PolishFilter('bell',2700,4.5,1),new PolishFilter('lp',4700,0,.9),new PolishFilter('lp',5200,0,.62)];
-  this.L=new Float64Array(polishBlock);this.R=new Float64Array(polishBlock);this.lp=[0,0];this.cab=1
+  this.box=new PolishCascade([new PolishFilter('hp',85,0,.9),new PolishFilter('bell',125,3,1.1),new PolishFilter('bell',420,-4,.8),new PolishFilter('bell',2700,4.5,1),new PolishFilter('lp',4700,0,.9),new PolishFilter('lp',5200,0,.62)],kernels);
+  const line=()=>kernels?kernels.f64(polishBlock):new Float64Array(polishBlock);this.L=line();this.R=line();this.lp=[0,0];this.cab=1
  }
  // [circuit, drive, tone, level, cabinet]
  // Another circuit waits until the present one has faded out.
@@ -41,7 +41,7 @@ class Pedal{
  swap(){this.form=this.next;this.next=0;this.clear();this.to=1}
  // A transport reset starts with the pedal fully in.
  reset(){if(this.next)this.swap();this.clear();this.wet=this.to}
- clear(){for(const s of this.sides)s.reset();for(const f of this.box)f.reset();this.lp.fill(0);this.now.fill(-1)}
+ clear(){for(const s of this.sides)s.reset();this.box.reset();this.lp.fill(0);this.now.fill(-1)}
  get idle(){return !this.to&&!this.wet&&!this.next}
  run(L,R,n){
   const [,drive,tone,level,cab]=this.row,now=this.now,form=this.form;
@@ -70,7 +70,7 @@ class Pedal{
    s.low=tiny(low);s.mid=tiny(mid);s.dc=tiny(dc);s.env=tiny(env);s.gate=tiny(gate);this.lp[c]=tiny(lp);up.flush();down.flush()
   }
   const was=this.cab;this.cab=Math.abs(cab-was)<.02?cab:was+.16*(cab-was);
-  if(this.cab)for(const f of this.box)f.run(this.L,this.R,n,this.cab);
+  if(this.cab)this.box.run(this.L,this.R,n,this.cab);
   for(let i=0;i<n;i++){const w=from+(to-from)*(i+1)/n;L[i]+=w*(this.L[i]-L[i]);R[i]+=w*(this.R[i]-R[i])}
   if(this.next&&!this.wet)this.swap()
  }

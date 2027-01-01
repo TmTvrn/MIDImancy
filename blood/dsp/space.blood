@@ -1,0 +1,289 @@
+/// The shared space of every Silk voice, as SilkSpace in src/engine/silk/space.js. Every
+/// delay is longer than a stretch of 64 samples, so each stage takes the whole stretch.
+///
+/// The state s: 0 tick, 1 echo left and right, 3 low cut, 5 dub, 7 shimmer, 9 its cut,
+/// 11 and 17 the dub filters (x y a b c k), 23 lite, 24 the slow coefficients (tape,
+/// sheen, roll, air, loop cut), 32 tank, 40 and 48 its filters, 56 decay, 64 drift,
+/// 68 its step, 72 diffusion gains. From 96, start, length and head of 26 lines: eight
+/// diffusers, eight tank lines, echo, dub, pre-delay, shimmer and chorus in pairs.
+namespace dsp
+
+const LINES: u64 = 96
+const MOST: u64 = 64
+
+@inline(always) @overflow(wrap)
+fn line(m: [f64], s: u64, k: u64) -> (u64, u64, u64) {
+    let o = s + LINES + 3 * k
+    (whole(m[o]), whole(m[o + 1]), whole(m[o + 2]))
+}
+@inline(always) @overflow(wrap)
+fn forward(mut m: [f64], s: u64, k: u64, count: u64) {
+    let (_, size, head) = line(m, s, k)
+    let to = head + count
+    m[s + LINES + 3 * k + 2] = (if to >= size { to - size } else { to }).to_f64()
+}
+@inline(always) @overflow(wrap)
+fn on(head: u64, size: u64) -> u64 { if head + 1 == size { 0 } else { head + 1 } }
+
+@overflow(wrap)
+fn tune(mut m: [f64], o: u64, freq: f64, q: f64) {
+    let x = 3.141592653589793 * least(0.38, most(0.0005, freq / m[0]))
+    let g = x.sin() / x.cos()
+    let k = 1.0 / q
+    let a = 1.0 / (1.0 + g * (g + k))
+    m[o + 2] = a
+    m[o + 3] = g * a
+    m[o + 4] = g * (g * a)
+    m[o + 5] = k
+}
+/// Slow movement, every 64 samples: hall lines and dub filters.
+@overflow(wrap)
+fn drift(mut m: [f64], s: u64, tick: f64) {
+    let rate = m[0]
+    let t = tick / rate
+    let deep = rate * 0.00021
+    for k in 0..4 {
+        let to = deep * (1.15 + sine(m, t * (0.43 + 0.117 * k.to_f64()) + 0.27 * k.to_f64()))
+        if tick == 0.0 { m[s + 64 + k] = to }
+        m[s + 68 + k] = (to - m[s + 64 + k]) / 64.0
+    }
+    let a = 920.0 + 680.0 * (0.5 + 0.5 * sine(m, t * 0.17))
+    let b = 1120.0 + 760.0 * (0.5 + 0.5 * sine(m, t * 0.11 + 0.31))
+    tune(mut m, s + 11, a, 1.7)
+    tune(mut m, s + 17, b, 1.7)
+}
+/// Clears fading filter state, once per block.
+@export("mm_space_flush") @overflow(wrap)
+pub fn space_flush(mut m: [f64], state: u32) {
+    let s = state.to_u64()
+    if s + 176 > m.len() { return }
+    for i in 1..13 { m[s + i] = tiny(m[s + i]) }
+    m[s + 17] = tiny(m[s + 17])
+    m[s + 18] = tiny(m[s + 18])
+    for i in 32..56 { m[s + i] = tiny(m[s + i]) }
+}
+/// Samples `from` to `to` of the ten lines of input at `bus` into the two at `out`.
+@export("mm_space") @overflow(wrap)
+pub fn space(mut m: [f64], mut t: [f32], state: u32, bus: u32, out: u32, from: u32, to: u32) {
+    let s = state.to_u64()
+    let b = bus.to_u64()
+    let o = out.to_u64()
+    let end = to.to_u64()
+    if s + 176 > m.len() || b + 10 * LINE > m.len() || o + 2 * LINE > m.len() || end > 128 { return }
+    let i = from.to_u64()
+    while i < end {
+        let tick = m[s]
+        let past = tick.to_u64() & 63
+        if past == 0 { drift(mut m, s, tick) }
+        let n = std.num.min(end - i, MOST - past)
+        stretch(mut m, mut t, s, b + i, o + i, n, tick)
+        m[s] = tick + n.to_f64()
+        i += n
+    }
+}
+@inline(always) @overflow(wrap)
+fn dub(mut m: [f64], o: u64, s: f64) -> f64 {
+    let (x, y) = (m[o], m[o + 1])
+    let h = s - y
+    let p = x * m[o + 2] + h * m[o + 3]
+    let l = y + x * m[o + 3] + h * m[o + 4]
+    m[o] = 2.0 * p - x
+    m[o + 1] = 2.0 * l - y
+    p * m[o + 5]
+}
+@inline(always) fn squash(x: f64) -> f64 { let a = x * x; x * (27.0 + a) / (27.0 + 9.0 * a) }
+@inline(always) fn hold(t: [f32], a: u64, b: u64) -> simd<f64, 2> { two(t[a].to_f64(), t[b].to_f64()) }
+
+@overflow(wrap)
+fn stretch(mut m: [f64], mut t: [f32], s: u64, b: u64, o: u64, n: u64, tick: f64) {
+    if n > MOST { return }
+    let rate = m[0]
+    let lite = m[s + 23] != 0.0
+    let (tape, sheen, roll) = (m[s + 24], m[s + 25], m[s + 26])
+    let (air, cut) = (both(m[s + 27]), both(m[s + 28]))
+    let echo: [f64; 136] = [0.0; 136]
+    let deep: [f64; 136] = [0.0; 136]
+    let wide: [f64; 136] = [0.0; 136]
+    let high: [f64; 136] = [0.0; 136]
+    let first: [f64; 136] = [0.0; 136]
+    let wet: [f64; 136] = [0.0; 136]
+    // Echo. Each side repeats into the other through a gentle tape stage.
+    {
+        let (al, an, ah) = line(m, s, 16)
+        let (bl, bn, bh) = line(m, s, 17)
+        let e = two(m[s + 1], m[s + 2])
+        for i in 0..n {
+            e = e + both(tape) * (hold(t, al + ah, bl + bh) - e)
+            put2(mut echo, 2 * i, e)
+            let f = two(m[b + 7 * LINE + i], m[b + 6 * LINE + i]) + two(0.44 * e.lane(1), 0.40 * e.lane(0))
+            let w = f / root(both(1.0) + both(0.5) * f * f)
+            t[al + ah] = w.lane(0).to_f32()
+            t[bl + bh] = w.lane(1).to_f32()
+            ah = on(ah, an)
+            bh = on(bh, bn)
+        }
+        m[s + 1] = e.lane(0)
+        m[s + 2] = e.lane(1)
+    }
+    {
+        let (al, an, ah) = line(m, s, 18)
+        let (bl, bn, bh) = line(m, s, 19)
+        for i in 0..n {
+            let (x, y) = (t[al + ah].to_f64(), t[bl + bh].to_f64())
+            let l = dub(mut m, s + 11, x) * 0.7 + x * 0.2
+            let r = dub(mut m, s + 17, y) * 0.7 + y * 0.2
+            t[al + ah] = squash(m[b + 9 * LINE + i] + 0.52 * r).to_f32()
+            t[bl + bh] = squash(m[b + 8 * LINE + i] + 0.49 * l).to_f32()
+            deep[2 * i] = l
+            deep[2 * i + 1] = r
+            ah = on(ah, an)
+            bh = on(bh, bn)
+        }
+        m[s + 5] = deep[2 * n - 2]
+        m[s + 6] = deep[2 * n - 1]
+    }
+    // Chorus. The taps of the two sides move in opposite directions.
+    {
+        let (al, size, h) = line(m, s, 24)
+        let (bl, _, _) = line(m, s, 25)
+        let ms = rate * 0.001
+        for i in 0..n {
+            let q = (tick + i.to_f64()) / rate
+            t[al + h] = m[b + 4 * LINE + i].to_f32()
+            t[bl + h] = m[b + 5 * LINE + i].to_f32()
+            let (u, v) = (sine(m, q * 0.513), sine(m, q * 0.831 + 0.19))
+            let c = h.to_f64()
+            wide[2 * i] = 0.8 * tap(t, al, size, c - ms * (7.1 + 2.3 * u)) + 0.55 * tap(t, bl, size, c - ms * (15.7 - 1.9 * v))
+            wide[2 * i + 1] = 0.8 * tap(t, bl, size, c - ms * (8.3 - 2.3 * u)) + 0.55 * tap(t, al, size, c - ms * (14.3 + 1.9 * v))
+            h = on(h, size)
+        }
+    }
+    // Shimmer: the last 163 ms at double speed through two windows, fed back through a soft top.
+    if !lite {
+        let (al, size, w) = line(m, s, 22)
+        let (bl, _, _) = line(m, s, 23)
+        let half = size >> 1
+        let up = two(m[s + 7], m[s + 8])
+        let low = two(m[s + 9], m[s + 10])
+        for i in 0..n {
+            let x = if 2 * w >= size { 2 * w - size } else { 2 * w }
+            let y = if x + half >= size { x + half - size } else { x + half }
+            let gap = if x > w { x - w } else { x + size - w }
+            let e = 0.5 - 0.5 * sine(m, gap.to_f64() / size.to_f64() + 0.25)
+            up = up + both(sheen) * (both(e) * hold(t, al + x, bl + x) + both(1.0 - e) * hold(t, al + y, bl + y) - up)
+            put2(mut high, 2 * i, up)
+            let g = two(m[b + 2 * LINE + i], m[b + 3 * LINE + i]) + both(0.46) * two(up.lane(1), up.lane(0))
+            low = low + both(0.035) * (g - low)
+            let d = g - low
+            t[al + w] = d.lane(0).to_f32()
+            t[bl + w] = d.lane(1).to_f32()
+            w = on(w, size)
+        }
+        m[s + 7] = up.lane(0)
+        m[s + 8] = up.lane(1)
+        m[s + 9] = low.lane(0)
+        m[s + 10] = low.lane(1)
+    }
+    // Hall input: low cut and a short pre-delay.
+    {
+        let (al, an, ah) = line(m, s, 20)
+        let (bl, bn, bh) = line(m, s, 21)
+        let low = two(m[s + 3], m[s + 4])
+        for i in 0..n {
+            let x = two(m[b + i], m[b + LINE + i])
+            low = low + both(roll) * (x - low)
+            put2(mut first, 2 * i, hold(t, al + ah, bl + bh))
+            let f = x - low + both(0.22) * at2(echo, 2 * i) + both(0.2) * at2(deep, 2 * i) + both(0.16) * at2(wide, 2 * i) + both(1.7) * at2(high, 2 * i)
+            t[al + ah] = f.lane(0).to_f32()
+            t[bl + bh] = f.lane(1).to_f32()
+            ah = on(ah, an)
+            bh = on(bh, bn)
+        }
+        m[s + 3] = low.lane(0)
+        m[s + 4] = low.lane(1)
+    }
+    // Diffusion: four all-pass stages per side.
+    for i in 0..n { put2(mut wet, 2 * i, at2(first, 2 * i)) }
+    for c in 0..4 {
+        let (al, an, ah) = line(m, s, c)
+        let (bl, bn, bh) = line(m, s, c + 4)
+        let g = two(m[s + 72 + c], m[s + 76 + c])
+        for i in 0..n {
+            let x = hold(t, al + ah, bl + bh)
+            let y = at2(wet, 2 * i) - g * x
+            t[al + ah] = y.lane(0).to_f32()
+            t[bl + bh] = y.lane(1).to_f32()
+            put2(mut wet, 2 * i, x + g * y)
+            ah = on(ah, an)
+            bh = on(bh, bn)
+        }
+    }
+    // The tank. Even lines are read at their oldest sample, odd ones a little after it at a
+    // point that moves.
+    let heads: [u64; 8] = [0; 8]
+    let starts: [u64; 8] = [0; 8]
+    let sizes: [u64; 8] = [0; 8]
+    for c in 0..8 {
+        let (a, size, h) = line(m, s, c + 8)
+        starts[c] = a
+        sizes[c] = size
+        heads[c] = h
+    }
+    let tank: [f64; 512] = [0.0; 512]
+    for c in 0..4 {
+        let j = 2 * c
+        let (al, an, ah) = (starts[j], sizes[j], heads[j])
+        let (bl, bn, bh) = (starts[j + 1], sizes[j + 1], heads[j + 1])
+        let lp = at2(m, s + 40 + j)
+        let hp = at2(m, s + 48 + j)
+        let decay = at2(m, s + 56 + j)
+        let wob = m[s + 64 + c]
+        let ws = m[s + 68 + c]
+        for i in 0..n {
+            wob += ws
+            let (v, f) = parts(wob)
+            let p = if bh + v >= bn { bh + v - bn } else { bh + v }
+            let d = t[bl + p].to_f64()
+            let x = two(t[al + ah].to_f64(), d + f * (t[bl + on(p, bn)].to_f64() - d))
+            lp = lp + air * (x - lp)
+            hp = hp + cut * (lp - hp)
+            put2(mut tank, 8 * i + j, (lp - hp) * decay)
+            ah = on(ah, an)
+            bh = on(bh, bn)
+        }
+        m[s + 64 + c] = wob
+        put2(mut m, s + 40 + j, lp)
+        put2(mut m, s + 48 + j, hp)
+    }
+    // Every tank line feeds all the others through a transform that keeps the energy.
+    let g = both(0.35355339059)
+    for i in 0..n {
+        let (z01, z23) = (at2(tank, 8 * i), at2(tank, 8 * i + 2))
+        let (z45, z67) = (at2(tank, 8 * i + 4), at2(tank, 8 * i + 6))
+        let (z0, z1, z2, z3) = (z01.lane(0), z01.lane(1), z23.lane(0), z23.lane(1))
+        let (z4, z5, z6, z7) = (z45.lane(0), z45.lane(1), z67.lane(0), z67.lane(1))
+        let h01 = two(z0 + z1, z0 - z1)
+        let h23 = two(z2 + z3, z2 - z3)
+        let h45 = two(z4 + z5, z4 - z5)
+        let h67 = two(z6 + z7, z6 - z7)
+        let (p, r) = (wet[2 * i], wet[2 * i + 1])
+        let y01 = g * (h01 + h23 + h45 + h67) + two(p, -r)
+        let y23 = g * (h01 - h23 + h45 - h67) + two(-p, r)
+        let y45 = g * (h01 + h23 - h45 - h67) + two(r, p)
+        let y67 = g * (h01 - h23 - h45 + h67) + two(-r, -p)
+        t[starts[0] + heads[0]] = y01.lane(0).to_f32()
+        t[starts[1] + heads[1]] = y01.lane(1).to_f32()
+        t[starts[2] + heads[2]] = y23.lane(0).to_f32()
+        t[starts[3] + heads[3]] = y23.lane(1).to_f32()
+        t[starts[4] + heads[4]] = y45.lane(0).to_f32()
+        t[starts[5] + heads[5]] = y45.lane(1).to_f32()
+        t[starts[6] + heads[6]] = y67.lane(0).to_f32()
+        t[starts[7] + heads[7]] = y67.lane(1).to_f32()
+        for c in 0..8 { heads[c] = on(heads[c], sizes[c]) }
+        let e = two(z0 + z2 - z5 + z6, z1 - z3 + z4 + z7)
+        let y = both(0.35) * e + both(0.07) * at2(first, 2 * i) + both(0.25) * two(p, r) + both(0.62) * at2(echo, 2 * i) + both(0.5) * at2(deep, 2 * i) + at2(wide, 2 * i)
+        m[o + i] = y.lane(0)
+        m[o + LINE + i] = y.lane(1)
+    }
+    for c in 0..26 { forward(mut m, s, c, n) }
+}
