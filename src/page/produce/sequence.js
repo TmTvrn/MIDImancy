@@ -49,6 +49,8 @@ function readProduction(raw,bank){
  if(raw.forms!==undefined){if(!validForms(raw.forms))fail();p.forms={...raw.forms}}
  // Sampled instruments for percussion, melody and harmony, by name only.
  if(raw.samples!=null){const row=list(raw.samples,3,r=>r===null||typeof r?.id==='string'&&/^[\w-]{1,64}$/.test(r.id)&&typeof r.name==='string'&&r.name.trim()&&r.name.length<=160?r&&{id:r.id,name:r.name}:fail());if(row.some(Boolean))p.samples=row}
+ // Rendered ones: a drum kit, then an instrument each for melody and harmony. The desk checks the names.
+ if(raw.rendered!=null){const row=list(raw.rendered,3,id=>id===null||typeof id==='string'&&/^\w{1,64}$/.test(id)?id:fail());if(row.some((id,k)=>id&&p.samples?.[k]))fail();if(row.some(Boolean))p.rendered=row}
  p.mute=list(raw.mute,7,flag);
  for(const [k,a,b] of [['rows',0,127],['pitch',12,108],['length',.1,32]])
   p[k]=list(raw[k],7,row=>list(row,128,v=>num(v,a,b)));
@@ -93,4 +95,15 @@ function unpackSlice(s){
  const pcm=i=>((bytes.charCodeAt(i)|bytes.charCodeAt(i+1)<<8)<<16>>16)/32767;
  for(let i=0;i<n;i++){left[i]=pcm(i*4);right[i]=pcm(i*4+2)}
  return {left,right,rate}
+}
+// Percussion, melody or harmony (0 to 2) as the catalog renders it. The timeline that plays
+// the synths sets every start, so swing, variation and the final push are the same.
+function laneRender(p,lane,Timeline,rate){
+ const row=lane+2,clock=new Timeline(p,rate),notes=[];
+ for(const {frame,step,row:r,velocity} of clock.events){
+  if(r!==row)continue;
+  const key=p.pitch[row][step],length=Math.round(p.length[row][step]*clock.stepFrames),add=(n,v)=>notes.push({at:frame,key:n,velocity:v/127,...lane&&{length}});
+  add(key,velocity);if(lane===2)for(const up of [7,p.color[step]])if(up&&key+up<=108)add(key+up,velocity*.74)
+ }
+ return {[lane?'instrument':'kit']:p.rendered[lane],rate,unit:'samples',notes,bpm:p.bpm,dry:true,duration:clock.frames+6*rate,trim:true}
 }

@@ -56,7 +56,7 @@ if(typeof location!=='undefined'&&/[?&]qa=1\b/.test(location.search))(()=>{
   },
   // Render the current project. Returns base64 interleaved float32 PCM.
   async render({seconds=loopSeconds(),rate=48000,path='export'}={}){
-   const opts=structuredClone(mainOptions()),frames=Math.round(seconds*rate);
+   await modeledSettled(rate);const opts=structuredClone({...mainOptions(),...modeledPlay(rate)}),frames=Math.round(seconds*rate);
    if(path==='worklet'){const [l,r]=await worklet(opts,frames,rate);return {rate,frames,path,pcm:encode(interleave(l,r))}}
    const {channels:[l,r],blocks,voices,steals}=chunked(opts,frames,rate);
    return {rate,frames,path,pcm:encode(interleave(l,r)),blocks:blockStats(blocks,rate),voices,steals}

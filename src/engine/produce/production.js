@@ -24,14 +24,33 @@ class Production{
   this.deck=new Rework(c.fx);this.deck.load(options.sample);
   this.space=new OrbitSpace(sampleRate,c.bpm,c.space);
   this.players=options.samples?new Players(options.samples):null;this.sampledNote=[0,0,0,0,0];
+  // Rendered stems for rows 2 to 4, as {row:{left,right,rate,gain}|null}. They start with the loop.
+  this.stems=null;this.stemL=new Float32Array(128);this.stemR=new Float32Array(128);this.laneL=new Float32Array(128);this.laneR=new Float32Array(128);this.open=new Float64Array(7).fill(1);
   this.once=!!options.once;this.ended=false;this.builds=0;
   // Reused for every hit: the players copy what they need before returning.
   this.drum=[0,0,0,0,6,null,null,0];this.key=[0,0,0,0,0];this.cut={};
-  this.update(c);
+  this.update(c);if(options.stems)this.furnish(options.stems);
   port.onmessage=({data:m})=>{
    if(m.dispose)this.done=true;
    if(m.samples)(this.players??=new Players()).configure(m.samples);
-   if(m.production)this.update(m.production)
+   if(m.production)this.update(m.production);
+   if(m.stems)this.furnish(m.stems)
+  }
+ }
+ furnish(rows){
+  this.stems??=new Stems();for(const k in rows)if(!this.stems.rows[k])this.open[k]=this.config.mute[k]?0:1;
+  this.stems.configure(rows,this.frame/sampleRate)
+ }
+ // The next n frames of every stem, with a new pass beginning where the loop does.
+ lay(n){
+  const {stems,stemL,stemR,laneL,laneR,open,clock,config}=this,turn=this.once||this.ended?n:Math.max(0,Math.min(n,clock.frames-this.frame));
+  stemL.fill(0);stemR.fill(0);
+  for(let from=0,to=turn;;from=to,to=n){
+   for(let k=2;k<5;k++){
+    const aim=config.mute[k]?0:1;laneL.fill(0);laneR.fill(0);if(!stems.read(k,laneL,laneR,from,to)){open[k]=aim;continue}
+    let g=open[k];for(let i=from;i<to;i++){g+=(aim-g)*.004;stemL[i]+=laneL[i]*g;stemR[i]+=laneR[i]*g}open[k]=g
+   }
+   if(to===n)break;stems.seek(0,true)
   }
  }
  update(c){
@@ -66,7 +85,7 @@ class Production{
  }
  hit(e){
   const c=this.config,{row,step,velocity:v}=e;
-  if(c.mute[row])return;
+  if(c.mute[row]||this.stems?.rows[row])return;
   const n=c.pitch[row][step],len=c.length[row][step];
   const frames=Math.round(len*this.clock.stepFrames);
   switch(row){
@@ -98,6 +117,7 @@ class Production{
  process([l,r]){
   if(this.done)return false;
   const t=this.clock,s=this.silk,low=this.low,kit=this.kit,d=this.deck,space=this.space,P=this.players?.on||this.players?.sampler.count?this.players:null;
+  const stems=this.stems?.on?this.stems:null;if(stems)this.lay(l.length);
   // Silk has rendered up to here: the next event, the loop point or the end of the block.
   let ahead=0;
   for(let i=0;i<l.length;i++){
@@ -122,6 +142,7 @@ class Production{
    kit.next();
    let left=s.outL[i]+voice+.84*kit.left,right=s.outR[i]+voice+.84*kit.right;
    if(P){const q=P.at;P.at=q+1===playerSpan?0:q+1;for(let k=2;k<5;k++)if(P.live[k]){left+=P.L[k][q];right+=P.R[k][q]}}
+   if(stems){left+=this.stemL[i];right+=this.stemR[i]}
    // The low end stays mono and clear of the insert chain. Throw just the
    // upper mix into the spaces, allowing previous sends to decay across bars.
    d.next(left,right);

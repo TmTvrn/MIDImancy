@@ -121,7 +121,7 @@
  async function use(k){
   const on=modeled[k]?.id===active.id,row=structuredClone(rowNow());release();
   await setModeled(k,on?null:row);
-  $('insUseNote').textContent=on?partNames[k]+' is back on its synth.':active.way==='live'&&pianoTrouble?'':active.name+' plays the '+partWords[k].toLowerCase()+' part.';draw()
+  $('insUseNote').textContent=on?partNames[k]+' is back on its synth.':active.way!=='live'||pianoTrouble?'':active.name+' plays the '+partWords[k].toLowerCase()+' part.';draw()
  }
  // The song's engine when it runs and a part plays this live, or one of our own.
  async function engine(){

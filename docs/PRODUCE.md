@@ -4,6 +4,8 @@ Open [MIDImancy.html](../MIDImancy.html#produce) and choose **Produce**. The fou
 
 In **Arrange**, percussion, melody and harmony can each play an instrument from **Samples** in place of the synth. The project saves its name only, so install the same pack to hear it elsewhere.
 
+The same three lists offer the [rendered instruments](../README.md): a drum kit for percussion, and an acoustic or modeled instrument for melody and harmony. The sequence's own timing, swing, lengths and velocities set the notes. Each is rendered without its room, because the desk has its own inserts and spaces, and again half a second after an edit. The synth plays until the stem is ready. The first use downloads 4.3 MB. The line under the tools says what a kit or an instrument could not play. Those steps stay in the project. **WAV** renders what is missing first and stops with the reason when it cannot. Kick, bass, voice and slice keep their own engines, and steps carry no pedals, bends or articulations.
+
 ## The Tide Library
 
 The finished 40-second study uses Duath V3 and Shpongle’s *Ineffable Mysteries*. See the [score](../Scores/Tide-Library.mjs) and [credits](../CREDITS.md). The four-bar sketch in Produce remains independently editable.

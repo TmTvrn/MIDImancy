@@ -17,6 +17,7 @@
 #pd button,#pd select{padding:0 12px;border-radius:6px}
 #pd input:not([type=range]){background:#111922;color:#c7f7ee;border:1px solid #05080b;border-radius:6px;box-shadow:var(--well);padding:0 8px;font:13px monospace}
 #pd input[type=number]{width:64px}
+#pdTools .pdbar select{max-width:192px}
 #pd input[type=range]{width:100%;margin:0}
 #pd #pdPlay{min-width:80px;color:#151f24;background:linear-gradient(#ffffff80,transparent 46%,#0002 50%,transparent),#7be3c6}
 #pd #pdClock{display:grid;place-items:center;height:var(--control);color:#9cf7d9;letter-spacing:1px;font:600 13px monospace;padding:0 12px;border-radius:6px;background:#07100f;box-shadow:var(--well);text-shadow:0 0 8px #69ffd3}
