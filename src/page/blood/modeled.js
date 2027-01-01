@@ -92,7 +92,14 @@ function stemKey(k){
  if(isRendered(row))return JSON.stringify([row,bloodList.modules.catalog.sha256,clip.us,clip.imported,clip.tempos,clip.controls?.[k],renderedIds(k).map(i=>[...take[i],noteHowOf(i,row)])]);
  return JSON.stringify([row,bloodList.modules.piano.sha256,clip.us,clip.imported,clip.tempos,performed(notes).filter(n=>n[4]===k),pedalCurves(k)])
 }
-const stemRate=()=>ctx?.sampleRate??48000;
+// The rate of this computer's sound output. Before the first Play nothing has asked for it, and
+// stems made at another rate would all have to be made again.
+let outputRate=0;
+function stemRate(){
+ if(ctx)return ctx.sampleRate;
+ if(!outputRate){outputRate=48000;try{const c=new AudioContext();outputRate=c.sampleRate;c.close()}catch{}}
+ return outputRate
+}
 // The stem for a part as it is now. Without a rate, one made for another rate will do.
 function stemFor(k,rate){
  const key=stemKey(k),all=[stemsReady.get(k),...stemsKept].filter(s=>s?.key===key);

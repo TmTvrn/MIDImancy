@@ -100,6 +100,7 @@
 #libStatus:empty{margin:0;padding:0}
 /* Instruments */
 #instruments .lib-head{display:grid;gap:4px}
+#instruments .lib-intake .lib-actions{align-items:end}
 #instruments .lib-head h2{margin:0}
 #insList{height:min(560px,56dvh);align-content:start;overflow:auto}
 #instruments .ins-family{margin:12px 0 4px;font:600 11px ui-monospace,Menlo,monospace;letter-spacing:1.2px;text-transform:uppercase;color:#aab7c4}

@@ -8,6 +8,25 @@
  const shelf=[...pianoBank.map(p=>({...p,family:'Pianos',way:'live'})),
   ...catalogList.instruments.filter(x=>catalogOf(x.id)).map(x=>({...x,description:x.about,way:'rendered'})).sort((a,b)=>families.indexOf(a.family)-families.indexOf(b.family)),
   ...catalogList.kits.map(x=>({...x,description:x.about,family:'Drum kits',kit:true,way:'rendered'}))];
+ // An instrument for every part at once, in the order of the parts. Each one can play the notes the V4 song has for it.
+ const bands=[['Tavern','solo_violin','accordion','upright_bass','recorder','chamber_strings','mandolin','chamber_folk'],
+  ['Jazz club','alto_sax','jazz_grand','upright_bass','muted_trumpet','tonewheel_organ','jazz_guitar','jazz_brush'],
+  ['Concert hall','oboe','concert_harp','tuba','concert_flute','chamber_strings','pizzicato_strings','orchestral'],
+  ['Engine room','scream_sax','rhodes_mk1','reese','glass','swell','fm_pluck','electronic'],
+  ['Toy box','music_box','kalimba','electric_bass','celesta','bowed_glass','hand_chimes','hyper_tight']];
+ let before=null,bandName='';
+ function drawBand(){$('insBand').replaceChildren(new Option('Choose',''),...bands.map(([name])=>new Option(name,name)),...before?[new Option('As it was before','before')]:[]);$('insBand').value=bandName}
+ // Replaces what every part plays. The way back holds the modeled and the sampled instruments.
+ async function useBand(name){
+  const band=bands.find(b=>b[0]===name);if(!band&&!(name==='before'&&before))throw Error('There is no band called '+name+'.');
+  quiet();release();
+  if(band){
+   before??={modeled:structuredClone(modeled),sampled:structuredClone(sampled)};sampled.fill(null);syncSampled();
+   await restoreModeled(band.slice(1).map(freshRow))
+  }else{bandName='';const {modeled:rows,sampled:packs}=before;before=null;restoreSampled(packs);await restoreModeled(rows)}
+  send({notes:performed(notes)});active=shelf.find(x=>x.id===modeled[0]?.id)??active;bandName=band?name:'';drawBand();if(panel.open)list();draw();
+  $('insUseNote').textContent=band?'':'Every part has its earlier sound again.';draw()
+ }
  // What each instrument was last set to while no part had it.
  const drafts=Object.fromEntries(shelf.map(x=>[x.id,freshRow(x.id)]));
  const megabytes=(bloodList.modules.catalog.packed/1e6).toFixed(1)+' MB';
@@ -52,10 +71,14 @@
  }
  // The list stays as it is, so a keyboard keeps its place among the names.
  function choose(x){
-  release();quiet();heard='';listed.get(active)?.setAttribute('aria-pressed','false');active=x;listed.get(x)?.setAttribute('aria-pressed','true');$('insUseNote').textContent='';draw();retune()
+  release();quiet();heard='';listed.get(active)?.setAttribute('aria-pressed','false');active=x;listed.get(x)?.setAttribute('aria-pressed','true');if(!bandName)$('insUseNote').textContent='';draw();retune()
  }
  function draw(){
   if(!panel.open)return;
+  if(bandName){
+   const parts=modeled.map((_,k)=>k).filter(renders),made=parts.filter(k=>stemFits(k)).length,lost=parts.filter(stemFailed).length;
+   $('insUseNote').textContent=made===parts.length?bandName+' plays every part.':made+lost===parts.length?bandName+' plays, but '+lost+(lost>1?' parts stay':' part stays')+' on the synth.':bandName+' is getting ready · '+made+' of '+parts.length+' parts rendered. Synths play the others.'
+  }
   const ks=holders(),row=rowNow(),live=active.way==='live',job=stemJob&&ks.includes(stemJob.part)?stemJob:null;
   $('insKind').textContent=active.family+' · '+(active.way==='live'?'Live':'Rendered');$('insName').textContent=active.name;$('insAbout').textContent=active.description;
   const trouble=live&&pianoTrouble;$('insTrouble').hidden=!trouble;$('insTrouble').textContent=trouble&&trouble+' Your parts play their synths until it works.';
@@ -127,7 +150,7 @@
  function quiet(){hearing?.stop();hearing=null;phrase?.context.close().catch(()=>{});phrase=null}
  async function use(k){
   const on=modeled[k]?.id===active.id,row=structuredClone(rowNow());release();
-  await setModeled(k,on?null:row);
+  bandName='';drawBand();await setModeled(k,on?null:row);
   $('insUseNote').textContent=on?partNames[k]+' is back on its synth.':active.way!=='live'||pianoTrouble?'':active.name+' plays the '+partWords[k].toLowerCase()+' part.';draw()
  }
  // The song's engine when it runs and a part plays this live, or one of our own.
@@ -176,8 +199,9 @@
    midiAccess.onstatechange=listen;listen();b.setAttribute('aria-pressed','true')
   }catch{midiAccess=null;$('insUseNote').textContent='MIDI access was not allowed.'}
  }
- $('insOpen').onclick=()=>{build();const k=modeled.findIndex(Boolean);if(!holders().length&&k>=0)active=shelf.find(x=>x.id===modeled[k].id)??active;panel.showModal();list();draw()};
+ $('insOpen').onclick=()=>{build();const k=modeled.findIndex(Boolean);if(!holders().length&&k>=0)active=shelf.find(x=>x.id===modeled[k].id)??active;panel.showModal();drawBand();list();draw()};
  $('insClose').onclick=()=>panel.close();panel.onclose=()=>{release();quiet();shut()};
+ $('insBand').onchange=e=>{const name=e.target.value;if(name)useBand(name).catch(x=>{$('insUseNote').textContent=x.message})};
  $('insFilter').oninput=list;$('insMidi').onclick=connect;
  $('insLevel').oninput=e=>change(r=>{r.gain=+e.target.value});
  $('insHear').onclick=sound;$('insStop').onclick=()=>{hearing?hearing.stop():stemJob?.stop()};$('insAgain').onclick=()=>{for(const k of holders())renderAgain(k)};
@@ -193,5 +217,5 @@
  $('insSoft').onclick=()=>foot(67,feet[67]?0:1);$('insSost').onclick=()=>foot(66,feet[66]?0:1);
  window.addEventListener('blur',release);
  modeledWatch.push(draw);
- window.midimancy.instruments={open:()=>$('insOpen').click(),list:()=>shelf.map(({id,name,family,way})=>({id,name,family,way})),read:()=>structuredClone(modeled),set:(part,row)=>setModeled(part,row&&{...freshRow(row.id),...row}),trouble:k=>stemTrouble.get(k)?.message??'',ready:modeledSettled,stems:()=>[...stemsReady.keys()]}
+ window.midimancy.instruments={open:()=>$('insOpen').click(),list:()=>shelf.map(({id,name,family,way})=>({id,name,family,way})),read:()=>structuredClone(modeled),bands:()=>structuredClone(bands),band:useBand,set:(part,row)=>setModeled(part,row&&{...freshRow(row.id),...row}),trouble:k=>stemTrouble.get(k)?.message??'',ready:modeledSettled,stems:()=>[...stemsReady.keys()]}
 })();

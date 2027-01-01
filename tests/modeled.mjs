@@ -81,4 +81,11 @@ run('var was=clip.controls;clip.controls=was.map((c,k)=>k===1?{expression:Array.
 assert.deepEqual(job.lanes.sustain.map(x=>x.value),[1,0,1]);assert.equal(job.lanes.sustain[2].at,run('clipSeconds()'));
 assert.deepEqual(picked.notes.map(n=>+n.velocity.toFixed(3)),[1,1,.504],'A plucked string takes expression as velocity');assert.deepEqual(Object.keys(picked.lanes),['sustain','bend','modulation']);
 assert.deepEqual(plain(run('renderGaps([{lane:"modulation",type:"lane"},{note:0,type:"key",value:71,played:false},{note:1,type:"stand-in",value:"shaker",played:true}],[{key:71},{key:70}],true)')),['The modulation wheel has no effect on drums.','Whistle (71) is not in this kit: 1 hit left out.','Maracas (70) plays shaker instead: 1 hit.']);
+// A band gives every part an instrument whose range holds the V4 notes, and the way back is exact.
+run('restoreSession('+JSON.stringify(band)+')');run('$("insBand").replaceChildren=()=>{}');
+for(const [name,...ids] of plain(run('midimancy.instruments.bands()'))){
+ await run('midimancy.instruments.band('+JSON.stringify(name)+')');assert.deepEqual(plain(run('modeled.map(r=>r.id)')),ids);const s=plain(run('session()'));run('validateSession('+JSON.stringify(s)+')');
+ for(let k=0;k<6;k++)assert(run(`(()=>{const x=catalogList.instruments.find(x=>x.id==='${ids[k]}');return source.every(n=>n[4]!==${k}||n[2]>=x.low&&n[2]<=x.high)})()`),name+' '+ids[k])
+}
+await run('midimancy.instruments.band("before")');assert.deepEqual(plain(run('session()')),band);
 console.log('Modeled and rendered instruments: sessions, older files, pedals, stems and mapping passed.');
