@@ -59,6 +59,10 @@ const key=k=>run('stemKey('+k+')'),violin=key(0),kit=key(6);run('modeled[0].gain
 run('modeled[0].seed=2');assert.notEqual(key(0),violin);run('modeled[0].seed=1;modeled[0].dry=true');assert.notEqual(key(0),violin);run('modeled[0].dry=false');assert.equal(key(0),violin);
 run('chosen=lead[0];move(30,0)');assert.notEqual(key(0),violin);assert.equal(key(6),kit,'Another part has nothing to render again');run('$("undo").onclick()');assert.equal(key(0),violin);
 run('bloodList.modules.catalog.sha256+="0"');assert.notEqual(key(0),violin);run('bloodList.modules.catalog.sha256=bloodList.modules.catalog.sha256.slice(0,-1)');
+// A stem made for another rate will do to listen, but an export wants its own.
+run('stemsReady.set(0,{key:stemKey(0),left:new Float32Array(2),right:new Float32Array(2),rate:44100,unsupported:[]});stemsReady.set(6,{...stemsReady.get(0),key:stemKey(6),rate:48000})');
+assert.deepEqual(plain(run('Object.entries(modeledPlay().stems).map(([k,s])=>[k,s.rate,s.gain])')),[['0',44100,9],['6',48000,4]]);
+assert.throws(()=>run('modeledPlay(48000)'),/Solo Violin changed/);run('stemsReady.get(0).rate=48000');assert.deepEqual(plain(run('Object.keys(modeledPlay(48000).stems)')),['0','6']);
 // A tempo map, pedals, expression, the wheel and bends, as the renderer takes them.
 const moves=run(`(()=>{const e=[[0,480,60,127],[480,960,64,127],[960,1920,67,127]],controls={sustain:[[0,127],[900,0]],expression:[[0,127],[960,64]],modulation:[[480,127]],bend:[[480,4096]]};return excerpt({format:1,division:480,us:500000,tempos:[[0,500000],[480,1000000]],meters:[],name:'',lanes:[
  {track:1,channel:0,title:'Lead',program:0,controls,events:e},{track:2,channel:1,title:'Piano',program:0,controls,events:e}]},0,1,'Moves')})()`);
