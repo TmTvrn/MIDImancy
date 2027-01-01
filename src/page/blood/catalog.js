@@ -8,6 +8,7 @@
 //  {kit:'jazz_brush',rate:48000,notes:[{at:0,key:38,velocity:.6}]}   or piece:'snare' in place of key
 //  {room:'guildhall',rate:48000,left,right}                          gives the wet return alone
 // at, length, over, before, tail and duration are in seconds, or all in samples with unit:'samples'.
+// trim:true ends the part once its last note has died away, and fades one that still rings at duration.
 // Gives {left,right,rate,frames,unsupported}. Each entry there names its note or lane, what
 // was asked for, and whether the note still played.
 const catalogList=/* @data src/page/blood/catalog.json */;
@@ -65,16 +66,19 @@ function createCatalog(module,lanes=catalogLanes){
     })
    }
    if(!handle)throw Error('The sound module could not prepare this part.');
-   const left=new Float32Array(frames),right=new Float32Array(frames),n=api.catalog_block(handle),l=host.reserve(n*16),r=l+n*4,inL=r+n*4,inR=inL+n*4;held.push(l);
-   for(let i=0;i<frames;i+=n){
+   let left=new Float32Array(frames),right=new Float32Array(frames),still=0;const n=api.catalog_block(handle),l=host.reserve(n*16),r=l+n*4,inL=r+n*4,inR=inL+n*4;held.push(l);
+   // Half a second below -100 dB after the last note has ended is the end.
+   for(let i=0;i<frames&&still<.5*rate;i+=n){
     const k=Math.min(n,frames-i);
     if(room)for(const [p,x] of [[inL,job.left],[inR,job.right]]){const v=host.view(Float32Array,p,k);v.fill(0);if(i<x.length)v.set(x.subarray(i,i+k))}
     const status=api.catalog_step(handle,inL,room?k:0,inR,room?k:0,l,k,r,k);
     if(status)throw Error(status===-5?'This part went out of control and was stopped.':'The sound module refused to go on ('+status+').');
     left.set(host.view(Float32Array,l,k),i);right.set(host.view(Float32Array,r,k),i);
+    if(job.trim&&i>=sent*rate){still+=k;for(let j=i;j<i+k;j++)if(Math.abs(left[j])>1e-5||Math.abs(right[j])>1e-5){still=0;break}if(still>=.5*rate){left=left.slice(0,i+k);right=right.slice(0,i+k)}}
     if(tell((i+k)/frames)===false)return null
    }
-   return {left,right,rate,frames,unsupported}
+   if(job.trim&&left.length===frames){const over=Math.min(frames,Math.round(.5*rate));for(let j=1;j<=over;j++){const g=(j-1)/over;left[frames-j]*=g;right[frames-j]*=g}}
+   return {left,right,rate,frames:left.length,unsupported}
   }catch(e){
    if(e instanceof WebAssembly.RuntimeError)throw Error('The sound module stopped on this part'+(host.trap?' (code '+host.trap+')':'')+'.');
    throw e

@@ -83,7 +83,7 @@ function validateSession(s){
  }
  if(s.polish!==undefined&&!validPolish(s.polish))throw Error('Invalid Boost settings.');
  if(s.samples!==undefined&&!validSampled(s.samples))throw Error('Invalid sampled instruments.');
- if(s.instruments!==undefined&&!validModeled(s.instruments,s.samples))throw Error('Invalid modeled instruments.');
+ if(s.instruments!==undefined&&!validModeled(s.instruments,s.samples,s.draft))throw Error('Invalid modeled instruments.');
  return {tone,lanes:validateScore(s.score)}
 }
 function restoreSession(input){
@@ -118,7 +118,7 @@ function restoreSession(input){
  labelParts();silkSession.restore(s.silk);
  setRecording(null);
  drawKeys();edit();window.midimancy.insert(tone);
- restoreModeled(s.instruments);restoreSampled((s.samples??sampled.map(()=>null)).map(r=>r&&{id:r.id,name:r.name,gain:r.gain}));update();
+ restoreModeled(s.instruments,true);restoreSampled((s.samples??sampled.map(()=>null)).map(r=>r&&{id:r.id,name:r.name,gain:r.gain}));update();
  $('status').textContent='Loaded '+clip.title+' · '+source.length+' notes. Press Play to listen.';
  recovery.markClean()
 }

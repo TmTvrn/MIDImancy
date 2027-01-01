@@ -23,12 +23,13 @@
  const now=x=>{$('silkNow').textContent=x};
  const status=x=>{$('silkRouteInfo').textContent=x};
  const mode=()=>Object.hasOwn(auditionNames,select.value)?select.value:'solo';
- function auditionOptions(id,scene){
+ // With a rate the options are for an export, which takes only stems made for that rate.
+ function auditionOptions(id,scene,rate){
   if(scene!=='mix')return {...silkPhrase(id,scene,silkState()),polish:{...polish}};
   // Six additional beats leave the last chord room to decay.
   const duration=38;
   return {bpm:bpm(),frozen:frozen?.slice(),once:true,duration,notes:performed(notes).map(n=>n.slice()),...clip.tempos&&{tempos:clip.tempos},
-   silk:silkState(),polish:{...polish},...sampledPlay(),...modeledPlay(),tone:currentCart().id,mix:mixLevels(),
+   silk:silkState(),polish:{...polish},...sampledPlay(),...modeledPlay(rate),tone:currentCart().id,mix:mixLevels(),
    auto,held:auto?held.slice():p.slice(),
    curves:curves.map(c=>[...c.map(pt=>pt.slice()),[duration,c.at(-1)[1]]])}
  }
@@ -392,15 +393,20 @@
   const token=++renderId,scene=mode(),id=active.id;
   exporting=true;btn.textContent='Cancel';
   try{
-   const missing=scene==='mix'?[...await sampledSettled(),...await modeledSettled(48000)]:[];if(token!==renderId)return;
-   const options=auditionOptions(id,scene);
+   const missing=scene==='mix'?await sampledSettled():[];
+   if(scene==='mix')await modeledSettled(48000,job=>{
+    if(token!==renderId)return false;
+    status('Rendering '+modeledName(job.part)+' · '+(job.phase==='fetch'?'downloading its sound module':Math.floor(100*job.share)+'%'))
+   });
+   if(token!==renderId)return;
+   const options=auditionOptions(id,scene,48000);
    const wave=await silkWave(options,f=>{
     if(renderId!==token)return false;
     status('Rendering 24-bit WAV · '+Math.floor(100*f)+'%');return true
    });
    if(!wave||token!==renderId)return;
    download(wave,'audio/wav',(scene==='mix'?'V4-Mix':scene==='song'?'Glasshouse-Express':scene==='astral'?'The-Listening-Tree':'Silk-'+byId(id).name+'-'+scene)+'.wav');status('WAV ready · 48 kHz stereo'+(missing.length?'. The synth plays for '+missing.join(', ')+', not installed here':''))
-  }catch(e){status('Render failed. '+e.message)}
+  }catch(e){if(token===renderId)status('Render failed. '+e.message)}
   finally{if(token===renderId){exporting=false;btn.textContent='WAV ↓'}}
  };
  sampledWatch.push(()=>{if(player?.mode==='mix')play()});
@@ -424,7 +430,7 @@
    if(active.id!==id)patch(id);version(n)
   },
   ensemble:()=>install(true),skylight,restore,
-  render:async(id,scene='solo')=>{if(scene==='mix'){await sampledSettled();await modeledSettled(48000)}return silkWave(auditionOptions(id,scene),()=>true)}
+  render:async(id,scene='solo')=>{if(scene==='mix'){await sampledSettled();await modeledSettled(48000)}return silkWave(auditionOptions(id,scene,48000),()=>true)}
  };
  if(window.location?.hash==='#silk'||/MIDImancy-Silk(?:-02)?\.html$/i.test(window.location?.pathname||'')&&window.location.hash!=='#theme')$('silkOpen').onclick()
 })();

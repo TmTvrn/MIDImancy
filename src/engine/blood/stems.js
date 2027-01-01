@@ -7,9 +7,12 @@ class Stems{
   this.rows=Array(7).fill(null);this.on=false;this.fade=settle(.006);
   this.cursors=this.rows.map(()=>Array.from({length:4},()=>({row:null,at:0,g:0,aim:0})))
  }
- // {part:{left,right,rate,gain}|null}, and where the song is.
+ // {part:{left,right,rate,gain}|{gain}|null}, and where the song is.
  configure(rows,seconds){
-  for(const k in rows){const row=rows[k];this.leave(k,0);this.rows[k]=row;if(row)this.enter(k,seconds,seconds?0:1)}
+  for(const k in rows){
+   const row=rows[k];if(row&&!row.left){if(this.rows[k])this.rows[k].gain=row.gain;continue}
+   this.leave(k,0);this.rows[k]=row;if(row)this.enter(k,seconds,seconds?0:1)
+  }
   this.on=this.rows.some(Boolean)||this.cursors.some(list=>list.some(c=>c.row))
  }
  // The first cursor moves to a free place, or to the quietest, and goes on alone.

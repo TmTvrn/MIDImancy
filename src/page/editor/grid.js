@@ -94,7 +94,7 @@ function renderReview(){
  drawKeys();drawRecording();drawNotes(grid);describeChosen();
  // Roving tabindex: the grid is one Tab stop. The chosen note holds it; the grid itself only when that note is on another page.
  grid.tabIndex=grid.querySelector('.chosen')?-1:0;if(had)gridFocus();
- decorate();cursorAt(beat)
+ decorate();drawNoteHow();cursorAt(beat)
 }
 function drawNotes(grid){
  grid.querySelectorAll('.event').forEach(e=>e.remove());
