@@ -31,6 +31,7 @@
 #repairResult{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:16px;border-color:#3f4d5b;border-radius:8px}
 #repairTime{font:12px Menlo,monospace;color:#dfeaf5;margin-right:auto}
 #repairStage{position:relative;border-radius:6px;background:#0d1319;box-shadow:var(--well);overflow:hidden;cursor:pointer}
+#repairStage:focus-visible{outline:2px solid #f4fbff;outline-offset:2px}
 #repairWave{display:block;width:100%;height:120px}#repairHead{position:absolute;top:0;bottom:0;width:1px;background:#f4fbff}
 #repairResult small{font-weight:400;letter-spacing:0;text-transform:none}
 #repairTable{width:100%;border-collapse:collapse;font-size:12px}#repairTable :is(th,td){padding:4px 8px 4px 0;text-align:left;border-bottom:1px solid #3c4652}#repairTable td{font-family:Menlo,monospace;color:#dfeaf5}

@@ -7,7 +7,7 @@
 <p id="repairStatus" role="status"></p>
 <section id="repairResult" hidden>
 <div class="row"><button id="repairPlay">▶ Play</button><div class="row" role="group" aria-label="What to hear"><button id="repairBefore" aria-pressed="false">Before</button><button id="repairAfter" aria-pressed="true">After</button><button id="repairGone" aria-pressed="false">Removed</button></div><span id="repairTime"></span><button id="repairSave">Save repaired WAV ↓</button></div>
-<div id="repairStage" title="Click to jump there"><canvas id="repairWave" role="img" aria-label="Waveforms before and after. Amber marks what was taken out."></canvas><i id="repairHead"></i></div>
+<div id="repairStage" role="slider" tabindex="0" aria-label="Place in the passage" aria-valuemin="0" title="Click to jump there, or use the arrow keys"><canvas id="repairWave" role="img" aria-label="Waveforms before and after. Amber marks what was taken out."></canvas><i id="repairHead"></i></div>
 <small>Blue is before, green is after, amber is what was taken out</small>
 <table id="repairTable"><thead><tr><td></td><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody></tbody></table>
 <p id="repairTook"></p>

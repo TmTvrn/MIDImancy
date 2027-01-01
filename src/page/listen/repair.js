@@ -38,7 +38,7 @@ const repairFrames=()=>(navigator.deviceMemory??8)<=4?6e6:16e6,decodeBytes=400*1
  function open(){
   if(!$('repairPreset').options.length){$('repairPreset').append(...Object.entries(voicePresets).filter(([id])=>!['raw','percussive'].includes(id)).map(([id])=>new Option({institute:'Clear speech',institute_soft:'Clear speech, soft',narrator:'Narrator',warm_narrator:'Warm narrator',singing_clean:'Singing',room_rescue:'Noisy room'}[id],id)));$('repairPreset').value='singing_clean'}
   files=[...new Set([...loaded(),...files])];$('repairFile').replaceChildren(...files.map((f,i)=>new Option(f.name,i)));
-  $('repairPick').hidden=!files.length;box.showModal();if(!take&&files.length)load(files[0]);else draw()
+  $('repairPick').hidden=!files.length;say('');box.showModal();if(!take&&files.length)load(files[0]);else draw()
  }
  // How long a file plays, from the browser's own reading of its first bytes. Null when it will not say.
  const seconds=file=>new Promise(done=>{const a=document.createElement('audio'),url=URL.createObjectURL(file),end=x=>{clearTimeout(timer);URL.revokeObjectURL(url);done(x)},timer=setTimeout(()=>end(null),4000);a.preload='metadata';a.onloadedmetadata=()=>end(Number.isFinite(a.duration)?a.duration:null);a.onerror=()=>end(null);a.src=url});
@@ -48,6 +48,7 @@ const repairFrames=()=>(navigator.deviceMemory??8)<=4?6e6:16e6,decodeBytes=400*1
    if(file.size>200*1024*1024)throw Error(file.name+' is over 200 MB.');
    const long=await seconds(file),bytes=await file.arrayBuffer().catch(()=>{throw Error(file.name+' could not be read again. Choose it once more.')});if(mine!==turn)return;
    const own=fileRate(new Uint8Array(bytes)),known=own>=16000&&own<=192000,rate=known?own:48000;
+   if(!long&&file.size>25*1024*1024)throw Error(file.name+' does not say how long it is, so it could fill the memory. Save it as WAV first.');
    if(long&&long*rate*8>decodeBytes)throw Error(file.name+' is too long to open at once. Cut it to under '+Math.floor(decodeBytes/rate/8/60)+' minutes.');
    let audio;try{audio=await new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,rate).decodeAudioData(bytes)}catch{throw Error(file.name+' could not be decoded by this browser. Try WAV or MP3.')}
    if(mine!==turn)return;
@@ -66,19 +67,22 @@ const repairFrames=()=>(navigator.deviceMemory??8)<=4?6e6:16e6,decodeBytes=400*1
   if(!(a>=0&&b-a>=.25&&a<take.audio.duration))return say('Choose a passage of a quarter of a second or more inside the recording.');
   if(b-a>max+.01)return say('Choose a passage of up to '+clock(max)+'.');
   stop();take.from=a;take.to=Math.min(b,take.audio.duration);done=null;offset=0;
-  const mine=job=new AbortController(),signal=mine.signal,began=performance.now(),preset=$('repairPreset').value,source=take,tick=setInterval(()=>say('Repairing · '+Math.round((performance.now()-began)/1000)+' s. The module works on the whole passage at once, so there is no percentage.'),1000);
+  const mine=job=new AbortController(),at=turn,signal=mine.signal,began=performance.now(),preset=$('repairPreset').value,source=take,tick=setInterval(()=>say('Repairing · '+Math.round((performance.now()-began)/1000)+' s. The module works on the whole passage at once, so there is no percentage.'),1000);
   say('Repairing…');draw();
   try{
    const before=slice(),[L,R]=before;
+   // A damaged float file can hold samples far beyond full scale, or none that are numbers.
+   if(before.some(c=>c.some(v=>!(Math.abs(v)<=16))))throw Error('This passage holds damaged samples. Choose another one.');
    const {repair}=await hearVoice({L,R,rate:source.rate},{repair:{preset}},{signal});clearInterval(tick);say('Measuring…');
    // Both are measured as they are heard, from two speakers, and the louder one is turned down.
    const first=await measureRender({L,R:R??L,rate:source.rate},{signal}),second=await measureRender({L:repair.audio,rate:repair.rate},{signal});
    if(job!==mine)return;
+   if(second.lufs===null&&first.lufs!==null)throw Error('The repair left only silence. Try another repair.');
    const gap=first.lufs===null||second.lufs===null?0:first.lufs-second.lufs;
    done={preset,before,repair,first,second,gains:{before:10**(Math.min(0,-gap)/20),after:10**(Math.min(0,gap)/20)},rests:[restLevel(before,source.rate)-Math.max(0,gap),restLevel([repair.audio],repair.rate)-Math.max(0,-gap)],matched:first.lufs!==null&&second.lufs!==null,took:(performance.now()-began)/1000};
    done.gains.removed=done.gains.after;done.gone=mixRemoved(repair.removed,repair.audio.length);lane='after';
    say('Repaired in '+done.took.toFixed(1)+' s. '+(done.matched?'Before and After play at the same loudness.':'One of them is too quiet to measure, so they play as they are.')+' The original file is unchanged.')
-  }catch(e){if(job===mine||e.message==='Stopped.')say(e.message==='Stopped.'?'Stopped. The original is unchanged.':e.message+' The original is unchanged.')}
+  }catch(e){if(job===mine||e.message==='Stopped.'&&!job&&turn===at)say(e.message==='Stopped.'?'Stopped. The original is unchanged.':e.message+' The original is unchanged.')}
   finally{clearInterval(tick);if(job===mine)job=null;draw()}
  }
  function mixRemoved(parts,n){const all=Object.values(parts).filter(x=>x.length===n);if(!all.length)return null;const out=new Float32Array(n);for(const x of all)for(let i=0;i<n;i++)out[i]+=x[i];return out.some(v=>Math.abs(v)>1e-5)?out:null}
@@ -96,7 +100,7 @@ const repairFrames=()=>(navigator.deviceMemory??8)<=4?6e6:16e6,decodeBytes=400*1
  }
  function listen(name){lane=name;if(play)for(const [n,l] of Object.entries(play.lanes))l.gain.gain.setTargetAtTime(n===name?done.gains[n]:0,context.currentTime,.008);draw()}
  function follow(){if(!play)return;head();frame=requestAnimationFrame(follow)}
- function head(){const t=place(),all=take?take.to-take.from:0;put($('repairTime'),'textContent',clock(t)+' / '+clock(all));$('repairHead').style.left=(all?100*t/all:0)+'%'}
+ function head(){const t=place(),all=take?take.to-take.from:0;put($('repairTime'),'textContent',clock(t)+' / '+clock(all));$('repairHead').style.left=(all?100*t/all:0)+'%';const s=$('repairStage');s.setAttribute('aria-valuemax',all.toFixed(1));s.setAttribute('aria-valuenow',t.toFixed(1));s.setAttribute('aria-valuetext',clock(t))}
  const dB=x=>x===null||!Number.isFinite(x)?'silent':x.toFixed(1);
  function wave(){
   const c=$('repairWave'),g=c.getContext('2d'),w=c.width=1200,h=c.height=240;g.clearRect(0,0,w,h);if(!done)return;
@@ -124,7 +128,9 @@ const repairFrames=()=>(navigator.deviceMemory??8)<=4?6e6:16e6,decodeBytes=400*1
  $('repairInput').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;files=[f,...files.filter(x=>x!==f)];$('repairFile').replaceChildren(...files.map((x,i)=>new Option(x.name,i)));$('repairPick').hidden=false;load(f)};
  $('repairRun').onclick=run;$('repairStop').onclick=cancel;$('repairPlay').onclick=()=>{if(play){stop();draw()}else start()};
  $('repairBefore').onclick=()=>listen('before');$('repairAfter').onclick=()=>listen('after');$('repairGone').onclick=()=>listen('removed');
- $('repairStage').onclick=async e=>{if(!done)return;const r=$('repairStage').getBoundingClientRect(),was=!!play;stop();offset=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*(take.to-take.from);if(was)await start();draw()};
+ const jump=async t=>{if(!done)return;const was=!!play;stop();offset=Math.max(0,Math.min(take.to-take.from-.05,t));if(was)await start();draw()};
+ $('repairStage').onclick=e=>{if(!done)return;const r=$('repairStage').getBoundingClientRect();jump((e.clientX-r.left)/r.width*(take.to-take.from))};
+ $('repairStage').onkeydown=e=>{const all=done?take.to-take.from:0,to={ArrowLeft:place()-1,ArrowDown:place()-1,ArrowRight:place()+1,ArrowUp:place()+1,Home:0,End:all}[e.key];if(to!==undefined){e.preventDefault();jump(to)}};
  $('repairSave').onclick=()=>{const whole=take.from===0&&take.to>=take.audio.duration-.01;download(monoWave(done.repair.audio,done.repair.rate),'audio/wav',take.file.name.replace(/\.[^.]+$/,'')+'-repaired'+(whole?'':'-'+take.from.toFixed(1)+'-to-'+take.to.toFixed(1)+'s')+'.wav');say('Saved a separate WAV: one channel, 24 bits, '+done.repair.rate/1000+' kHz. The original file is unchanged.')};
  // Closing lets go of the sound. The files themselves are only names until they are read again.
  box.addEventListener('close',()=>{cancel();stop();turn++;take=done=null;files=[]})

@@ -23,7 +23,8 @@ function secondOpinion(notes,heard){
  const put=(kind,d,v,reason)=>{
   // It gives no opinion where it doubts itself.
   if(!v||v.doubt){unclear++;return}
-  proposals.push({kind,ids:d.map(n=>n.id),start:v.start,end:v.end,pitch:v.pitch,confidence:v.confidence,reason,doubt:d[0]?.flag||null,slide:noteSlide(v)})
+  // A note that goes has no slide to keep.
+  proposals.push({kind,ids:d.map(n=>n.id),start:v.start,end:v.end,pitch:v.pitch,confidence:v.confidence,reason,doubt:d[0]?.flag||null,slide:kind==='join'||kind==='remove'?null:noteSlide(v)})
  };
  const at=(item,list)=>{const n=item.notes.find(x=>x.from===list);return n&&(list==='draft'?notes:heard)[n.index]};
  for(const g of agreements){

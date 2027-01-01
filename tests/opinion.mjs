@@ -57,6 +57,15 @@ studio.restoreSession(first);assert(!('opinions' in studio.session()));assert(!i
 run("setRecording({parts:new Map([[0,{sound:new Float32Array(22050*5)}]]),beat:.5,origin:0});hearVoice=async()=>{throw Error('No module.')}");await run('opinionOpen=true,askSecond()');assert.match(ids.opinionText.textContent,/No module\. The draft is unchanged/);assert.deepEqual(plain(studio.session()),first);
 run("hearVoice=(x,ask,{signal})=>new Promise((_,no)=>signal.addEventListener('abort',()=>no(Error('Stopped.'))))");const waiting=run('askSecond()');ids.opinionStop.onclick();await waiting;assert.match(ids.opinionText.textContent,/Stopped/);
 run('showPart(6)');await run('askSecond()');assert.match(ids.opinionText.textContent,/Drums have no melody/);
+// Accept all leaves the slides out. What a check knew about a note that Undo took back is not saved,
+// since a session that names a missing note would not open again.
+const reopens=()=>{const s=plain(studio.session());studio.restoreSession(s);return s},again=async()=>{studio.restoreSession(first);run("setRecording({parts:new Map([[0,{sound:new Float32Array(22050*5)}]]),beat:.5,origin:0,snap:false});window.midimancy.insert('ember');hearVoice=async()=>({melody:{notes:answer}})");await run('opinionOpen=true,askSecond()')};
+run('answer[3].bend=rise');await again();assert(run("openProposals().some(p=>p.kind==='pitch'&&bendPlan(p,p.row[0]).rows)"));ids.opinionAll.onclick();assert.equal(studio.session().clip.controls,undefined);assert.match(ids.hint.textContent,/Slides were left out/);
+await run('askSecond()');ids.undo.onclick();assert.equal(rows().length,before.length);reopens();
+// So is a part whose last note went. The choice stays on a note of that part.
+await again();run("gone=new Set(draft.keys());gone.delete(7);chosen=7;opinions={0:{...opinions[0],proposals:[{key:'x',kind:'remove',id:7,was:draft[7].slice(),row:null,source:[3.5,3.9],confidence:1,reason:'',doubt:null,slide:null}]}};accept(openProposals())");assert.equal(rows().length,0);reopens();
+// A check that ends after its strip was closed does not move the editor.
+await again();run('hearVoice=()=>new Promise(r=>finish=()=>r({melody:{notes:answer}}))');const late=run('askSecond()');run('opinionOpen=false;page=3;chosen=7;finish()');await late;assert.deepEqual(plain(run('[page,chosen]')),[3,7]);
 // ---- Against known notes: it mends a sung draft and does not offer Accept all for an instrument.
 const sung=await judge(cases['sung, vibrato and scoops'](2)),lead=await judge(cases['engine lead'](1));
 console.log('sung: '+sung.found+' of '+sung.wrong+' wrong notes found, '+sung.spoiled+' right ones touched, F1 '+sung.before.toFixed(2)+' to '+sung.after.toFixed(2)+'. Engine lead: '+lead.trust+', F1 '+lead.before.toFixed(2)+' to '+lead.after.toFixed(2)+' if all were accepted');

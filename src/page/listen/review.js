@@ -37,6 +37,8 @@ function bendPlan(p,t){
  if(own.some(e=>e[0]>=t&&e[0]<=end)||(own.filter(e=>e[0]<t).at(-1)?.[1]??0))return {why:'The part already bends here.'};
  if(draft.some((o,i)=>o[4]===k&&!gone.has(i)&&o[0]!==t&&o[0]<end&&o[0]+o[1]>t))return {why:'Another note of the part would bend with it, so the slide stays here as a note.'};
  const rows=[[t,s.from]];for(const [x,c] of s.curve)if(t+ticks(x)>rows.at(-1)[0]&&t+ticks(x)<end)rows.push([t+ticks(x),c]);
+ // A session holds 16,384 controller events.
+ if((clip.controls??[]).reduce((n,c)=>n+Object.values(c??{}).reduce((m,l)=>m+l.length,0),0)+rows.length>=16384)return {why:'The controllers of this clip are full.'};
  return {rows:[...rows,[end,0]].map(([a,c])=>[a,Math.max(-8192,Math.min(8191,Math.round(c/200*8192)))])}
 }
 function carryBend(k,rows){
@@ -52,8 +54,9 @@ playedControls=()=>{
  })
 };
 // Carries one proposal out on the draft. Returns the note it touched, or -1.
-function enact(p){
+function enact(p,bends=true){
  if(!stands(p))return -1;
+ if((p.kind==='split'||p.kind==='add')&&(draft.length>=maxRows||draft.length-gone.size>=maxNotes))return -1;
  let i=p.id;
  if(p.kind==='remove'||p.kind==='join'){
   const h=p.kind==='join'?holder(p):-1,end=p.was[0]+p.was[1];gone.add(i);
@@ -61,9 +64,9 @@ function enact(p){
   return h>=0?h:i
  }
  if(p.kind==='split'){const h=holder(p),[t,d,...rest]=draft[h];draft[h]=[t,p.row[0]-t,...rest]}
- if(p.kind==='split'||p.kind==='add'){if(draft.length>=maxRows||draft.length-gone.size>=maxNotes)return -1;i=draft.push(trimmed(p.row))-1}
+ if(p.kind==='split'||p.kind==='add')i=draft.push(trimmed(p.row))-1;
  else if(p.row){draft[i]=p.row.slice();if(flagOf(i))flags={...flags,[i]:{...flags[i],reason:null}}}
- const plan=bendPlan(p,draft[i][0]);if(plan.rows)carryBend(draft[i][4],plan.rows);else if(p.kind==='slide')return -1;
+ const plan=bends?bendPlan(p,draft[i][0]):{};if(plan.rows)carryBend(draft[i][4],plan.rows);else if(p.kind==='slide')return -1;
  return i
 }
 const reviewState=()=>({draft,gone,flags,controls:clip.controls,carried});
@@ -72,16 +75,17 @@ takeKeeps.push({
  save:()=>Object.keys(opinions).length||carried.length?{decided,carried,controls:clip.controls}:{},
  load(h){if(h.decided){decided=h.decided;carried=h.carried;setControls(h.controls)}}
 });
-function accept(list){
+// Accept all leaves the slides out, because some of them are false.
+function accept(list,bends=true){
  const parent=revision(),was={decided,draft:draft.slice()};checkpoint();draft=draft.slice();gone=new Set(gone);
  // Notes leave before others take their place.
  const first=['remove','join','pitch','timing','split','add','slide'],done=[];let at=-1;
- for(const p of list.slice().sort((a,b)=>first.indexOf(a.kind)-first.indexOf(b.kind))){const i=enact(p);if(i>=0){done.push(p.key);at=i}}
+ for(const p of list.slice().sort((a,b)=>first.indexOf(a.kind)-first.indexOf(b.kind))){const i=enact(p,bends);if(i>=0){done.push(p.key);at=i}}
  if(!done.length){history.pop();draft=was.draft;renderReview();$('hint').textContent='This no longer fits the draft.';return 0}
  decided={...decided,...Object.fromEntries(done.map(k=>[k,'accepted']))};
- if(list.length===1&&liveNote(at))chosen=at;else if(!liveNote(chosen))chosen=draft.findIndex((n,i)=>n[4]===editing&&!gone.has(i));
+ if(list.length===1&&liveNote(at))chosen=at;else if(!liveNote(chosen)){const own=live=>draft.findIndex((n,i)=>n[4]===editing&&!(live&&gone.has(i))),i=own(true);chosen=i<0?own():i}
  original=false;descend(parent,'edits');update();nextProposal(0);
- $('hint').textContent=(done.length===1?'Accepted.':done.length+' changes accepted.'+(done.length<list.length?' '+(list.length-done.length)+' did not fit.':''))+' Undo takes '+(done.length===1?'it':'them')+' back.';return done.length
+ $('hint').textContent=(done.length===1?'Accepted.':done.length+' changes accepted.'+(done.length<list.length?' '+(list.length-done.length)+' did not fit.':'')+(!bends&&list.some(p=>p.slide)?' Slides were left out.':''))+' Undo takes '+(done.length===1?'it':'them')+' back.';return done.length
 }
 function reject(p){checkpoint();decided={...decided,[p.key]:'rejected'};nextProposal(0);$('hint').textContent='Rejected. The draft is as it was. Undo brings the proposal back.'}
 // Notes that both listeners heard, and nobody has touched since, get the same lock as Approve.
@@ -144,12 +148,13 @@ async function askSecond(){
   const heard=melody.notes.map(n=>({...n,start:n.start+a,end:n.end+a})).filter(n=>n.end>origin+.03&&n.start<until-.03).map(n=>({...n,...n.start<origin&&{start:origin,bend:[]},end:Math.min(until,n.end)}));
   opinions={...opinions,[k]:proposalsFrom(secondOpinion(heardNotes(k),heard),k)};if(opinions[k].trust==='none')opinions[k]={...opinions[k],proposals:[],agreed:[]}
  }catch(e){if(secondJob===job)secondNote={part:k,text:(e.message==='Stopped.'?'Stopped.':e.message)+' The draft is unchanged.'}}
- finally{if(secondJob===job){secondJob=null;if(editing===k)nextProposal(0);else renderReview()}}
+ finally{if(secondJob===job){secondJob=null;if(editing===k&&opinionOpen)nextProposal(0);else renderReview()}}
 }
 function clearOpinions(){secondJob?.stop.abort();secondJob=secondNote=opinionAt=null;opinions={};decided={};carried=[];opinionOpen=false;stopRegion()}
-// Written only once a part was checked. Keys are made again when the session opens.
+// Written only once a part was checked. Keys are made again when the session opens. Undo may have
+// taken back a note that was checked, and a file that names a missing note cannot be opened.
 function opinionsSaved(){
- const parts=Object.entries(opinions).map(([part,{proposals,...o}])=>({part:+part,...o,proposals:proposals.map(({key,...p})=>({...p,...decided[key]&&{state:decided[key]}}))}));
+ const parts=Object.entries(opinions).map(([part,{proposals,agreed,...o}])=>({part:+part,...o,agreed:agreed.filter(a=>a[0]<draft.length),proposals:proposals.filter(p=>p.id<draft.length).map(({key,...p})=>({...p,...decided[key]&&{state:decided[key]}}))}));
  return parts.length||carried.length?{parts,...carried.length&&{carried}}:null
 }
 function validOpinions(o,{draft:rows,source:from}){
@@ -187,6 +192,9 @@ function stopRegion(){
  regionTurn++;const old=region;region=null;old?.job?.stop?.();
  if(old?.source){const t=regionContext.currentTime;old.gain.gain.setTargetAtTime(0,t,.005);old.source.onended=null;old.source.stop(t+.03)}
 }
+// Whatever else starts to play stops a preview first. That stops this too.
+const previewOff=stopPreview;stopPreview=()=>{previewOff();if(region?.source){stopRegion();drawOpinion()}};
+$('audition').addEventListener('click',()=>{if(region){stopRegion();drawOpinion()}});
 // Seconds of the clip around a proposal.
 function regionSpan(p){
  const rows=[p.row,p.was].filter(Boolean),a=Math.min(...rows.map(r=>r[0])),b=Math.max(...rows.map(r=>r[0]+r[1]));
@@ -213,14 +221,17 @@ async function hearRegion(which){
  const at=region?.source?(regionContext.currentTime-region.began)%region.buffer.duration:0;stopRegion();
  const turn=regionTurn,mine=region={which,key:p.key,job:{}};drawOpinion();
  try{
-  if(playing)await toggle();
+  stopPreview();if(playing)await toggle();
   regionContext??=new AudioContext();await regionContext.resume();
+  if(turn!==regionTurn)return;
   const span=regionSpan(p);let rate=48000,channels;
   if(which==='recording'){
    const sound=partSound(editing),a=recording.origin+span[0];rate=22050;channels=[new Float32Array(Math.round((span[1]-span[0])*rate))];
    channels[0].set(sound.subarray(Math.round(a*rate),Math.round(a*rate)+channels[0].length))
   }else channels=await renderRegion(p,which,span,mine.job);
   if(turn!==regionTurn)return;
+  // Play or a preview began while this was being made.
+  if(playing||preview||$('play').disabled){region=null;return drawOpinion()}
   // All three at one level, so the louder one does not win. Short fades keep the loop from clicking.
   let sum=0,peak=0;for(const c of channels)for(const v of c){sum+=v*v;peak=Math.max(peak,Math.abs(v))}
   const level=sum?Math.min(.9/peak,.1/Math.sqrt(sum/channels.length/channels[0].length)):1,fade=Math.round(.008*rate),buffer=regionContext.createBuffer(channels.length,channels[0].length,rate);
@@ -289,7 +300,7 @@ extraKeys=()=>{const p=opinionOpen&&!original&&!secondJob?chosenProposal():null;
 reviewWatch.push(()=>{if(region&&region.key!==chosenProposal()?.key)stopRegion();drawProposals();drawOpinion()});
 $('second').onclick=()=>{opinionOpen=!opinionOpen;if(!opinionOpen)stopRegion();if(opinionOpen&&!opinions[editing]&&recording&&!secondJob)askSecond();else if(opinionOpen)nextProposal(0);else renderReview()};
 $('opinionRun').onclick=askSecond;$('opinionStop').onclick=()=>secondJob?.stop.abort();$('opinionClose').onclick=()=>{$('second').click();$('second').focus()};
-$('opinionAgree').onclick=approveAgreed;$('opinionAll').onclick=()=>accept(openProposals().filter(p=>p.kind!=='slide'));
+$('opinionAgree').onclick=approveAgreed;$('opinionAll').onclick=()=>accept(openProposals().filter(p=>p.kind!=='slide'),false);
 $('opinionPrev').onclick=()=>nextProposal(-1);$('opinionNext').onclick=()=>nextProposal(1);
 $('opinionAccept').onclick=()=>{const p=chosenProposal();if(p)accept([p])};$('opinionReject').onclick=()=>{const p=chosenProposal();if(p)reject(p)};
 $('hearSource').onclick=()=>hearRegion('recording');$('hearDraft').onclick=()=>hearRegion('draft');$('hearProposal').onclick=()=>hearRegion('proposal');
