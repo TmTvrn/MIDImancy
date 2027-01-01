@@ -1,0 +1,249 @@
+/// The C interface: begin a part, a kit or a room, step it, end it. Handles live in `std.hot`,
+/// so a wrong or finished one is refused by number and never touched.
+namespace midimancy.catalog
+
+pub const OK: i32 = 0
+pub const INVALID: i32 = -1
+pub const BUSY: i32 = -2
+pub const BAD_ARG: i32 = -3
+pub const NO_RENDER: i32 = -5
+
+// One of these holds the part. Most are an instrument's own engine behind a stream.
+pub struct Part {
+    priv frames: u64
+    priv at: u64
+    priv events: Vec<sounds.Event>
+    priv cursor: u64
+    priv gain: f32
+    priv jazz: Vec<sounds.Stream<sounds.Resampled<sounds.LegacyKeyed<sounds.JazzGrand>>>>
+    priv felt: Vec<sounds.Stream<sounds.Resampled<sounds.LegacyKeyed<sounds.FeltUpright>>>>
+    priv modal: Vec<sounds.Stream<sounds.Resampled<sounds.LegacyKeyed<sounds.ModalGrand>>>>
+    priv wave: Vec<sounds.Stream<sounds.Resampled<sounds.LegacyKeyed<sounds.WaveguideGrand>>>>
+    priv rhodes: Vec<sounds.Stream<sounds.Resampled<sounds.LegacyKeyed<sounds.RhodesMk1>>>>
+    priv wurli: Vec<sounds.Stream<sounds.Resampled<sounds.LegacyKeyed<sounds.Wurlitzer200>>>>
+    priv patch: Vec<sounds.Stream<sounds.Engine>>
+    priv bass: Vec<sounds.Stream<sounds.UprightBass>>
+    priv mandolin: Vec<sounds.Stream<sounds.Mandolin>>
+    priv strings: Vec<sounds.Stream<sounds.ChamberStrings>>
+    priv box: Vec<sounds.Stream<sounds.MusicBox>>
+    priv accordion: Vec<sounds.Stream<sounds.Accordion>>
+    priv pipes: Vec<sounds.Stream<sounds.PipeOrgan>>
+    priv barrel: Vec<sounds.Stream<sounds.BarrelOrgan>>
+    priv organ: Vec<sounds.Stream<sounds.TonewheelOrgan>>
+    priv harpsichord: Vec<sounds.Stream<sounds.Harpsichord>>
+    priv whole: Vec<sounds.AudioBuffer>
+    priv drums: Vec<Drums>
+    priv room: Vec<sounds.StereoConvolver>
+}
+
+priv fn Part.new(frames: u64) -> Part {
+    Part {
+        frames, at: 0, events: [], cursor: 0, gain: 1.0, jazz: [], felt: [], modal: [], wave: [], rhodes: [], wurli: [], patch: [], bass: [],
+        mandolin: [], strings: [], box: [], accordion: [], pipes: [], barrel: [], organ: [], harpsichord: [], whole: [], drums: [], room: [],
+    }
+}
+
+priv fn open<P: sounds.Playable>(move player: P, spec: sounds.StreamSpec, bpm: f32, frames: u64, mut into: Vec<sounds.Stream<P>>) -> bool {
+    let s = sounds.Stream.open(move player, spec) catch { sounds.RateError { .. } => return false }
+    s.set_bpm(bpm)
+    s.play.prepare_duration(frames)
+    into.push(move s)
+    true
+}
+
+priv fn piano<T: sounds.KeyedInstrument>(move inst: T, knobs: sounds.PhysKnobs, dry: bool, spec: sounds.StreamSpec, frames: u64, mut into: Vec<sounds.Stream<sounds.Resampled<sounds.LegacyKeyed<T>>>>) -> bool {
+    let p = move inst
+    let k = knobs
+    if dry { k.room_mix = 0.0 }
+    p.set_knobs(k)
+    let keyed = sounds.LegacyKeyed.with_knobs(move p, k)
+    keyed.set_dry(dry)
+    open(sounds.Resampled.from_studio(move keyed), spec, 120.0, frames, mut into)
+}
+
+@budget(max_heap_allocs: 0)
+priv fn run<P: sounds.Playable>(mut s: Vec<sounds.Stream<P>>, events: [sounds.Event], mut cursor: u64, mut l: [f32], mut r: [f32]) {
+    if !s.is_empty() { s[0].process_from(events, mut cursor, mut l, mut r) }
+}
+
+priv fn load(mut p: Part, id: str, t: Traits, notes: [Shaped], controls: [Control], rate: sounds.SampleRate, dry: bool, bpm: f32, seed: u64) -> bool {
+    let dur = p.frames.to_f64() / rate.hz()
+    if t.how is .Score {
+        let list: Vec<sounds.SynthNote> = Vec.with_capacity(notes.len())
+        for i in 0..notes.len() {
+            let n = notes[i]
+            list.push(sounds.SynthNote { at_s: n.at, dur_s: std.f64.min(n.off, dur) - n.at, midi: n.key, vel: n.vel })
+        }
+        let none: [sounds.PedalEvent; 0] = []
+        let spec = sounds.SynthRenderSpec { rate, bpm, seed, dry }
+        p.whole.push(sounds.render_instrument_notes(id, list.view_of(), none, dur, spec) catch { _ => return false })
+        return true
+    }
+    p.events = compile(t, notes, controls, rate, dur, bpm.to_f64(), seed)
+    let spec = sounds.StreamSpec { rate, taps: .Off, seed, trace_s: 0.0 }
+    let n = p.frames
+    let knobs = sounds.PhysKnobs.nominal()
+    match id {
+        "brass_section" => {
+            let tl = sounds.Timeline.new()
+            for i in 0..p.events.len() { tl.push_at(p.events[i].frame.to_f64() / rate.hz(), p.events[i].what) }
+            p.whole.push(sounds.catalog_render(id, tl, dur, sounds.CatalogRenderSpec { rate, tuning_cents: 0.0, seed, bpm, dry }) catch { _ => return false })
+            true
+        }
+        // The levels blood-sound's own renderer gives these two.
+        "jazz_grand" => { p.gain *= 0.6; piano(sounds.JazzGrand.new(), sounds.PhysKnobs.jazz_club(), dry, spec, n, mut p.jazz) }
+        "waveguide_grand" => { p.gain *= 0.776; piano(sounds.WaveguideGrand.new(), knobs, dry, spec, n, mut p.wave) }
+        "felt_upright" => piano(sounds.FeltUpright.new(), knobs, dry, spec, n, mut p.felt)
+        "modal_grand" => piano(sounds.ModalGrand.new(), knobs, dry, spec, n, mut p.modal)
+        "rhodes_mk1" => piano(sounds.RhodesMk1.new(), knobs, dry, spec, n, mut p.rhodes)
+        "wurlitzer_200" => piano(sounds.Wurlitzer200.new(), knobs, dry, spec, n, mut p.wurli)
+        "upright_bass" => open(sounds.UprightBass.new(sounds.UprightBassSpec { dry }), spec, bpm, n, mut p.bass)
+        "mandolin" => open(sounds.Mandolin.new(sounds.MandolinSpec { dry }), spec, bpm, n, mut p.mandolin)
+        "chamber_strings" => open(sounds.ChamberStrings.new(sounds.ChamberStringsSpec { dry }), spec, bpm, n, mut p.strings)
+        "music_box" => open(sounds.MusicBox.new(sounds.MusicBoxSpec { dry }), spec, bpm, n, mut p.box)
+        "accordion" => open(sounds.Accordion.new(sounds.AccordionSpec { dry }), spec, bpm, n, mut p.accordion)
+        "pipe_organ" => open(sounds.PipeOrgan.new(sounds.PipeOrganSpec { dry }), spec, bpm, n, mut p.pipes)
+        "barrel_organ" => open(sounds.BarrelOrgan.new(sounds.BarrelOrganSpec { dry }), spec, bpm, n, mut p.barrel)
+        "tonewheel_organ" => open(sounds.TonewheelOrgan.new(sounds.OrganSpec { dry }), spec, bpm, n, mut p.organ)
+        "harpsichord" => open(sounds.Harpsichord.new(sounds.HarpsichordSpec { dry }), spec, bpm, n, mut p.harpsichord)
+        _ => {
+            let patch = sounds.catalog_patch(id) catch { _ => return false }
+            if dry {
+                let chain = sounds.ChainSpec.new()
+                for i in 0..patch.chain.stages.len() {
+                    let fx = patch.chain.stages[i].fx
+                    if !(fx is .Room(_) || fx is .Hall(_)) { chain.stages.push(patch.chain.stages[i].clone()) }
+                }
+                patch.chain = chain
+            }
+            open(sounds.Engine.new(move patch), spec, bpm, n, mut p.patch)
+        }
+    }
+}
+
+priv fn keep(move p: Part) -> u64 {
+    let holder: Vec<Part> = Vec.with_capacity(1)
+    holder.push(move p)
+    match std.hot.try_box_new_shared_with_key<Vec<Part>>(move holder, std.hot.box_key<Vec<Part>>()) {
+        .Ok(h) => h
+        .Err(_) => 0
+    }
+}
+
+/// Writes the catalog as JSON and returns its length. Call with an empty buffer to measure.
+@export("catalog_info")
+pub fn info(mut out: [u8]) -> u32 {
+    let text = std.bytes.of_str(describe())
+    if out.len() >= text.len() { for i in 0..text.len() { out[i] = text[i] } }
+    text.len().to_u32()
+}
+
+/// Prepares one instrument's part. `report` has one word per note. 0 means it failed.
+@export("catalog_part")
+pub fn part(instrument: u32, rate: u32, frames: u32, seed: u32, dry: u32, bpm: f32, notes: [Note], controls: [Control], mut report: [u32]) -> u64 {
+    let all = sounds.all_instrument_entries()
+    let sr = sounds.SampleRate.from_hz(rate) catch { sounds.RateError { .. } => return 0 }
+    if instrument.to_u64() >= all.len() || frames == 0u32 || report.len() != notes.len() || !(bpm > 0.0) { return 0 }
+    let id = all[instrument.to_u64()].id
+    let t = traits_of(id)
+    let p = Part.new(frames.to_u64())
+    p.gain = t.gain
+    let shaped = shape(t, notes, controls, frames.to_f64() / sr.hz(), mut report)
+    if !load(mut p, id, t, shaped.view_of(), controls, sr, dry != 0u32, bpm, seed.to_u64()) { return 0 }
+    keep(move p)
+}
+
+/// Prepares a drum part. Negative `room`, `glue` and `drive` keep the kit's own.
+@export("catalog_kit")
+pub fn kit(style: u32, rate: u32, frames: u32, seed: u32, tune: f32, room: f32, glue: f32, drive: f32, hits: [Hit], mut report: [u32]) -> u64 {
+    let styles = sounds.drum_kit_styles_all()
+    let sr = sounds.SampleRate.from_hz(rate) catch { sounds.RateError { .. } => return 0 }
+    if style.to_u64() >= styles.len() || frames == 0u32 || report.len() != hits.len() { return 0 }
+    let p = Part.new(frames.to_u64())
+    let spec = sounds.DrumKitSpec { style: styles[style.to_u64()], tune_st: tune, room, glue, drive, seed: seed.to_u64() }
+    p.drums.push(Drums.new(spec, hits, sr, frames.to_f64() / sr.hz(), mut report))
+    keep(move p)
+}
+
+/// Prepares a room. Its steps take the dry input and give the wet return.
+@export("catalog_room")
+pub fn room(which: u32, rate: u32, frames: u32) -> u64 {
+    let sr = sounds.SampleRate.from_hz(rate) catch { sounds.RateError { .. } => return 0 }
+    if which.to_u64() >= ROOM_IDS.len() || frames == 0u32 { return 0 }
+    let p = Part.new(frames.to_u64())
+    let (conv, gain) = room_of(which.to_u64(), sr)
+    p.gain = gain
+    p.room.push(move conv)
+    keep(move p)
+}
+
+@budget(max_heap_allocs: 0)
+priv fn Part.fill(mut p: Part, in_l: [f32], in_r: [f32], mut l: [f32], mut r: [f32]) -> i32 {
+    if l.len() != r.len() || l.len() > p.frames - p.at || in_l.len() != in_r.len() { return BAD_ARG }
+    if !p.room.is_empty() {
+        if in_l.len() != l.len() { return BAD_ARG }
+        for i in 0..l.len() {
+            let (a, b) = p.room[0].step(in_l[i], in_r[i])
+            l[i] = a
+            r[i] = b
+        }
+    } else if !p.whole.is_empty() {
+        for i in 0..l.len() {
+            let k = 2 * (p.at + i)
+            if k + 1 < p.whole[0].samples.len() { l[i] = p.whole[0].samples[k]; r[i] = p.whole[0].samples[k + 1] } else { l[i] = 0.0; r[i] = 0.0 }
+        }
+    } else if !p.drums.is_empty() {
+        p.drums[0].fill(mut l, mut r)
+    } else {
+        let e = p.events.view_of()
+        run(mut p.jazz, e, mut p.cursor, mut l, mut r)
+        run(mut p.felt, e, mut p.cursor, mut l, mut r)
+        run(mut p.modal, e, mut p.cursor, mut l, mut r)
+        run(mut p.wave, e, mut p.cursor, mut l, mut r)
+        run(mut p.rhodes, e, mut p.cursor, mut l, mut r)
+        run(mut p.wurli, e, mut p.cursor, mut l, mut r)
+        run(mut p.patch, e, mut p.cursor, mut l, mut r)
+        run(mut p.bass, e, mut p.cursor, mut l, mut r)
+        run(mut p.mandolin, e, mut p.cursor, mut l, mut r)
+        run(mut p.strings, e, mut p.cursor, mut l, mut r)
+        run(mut p.box, e, mut p.cursor, mut l, mut r)
+        run(mut p.accordion, e, mut p.cursor, mut l, mut r)
+        run(mut p.pipes, e, mut p.cursor, mut l, mut r)
+        run(mut p.barrel, e, mut p.cursor, mut l, mut r)
+        run(mut p.organ, e, mut p.cursor, mut l, mut r)
+        run(mut p.harpsichord, e, mut p.cursor, mut l, mut r)
+    }
+    if p.gain != 1.0 { for i in 0..l.len() { l[i] *= p.gain; r[i] *= p.gain } }
+    p.at += l.len()
+    for i in 0..l.len() { if !std.f32.is_finite(l[i]) || !std.f32.is_finite(r[i]) { return NO_RENDER } }
+    OK
+}
+
+/// Renders the next `l.len()` frames. Only a room reads `in_l` and `in_r`.
+@export("catalog_step")
+pub fn step(handle: u64, in_l: [f32], in_r: [f32], mut l: [f32], mut r: [f32]) -> i32 {
+    match std.hot.try_box_lease<Vec<Part>>(handle, std.hot.box_key<Vec<Part>>()) {
+        .Claimed { value } => {
+            let (lease, holder) = move value
+            let status = holder[0].fill(in_l, in_r, mut l, mut r)
+            std.hot.box_restore<Vec<Part>>(move lease, move holder)
+            status
+        }
+        .Busy => BUSY
+        .Invalid => INVALID
+    }
+}
+
+/// Frees a part, a kit or a room.
+@export("catalog_end")
+pub fn end(handle: u64) -> i32 {
+    match std.hot.try_box_lease<Vec<Part>>(handle, std.hot.box_key<Vec<Part>>()) {
+        .Claimed { value } => {
+            let (lease, _holder) = move value
+            std.hot.box_retire<Vec<Part>>(move lease)
+            OK
+        }
+        .Busy => BUSY
+        .Invalid => INVALID
+    }
+}

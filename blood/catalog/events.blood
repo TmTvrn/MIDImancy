@@ -1,0 +1,447 @@
+/// Turns one part's notes and controller lanes into the gestures a catalog instrument expects:
+/// breath for winds and bows, one shared swell for organs, note bends, pedals and held notes.
+namespace midimancy.catalog
+
+/// One note. Seconds from the start of the render; `key` may be fractional; `vel` is 0 to 1.
+@repr(C)
+@derive(Copy, Eq, Show)
+pub struct Note { pub at: f64, pub dur: f64, pub key: f32, pub vel: f32, pub artic: u32, pub spare: u32 }
+
+/// One lane point: from `at`, move to `value` over `over` seconds.
+@repr(C)
+@derive(Copy, Eq, Show)
+pub struct Control { pub at: f64, pub over: f64, pub value: f32, pub lane: u32 }
+
+pub const LANES: u64 = 6
+pub const DYNAMICS: u64 = 0
+pub const SUSTAIN: u64 = 1
+pub const SOSTENUTO: u64 = 2
+pub const SOFT_PEDAL: u64 = 3
+pub const BEND: u64 = 4
+pub const ROTARY: u64 = 5
+
+// Reported per note.
+pub const NO_ARTIC: u32 = 1u32
+pub const OUT_OF_RANGE: u32 = 2u32
+pub const NO_FRACTION: u32 = 4u32
+pub const DROPPED: u32 = 8u32
+
+// A moving lane is followed in steps of this many seconds.
+priv const STEP: f64 = 0.01
+
+@derive(Copy)
+priv struct Point { at: f64, over: f64, from: f32, to: f32 }
+
+@derive(Copy)
+priv struct Queued { frame: u64, rank: u8, seq: u64, what: sounds.Gesture }
+
+/// A note as it will be played, and the curves that belong to it alone.
+priv struct Line {
+    note: sounds.NoteRef
+    on: f64
+    off: f64
+    press: Vec<Point>
+    bend: Vec<Point>
+}
+
+@derive(Copy)
+pub struct Shaped { pub at: f64, pub off: f64, pub key: f32, pub vel: f32, pub artic: u32, pub index: u64 }
+
+priv struct Queue { rate: sounds.SampleRate, list: Vec<Queued> }
+
+priv fn push(mut q: Queue, at: f64, what: sounds.Gesture) {
+    q.list.push(Queued { frame: q.rate.frames(std.f64.max(0.0, at)), rank: sounds.gesture_rank(what), seq: q.list.len(), what })
+}
+
+priv fn by_time(a: Queued, b: Queued) -> Ordering {
+    if a.frame != b.frame { return if a.frame < b.frame { .Less } else { .Greater } }
+    if a.rank != b.rank { return if a.rank < b.rank { .Less } else { .Greater } }
+    if a.seq < b.seq { .Less } else if a.seq > b.seq { .Greater } else { .Equal }
+}
+
+priv fn value(pts: [Point], t: f64, before: f32) -> f32 {
+    let lo: u64 = 0
+    let hi = pts.len()
+    while lo < hi {
+        let mid = (lo + hi) / 2
+        if pts[mid].at <= t { lo = mid + 1 } else { hi = mid }
+    }
+    if lo == 0 { return before }
+    let p = pts[lo - 1]
+    if p.over <= 0.0 || t >= p.at + p.over { return p.to }
+    p.from + (p.to - p.from) * ((t - p.at) / p.over).to_f32()
+}
+
+priv fn add(mut pts: Vec<Point>, at: f64, over: f64, to: f32, before: f32) {
+    let from = value(pts.view_of(), at, before)
+    pts.push(Point { at, over: std.f64.max(0.0, over), from, to })
+}
+
+priv fn moves(pts: [Point], t0: f64, t1: f64) -> bool {
+    for i in 0..pts.len() {
+        if pts[i].at >= t1 { return false }
+        if pts[i].at + pts[i].over > t0 && pts[i].from != pts[i].to { return true }
+    }
+    false
+}
+
+/// The time at or after `t` when a pedal is up. A pedal still down at the end never releases.
+priv fn lifted(pedal: [Point], t: f64) -> f64 {
+    if value(pedal, t, 0.0) < 0.5 { return t }
+    for i in 0..pedal.len() {
+        let p = pedal[i]
+        if p.at + p.over < t || p.to >= 0.5 { continue }
+        let x = if p.from <= 0.5 { p.at } else { p.at + p.over * ((p.from - 0.5) / (p.from - p.to)).to_f64() }
+        if x >= t { return x }
+    }
+    1.0e9
+}
+
+/// Sostenuto holds the notes that are down at the moment the pedal goes down.
+priv fn caught(pedal: [Point], on: f64, off: f64) -> f64 {
+    for i in 0..pedal.len() {
+        let p = pedal[i]
+        if p.from >= 0.5 || p.to < 0.5 { continue }
+        let x = p.at + p.over * ((0.5 - p.from) / (p.to - p.from)).to_f64()
+        if x >= on && x < off { return std.f64.max(off, lifted(pedal, x)) }
+    }
+    off
+}
+
+priv fn gesture(bend: bool, note: Option<sounds.NoteRef>, to: f32, over: f64) -> sounds.Gesture {
+    let over_ms = (over * 1000.0).to_f32()
+    if bend { .Bend { note, semitones: to, over_ms } } else { .Touch { note, axis: .Pressure, to: sounds.Norm.of(to), over_ms } }
+}
+
+/// Sends a note's own curve, shifted by the bend lane or scaled by the dynamics lane.
+priv fn follow(mut q: Queue, note: Option<sounds.NoteRef>, bend: bool, base: [Point], lane: [Point], t0: f64, t1: f64) {
+    if base.is_empty() { return }
+    let rest: f32 = if bend { 0.0 } else { 1.0 }
+    if !moves(lane, t0, t1) {
+        let k = value(lane, t0, rest)
+        for i in 0..base.len() {
+            let p = base[i]
+            push(mut q, p.at, gesture(bend, note, if bend { p.to + k } else { p.to * k }, p.over))
+        }
+        return
+    }
+    let t = t0
+    let i: u64 = 0
+    let last: f32 = -1.0e9
+    while t < t1 {
+        let snap = t == t0
+        while i < base.len() && base[i].at <= t {
+            if base[i].over <= 0.0 { snap = true }
+            i += 1
+        }
+        let next = std.f64.min(t + STEP, t1)
+        if i < base.len() && base[i].at > t && base[i].at < next { next = base[i].at }
+        if snap {
+            let a = value(base, t, 0.0)
+            let b = value(lane, t, rest)
+            last = if bend { a + b } else { a * b }
+            push(mut q, t, gesture(bend, note, last, 0.0))
+        }
+        let a = value(base, next - 1.0e-9, 0.0)
+        let b = value(lane, next, rest)
+        let to = if bend { a + b } else { a * b }
+        if (to - last).abs() > 0.0005 {
+            push(mut q, t, gesture(bend, note, to, next - t))
+            last = to
+        }
+        t = next
+    }
+}
+
+priv fn press_pedal(mut q: Queue, kind: sounds.PedalKind, lane: [Point]) {
+    for i in 0..lane.len() {
+        let p = lane[i]
+        let end = p.at + p.over
+        // The next point takes over from a move it interrupts.
+        if i + 1 < lane.len() && lane[i + 1].at < end { end = lane[i + 1].at }
+        let t = p.at + STEP
+        while t < end {
+            push(mut q, t, .Pedal { kind, to: sounds.Norm.of(value(lane, t, 0.0)) })
+            t += STEP
+        }
+        push(mut q, end, .Pedal { kind, to: sounds.Norm.of(value(lane, end - 1.0e-9, 0.0)) })
+        if p.over <= 0.0 { push(mut q, p.at, .Pedal { kind, to: sounds.Norm.of(p.to) }) }
+    }
+}
+
+priv fn by_onset(a: Shaped, b: Shaped) -> Ordering {
+    if a.at < b.at { .Less } else if a.at > b.at { .Greater }
+    else if a.index < b.index { .Less } else if a.index > b.index { .Greater } else { .Equal }
+}
+
+priv fn split_lanes(controls: [Control]) -> Vec<Vec<Point>> {
+    let lanes: Vec<Vec<Point>> = []
+    for lane in 0..LANES {
+        let pts: Vec<Point> = []
+        for i in 0..controls.len() {
+            let c = controls[i]
+            if c.lane.to_u64() == lane { add(mut pts, c.at, c.over, c.value, if lane == DYNAMICS { 1.0 } else { 0.0 }) }
+        }
+        lanes.push(move pts)
+    }
+    lanes
+}
+
+/// Checks the notes, applies articulations that are a matter of length and weight, and holds
+/// notes under pedals the instrument does not have. Returns them in time order.
+pub fn shape(t: Traits, notes: [Note], controls: [Control], end: f64, mut report: [u32]) -> Vec<Shaped> {
+    let lanes = split_lanes(controls)
+    let out: Vec<Shaped> = Vec.with_capacity(notes.len())
+    for i in 0..notes.len() {
+        let n = notes[i]
+        report[i] = 0u32
+        let ok = std.f64.is_finite(n.at) && std.f64.is_finite(n.dur) && std.f32.is_finite(n.key) && std.f32.is_finite(n.vel)
+        if !ok || n.at < 0.0 || n.at >= end || n.dur <= 0.0 || n.vel <= 0.0 || n.key < 0.0 || n.key > 127.0 {
+            report[i] = DROPPED
+            continue
+        }
+        if n.key < t.low.to_f32() - 0.5 || n.key > t.high.to_f32() + 0.5 { report[i] = report[i] | OUT_OF_RANGE }
+        if !t.bend && !(t.how is .Score) && (n.key - std.f32.floor(n.key + 0.5)).abs() > 0.005 { report[i] = report[i] | NO_FRACTION }
+        let artic = n.artic
+        if artic > TRILL || (artic != PLAIN && (t.artics >> artic) & 1u32 == 0u32) {
+            report[i] = report[i] | NO_ARTIC
+            artic = PLAIN
+        }
+        out.push(Shaped { at: n.at, off: n.at + n.dur, key: n.key, vel: std.num.min(1.0, n.vel), artic, index: i })
+    }
+    out.sort_by(by_onset)
+    let solo = t.player is .Some(_) && single(out.view_of())
+    for i in 0..out.len() {
+        let n = out[i]
+        let dur = n.off - n.at
+        if !solo {
+            if (PLAYER_ONLY >> n.artic) & 1u32 == 1u32 {
+                report[n.index] = report[n.index] | NO_ARTIC
+                n.artic = PLAIN
+            }
+            if n.artic == STACCATO { dur = std.f64.max(std.f64.min(dur, 0.06), dur * 0.45) }
+            if n.artic == MARCATO { dur = std.f64.max(std.f64.min(dur, 0.08), dur * 0.68) }
+            if n.artic == ACCENT { n.vel = std.num.min(1.0, n.vel * 1.15 + 0.06) }
+            if n.artic == MARCATO { n.vel = std.num.min(1.0, n.vel * 1.20 + 0.08) }
+            if n.artic == GHOST { n.vel = n.vel * 0.45 }
+            if n.artic == LEGATO {
+                // Reach just past the next onset. A slur is a small overlap.
+                let j = i + 1
+                while j < out.len() && out[j].at < n.at + 0.02 { j += 1 }
+                if j < out.len() && out[j].at - n.off < 0.15 { dur = std.f64.max(dur, out[j].at - n.at + 0.012) }
+            }
+        }
+        n.off = n.at + dur
+        // A pedal the instrument answers itself acts after the key, so only the others count here.
+        let end = n.off
+        if t.sostenuto && !(t.how is .Patch && t.sustain is .Half) { end = caught(lanes[SOSTENUTO].view_of(), n.at, end) }
+        if t.sustain is .Held { end = lifted(lanes[SUSTAIN].view_of(), end) }
+        // A held solo line stays a line: each note runs into the next.
+        if solo && i + 1 < out.len() { end = std.f64.max(n.off, std.f64.min(end, out[i + 1].at + 0.012)) }
+        n.off = end
+        out[i] = n
+    }
+    // A key sounds once at a time: each note ends where the next on its key begins. Blown and
+    // bowed notes stop a little earlier, or the instrument would slur the repeat.
+    let gap: f64 = if t.pressure is .Breath { 0.024 } else { 0.0 }
+    let later: Vec<f64> = Vec.filled(128, 1.0e9)
+    let kept: Vec<Shaped> = Vec.with_capacity(out.len())
+    for back in 0..out.len() {
+        let n = out[out.len() - 1 - back]
+        let k = std.f32.floor(n.key + 0.5).to_u64()
+        if later[k] - n.at < 0.001 {
+            report[n.index] = report[n.index] | DROPPED
+            continue
+        }
+        let room = later[k] - n.at
+        n.off = std.f64.min(n.off, n.at + (if room > 4.0 * gap { room - gap } else { room }))
+        later[k] = n.at
+        kept.push(n)
+    }
+    kept.sort_by(by_onset)
+    kept
+}
+
+/// Whether a part is a line of single notes, allowing for the overlaps of legato playing.
+priv fn single(notes: [Shaped]) -> bool {
+    for i in 1..notes.len() {
+        let a = notes[i - 1]
+        let b = notes[i]
+        if b.at - a.at < 0.03 { return false }
+        if a.off - b.at > 0.5 * std.f64.min(a.off - a.at, b.off - b.at) { return false }
+    }
+    true
+}
+
+priv fn phrase_artic(code: u32) -> sounds.Artic {
+    match code {
+        1u32 => .Staccato
+        2u32 => .Slur
+        3u32 => .Accent
+        4u32 => .Marcato
+        5u32 => .Ghost
+        7u32 => .Fall
+        8u32 => .Doit
+        10u32 => .Tongue
+        11u32 => .SoftTongue
+        12u32 => .Subtone
+        13u32 => .HalfValve
+        14u32 => .GraceUp
+        15u32 => .GraceDown
+        16u32 => .Mordent
+        17u32 => .Trill
+        _ => .Auto
+    }
+}
+
+/// Plays a solo line with blood-sound's phrase player, on the written times.
+priv fn perform(mut q: Queue, style: sounds.HornStyle, brass: bool, notes: [Shaped], bpm: f64, seed: u64) -> Vec<Line> {
+    let spec = sounds.HornPlayerSpec.for_style(style)
+    spec.seed = seed
+    spec.is_brass = brass
+    // The notes carry their own timing already.
+    spec.lay_back_ms = 0.0
+    spec.jitter_ms = 0.0
+    let lines: Vec<Line> = []
+    let last: Vec<u64> = Vec.filled(128, 0)
+    let from: u64 = 0
+    while from < notes.len() {
+        // A long timeline is slow to fill, so each one ends at a breath after some forty notes.
+        let to = from + 1
+        while to < notes.len() && (to - from < 40 || notes[to].at - notes[to - 1].off < spec.breath_gap_s + 0.05) { to += 1 }
+        let group: Vec<sounds.PhraseNote> = []
+        for i in from..to {
+            let n = notes[i]
+            let key = std.f32.floor(n.key + 0.5)
+            group.push(sounds.PhraseNote {
+                at_s: n.at, dur_s: n.off - n.at, beat_pos: n.at * bpm / 60.0, vel: n.vel,
+                scoop_st: if n.artic == SCOOP { 0.8 } else { 0.0 },
+                detune_cents: 100.0 * (n.key - key), key: key.to_u8(), artic: phrase_artic(n.artic),
+            })
+        }
+        let tl = sounds.Timeline.new()
+        let _ = sounds.HornPlayer.perform_notes(spec, group.view_of(), mut tl)
+        spec.seed = spec.seed + 1
+        let list = tl.to_events(q.rate)
+        for i in 0..list.len() {
+            let t = list[i].frame.to_f64() / q.rate.hz()
+            match list[i].what {
+                .NoteOn { note, vel } => {
+                    last[note.key.to_u64()] = lines.len()
+                    lines.push(Line { note, on: t, off: t + 30.0, press: [], bend: [] })
+                    push(mut q, t, .NoteOn { note, vel })
+                }
+                .NoteOff { note, vel } => {
+                    lines[last[note.key.to_u64()]].off = t
+                    push(mut q, t, .NoteOff { note, vel })
+                }
+                .Touch { note: .Some(n), axis: .Pressure, to, over_ms } => add(mut lines[last[n.key.to_u64()]].press, t, over_ms.to_f64() * 0.001, to.raw(), 0.0)
+                .Bend { note: .Some(n), semitones, over_ms } => add(mut lines[last[n.key.to_u64()]].bend, t, over_ms.to_f64() * 0.001, semitones, 0.0)
+                _ => push(mut q, t, list[i].what)
+            }
+        }
+        from = to
+    }
+    lines
+}
+
+/// Notes as the keys ask for them, with a plain breath or bow stroke under each.
+priv fn play(mut q: Queue, t: Traits, notes: [Shaped], bent: bool) -> Vec<Line> {
+    let muted = false
+    for i in 0..notes.len() { if notes[i].artic == MUTE { muted = true } }
+    let lines: Vec<Line> = Vec.with_capacity(notes.len())
+    for i in 0..notes.len() {
+        let n = notes[i]
+        let d = n.off - n.at
+        let key = std.f32.floor(n.key + 0.5)
+        let note = sounds.NoteRef { key: key.to_u8() }
+        push(mut q, n.at, .NoteOn { note, vel: sounds.Norm.of(n.vel) })
+        push(mut q, n.off, .NoteOff { note, vel: sounds.Norm.of(0.5) })
+        let press: Vec<Point> = []
+        let bend: Vec<Point> = []
+        if t.pressure is .Breath {
+            add(mut press, n.at, 0.0, n.vel, 0.0)
+            if d > 0.35 {
+                add(mut press, n.at + 0.03, 0.36 * d, std.num.min(0.98, n.vel * 1.08), 0.0)
+                add(mut press, n.at + 0.5 * d, 0.42 * d, n.vel * 0.8, 0.0)
+            }
+        } else if muted && t.plucked {
+            // On a plucked string, pressure is the heel of the hand.
+            add(mut press, n.at, 0.0, if n.artic == MUTE { 0.6 } else { 0.0 }, 0.0)
+        }
+        if bent {
+            let own = n.key - key
+            add(mut bend, n.at, 0.0, if n.artic == SCOOP { own - 0.8 } else { own }, 0.0)
+            if n.artic == SCOOP { add(mut bend, n.at, std.f64.min(0.09, 0.5 * d), own, 0.0) }
+            if n.artic == FALL || n.artic == DOIT {
+                let span = std.f64.min(0.25, 0.4 * d)
+                add(mut bend, n.off - span, span + 0.05, own + (if n.artic == FALL { -3.0 } else { 3.0 }), 0.0)
+            }
+        }
+        lines.push(Line { note, on: n.at, off: n.off, press, bend })
+    }
+    lines
+}
+
+/// One bellows for every key: the loudest new note sets it, without a step while others sound.
+priv fn swell(notes: [Shaped]) -> Vec<Point> {
+    let pts: Vec<Point> = []
+    let busy: f64 = -1.0
+    let last: f32 = -1.0
+    let i: u64 = 0
+    while i < notes.len() {
+        let at = notes[i].at
+        let to: f32 = 0.0
+        let end: f64 = 0.0
+        while i < notes.len() && notes[i].at - at < 0.0001 {
+            to = std.num.max(to, 0.25 + 0.7 * notes[i].vel)
+            end = std.f64.max(end, notes[i].off)
+            i += 1
+        }
+        if at >= busy + 0.05 { add(mut pts, at, 0.0, to, 0.0) }
+        else if (to - last).abs() > 0.0001 { add(mut pts, at, 0.03, to, 0.0) }
+        last = to
+        busy = std.f64.max(busy, end)
+    }
+    pts
+}
+
+/// The whole part as frame-stamped gestures in playing order.
+pub fn compile(t: Traits, notes: [Shaped], controls: [Control], rate: sounds.SampleRate, end: f64, bpm: f64, seed: u64) -> Vec<sounds.Event> {
+    let lanes = split_lanes(controls)
+    let q = Queue { rate, list: Vec.with_capacity(notes.len() * 4 + 16) }
+    let bent = false
+    if t.bend {
+        bent = !lanes[BEND].is_empty()
+        for i in 0..notes.len() {
+            let n = notes[i]
+            if n.artic == SCOOP || n.artic == FALL || n.artic == DOIT || (n.key - std.f32.floor(n.key + 0.5)).abs() > 0.0005 { bent = true }
+        }
+    }
+    let none: Vec<Point> = []
+    let lines = match t.player {
+        .Some(style) if single(notes) => perform(mut q, style, t.brass, notes, bpm, seed)
+        _ => play(mut q, t, notes, bent)
+    }
+    for i in 0..lines.len() {
+        // A released note can still ring, so its curves run on for a moment.
+        let to = std.f64.min(end, lines[i].off + 0.5)
+        if t.bend {
+            if lines[i].bend.is_empty() && !lanes[BEND].is_empty() { add(mut lines[i].bend, lines[i].on, 0.0, 0.0, 0.0) }
+            follow(mut q, .Some(lines[i].note), true, lines[i].bend.view_of(), lanes[BEND].view_of(), lines[i].on, to)
+        }
+        follow(mut q, .Some(lines[i].note), false, lines[i].press.view_of(), if t.pressure is .Breath { lanes[DYNAMICS].view_of() } else { none.view_of() }, lines[i].on, to)
+    }
+    // The accordion works its own bellows until someone asks for dynamics.
+    if t.pressure is .Swell || (t.dynamics && t.pressure is .None && !lanes[DYNAMICS].is_empty()) {
+        follow(mut q, .None, false, swell(notes).view_of(), lanes[DYNAMICS].view_of(), 0.0, end)
+    }
+    if t.sustain is .Half || t.sustain is .Switch { press_pedal(mut q, .Sustain, lanes[SUSTAIN].view_of()) }
+    if t.how is .Patch && t.sustain is .Half { press_pedal(mut q, .Sostenuto, lanes[SOSTENUTO].view_of()) }
+    if t.soft { press_pedal(mut q, .Soft, lanes[SOFT_PEDAL].view_of()) }
+    if t.rotary { press_pedal(mut q, .Sustain, lanes[ROTARY].view_of()) }
+    q.list.sort_by(by_time)
+    let out: Vec<sounds.Event> = Vec.with_capacity(q.list.len())
+    for i in 0..q.list.len() { out.push(sounds.Event { frame: q.list[i].frame, what: q.list[i].what }) }
+    out
+}

@@ -3,5 +3,10 @@
   "package": "sounds.live",
   "flags": ["--opt", "3", "--wasm-stack-size", "4194304"],
   "about": "Six modeled pianos, played live. The upstream engine, unchanged."
+ },
+ "catalog": {
+  "package": "midimancy.catalog",
+  "flags": ["--opt", "3", "--wasm-stack-size", "4194304"],
+  "about": "Every blood-sound instrument, drum kit and room, rendered offline one part at a time."
  }
 }

@@ -1,0 +1,80 @@
+/// The catalog as JSON, so the page never keeps a second list that could drift from the engines.
+namespace midimancy.catalog
+
+priv fn text(mut out: str, key: str, value: str) {
+    let q = std.json.encode(value)
+    out.push("\"$key\":$q,")
+}
+
+priv fn flag(mut out: str, key: str, value: bool) { out.push("\"$key\":${if value { "true" } else { "false" }},") }
+
+/// Ends the last list entry or field and closes the bracket.
+priv fn close(mut out: str, with: str) {
+    if out.ends_with(",") { out = out[0..(out.len() - 1)].clone() }
+    out.push(with)
+}
+
+pub fn describe() -> str {
+    let out = "{\"instruments\":["
+    let all = sounds.all_instrument_entries()
+    for i in 0..all.len() {
+        let e = all[i]
+        let t = traits_of(e.id)
+        out.push("{")
+        text(mut out, "id", e.id)
+        text(mut out, "name", e.label)
+        text(mut out, "family", e.family)
+        text(mut out, "about", e.blurb)
+        out.push("\"low\":${t.low},\"high\":${t.high},\"home\":${sounds.catalog_probe_midi(e.id)},")
+        text(mut out, "sustain", match t.sustain { .Rings => "rings", .Held => "held", .Switch => "switch", .Half => "half" })
+        flag(mut out, "sostenuto", t.sostenuto)
+        flag(mut out, "soft", t.soft)
+        flag(mut out, "bend", t.bend)
+        flag(mut out, "dynamics", t.dynamics)
+        flag(mut out, "rotary", t.rotary)
+        flag(mut out, "player", t.player is .Some(_))
+        flag(mut out, "steps", !(t.how is .Section || t.how is .Score))
+        out.push("\"articulations\":[")
+        for a in 1..ARTIC_NAMES.len() { if (t.artics >> a.to_u32()) & 1u32 == 1u32 { out.push("\"${ARTIC_NAMES[a]}\",") } }
+        close(mut out, "]},")
+    }
+    close(mut out, "],\"articulations\":[")
+    for a in 0..ARTIC_NAMES.len() { out.push("\"${ARTIC_NAMES[a]}\",") }
+    close(mut out, "],\"pieces\":[")
+    let pieces = sounds.drum_pieces_all()
+    for i in 0..pieces.len() {
+        out.push("{")
+        text(mut out, "id", pieces[i].name())
+        text(mut out, "name", pieces[i].label())
+        close(mut out, "},")
+    }
+    close(mut out, "],\"kits\":[")
+    let styles = sounds.drum_kit_styles_all()
+    for i in 0..styles.len() {
+        out.push("{")
+        text(mut out, "id", styles[i].name())
+        text(mut out, "name", styles[i].label())
+        text(mut out, "about", styles[i].blurb())
+        out.push("\"keys\":[")
+        for key in 0..128 {
+            if kit_key(styles[i], key.to_u8()) is .Some(k) {
+                let (piece, tune, decay, near) = k
+                let at: u64 = 0
+                while pieces[at] != piece { at += 1 }
+                out.push("[$key,$at,$tune,$decay,${if near { "1" } else { "0" }}],")
+            }
+        }
+        close(mut out, "]},")
+    }
+    close(mut out, "],\"rooms\":[")
+    for i in 0..ROOM_IDS.len() {
+        let (seconds, credit) = room_facts(i)
+        out.push("{")
+        text(mut out, "id", ROOM_IDS[i])
+        text(mut out, "name", ROOM_LABELS[i])
+        text(mut out, "credit", credit)
+        out.push("\"seconds\":$seconds},")
+    }
+    close(mut out, "]}")
+    out
+}

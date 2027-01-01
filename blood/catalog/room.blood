@@ -1,0 +1,92 @@
+/// One room for every part. Each room becomes an impulse response without its direct sound,
+/// so the result is the wet return alone and the page keeps the dry stems as they are.
+namespace midimancy.catalog
+
+pub const ROOM_IDS: [str; 7] = ["studio_30th", "vanguard_club", "maida_vale", "maida_vale_5", "st_margarets", "guildhall", "heslington"]
+pub const ROOM_LABELS: [str; 7] = ["Large wooden studio", "Small basement club", "Broadcast studio, modeled", "Maida Vale Studio 5", "St Margaret's Church", "York Guildhall council chamber", "Heslington Church"]
+
+/// Decay in seconds, and the credit a measured room asks for.
+pub fn room_facts(i: u64) -> (f32, str) {
+    match i {
+        0 => (1.35, "")
+        1 => (0.46, "")
+        2 => (0.42, "")
+        _ => {
+            let m = sounds.MeasuredIr.all()[i - 3]
+            (m.nominal_rt60_s(), m.attribution())
+        }
+    }
+}
+
+/// Removes rumble and side bass and eases out the last 8 ms, as blood-sound's rooms do.
+priv fn condition(mut l: Vec<f32>, mut r: Vec<f32>, rate: sounds.SampleRate) {
+    let n = l.len()
+    let mid = sounds.RateBiquad.highpass(rate, 52.0, 0.707)
+    let side = sounds.RateBiquad.highpass(rate, 160.0, 0.707)
+    let tail = std.num.min(rate.frames_ms(8.0), n)
+    for i in 0..n {
+        let m = mid.step(0.5 * (l[i] + r[i]))
+        let s = side.step(0.5 * (l[i] - r[i]))
+        let c = if i + tail < n { 1.0 } else { std.f64.cos(0.5 * std.f64.PI * (i + tail + 1 - n).to_f64() / tail.to_f64()).to_f32() }
+        l[i] = c * c * (m + s)
+        r[i] = c * c * (m - s)
+    }
+}
+
+/// The response of a modeled room to one loudspeaker, cut before its first reflection.
+priv fn model(spec: sounds.Room3dSpec, from: u64, rate: sounds.SampleRate) -> (Vec<f32>, Vec<f32>) {
+    let speakers: [sounds.StageSource; 2] = [
+        sounds.StageSource { pos: sounds.Vec3 { x: -1.2, y: 1.4, z: 1.5 } },
+        sounds.StageSource { pos: sounds.Vec3 { x: 1.2, y: 1.4, z: 1.5 } },
+    ]
+    let mics: [sounds.StageMic; 2] = [
+        sounds.StageMic { pos: sounds.Vec3 { x: -0.9, y: -1.6, z: 1.9 }, model: .Flat, pattern: .Omni, pan: -1.0, room_pickup: 1.0, is_room: true },
+        sounds.StageMic { pos: sounds.Vec3 { x: 0.9, y: -1.6, z: 1.9 }, model: .Flat, pattern: .Omni, pan: 1.0, room_pickup: 1.0, is_room: true },
+    ]
+    let room = sounds.Room3d.new(spec)
+    room.prepare(rate, speakers, mics)
+    // The far microphone hears the speaker last. The floor comes some four milliseconds later.
+    let near = spec.clamped_dist(speakers[0].pos, mics[0].pos).to_f64() / 343.0
+    let far = spec.clamped_dist(speakers[0].pos, mics[1].pos).to_f64() / 343.0
+    let skip = rate.frames(near)
+    let open = rate.frames(far + 0.002)
+    let ease = rate.frames_ms(1.0)
+    let n = rate.frames(1.25 * std.num.max(spec.t60_low_s, spec.t60_mid_s).to_f64() + 0.05)
+    let l: Vec<f32> = Vec.with_capacity(n)
+    let r: Vec<f32> = Vec.with_capacity(n)
+    let input: [f32; 2] = [0.0, 0.0]
+    for i in 0..(n + skip) {
+        // Quiet enough that the microphone stage stays linear. The response is scaled later.
+        input[from] = if i == 0 { 0.01 } else { 0.0 }
+        let (a, b) = room.process_frame(input)
+        if i < skip { continue }
+        let g = if i < open { 0.0 } else if i < open + ease { (i - open).to_f32() / ease.to_f32() } else { 1.0 }
+        l.push(a * g)
+        r.push(b * g)
+    }
+    (l, r)
+}
+
+/// Every room has unit energy, so a return is about as loud as what was sent to it.
+pub fn room_of(i: u64, rate: sounds.SampleRate) -> (sounds.StereoConvolver, f32) {
+    let conv = sounds.StereoConvolver.new()
+    let spec = sounds.ConvolveSpec { block_size: 1024, normalize: true, trim_db: -100.0 }
+    if i < 3 {
+        let size = match i { 0 => sounds.Room3dSpec.studio_30th(), 1 => sounds.Room3dSpec.vanguard_club(), _ => sounds.Room3dSpec.maida_vale() }
+        let (ll, lr) = model(size, 0, rate)
+        let (rl, rr) = model(size, 1, rate)
+        condition(mut ll, mut lr, rate)
+        condition(mut rl, mut rr, rate)
+        conv.prepare_true_stereo(ll.view_of(), lr.view_of(), rl.view_of(), rr.view_of(), spec)
+    } else {
+        let ir = sounds.load_measured_ir(sounds.MeasuredIr.all()[i - 3], rate)
+        let n = ir.frames()
+        let l: Vec<f32> = Vec.with_capacity(n)
+        let r: Vec<f32> = Vec.with_capacity(n)
+        for k in 0..n { l.push(ir.samples[2 * k]); r.push(ir.samples[2 * k + 1]) }
+        condition(mut l, mut r, rate)
+        conv.prepare_stereo(l.view_of(), r.view_of(), spec)
+    }
+    // Unit energy spreads over the whole band, so the audible part depends on the rate.
+    (conv, std.f64.sqrt(sounds.SR_F64 / rate.hz()).to_f32())
+}
