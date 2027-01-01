@@ -60,6 +60,7 @@ function createLoom(sampleRate,AudioWorkletProcessor,registerProcessor){
 /* @include engine/silk/tones-low.js */
 /* @include engine/silk/tones-foundry.js */
 /* @include engine/silk/space.js */
+/* @include engine/silk/kernels.js */
 /* @include engine/silk/splice.js */
 /* @include engine/silk/mirage.js */
 /* @include engine/samples/sampler.js */
@@ -133,4 +134,7 @@ const Loom=typeof AudioWorkletProcessor==='undefined'?null:createLoom(sampleRate
 </script>
 <script type="text/plain" id="blood-piano">
 <!-- @base64 blood/modules/piano.wasm.gz -->
+</script>
+<script type="text/plain" id="blood-dsp">
+<!-- @base64 blood/modules/dsp.wasm.gz -->
 </script></html>
