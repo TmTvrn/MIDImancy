@@ -1,0 +1,38 @@
+<dialog id="render" aria-label="Render">
+ <div class="lib-top">
+  <div class="lib-sign"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 20h3m3-5v10m4-15v20m4-24v28m4-22v16m4-20v24m4-15v6m3-3h3"/></svg><span>Render</span><small>MIDIMANCY &nbsp;/&nbsp; MIXDOWN</small></div>
+  <button id="rnClose" aria-label="Close render">Close &nbsp;×</button>
+ </div>
+ <div class="lib-intake"><p class="lib-note">Make audio files of the take you hear now, and check them before you send them on. All files start at the same moment and are equally long, so stems line up in any program.</p></div>
+ <div class="lib-body">
+  <div class="lib-shelf">
+   <label class="lib-filter">Room <select id="rnRoom"></select></label>
+   <p id="rnCredit"></p>
+   <div class="rn-sends" id="rnSends" role="group" aria-label="Room sends"></div>
+   <div class="rn-hear"><span id="rnHearName">Listen to</span><div class="lib-parts" id="rnHear" role="group" aria-labelledby="rnHearName"><button data-hear="both" aria-pressed="true">Both</button><button data-hear="dry" aria-pressed="false">Dry</button><button data-hear="room" aria-pressed="false">Room</button></div></div>
+   <p id="rnRoomNote" role="status"></p>
+  </div>
+  <div class="lib-detail">
+   <div class="rn-wants">
+    <h3>Files</h3>
+    <div class="lib-parts" id="rnWants" role="group" aria-label="Files to make"><button data-want="mix" aria-pressed="true" title="What Play gives, 24-bit">Mix</button><button data-want="stems" aria-pressed="false" title="Each part before Boost and the room, 32-bit float">Stems</button><button data-want="room" aria-pressed="false" title="What the room gives back, 32-bit float">Room</button></div>
+   </div>
+   <div class="rn-shape">
+    <label>Rate <select id="rnRate"><option value="48000">48 kHz</option><option value="44100">44.1 kHz</option></select></label>
+    <label>Form <select id="rnForm"><option value="song">Once, with its tail</option><option value="loop">Seamless loop</option></select></label>
+    <label>Lead-in <select id="rnLead"><option value="0">None</option><option value="1">1 second</option><option value="2">2 seconds</option></select></label>
+    <label>Tail <select id="rnTail"><option value="3">3 seconds</option><option value="6" selected>6 seconds</option><option value="12">12 seconds</option></select></label>
+   </div>
+   <div class="rn-go"><button id="rnMake">Render</button><p id="rnStatus" role="status"></p></div>
+   <p id="rnTrouble" role="alert" hidden></p>
+   <div id="rnMade" hidden>
+    <div class="rn-files" id="rnFiles" role="group" aria-label="Finished files"></div>
+    <div class="lib-head"><h2 id="rnName"></h2></div>
+    <img id="rnSheet" alt="">
+    <dl class="lib-stats" id="rnStats"></dl>
+    <ul id="rnNotes"></ul>
+    <div class="lib-actions"><button id="rnSave">Download WAV ↓</button><button id="rnZip">Download all, zipped ↓</button></div>
+   </div>
+  </div>
+ </div>
+</dialog>

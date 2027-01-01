@@ -1,6 +1,6 @@
 // Play, Rewind and the picture that follows the playhead.
 function send(m){
- node?.port.postMessage(m);
+ node?.port.postMessage(m);roomMoved();
  if(m.held&&preview?.node)preview.node.port.postMessage({held:m.held.map((v,i)=>v??preview.base[i])})
 }
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
@@ -47,8 +47,10 @@ function drawScope(morph){
   g.strokeStyle=z?'#9d7cdb55':'#86f1cd';g.lineWidth=z?1:2;g.stroke()
  }
 }
-// The options Play sends to the processor. The QA renderer uses the same function.
-function mainOptions(){return {silk:silkState(),polish:{...polish},bpm:bpm(),frozen,mix:mixLevels(),notes:performed(notes),curves,held,auto,tone:currentCart().id,...clip.tempos&&{tempos:clip.tempos},...sampledPlay(),...modeledPlay()}}
+// The options Play sends to the processor. The QA renderer uses the same function. The room is
+// made from songOptions, so it is added after.
+function songOptions(){return {silk:silkState(),polish:{...polish},bpm:bpm(),frozen,mix:mixLevels(),notes:performed(notes),curves,held,auto,tone:currentCart().id,...clip.tempos&&{tempos:clip.tempos},...sampledPlay(),...modeledPlay()}}
+function mainOptions(){return {...songOptions(),...roomPlay()}}
 // Sleep, a phone call or the browser can stop the sound without the button. Follow it.
 let speaker=null,monitor=null,trim=1;
 function followAudio(){
@@ -67,7 +69,7 @@ async function toggle(){
  try{
  if(!node){
  ctx=new AudioContext();followAudio();await ctx.resume();await loadEngine(ctx);
- node=engineNode(ctx,{...mainOptions(),lite:slowDevice(),live:true});playedBefore([]);stemsSent=new Map(stemsReady);if(beat)send({seek:beat});
+ node=engineNode(ctx,{...mainOptions(),lite:slowDevice(),live:true});playedBefore([]);stemsSent=new Map(stemsReady);roomStarted();if(beat)send({seek:beat});
  node.port.onmessage=e=>{if(e.data.blood)return bloodFailed(e.data);if(playing){
   // A hidden page keeps its place and draws nothing.
   if(document.hidden)[beat,p]=e.data;else paint(...e.data);

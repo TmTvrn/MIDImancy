@@ -41,12 +41,12 @@ class Loom extends AudioWorkletProcessor{
   this.polish=o.polish&&!this.concert&&!o.mirage?new Polish(o.bpm||105,{kitSound:o.polish.kit,kernels}):null;
   this.boost(o.polish);
   this.players=o.samples&&!this.concert&&!o.mirage?new Players(o.samples):null;
-  this.pianos=null;this.stems=null;this.partL=new Float32Array(128);this.partR=new Float32Array(128);this.partGain=new Float64Array(7);
-  // raw gives a part as it enters the mixer, for a stem. timed measures what share of
+  this.pianos=null;this.stems=null;this.room=null;this.sends=new Float64Array(7);this.wet=new Float64Array(7);this.hear='both';this.faders=this.target;this.partL=new Float32Array(128);this.partR=new Float32Array(128);this.partGain=new Float64Array(7);
+  // raw gives the parts as they enter the mixer, added up, for a stem. timed measures what share of
   // real time the last half second took, for an engine that plays live.
   this.raw=!!o.raw;this.timed=!!o.live;this.busy=0;this.spent=0;this.load=0;
   this.port.onmessage=e=>this.receive(e.data);this.reset();this.furnish(o);
-  for(let k=0;k<7;k++)this.partGain[k]=this.level(k)
+  for(let k=0;k<7;k++){this.partGain[k]=this.level(k);this.wet[k]=this.sent(k)}
  }
  // A Silk sound on its own has nothing to make room for.
  boost(settings){if(settings)this.polish?.configure(this.silk.solo?{...settings,carve:false}:settings)}
@@ -54,8 +54,20 @@ class Loom extends AudioWorkletProcessor{
  furnish(o){
   if(this.concert||o.mirage)return;
   if(o.pianos)(this.pianos??=new Pianos(this.port)).configure(o.pianos);
-  if(o.stems)(this.stems??=new Stems()).configure(o.stems,this.seconds())
+  if(o.stems)(this.stems??=new Stems()).configure(o.stems,this.seconds());
+  if(o.room)this.place(o.room)
  }
+ // The return of the room: {rows:{part:{left,right,rate}|null}, sends:[0..1 × 7], hear:'both'|'dry'|'room'}.
+ // Each part has a row of its own, so Mute, Solo and a send act at once and need no new render.
+ place({rows,sends,hear}){
+  this.room??=new Stems();
+  if(rows)this.room.configure(rows,this.seconds());
+  if(sends)this.sends.set(sends);
+  if(hear){this.hear=hear;this.balance()}
+ }
+ balance(){this.target=this.hear==='room'?this.faders.map(()=>0):this.faders}
+ // How much of the room part k has now. It follows the part's fader.
+ sent(k){return this.hear==='dry'?0:this.sends[k]*this.faders[k]}
  // Seconds from the first bar to the playhead.
  seconds(){
   const t=this.tempos;if(!t)return this.beat/(this.step*sampleRate);
@@ -63,14 +75,14 @@ class Loom extends AudioWorkletProcessor{
  }
  // Start at another beat, with the pedals and the held notes that belong there.
  seek(beat){
-  this.reset();this.beat=Math.max(0,Math.min(this.duration-1e-6,beat));if(this.tempos)this.pace();this.cue();this.stems?.seek(this.seconds());
+  this.reset();this.beat=Math.max(0,Math.min(this.duration-1e-6,beat));if(this.tempos)this.pace();this.cue();this.stems?.seek(this.seconds());this.room?.seek(this.seconds());
   const tick=this.beat*480;this.at=0;this.pianos?.pedal(tick,0);
   for(let i=0;i<this.idx;i++){const n=this.notes[i],rest=n[0]+n[1]-tick;if(n[4]!==6&&rest>1)this.start([tick,rest,...n.slice(2)])}
  }
  receive(m){
   this.furnish(m);
   if(m.seek!=null&&!this.concert)this.seek(m.seek);
-  if(m.panic){this.pianos?.reset();this.stems?.seek(1e9)}
+  if(m.panic){this.pianos?.reset();this.stems?.seek(1e9);this.room?.seek(1e9)}
   // A hand on the keys and a foot on the pedals, for a part that has a piano.
   if(m.press)this.pianos?.parts[m.press.part]?.on(m.press.pitch,m.press.velocity,0,Infinity);
   if(m.lift)this.pianos?.parts[m.lift.part]?.off(m.lift.pitch,0);
@@ -80,7 +92,7 @@ class Loom extends AudioWorkletProcessor{
   if(m.kitHits&&this.polish)Object.assign(this.polish.kit.hits,m.kitHits);
   this.boost(m.polish);
   if(m.samples&&!this.concert)(this.players??=new Players()).configure(m.samples);
-  if(m.mix)this.target=m.mix;
+  if(m.mix){this.faders=m.mix;this.balance()}
   if(m.reset)this.reset();
   if(m.tone)this.tone=m.tone;
   if(m.dispose)this.done=true;
@@ -93,7 +105,7 @@ class Loom extends AudioWorkletProcessor{
  // Pass over the notes before the playhead.
  cue(slack=0){while(this.idx<this.notes.length&&this.notes[this.idx][0]<this.beat*480+slack)this.idx++}
  reset(){
-  this.polish?.reset();this.silk.reset();this.players?.reset();this.hall?.reset();this.pianos?.reset();this.stems?.seek(0);
+  this.polish?.reset();this.silk.reset();this.players?.reset();this.hall?.reset();this.pianos?.reset();this.stems?.seek(0);this.room?.seek(0);
   this.seed=417;this.beat=0;this.idx=0;this.count=0;this.l=0;this.r=0;this.head=0;this.lo=0;this.ro=0;
   for(const v of this.voices)v.left=0;
   for(const d of this.echo)d.fill(0);
@@ -133,7 +145,7 @@ class Loom extends AudioWorkletProcessor{
   }
  }
  // What a part's level is now: its fader, and the dial that Lead, Bass and Bells have.
- level(k){const p=this.p;return this.raw?1: this.mix[k]*(k===0?p[1]/75:k===2?p[2]/70:k===3?p[3]/80:1)}
+ level(k){const p=this.p;return this.mix[k]*(k===0?p[1]/75:k===2?p[2]/70:k===3?p[3]/80:1)}
  // A finished part joins its mixer lane. Its level glides from where the last block left it.
  lane(k,L,R,from,to,desk){
   const a=desk?desk.strips[k].L:this.mainL,b=desk?desk.strips[k].R:this.mainR,aim=this.level(k),move=(aim-this.partGain[k])/128;let g=this.partGain[k];
@@ -141,8 +153,22 @@ class Loom extends AudioWorkletProcessor{
   this.partGain[k]=g
  }
  stem(from,to,desk){
-  const L=this.partL,R=this.partR;
-  for(let k=0;k<7;k++){L.fill(0,from,to);R.fill(0,from,to);if(this.stems.read(k,L,R,from,to))this.lane(k,L,R,from,to,desk);else this.partGain[k]=this.level(k)}
+  const L=this.partL,R=this.partR,{stems,room,wet}=this;
+  if(stems?.on)for(let k=0;k<7;k++){L.fill(0,from,to);R.fill(0,from,to);if(stems.read(k,L,R,from,to))this.lane(k,L,R,from,to,desk);else this.partGain[k]=this.level(k)}
+  // The room joins behind the lanes, where Boost takes the other returns.
+  if(room?.on)for(let k=0;k<7;k++){
+   L.fill(0,from,to);R.fill(0,from,to);const aim=this.sent(k);if(!room.read(k,L,R,from,to)){wet[k]=aim;continue}
+   const a=desk?.backL??this.mainL,b=desk?.backR??this.mainR,move=(aim-wet[k])/128;let g=wet[k];
+   for(let j=from;j<to;j++){g+=move;a[j]+=L[j]*g;b[j]+=R[j]*g}
+   wet[k]=Math.abs(aim-g)<1e-9?aim:g
+  }
+ }
+ // The lanes of Boost added up before any of its stages, with the drums it plays itself.
+ flat(desk,L,R,n){
+  const {strips,backL,backR,low}=desk,d=strips[6];for(let k=0;k<12;k++)low[k]=tiny(low[k]);
+  desk.kit.run(d.L,d.R,n,desk.kitLevel);
+  for(let j=0;j<n;j++){let l=backL[j],r=backR[j];for(let k=0;k<7;k++){l+=strips[k].L[j];r+=strips[k].R[j]}L[j]=l;R[j]=r}
+  for(const s of strips){s.L.fill(0);s.R.fill(0)}backL.fill(0);backR.fill(0)
  }
  grand(n,mainL,mainR,desk){
   const s=this.pianos,[l,r]=s.bye;
@@ -161,7 +187,7 @@ class Loom extends AudioWorkletProcessor{
   silk.desk=desk?.strips??null;
   const players=this.players?.on||this.players?.sampler.count?this.players:null,played=players?.live;
   silk.fed=!!players;
-  const pianos=this.pianos?.on?this.pianos:null,stems=this.stems?.on?this.stems:null,began=this.timed?Date.now():0;let read=0;
+  const pianos=this.pianos?.on?this.pianos:null,stems=this.stems?.on||this.room?.on,began=this.timed?Date.now():0;let read=0;
   // Silk renders in stretches: up to each note, then to the end of the block.
   const awake=()=>silk.serial>0||silk.stage!=null||this.players!=null,mainL=desk?.backL??this.mainL,mainR=desk?.backR??this.mainR;let from=0,n=L.length,over=false;
   const catchUp=j=>{if(awake())silk.run(from,j);else{silk.outL.fill(0,from,j);silk.outR.fill(0,from,j)}from=j};
@@ -208,14 +234,14 @@ class Loom extends AudioWorkletProcessor{
    mainL[j]=(desk?0:this.lo)+sampleL+drums+u*p[5]*.006;mainR[j]=(desk?0:this.ro)+sampleR+drums+w*p[5]*.006;
    this.beat+=this.step;
    // End of the material: go round again, or stop here.
-   if(this.beat>=this.duration){if(this.once){n=j+1;over=true;break}this.beat-=this.duration;this.idx=0;pianos?.jump();if(stems){this.stem(read,j+1,desk);read=j+1;stems.seek(this.seconds(),true)}}
+   if(this.beat>=this.duration){if(this.once){n=j+1;over=true;break}this.beat-=this.duration;this.idx=0;pianos?.jump();if(stems){this.stem(read,j+1,desk);read=j+1;const s=this.seconds();this.stems?.seek(s,true);this.room?.seek(s,true)}}
    if(this.tempos&&(this.beat<this.from||this.beat>=this.until))this.pace()
   }
   catchUp(n);
   if(stems)this.stem(read,n,desk);
   if(this.pianos?.on||this.pianos?.left)this.grand(n,mainL,mainR,desk);
   for(let j=0;j<n;j++){mainL[j]+=silk.outL[j]*tail[j];mainR[j]+=silk.outR[j]*tail[j]}
-  if(desk)desk.run(L,R,n);else if(this.raw)for(let j=0;j<n;j++){L[j]=mainL[j];R[j]=mainR[j]}else for(let j=0;j<n;j++){L[j]=.92*Math.tanh(mainL[j]);R[j]=.92*Math.tanh(mainR[j])}
+  if(desk&&this.raw)this.flat(desk,L,R,n);else if(desk)desk.run(L,R,n);else if(this.raw)for(let j=0;j<n;j++){L[j]=mainL[j];R[j]=mainR[j]}else for(let j=0;j<n;j++){L[j]=.92*Math.tanh(mainL[j]);R[j]=.92*Math.tanh(mainR[j])}
   for(let j=0;j<n;j++)this.meter(L[j],R[j]);
   if(over){L.fill(0,n);R.fill(0,n);this.port.postMessage(this.concert?[this.duration]:[this.duration,this.p,this.l,this.r,'end']);return false}
   this.count+=L.length;

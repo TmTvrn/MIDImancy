@@ -1,0 +1,34 @@
+/* Render panel • the room sends on the shelf, the files and their measurements beside it */
+#render .lib-head h2{margin:0;font-size:22px}
+#render .lib-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+#render select{height:var(--control);width:100%;padding:0 8px;border-radius:6px;border:1px solid #070b10;background:#101720;color:#f4fbff;font:13px -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+#rnCredit,#rnRoomNote,#rnStatus{margin:0;font-size:12px;color:#aab7c4;overflow-wrap:anywhere}
+#rnCredit:empty,#rnRoomNote:empty{display:none}
+#render .rn-sends{display:grid;gap:4px}
+#render .rn-sends label{display:grid;grid-template-columns:48px minmax(0,1fr) 40px;align-items:center;gap:8px;font-weight:600;color:#cfd9e3}
+#render .rn-sends input{width:100%;margin:0}
+#render .rn-hear{display:grid;gap:4px;font-weight:600;color:#cfd9e3}
+#render :is(#rnHear,#rnWants){grid-template-columns:repeat(3,minmax(0,1fr))}
+#render .rn-wants{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 12px}
+#render .rn-wants h3{margin:0;font:600 13px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#cfd9e3}
+#render .rn-shape{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px}
+#render .rn-shape label{display:grid;gap:4px;font-weight:600;color:#cfd9e3}
+#render .rn-go{display:flex;align-items:center;gap:12px}
+#render #rnMake{min-width:96px;color:#10261d;background:linear-gradient(#a6f7d2,#5fcf9d);text-shadow:0 1px #fff8}
+#render #rnMake.busy{color:inherit;background:linear-gradient(#485360,#27303b);text-shadow:0 1px 1px #000a}
+#rnTrouble{margin:0;padding:8px 12px;border-radius:6px;font-size:12px;background:#3a2424;color:#ffd0c8}
+#render #rnMade{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding-top:16px;border-top:1px solid var(--edge-line)}
+#render .rn-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(144px,1fr));gap:4px}
+#render .rn-files button{display:grid;gap:2px;text-align:left;padding:8px;min-width:0;overflow-wrap:anywhere}
+#render .rn-files span{font-size:11px;font-weight:500;color:#aab7c4}
+#render .rn-files .warn span{color:#ffcb80}
+#render button[aria-pressed=true]{color:var(--accent);background:#0f1a17}
+#rnSheet{display:block;width:100%;height:auto;aspect-ratio:1440/640;border-radius:8px;background:#0d1319}
+#rnNotes{margin:0;padding-left:16px;font-size:13px;color:#ffcb80}
+#rnNotes.good{padding:0;list-style:none;color:#aab7c4}
+#render .lib-actions{flex-wrap:wrap}
+#render [hidden]{display:none!important}
+@media(max-width:600px){
+ #render .rn-shape,#render .lib-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #render .rn-files{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
