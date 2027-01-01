@@ -75,7 +75,7 @@ onmessage=async({data:{packed,sound,drums,share,parts}})=>{try{
     });
     const parts=await Promise.all(workers.map((_,k)=>ask(k,{packed,sound,drums,share:[k,workers.length]})));
     const heard=drums?parts[0]:await ask(0,{parts},parts.flatMap(p=>[p.note.buffer,p.onset.buffer,p.loud.buffer]));
-    for(const w of workers)w.terminate();tracks[i]={name:file.name.replace(/\.[^.]+$/,'').slice(0,60)||'Part '+(i+1),notes:heard.notes,loud:heard.loud,sound,drums}
+    for(const w of workers)w.terminate();tracks[i]={name:file.name.replace(/\.[^.]+$/,'').slice(0,60)||'Part '+(i+1),notes:heard.notes,loud:heard.loud,sound,drums,file}
    }
   };
   await Promise.all(Array.from({length:Math.min(files.length,spare)},one));

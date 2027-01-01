@@ -1,0 +1,10 @@
+<div id="opinion" role="region" aria-label="Second opinion" hidden>
+<div class="row"><p id="opinionText" role="status"></p><button id="opinionStop" hidden>Cancel</button><button id="opinionRun">Check this part</button><button id="opinionAgree" title="Lock every note that both listeners heard" hidden></button><button id="opinionAll" title="One Undo takes them all back" hidden></button><button id="opinionClose" aria-label="Close second opinion">×</button></div>
+<div class="row" id="opinionItem" hidden>
+<div class="row pager"><button id="opinionPrev" aria-label="Previous proposal">‹</button><span id="opinionCount"></span><button id="opinionNext" aria-label="Next proposal">›</button></div>
+<p><b id="opinionName"></b> <span id="opinionWhy"></span></p>
+<div class="row" role="group" aria-label="Hear this place"><button id="hearSource" aria-pressed="false">Recording</button><button id="hearDraft" title="Play this place of the draft, this part alone" aria-pressed="false">Draft</button><button id="hearProposal" title="Play this place with the change" aria-pressed="false">Proposal</button><button id="hearLoop" title="Repeat until you stop it" aria-pressed="true">Loop</button></div>
+<div class="row nudge" id="opinionNudge" role="group" aria-label="Adjust the proposal"><button id="opinionLeft" aria-label="Propose earlier">←</button><button id="opinionRight" aria-label="Propose later">→</button><button id="opinionUp" aria-label="Propose higher">↑</button><button id="opinionDown" aria-label="Propose lower">↓</button></div>
+<div class="row"><button id="opinionAccept">Accept</button><button id="opinionReject">Reject</button></div>
+</div>
+</div>

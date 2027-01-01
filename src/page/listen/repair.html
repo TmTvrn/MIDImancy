@@ -1,0 +1,15 @@
+<dialog id="repair" aria-labelledby="repairTitle">
+<form method="dialog"><button>Close</button></form><h2 id="repairTitle">Repair a vocal</h2>
+<p>Cleans one voice on this device. Nothing is uploaded, your file stays as it is and the result is a separate WAV with one channel.</p>
+<div class="row repair-files"><label id="repairPick">Recording<select id="repairFile"></select></label><label>Open a file<input id="repairInput" type="file" accept="audio/*,.wav,.mp3,.flac,.m4a,.ogg,.aif,.aiff"></label></div>
+<div class="row repair-ask"><label>Repair<select id="repairPreset"></select></label><label>From (seconds)<input id="repairFrom" type="number" min="0" step="0.1" value="0"></label><label>To (seconds)<input id="repairTo" type="number" min="0" step="0.1"></label><button id="repairRun">Repair</button><button id="repairStop" hidden>Cancel</button></div>
+<p id="repairAbout"></p>
+<p id="repairStatus" role="status"></p>
+<section id="repairResult" hidden>
+<div class="row"><button id="repairPlay">▶ Play</button><div class="row" role="group" aria-label="What to hear"><button id="repairBefore" aria-pressed="false">Before</button><button id="repairAfter" aria-pressed="true">After</button><button id="repairGone" aria-pressed="false">Removed</button></div><span id="repairTime"></span><button id="repairSave">Save repaired WAV ↓</button></div>
+<div id="repairStage" role="slider" tabindex="0" aria-label="Place in the passage" aria-valuemin="0" title="Click to jump there, or use the arrow keys"><canvas id="repairWave" role="img" aria-label="Waveforms before and after. Amber marks what was taken out."></canvas><i id="repairHead"></i></div>
+<small>Blue is before, green is after, amber is what was taken out</small>
+<table id="repairTable"><thead><tr><td></td><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody></tbody></table>
+<p id="repairTook"></p>
+</section>
+</dialog>

@@ -9,10 +9,10 @@ function rowPitch(n,up){
  if(editing!==6)return n+up;
  return lanes[rowOf(n)-up]??(up>0?lanes[0]+1:lanes.at(-1)-1)
 }
-let drawnKeys='';
+let drawnKeys='',extraKeys=()=>[];
 // Rows for the part in the editor: its drum keys, or a range that holds its notes in both takes.
 function drawKeys(){
- const used=[source,draft].flatMap(take=>take.filter(n=>n[4]===editing).map(n=>n[2]));
+ const used=[...[source,draft].flatMap(take=>take.filter(n=>n[4]===editing).map(n=>n[2])),...extraKeys()];
  if(editing===6)lanes=[...new Set([...used,...commonDrums])].sort((a,b)=>b-a);
  else{
   let [min,max]=editing?used.length?pitchRange(used):[48,72]:leadSpan(source,clip.imported);
@@ -94,8 +94,10 @@ function renderReview(){
  drawKeys();drawRecording();drawNotes(grid);describeChosen();
  // Roving tabindex: the grid is one Tab stop. The chosen note holds it; the grid itself only when that note is on another page.
  grid.tabIndex=grid.querySelector('.chosen')?-1:0;if(had)gridFocus();
- decorate();cursorAt(beat)
+ decorate();for(const f of reviewWatch)f();cursorAt(beat)
 }
+// Called after the notes are drawn, by whatever draws beside them.
+var reviewWatch=[];
 function drawNotes(grid){
  grid.querySelectorAll('.event').forEach(e=>e.remove());
  const start=page*pageTicks,percent=pageTicks/100;

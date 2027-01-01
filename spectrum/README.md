@@ -83,11 +83,27 @@ Typical starts were within 11 ms for voice and 5 ms for the model, except 29 ms 
 
 So the model suits our instruments and anything with chords, and voice suits singing, humming and bends. Where both agreed on a single line, 70 ms allowed, 12 of 12, 12 of 12, 15 of 15, 13 of 13 and 14 of 14 notes were true in five cases, and 23 of 24 in the V4 lead. Agreement was weaker on slides (8 of 13) and the V4 reply (4 of 5), and meant nothing in the mix (0 of 2). [`compare-notes.js`](../src/page/listen/compare-notes.js) lists agreements, disagreements and gaps with their times.
 
+**In the editor.** Second opinion puts this to work: the model makes the draft, voice hears the same recording, and [`opinion.js`](../src/page/listen/opinion.js) turns their differences into proposals. Notes voice doubts itself propose nothing. [`second.mjs`](second.mjs) scores it on random tunes.
+
+```sh
+node spectrum/second.mjs        # tunes 1 to 3 and the V4 parts, about three minutes
+node spectrum/second.mjs 7 8    # the tunes below, which played no part in choosing the limits
+```
+
+| Tunes 7 and 8 | Parts | Wrong draft notes pointed at | Right notes touched | Proposals that helped | Agreed notes that are right |
+| --- | --- | --- | --- | --- | --- |
+| Sung plainly, with vibrato or in noise | 6 | 64 of 64 | 0 of 73 | 71 of 71 | 73 of 73 |
+| Engine parts, and singing with 100 ms slides | 10 | 15 of 36 | 28 of 116 | 19 of 48 | 73 of 89 |
+
+Accepting everything raised F1 from 0.47–0.92 to 1.00 on the six sung parts and lowered it on six of the other ten, once from 0.86 to 0.40. So **Accept all** is offered only where voice was sure of nine notes in ten, half the notes agree, and few notes ring over the next one. Those limits put every part of both tunes on the right side. An engine keys part had slipped through before the last of them was added. Chords and mixes are refused outright. Slides are less certain: plainly sung tunes without any got up to five each. They are never part of Accept all.
+
+Its prosody and beat are not used. Syllables and words propose no notes, and the page's own beat finder was better.
+
 **Beat.** Three drum grooves at 72, 105, 128 and 170 BPM. The page's beat finder named the tempo in 9 of 12 and twice the tempo in the other three, all at 72. Voice named 6, was half or double in 2, found none in 3 of the busy or fast ones, and was wrong once, 96 for 72, without doubting it. Voice heard 63 to 77% of hits in grooves with hi-hats, against 78 to 100% for the page. Keep the page's finder. The voice beat is for knocks and beatboxing.
 
 **Speech.** Voice found all 10 syllables of a made-up sentence within 50 ms, clean and with noise 12 dB below, and told the question from the statement. Words started within 29 ms. In the question it heard 7 syllables for 6, which moved the words by about 0.23 s. It marks the text doubtful whenever the two counts differ. Words are spread over syllables. It does not recognize them.
 
-**Not covered.** No human voice with known notes was available, so real singing and speech are unscored. Three separated stems of unknown origin were only set against each other: voice and model agreed on 46 notes of a vocal and 45 of a bass, and on 40 of a guitar that plays chords. Separating several parts from one recording is experimental. Nothing here does it, and a note list from a mix needs a listener for every note.
+**Not covered.** No human voice with known notes was available, so real singing and speech are unscored, and so is the second opinion on them. Three separated stems of unknown origin were only set against each other: voice and model agreed on 46 notes of a vocal and 45 of a bass, and on 40 of a guitar that plays chords. Separating several parts from one recording is experimental. Nothing here does it, and a note list from a mix needs a listener for every note.
 
 ## Where the original studies live
 

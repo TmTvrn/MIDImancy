@@ -6,6 +6,7 @@
 /* @include page/silk/panel.css */
 /* @include page/samples/library.css */
 /* @include page/museum/museum.css */
+/* @include page/listen/review.css */
 /* @include page/boost/polish.css */
 </style><main>
 <a id="skip" href="#grid">Skip to notes</a>
@@ -30,7 +31,8 @@
 </section>
 <section id="screen"><div id="tracks"><small>Arrangement</small></div><div class="map"><div id="bars"></div><canvas id="roll" title="Click to edit a pair of bars"></canvas><div id="window"></div></div></section>
 <section id="review">
-<div class="row strip"><button id="showBay" hidden>Instrument</button><h2>Note editor</h2><select id="partPick" aria-label="Part in the note editor" title="Choose which part to edit"></select><div class="row pager"><button id="prev">‹</button><span id="page"></span><button id="next">›</button></div><div class="row" id="compare" role="group" aria-label="Audition"><button id="original">Original</button><button id="draft">Draft</button></div><div class="row tools"><button id="hearRecording" title="Play your recording in place of the synths, at the same playhead" aria-pressed="false" hidden>Recording</button><button id="harmony" title="Show the keyboard part behind the notes" aria-pressed="false">Chords</button><button id="suggest" title="Cycle through two built-in variations">✦ &nbsp; Suggest riff</button><button id="focusMode" title="Expand editor">⛶ Focus</button></div></div>
+<div class="row strip"><button id="showBay" hidden>Instrument</button><h2>Note editor</h2><select id="partPick" aria-label="Part in the note editor" title="Choose which part to edit"></select><div class="row pager"><button id="prev">‹</button><span id="page"></span><button id="next">›</button></div><div class="row" id="compare" role="group" aria-label="Audition"><button id="original">Original</button><button id="draft">Draft</button></div><div class="row tools"><button id="hearRecording" title="Play your recording in place of the synths, at the same playhead" aria-pressed="false" hidden>Recording</button><button id="second" title="Let a second listener check this part against its recording" aria-expanded="false" aria-controls="opinion" hidden>Second opinion</button><button id="harmony" title="Show the keyboard part behind the notes" aria-pressed="false">Chords</button><button id="suggest" title="Cycle through two built-in variations">✦ &nbsp; Suggest riff</button><button id="focusMode" title="Expand editor">⛶ Focus</button></div></div>
+<!-- @include page/listen/review.html -->
 <div class="ruler"><small>Beat</small><div id="beats"></div></div>
 <div class="keys"><div id="keyboard"></div><div id="grid" tabindex="0" role="group" aria-label="Notes"><canvas id="heard" aria-hidden="true" hidden></canvas><i id="cursor"></i></div></div>
 <div class="velocity"><small>Vel</small><div id="vel"></div></div>
@@ -40,6 +42,7 @@
 <!-- @include page/studio/finish.html -->
 <!-- @include page/session/files.html -->
 <!-- @include page/session/recover.html -->
+<!-- @include page/listen/repair.html -->
 <!-- @include page/session/handoff.html -->
 <!-- @include page/museum/gallery.html -->
 <!-- @include page/produce/desk.html -->
@@ -125,6 +128,9 @@ const Loom=typeof AudioWorkletProcessor==='undefined'?null:createLoom(sampleRate
 /* @include page/listen/listen.js */
 /* @include page/listen/recording.js */
 /* @include page/listen/compare-notes.js */
+/* @include page/listen/opinion.js */
+/* @include page/listen/review.js */
+/* @include page/listen/repair.js */
 /* @include page/session/session.js */
 /* @include page/studio/finish.js */
 /* @include page/studio/layout.js */
