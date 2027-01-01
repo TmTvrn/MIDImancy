@@ -15,6 +15,7 @@ const sampledPlay=()=>sampledZones.size?{samples:sampledOption()}:{};
 // The name on each arrangement row: the sampled instrument, the synth, or the part.
 function nameRows(){
  partLabels.forEach((label,k)=>{
+  if(modeled[k]){label.textContent=modeledName(k);return}
   const synth=k?silkBank.find(v=>v.id===silkRoutes[k])?.name:clip.parts?.[0]?.title||currentCart().name;
   label.textContent=sampled[k]?.name??synth??parts[k]
  });
@@ -48,10 +49,10 @@ function playedBefore(ids){
 }
 function setSampled(part,row){
  if(!Number.isInteger(part)||part<0||part>6||!validSampled(sampled.map((r,k)=>k===part?row:r)))throw Error('Invalid sampled part.');
- sampled[part]=row&&{id:row.id,name:row.name,gain:row.gain};nameRows();return syncSampled()
+ sampled[part]=row&&{id:row.id,name:row.name,gain:row.gain};if(row)clearModeled([part]);nameRows();return syncSampled()
 }
 function restoreSampled(rows){rows.forEach((r,k)=>{sampled[k]=r&&{...r}});nameRows();return syncSampled()}
 function clearSampled(ks=[0,1,2,3,4,5,6]){
- let any=false;for(const k of ks)if(sampled[k]){sampled[k]=null;any=true}
+ clearModeled(ks);let any=false;for(const k of ks)if(sampled[k]){sampled[k]=null;any=true}
  if(any){nameRows();syncSampled()}
 }

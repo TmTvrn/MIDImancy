@@ -81,7 +81,7 @@ function controlCheckpoint(gesture){
 function update(){
  regroup();
  const seq=(original?source.slice():draft.filter((_,i)=>!gone.has(i))).sort(order);
- notes.splice(0,notes.length,...seq);edited=new Set(original?[]:draft.filter((_,i)=>changes(i)));send({notes:performed(seq)});renderReview();
+ notes.splice(0,notes.length,...seq);edited=new Set(original?[]:draft.filter((_,i)=>changes(i)));send({notes:performed(seq)});scoreMoved();renderReview();
  if(!playing)paint(beat,p,0,0)
 }
 const notesUpdated=n=>n+(n===1?' note':' notes')+' updated.';

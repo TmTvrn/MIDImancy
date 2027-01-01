@@ -7,7 +7,7 @@ function session(){
  return structuredClone({format:'MIDImancy',version:1,silk:silkSession?.capture(),clip,source,draft,locks:[...locks],chosen,page,original,variant,
   tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]])),...flags&&{flags},...lineage.length&&{lineage},
   // Written only when used, so a session with plain lead edits keeps its older form.
-  ...editing&&{part:editing},...!leadOnly(source,draft,gone,leadSpan(source,clip.imported))&&{noteEdits:{deleted:[...gone].sort((a,b)=>a-b)}},...polishSaved()&&{polish:polishSaved()},...sampledSaved()&&{samples:sampledSaved()}})
+  ...editing&&{part:editing},...!leadOnly(source,draft,gone,leadSpan(source,clip.imported))&&{noteEdits:{deleted:[...gone].sort((a,b)=>a-b)}},...polishSaved()&&{polish:polishSaved()},...sampledSaved()&&{samples:sampledSaved()},...modeledSaved()&&{instruments:modeledSaved()}})
 }
 function validateSession(s){
  const integer=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
@@ -83,6 +83,7 @@ function validateSession(s){
  }
  if(s.polish!==undefined&&!validPolish(s.polish))throw Error('Invalid Boost settings.');
  if(s.samples!==undefined&&!validSampled(s.samples))throw Error('Invalid sampled instruments.');
+ if(s.instruments!==undefined&&!validModeled(s.instruments,s.samples))throw Error('Invalid modeled instruments.');
  return {tone,lanes:validateScore(s.score)}
 }
 function restoreSession(input){
@@ -111,13 +112,13 @@ function restoreSession(input){
  $('clipInfo').textContent=clip.imported?'Bars '+clip.bar+'–'+(clip.bar+7)+'  /  4⁄4':'Chorus  /  E minor  /  4⁄4';
  $('tempo').textContent=+bpm().toFixed(2);
  $('reset').title='Return to bar '+clip.bar;
- $('bars').innerHTML=Array.from({length:8},(_,i)=>'<span>'+(clip.bar+i)+'</span>').join('');
+ labelBars();
  $('suggest').disabled=clip.imported;
  clearReview();$('reply').value=$('receipt').textContent=$('msg').textContent=$('io').textContent='';
  labelParts();silkSession.restore(s.silk);
  setRecording(null);
  drawKeys();edit();window.midimancy.insert(tone);
- restoreSampled((s.samples??sampled.map(()=>null)).map(r=>r&&{id:r.id,name:r.name,gain:r.gain}));update();
+ restoreModeled(s.instruments);restoreSampled((s.samples??sampled.map(()=>null)).map(r=>r&&{id:r.id,name:r.name,gain:r.gain}));update();
  $('status').textContent='Loaded '+clip.title+' · '+source.length+' notes. Press Play to listen.';
  recovery.markClean()
 }
@@ -141,7 +142,7 @@ function importSummary(song,s){
  const c=s.clip,list=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):a[0];
  const plural=(n,word)=>n+' '+word+(n===1?'':'s'),total=kind=>(c.controls||[]).reduce((n,x)=>n+(x?.[kind]?.length||0),0);
  const kept=[c.tempos?'the tempo map ('+plural(c.tempos.length-1,'change')+')':'one tempo'];
- const moves=['sustain','modulation','expression','bend'].filter(total).map(kind=>total(kind)+' '+kind);
+ const moves=['sustain','sostenuto','soft','modulation','expression','bend'].filter(total).map(kind=>total(kind)+' '+kind);
  if(moves.length)kept.push(list(moves)+' events');
  const from=(c.parts||[]).filter(Boolean),programs=from.filter(x=>x.program!==null).length,named=from.filter(x=>x.title).length;
  if(programs)kept.push(plural(programs,'program'));

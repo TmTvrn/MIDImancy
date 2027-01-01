@@ -50,7 +50,9 @@ button[aria-pressed=true]{color:#a6f1ff;border-color:#47859a;background:linear-g
 .map{position:relative;overflow:hidden}
 #roll{position:absolute;width:100%;height:calc(100% - 22px);bottom:0;left:0;cursor:pointer}
 #bars,#beats{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));font:11px Menlo,monospace;letter-spacing:0;height:22px}
-#bars span,#beats span{padding:4px 6px;border-left:1px solid #455263}
+#bars button,#beats span{padding:4px 6px;border-left:1px solid #455263}
+#bars button{min-height:0;height:100%;border-width:0 0 0 1px;border-radius:0;background:none;box-shadow:none;color:inherit;font:inherit;text-align:left}
+#bars button:hover{color:#fff;background:#ffffff14}
 #window{position:absolute;top:0;bottom:0;width:25%;border:1px solid #b6ecff;background:#8cdcff0c;box-shadow:inset 0 0 9px #63d7ff38;pointer-events:none;border-radius:4px}
 #review{display:flex;flex-direction:column;padding:12px;gap:4px}
 h2{margin:0;font-size:15px}

@@ -2,7 +2,7 @@
 // clipping so the two edges of a shared note boundary round identically.
 // Tempo and meter changes keep their ticks. Pedal, modulation, expression and
 // bends stay with the track and channel that sent them. The rest is counted.
-const controlKinds={1:'modulation',11:'expression',64:'sustain'};
+const controlKinds={1:'modulation',11:'expression',64:'sustain',66:'sostenuto',67:'soft'};
 const ccNames={0:'bank select',7:'volume',10:'pan',32:'bank select',91:'reverb send',93:'chorus send',121:'controller reset',123:'all notes off'};
 const metaNames={1:'text',2:'text',4:'text',5:'lyric',6:'marker',7:'cue point',33:'port',84:'SMPTE offset',89:'key signature',127:'sequencer data'};
 function parseMidi(bytes){
@@ -163,7 +163,7 @@ function openingBar(song){
 }
 // Controller lanes inside a window, led by any state already in force at its
 // first tick. A release on the closing bar line still belongs to the excerpt.
-const controlRest={sustain:0,modulation:0,expression:127,bend:0};
+const controlRest={sustain:0,sostenuto:0,soft:0,modulation:0,expression:127,bend:0};
 function windowControls(controls,a,b,toTick){
  let out=null;
  for(const kind of Object.keys(controlRest)){

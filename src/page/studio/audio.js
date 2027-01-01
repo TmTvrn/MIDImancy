@@ -1,7 +1,8 @@
 // The engine on the audio thread, or in the page for faster-than-real-time work.
 async function loadEngine(context){
- const url=URL.createObjectURL(new Blob([$('engine').textContent],{type:'text/javascript'}));
- try{await context.audioWorklet.addModule(url)}finally{URL.revokeObjectURL(url)}
+ const code=$('engine').textContent,url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+ // Chrome refuses a blob here when the page was opened from disk. It takes the same code as a data address.
+ try{await context.audioWorklet.addModule(url).catch(()=>context.audioWorklet.addModule('data:text/javascript;charset=utf-8,'+encodeURIComponent(code)))}finally{URL.revokeObjectURL(url)}
 }
 function engineNode(context,processorOptions){
  return new AudioWorkletNode(context,'loom',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions})

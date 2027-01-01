@@ -72,3 +72,30 @@ Object.assign(silkPairs,{
 
 // Attack, velocity sensitivity, parallel saturation and paired voice level.
 for(const p of silkBank)p.settings.push(50,50,0,50);
+// The modeled pianos, in the order the Blood module numbers them. Sessions keep these
+// ids, so never rename one. The grands are heavy to play live, the electric ones are not.
+const pianoBank=[
+ {id:'jazz_grand',name:'Jazz Grand',preset:1,heavy:true,description:'A close, warm grand for a small club. Quick to answer.'},
+ {id:'felt_upright',name:'Felt Upright',preset:3,heavy:true,description:'A small upright with felt over its strings. The action is part of the sound.'},
+ {id:'modal_grand',name:'Modal Grand',preset:2,heavy:true,description:'A concert grand made from the measured modes of its strings.'},
+ {id:'waveguide_grand',name:'Waveguide Grand',preset:2,heavy:true,description:'A concert grand whose strings are traveling waves. Strong in the bass.'},
+ {id:'rhodes_mk1',name:'Tine Electric',preset:7,heavy:false,description:'Bells when played softly, bark when struck hard.'},
+ {id:'wurlitzer_200',name:'Reed Electric',preset:8,heavy:false,description:'A reed piano with a slow tremolo.'}
+];
+// The module's controls: [name, unit, lowest, highest, normal].
+const pianoKnobs=[['Hammer','',0,1,.5],['Felt','',0,1,0],['Lid','',0,1,1],['Body','',0,1,.5],['Unison','',0,1.2,.5],['Stretch','',0,3,1],['Strings','×',.3,4,1],['Age','',0,1,0],
+ ['Action','',0,1,.5],['Sympathy','',0,1.2,.5],['Width','',0,1.5,1],['Room','',0,.85,0],['Drive','',0,1,0],['Tremolo','',0,1,0],['Rate','Hz',.2,14,4.2],['Tuning','Hz',415,466,440]];
+// The module's voicings: a name, and the controls each one moves, so a dial shows where it stands.
+const pianoPresets=[['Even',{}],['Jazz club',{8:.6,9:.6,11:.13}],['Concert',{9:.65,10:1.05,11:.16}],['Felt, close',{0:.32,1:.78,2:.55,3:.7,4:.62,8:.72,9:.55,10:1.15,11:.16}],
+ ['Felt, midnight',{0:.18,1:.96,2:.35,3:.8,4:.68,7:.25,8:.85,9:.6,10:1.25,11:.24}],['Twenty-foot',{0:.48,3:.85,4:.38,5:.14,6:2.6,8:.55,9:.9,10:1.25,11:.28}],
+ ['Suitcase',{12:.22,13:.42,14:3.6,10:1.15,11:.14}],['Jazz electric',{0:.42,2:.9,12:.14,13:.2,14:4.4,11:.16}],['Reed vibrato',{12:.28,13:.36,14:5.4,10:.9,11:.12}]];
+const pianoRooms=['Dry','Its own room','Maida Vale','St Margaret’s','Guildhall','Heslington'];
+// A part's piano: {id, preset, room, mix, gain, touch, knobs:{number: value}}. mix is how much
+// room, 0 to 1, or null for the voicing's own. gain is in decibels. touch bends the velocity
+// curve: above 1 takes a firmer hand.
+const validPiano=r=>{
+ const span=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b,whole=(x,n)=>Number.isInteger(x)&&x>=0&&x<n;
+ return !!r&&typeof r==='object'&&pianoBank.some(p=>p.id===r.id)&&whole(r.preset,pianoPresets.length)&&whole(r.room,pianoRooms.length)&&(r.mix===null||span(r.mix,0,1))&&
+  span(r.gain,-24,12)&&span(r.touch,.25,4)&&!!r.knobs&&typeof r.knobs==='object'&&!Array.isArray(r.knobs)&&
+  Object.entries(r.knobs).every(([k,x])=>String(+k)===k&&whole(+k,pianoKnobs.length)&&span(x,pianoKnobs[k][2],pianoKnobs[k][3]))
+};
