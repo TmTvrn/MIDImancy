@@ -33,7 +33,7 @@ pub struct Part {
     priv harpsichord: Vec<sounds.Stream<sounds.Harpsichord>>
     priv whole: Vec<sounds.AudioBuffer>
     priv drums: Vec<Drums>
-    priv room: Vec<sounds.StereoConvolver>
+    priv room: Vec<Room>
 }
 
 priv fn Part.new(frames: u64) -> Part {
@@ -171,9 +171,7 @@ pub fn room(which: u32, rate: u32, frames: u32) -> u64 {
     let sr = sounds.SampleRate.from_hz(rate) catch { sounds.RateError { .. } => return 0 }
     if which.to_u64() >= ROOM_IDS.len() || frames == 0u32 { return 0 }
     let p = Part.new(frames.to_u64())
-    let (conv, gain) = room_of(which.to_u64(), sr)
-    p.gain = gain
-    p.room.push(move conv)
+    p.room.push(Room.new(which.to_u64(), sr))
     keep(move p)
 }
 
@@ -181,12 +179,8 @@ pub fn room(which: u32, rate: u32, frames: u32) -> u64 {
 priv fn Part.fill(mut p: Part, in_l: [f32], in_r: [f32], mut l: [f32], mut r: [f32]) -> i32 {
     if l.len() != r.len() || l.len() > p.frames - p.at || in_l.len() != in_r.len() { return BAD_ARG }
     if !p.room.is_empty() {
-        if in_l.len() != l.len() { return BAD_ARG }
-        for i in 0..l.len() {
-            let (a, b) = p.room[0].step(in_l[i], in_r[i])
-            l[i] = a
-            r[i] = b
-        }
+        if in_l.len() != l.len() || l.len() != std.num.min(p.room[0].block(), p.frames - p.at) { return BAD_ARG }
+        p.room[0].fill(in_l, in_r, mut l, mut r)
     } else if !p.whole.is_empty() {
         for i in 0..l.len() {
             let k = 2 * (p.at + i)
@@ -231,6 +225,21 @@ pub fn step(handle: u64, in_l: [f32], in_r: [f32], mut l: [f32], mut r: [f32]) -
         }
         .Busy => BUSY
         .Invalid => INVALID
+    }
+}
+
+/// The frames to ask for in each step: a room takes its own block, the rest take any number.
+@export("catalog_block")
+pub fn block(handle: u64) -> u32 {
+    match std.hot.try_box_lease<Vec<Part>>(handle, std.hot.box_key<Vec<Part>>()) {
+        .Claimed { value } => {
+            let (lease, holder) = move value
+            let n = if holder[0].room.is_empty() { 4096u32 } else { holder[0].room[0].block().to_u32() }
+            std.hot.box_restore<Vec<Part>>(move lease, move holder)
+            n
+        }
+        .Busy => 0u32
+        .Invalid => 0u32
     }
 }
 

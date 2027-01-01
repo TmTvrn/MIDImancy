@@ -8,6 +8,8 @@
 //  {kit:'jazz_brush',rate:48000,notes:[{at:0,key:38,velocity:.6}]}   or piece:'snare' in place of key
 //  {room:'guildhall',rate:48000,left,right}                          gives the wet return alone
 // at, length, over, before, tail and duration are in seconds, or all in samples with unit:'samples'.
+// Gives {left,right,rate,frames,unsupported}. Each entry there names its note or lane, what
+// was asked for, and whether the note still played.
 const catalogList=/* @data src/page/blood/catalog.json */;
 const catalogLanes=['dynamics','sustain','sostenuto','soft','bend','rotary'];
 function createCatalog(module,lanes=catalogLanes){
@@ -62,7 +64,7 @@ function createCatalog(module,lanes=catalogLanes){
     })
    }
    if(!handle)throw Error('The sound module could not prepare this part.');
-   const left=new Float32Array(frames),right=new Float32Array(frames),n=4096,l=host.reserve(n*16),r=l+n*4,inL=r+n*4,inR=inL+n*4;held.push(l);
+   const left=new Float32Array(frames),right=new Float32Array(frames),n=api.catalog_block(handle),l=host.reserve(n*16),r=l+n*4,inL=r+n*4,inR=inL+n*4;held.push(l);
    for(let i=0;i<frames;i+=n){
     const k=Math.min(n,frames-i);
     if(room)for(const [p,x] of [[inL,job.left],[inR,job.right]]){const v=host.view(Float32Array,p,k);v.fill(0);if(i<x.length)v.set(x.subarray(i,i+k))}

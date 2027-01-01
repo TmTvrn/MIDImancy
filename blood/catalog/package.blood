@@ -11,6 +11,7 @@ Package {
             "catalog_part",
             "catalog_kit",
             "catalog_room",
+            "catalog_block",
             "catalog_step",
             "catalog_end",
         ]
