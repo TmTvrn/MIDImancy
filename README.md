@@ -13,7 +13,7 @@ MIDImancy began with the Duath Maethor waveform study. [Spectrum](spectrum/READM
 | Area | Start here |
 | --- | --- |
 | Trace a performance | [Spectrum guide](spectrum/README.md) · [Original Duath V3 score](spectrum/duath/v3/score.py) |
-| Play and edit | [Standalone workstation](MIDImancy.html) · [Silk instruments](docs/SILK.md) · [Production tools](docs/PRODUCE.md) |
+| Play and edit | [Standalone workstation](MIDImancy.html) · [Silk instruments](docs/SILK.md) · [Production tools](docs/PRODUCE.md) · [Blood instruments](docs/BLOOD.md) |
 | Explore sounds | [Glasshouse audition page](Samples/Glasshouse/Audition.html) · [Music credits](CREDITS.md) |
 | Build and plan | [Design principles](DESIGN.md) · [Roadmap](docs/Roadmap.md) · [Tests](#tests) |
 
@@ -61,7 +61,7 @@ With Boost off, the sound is exactly the plain mix. That mix is also about 4 dB 
 
 ## Samples
 
-**Instruments** holds sounds that are computed. Six pianos play live on any melodic part. Another 68 instruments and nine drum kits are rendered in the background: strings, guitars, winds, brass, organs, mallets and more. The first one downloads 4.3 MB. The synth plays a part until its render is ready, and again after each edit. Renders follow the tempo map, pedals, expression and bends. Set an articulation for the whole part in the panel, or for one note in the note editor. The panel lists whatever an instrument cannot play, and those notes and controllers stay in the project. A WAV export renders what is missing first, and stops with the reason if it cannot.
+**Instruments** holds sounds that are computed. Six pianos play live on any melodic part. Another 68 instruments and nine drum kits are rendered in the background: strings, guitars, winds, brass, organs, mallets and more. The first one downloads 4.3 MB. **Whole band** gives every part an instrument at once, and **As it was before** takes it back. The synth plays a part until its render is ready, and again after each edit. Renders follow the tempo map, pedals, expression and bends. Set an articulation for the whole part in the panel, or for one note in the note editor. The panel lists whatever an instrument cannot play, and those notes and controllers stay in the project. A WAV export renders what is missing first, and stops with the reason if it cannot.
 
 **Samples** holds instruments made of recordings. The page itself includes none, so it stays small. Install a pack from the list, or import your own.
 

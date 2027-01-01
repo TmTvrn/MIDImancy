@@ -23,6 +23,7 @@ The standalone HTML app plays the V4 chorus and supports eleven lead cartridges,
 - [x] Check tuning, procedural acoustics, shared rotary motion and held-note control changes offline at 44.1, 48 and 96 kHz.
 - [x] Add installable [sample packs](../Samples/Packs/README.md), sampled instruments on any part and on three Produce lanes, FLAC import, choke groups and the guitar pedal. Next, the owner checks each pack by ear.
 - [x] Turn recordings into an editable draft on the device, with tempo, first beat and marks on doubtful notes. Next, separate stems before listening, and find the hats hidden under other drums.
+- [x] Bring in [Blood](BLOOD.md): six live pianos, 68 rendered instruments, nine drum kits, seven rooms, a renderer with measurements, a second opinion on recordings and vocal repair. Next, the owner checks them by ear and on an M2 MacBook Air.
 
 ## Next three milestones
 

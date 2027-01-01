@@ -4,6 +4,8 @@
 
 Read [README](README.md), [Roadmap](Roadmap.md), [Silk](SILK.md), [Produce](PRODUCE.md) and [Spectrum](spectrum/README.md). Coordinate shared discoveries with [Overstrung](https://github.com/TmTvrn/overstrung/blob/main/BLOOD-HANDOFF.md).
 
+**Status, 1 January 2027** — The queue is implemented. [docs/BLOOD.md](docs/BLOOD.md) records what shipped, how to hear it, the measurements, what is open and how to go back.
+
 ## Implementation queue
 
 1. **Bring the piano to Loom.** Start in [audio.js](src/page/audio.js) and [loom.js](src/engine/loom.js). Keep one transport, one output mix and one source of note timing. Add an instrument family with stable IDs in [bank.js](src/bank.js). Feed the same event conversion to AudioWorklet playback and offline rendering. Prepare the embedded Wasm on demand. Avoid a second independent playback clock. Preserve local-file use, fallback instruments and an explicit unavailable state.
