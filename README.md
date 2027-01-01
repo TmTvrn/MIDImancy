@@ -84,6 +84,33 @@ Each button shows its download size and licence. A pack is checked against its c
 
 The sampler plays key and velocity ranges, root and tuning, gain, pan, offsets, loops, an amplitude envelope, round robins, choke groups and a two-pole low-pass filter.
 
+## Render files
+
+**Render** makes audio files of the take you hear and measures them. Choose the mix, the stems, the room or all three, at 44.1 or 48 kHz. **Once, with its tail** plays the song and lets it die away. **Seamless loop** is one exact pass, with the end of the pass before it still ringing at the start. Each file shows its loudness, range, true peak, samples over full scale, loop seam, possible clicks and a picture. Download one file, or everything in a zip with `report.json`.
+
+- Every file starts at the same sample and is equally long, so stems line up in any program.
+- **Mix** is what Play gives, with Mute, Solo, Boost and the room. It is a 24-bit WAV.
+- **Stems** are the parts as they enter the mixer: with their level, automation and the synth's own effects, and without Boost, its pedals or the room. They are 32-bit float, so nothing is cut off. A muted part is left out.
+- **Room** is what the room gives back, and nothing else.
+
+The stems and the room add up to the sum inside the mixer. With Boost off, the mix is 0.92·tanh of that sum. With Boost on, its stages shape each part and the whole, so no sum of files gives the mix. A song that needs more sampled voices than the engine has loses some quiet tails in the mix, and the stems keep them.
+
+**Room** places the song in one of seven rooms. Raise a part to send it there. The room is rendered from the dry parts, plays along with the song, and is made again half a second after an edit. Mute and Solo take a part's share of the room with it. **Listen to** switches between both, the dry parts and the room alone. It changes only what you hear now. The session saves the room and its sends. Rooms need a connection the first time. Until one arrives, the song plays dry and the panel says so.
+
+### From the command line
+
+An agent or a script can do the same without a browser. It needs Node.js 22 and no packages.
+
+```sh
+node tools/render.mjs song.midimancy.json --out renders/song --stems --room --rate 44100
+```
+
+It writes `mix.wav`, `stems/`, `room.wav`, a `.png` sheet beside each and `report.json`. `--form loop`, `--lead 1` and `--tail 12` match the choices in the panel. It runs the script inside `MIDImancy.html`, so after a change in `src/` run `python3 build.py` first. The same session, options, revision and Node.js version give the same bytes.
+
+To use it in a review loop, save a session, render it, and read `report.json`. `files[].notes` says in plain words what needs a look, and an empty list means nothing was found. The numbers beside it are the full measurements. `input`, `git`, `page` and `modules` identify what made the files, and `git.changed` is true when tracked files differ from the revision. `sum.residualPeakDb` says how closely the stems add up. Listen before you decide: the report can find a click, not a dull chorus.
+
+The command stops and writes nothing when something is missing. It installs the sample packs of this repository by itself. Instruments you imported into a browser stay there, so only that browser can render them.
+
 ## Turn a recording into notes
 
 **Files** also opens recordings: WAV, MP3, FLAC and whatever else your browser can decode. Choose one file for each instrument, up to six and one of drums, each up to eight minutes. MIDImancy finds the notes, tempo and first beat on your device and nothing is uploaded. An 18-second file takes about six seconds.
@@ -186,7 +213,7 @@ Use `session()` and `restoreSession(object)` for versioned project data. The han
 | `src/engine/` | Everything that makes sound. `studio/` keeps time, joins the parts and plays the V4 tones and Flight. `silk/`, `samples/`, `boost/` and `produce/` hold the synths, sampled parts, mixer and Produce. |
 | `src/page/` | One folder per part of the app: `studio/` (the main screen), `editor/` (the note grid), `session/` (files and autosave), `silk/`, `samples/`, `boost/`, `produce/`, `midi/`, `listen/` (recordings to notes) and `museum/` (the title theme). `studio/audio.js` is the only place that starts the engine. |
 | `tests/` | One file per subject. `lib/` holds what they share. |
-| `tools/` | The sample pack builders and checks. `source.mjs` finds a source file by name for scores and tests. |
+| `tools/` | The sample pack builders and checks. `source.mjs` finds a source file by name for scores and tests. `render.mjs` renders a session without a browser. |
 | `docs/` | Guides to Silk and Produce, the roadmap and the review loop. |
 
 The engine never touches the page, and the page reaches the engine only through its options and messages.
