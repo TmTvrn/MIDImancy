@@ -1,0 +1,160 @@
+/// One room for every part. Each room becomes an impulse response without its direct sound,
+/// so the result is the wet return alone and the page keeps the dry stems as they are.
+namespace midimancy.catalog
+
+pub const ROOM_IDS: [str; 7] = ["studio_30th", "vanguard_club", "maida_vale", "maida_vale_5", "st_margarets", "guildhall", "heslington"]
+pub const ROOM_LABELS: [str; 7] = ["Large wooden studio", "Small basement club", "Broadcast studio, modeled", "Maida Vale Studio 5", "St Margaret's Church", "York Guildhall council chamber", "Heslington Church"]
+
+/// Decay in seconds, and the credit a measured room asks for.
+pub fn room_facts(i: u64) -> (f32, str) {
+    match i {
+        0 => (1.35, "")
+        1 => (0.46, "")
+        2 => (0.42, "")
+        _ => {
+            let m = sounds.MeasuredIr.all()[i - 3]
+            (m.nominal_rt60_s(), m.attribution())
+        }
+    }
+}
+
+/// Removes rumble and side bass and eases out the last 8 ms, as blood-sound's rooms do.
+priv fn condition(mut l: Vec<f32>, mut r: Vec<f32>, rate: sounds.SampleRate) {
+    let n = l.len()
+    let mid = sounds.RateBiquad.highpass(rate, 52.0, 0.707)
+    let side = sounds.RateBiquad.highpass(rate, 160.0, 0.707)
+    let tail = std.num.min(rate.frames_ms(8.0), n)
+    for i in 0..n {
+        let m = mid.step(0.5 * (l[i] + r[i]))
+        let s = side.step(0.5 * (l[i] - r[i]))
+        let c = if i + tail < n { 1.0 } else { std.f64.cos(0.5 * std.f64.PI * (i + tail + 1 - n).to_f64() / tail.to_f64()).to_f32() }
+        l[i] = c * c * (m + s)
+        r[i] = c * c * (m - s)
+    }
+}
+
+/// The response of a modeled room to one loudspeaker, cut before its first reflection.
+priv fn model(spec: sounds.Room3dSpec, from: u64, rate: sounds.SampleRate) -> (Vec<f32>, Vec<f32>) {
+    let speakers: [sounds.StageSource; 2] = [
+        sounds.StageSource { pos: sounds.Vec3 { x: -1.2, y: 1.4, z: 1.5 } },
+        sounds.StageSource { pos: sounds.Vec3 { x: 1.2, y: 1.4, z: 1.5 } },
+    ]
+    let mics: [sounds.StageMic; 2] = [
+        sounds.StageMic { pos: sounds.Vec3 { x: -0.9, y: -1.6, z: 1.9 }, model: .Flat, pattern: .Omni, pan: -1.0, room_pickup: 1.0, is_room: true },
+        sounds.StageMic { pos: sounds.Vec3 { x: 0.9, y: -1.6, z: 1.9 }, model: .Flat, pattern: .Omni, pan: 1.0, room_pickup: 1.0, is_room: true },
+    ]
+    let room = sounds.Room3d.new(spec)
+    room.prepare(rate, speakers, mics)
+    // The far microphone hears the speaker last. The floor comes some four milliseconds later.
+    let near = spec.clamped_dist(speakers[0].pos, mics[0].pos).to_f64() / 343.0
+    let far = spec.clamped_dist(speakers[0].pos, mics[1].pos).to_f64() / 343.0
+    let skip = rate.frames(near)
+    let open = rate.frames(far + 0.002)
+    let ease = rate.frames_ms(1.0)
+    let n = rate.frames(1.25 * std.num.max(spec.t60_low_s, spec.t60_mid_s).to_f64() + 0.05)
+    let l: Vec<f32> = Vec.with_capacity(n)
+    let r: Vec<f32> = Vec.with_capacity(n)
+    let input: [f32; 2] = [0.0, 0.0]
+    for i in 0..(n + skip) {
+        // Quiet enough that the microphone stage stays linear. The response is scaled later.
+        input[from] = if i == 0 { 0.01 } else { 0.0 }
+        let (a, b) = room.process_frame(input)
+        if i < skip { continue }
+        let g = if i < open { 0.0 } else if i < open + ease { (i - open).to_f32() / ease.to_f32() } else { 1.0 }
+        l.push(a * g)
+        r.push(b * g)
+    }
+    (l, r)
+}
+
+/// A room as one long convolution, both channels to both, a large block at a time. Offline
+/// work needs no low latency, and a large block costs a tenth of a short one.
+pub struct Room {
+    priv plan: sounds.FftPlan
+    // What the left and the right input turn into, each as left + i right.
+    priv from_l: Vec<f32>
+    priv from_li: Vec<f32>
+    priv from_r: Vec<f32>
+    priv from_ri: Vec<f32>
+    priv re: Vec<f32>
+    priv im: Vec<f32>
+    priv out_re: Vec<f32>
+    priv out_im: Vec<f32>
+    priv tail_l: Vec<f32>
+    priv tail_r: Vec<f32>
+}
+
+/// Every room has unit energy, so a return is about as loud as what was sent to it.
+pub fn Room.new(i: u64, rate: sounds.SampleRate) -> Room {
+    let ll: Vec<f32> = []
+    let lr: Vec<f32> = []
+    let rl: Vec<f32> = []
+    let rr: Vec<f32> = []
+    if i < 3 {
+        let size = match i { 0 => sounds.Room3dSpec.studio_30th(), 1 => sounds.Room3dSpec.vanguard_club(), _ => sounds.Room3dSpec.maida_vale() }
+        let (a, b) = model(size, 0, rate)
+        let (c, d) = model(size, 1, rate)
+        ll = a
+        lr = b
+        rl = c
+        rr = d
+        condition(mut ll, mut lr, rate)
+        condition(mut rl, mut rr, rate)
+    } else {
+        // Measured with one pair, so each side answers its own input.
+        let ir = sounds.load_measured_ir(sounds.MeasuredIr.all()[i - 3], rate)
+        for k in 0..ir.frames() { ll.push(ir.samples[2 * k]); rr.push(ir.samples[2 * k + 1]) }
+        condition(mut ll, mut rr, rate)
+        lr = Vec.filled(ll.len(), 0.0)
+        rl = Vec.filled(ll.len(), 0.0)
+    }
+    let energy: f64 = 0.0
+    for k in 0..ll.len() { energy += 0.5 * (ll[k] * ll[k] + lr[k] * lr[k] + rl[k] * rl[k] + rr[k] * rr[k]).to_f64() }
+    // Unit energy spreads over the whole band, so the audible part depends on the rate.
+    let gain = std.f64.sqrt(sounds.SR_F64 / rate.hz() / std.f64.max(energy, 1.0e-20)).to_f32()
+    let n = 2 * sounds.fft_next_pow2(ll.len())
+    for k in 0..n {
+        if k < ll.len() { ll[k] *= gain; lr[k] *= gain; rl[k] *= gain; rr[k] *= gain }
+        else { ll.push(0.0); lr.push(0.0); rl.push(0.0); rr.push(0.0) }
+    }
+    let plan = sounds.FftPlan.new(n)
+    plan.exec(mut ll, mut lr)
+    plan.exec(mut rl, mut rr)
+    Room {
+        plan, from_l: ll, from_li: lr, from_r: rl, from_ri: rr,
+        re: Vec.filled(n, 0.0), im: Vec.filled(n, 0.0), out_re: Vec.filled(n, 0.0), out_im: Vec.filled(n, 0.0),
+        tail_l: Vec.filled(n / 2, 0.0), tail_r: Vec.filled(n / 2, 0.0),
+    }
+}
+
+/// Frames in every step but the last, which may be shorter.
+pub fn Room.block(r: Room) -> u64 { r.plan.n / 2 }
+
+@budget(max_heap_allocs: 0)
+pub fn Room.fill(mut r: Room, in_l: [f32], in_r: [f32], mut l: [f32], mut rt: [f32]) {
+    let n = r.plan.n
+    for i in 0..n {
+        r.re[i] = if i < in_l.len() { in_l[i] } else { 0.0 }
+        r.im[i] = if i < in_r.len() { in_r[i] } else { 0.0 }
+    }
+    r.plan.exec(mut r.re, mut r.im)
+    for k in 0..n {
+        // Both inputs went through as one complex signal. Take them apart again.
+        let j = (n - k) & (n - 1)
+        let ar = 0.5 * (r.re[k] + r.re[j])
+        let ai = 0.5 * (r.im[k] - r.im[j])
+        let br = 0.5 * (r.im[k] + r.im[j])
+        let bi = 0.5 * (r.re[j] - r.re[k])
+        r.out_re[k] = ar * r.from_l[k] - ai * r.from_li[k] + br * r.from_r[k] - bi * r.from_ri[k]
+        r.out_im[k] = ar * r.from_li[k] + ai * r.from_l[k] + br * r.from_ri[k] + bi * r.from_r[k]
+    }
+    r.plan.exec_inv(mut r.out_re, mut r.out_im)
+    for i in 0..l.len() {
+        l[i] = r.out_re[i] + r.tail_l[i]
+        rt[i] = r.out_im[i] + r.tail_r[i]
+    }
+    for i in 0..(n / 2) {
+        r.tail_l[i] = r.out_re[n / 2 + i]
+        r.tail_r[i] = r.out_im[n / 2 + i]
+    }
+}

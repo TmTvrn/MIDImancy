@@ -17,6 +17,12 @@
    "sha256": "7540c7998c11b040535578e394a0d5788bd09da9ceddf0d49a0b8c01a8574c28",
    "packed": 166870,
    "packedSha256": "149463de0c98bfd06d585c5e052340bdddb41888481887a4bf527090ff6c4823"
+  },
+  "catalog": {
+   "bytes": 8258316,
+   "sha256": "2f2bdbc00cfa86612e16daff7cc482aa4d2037833c2c40bc134c8bcf3fd0f09a",
+   "packed": 4295145,
+   "packedSha256": "45e404deaeeacf696abde427b0cf82a62b40953cb3db57671354eb698b8d66cb"
   }
  },
  "compiler": "blood 0.0.29 (#60aab0c7, store vintage #0a10e4f8)",

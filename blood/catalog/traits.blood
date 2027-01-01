@@ -1,0 +1,209 @@
+/// What each catalog instrument answers to: its range, its pedals and its articulations.
+/// Found by reading each engine's `send`, so the page can say what will have no effect.
+namespace midimancy.catalog
+
+/// How a part is rendered. `Section` and `Score` can only be rendered whole.
+@derive(Copy, Eq, Show)
+pub enum How { Piano, Patch, Special, Section, Score }
+
+/// `Held`: the instrument has no damper pedal, so the notes themselves are held longer.
+@derive(Copy, Eq, Show)
+pub enum Sustain { Rings, Held, Switch, Half }
+
+pub struct Traits {
+    pub how: How
+    pub pressure: sounds.PressureMode
+    pub sustain: Sustain
+    pub sostenuto: bool
+    pub soft: bool
+    pub bend: bool
+    pub dynamics: bool
+    pub rotary: bool
+    pub player: Option<sounds.HornStyle>
+    pub brass: bool
+    pub plucked: bool
+    pub artics: u32
+    pub low: u8
+    pub high: u8
+    pub gain: f32
+}
+
+// Articulation codes. The page sends the code and shows the name.
+pub const PLAIN: u32 = 0u32
+pub const STACCATO: u32 = 1u32
+pub const LEGATO: u32 = 2u32
+pub const ACCENT: u32 = 3u32
+pub const MARCATO: u32 = 4u32
+pub const GHOST: u32 = 5u32
+pub const SCOOP: u32 = 6u32
+pub const FALL: u32 = 7u32
+pub const DOIT: u32 = 8u32
+pub const MUTE: u32 = 9u32
+pub const TONGUE: u32 = 10u32
+pub const SOFT: u32 = 11u32
+pub const SUBTONE: u32 = 12u32
+pub const HALF_VALVE: u32 = 13u32
+pub const GRACE_UP: u32 = 14u32
+pub const GRACE_DOWN: u32 = 15u32
+pub const MORDENT: u32 = 16u32
+pub const TRILL: u32 = 17u32
+pub const ARTIC_NAMES: [str; 18] = [
+    "normal", "staccato", "legato", "accent", "marcato", "ghost", "scoop", "fall", "doit", "mute",
+    "tongue", "soft", "subtone", "half-valve", "grace-up", "grace-down", "mordent", "trill",
+]
+// From TONGUE on, an articulation needs the phrase player and so a line of single notes.
+pub const PLAYER_ONLY: u32 = 0x3FC00u32
+
+/// Sounding range in MIDI keys: the real instrument's, or a useful one for invented sounds.
+priv fn range_of(id: str) -> (u8, u8) {
+    match id {
+        "trumpet" | "muted_trumpet" => (54u8, 84u8)
+        "trombone" => (40u8, 72u8)
+        "french_horn" => (35u8, 77u8)
+        "tuba" => (26u8, 60u8)
+        "tenor_sax" => (44u8, 77u8)
+        "alto_sax" => (49u8, 81u8)
+        "bari_sax" => (36u8, 69u8)
+        "scream_sax" => (49u8, 84u8)
+        "brass_section" => (40u8, 84u8)
+        "solo_violin" => (55u8, 100u8)
+        "viola" => (48u8, 88u8)
+        "bowed_cello" => (36u8, 76u8)
+        "chamber_strings" | "pizzicato_strings" => (36u8, 96u8)
+        "upright_bass" | "electric_bass" | "fuzz_bass" => (28u8, 67u8)
+        "acoustic_guitar" | "nylon_guitar" | "jazz_guitar" | "coil_guitar" => (40u8, 86u8)
+        "mandolin" => (55u8, 93u8)
+        "concert_harp" => (24u8, 103u8)
+        "folk_harp" => (36u8, 89u8)
+        "psaltery" => (55u8, 91u8)
+        "harpsichord" => (29u8, 89u8)
+        "accordion" => (41u8, 93u8)
+        "tonewheel_organ" | "pipe_organ" => (36u8, 96u8)
+        "barrel_organ" => (48u8, 91u8)
+        "concert_flute" => (60u8, 96u8)
+        "piccolo" => (74u8, 102u8)
+        "ocarina" => (69u8, 89u8)
+        "recorder" => (60u8, 86u8)
+        "oboe" => (58u8, 91u8)
+        "clarinet" => (50u8, 91u8)
+        "bassoon" => (34u8, 75u8)
+        "harmonica" => (60u8, 96u8)
+        "vibraphone" | "bowed_vibes" => (53u8, 89u8)
+        "marimba" => (45u8, 96u8)
+        "xylophone" => (65u8, 108u8)
+        "glockenspiel" => (79u8, 108u8)
+        "celesta" => (60u8, 108u8)
+        "music_box" => (60u8, 96u8)
+        "kalimba" => (48u8, 84u8)
+        "hand_chimes" => (48u8, 84u8)
+        "tubular_bells" => (60u8, 77u8)
+        "timpani" => (38u8, 60u8)
+        "rhodes_mk1" => (28u8, 100u8)
+        "wurlitzer_200" => (33u8, 96u8)
+        "felt_upright" | "waveguide_grand" | "modal_grand" | "jazz_grand" | "felt_grand" | "brushed_piano" | "bowed_piano" => (21u8, 108u8)
+        "analog_sub" | "reese" | "cinema_boom" | "braam" => (24u8, 60u8)
+        _ => (36u8, 96u8)
+    }
+}
+
+/// Output level in dB, set by measurement (dry, 48 kHz): a line near -20 dBFS at velocity 0.8,
+/// and a four-note chord at full velocity still under full scale.
+priv fn level_of(id: str) -> f32 {
+    match id {
+        "trumpet" => -13.0
+        "felt_grand" => -12.0
+        "mug_struck" | "wurlitzer_200" => -11.0
+        "cinema_boom" | "felt_upright" | "trombone" => -10.0
+        "jazz_grand" => -9.5
+        "rhodes_mk1" => -9.0
+        "clarinet" => -7.0
+        "analog_sub" | "braam" | "mug_kit" | "pizzicato_strings" => -6.0
+        "french_horn" | "reese" | "tuba" | "waveguide_grand" => -5.5
+        "modal_grand" | "xylophone" => -5.0
+        "alto_sax" | "bari_sax" | "fuzz_bass" | "glockenspiel" | "jazz_guitar" | "mandolin" | "modal_wood" | "psaltery" | "tenor_sax" => -4.5
+        "kalimba" | "modal_metal" => -4.0
+        "bassoon" | "bowed_cello" | "electric_bass" | "oboe" => -3.5
+        "concert_flute" | "harmonica" | "recorder" | "solo_violin" | "timpani" => -3.0
+        "hand_chimes" | "marimba" | "music_box" | "ocarina" | "piccolo" => -2.5
+        "brass_section" | "celesta" | "concert_harp" | "modal_glass" | "nylon_guitar" | "pipe_organ" | "vibraphone" | "viola" => -2.0
+        "acoustic_guitar" | "fm_pluck" | "tubular_bells" => -1.5
+        "brushed_bronze" | "coil_guitar" | "glass" | "muted_trumpet" | "swell" => -1.0
+        "barrel_organ" | "folk_harp" => -0.5
+        "harpsichord" | "upright_bass" => 0.5
+        "scream_sax" => 2.0
+        "accordion" | "mug_bowed" => 2.5
+        "chamber_strings" => 3.0
+        "tonewheel_organ" => 4.0
+        "bowed_glass" | "bowed_piano" | "brushed_piano" => 4.5
+        "bowed_vibes" => 7.0
+        _ => 0.0
+    }
+}
+
+/// Solo lines on these go through blood-sound's phrase player, which breathes, slurs and
+/// adds vibrato. The style is the nearest of its ten.
+priv fn player_of(id: str) -> Option<sounds.HornStyle> {
+    match id {
+        "muted_trumpet" => .Some(.IntimateHarmon)
+        "trumpet" | "trombone" | "french_horn" | "tuba" => .Some(.Heroic)
+        "tenor_sax" => .Some(.CoolBallad)
+        "alto_sax" => .Some(.LyricAlto)
+        "bari_sax" | "scream_sax" => .Some(.ModalLead)
+        "concert_flute" | "ocarina" | "recorder" => .Some(.Pastoral)
+        "piccolo" => .Some(.FolkDance)
+        "oboe" | "clarinet" | "bassoon" | "solo_violin" | "viola" | "bowed_cello" => .Some(.Cantabile)
+        _ => .None
+    }
+}
+
+pub fn traits_of(id: str) -> Traits {
+    let how: How = match id {
+        "felt_upright" | "rhodes_mk1" | "wurlitzer_200" | "waveguide_grand" | "modal_grand" | "jazz_grand" => .Piano
+        "upright_bass" | "tonewheel_organ" | "chamber_strings" | "harpsichord" | "accordion" | "barrel_organ" | "pipe_organ" | "music_box" | "mandolin" => .Special
+        "brass_section" => .Section
+        "analog_sub" | "reese" | "fm_pluck" | "glass" | "cinema_boom" | "braam" | "modal_wood" | "modal_metal" | "modal_glass" | "swell" => .Score
+        _ => .Patch
+    }
+    let plucked = false
+    if how is .Patch {
+        let p = sounds.catalog_patch(id) catch { _ => return traits_of("glass") }
+        plucked = p.exciter is .Pluck(_)
+    }
+    let pressure: sounds.PressureMode = if how is .Score || how is .Piano { .None } else { sounds.catalog_pressure_mode(id) }
+    let organ = pressure is .Swell
+    let player = player_of(id)
+    // Struck and plucked bodies with no damper ring whatever the key does. Winds, bows and
+    // rubbed plates stop with the key and ignore the pedals, so their notes are held for them.
+    let sustain: Sustain = match id {
+        "concert_harp" | "folk_harp" | "psaltery" | "marimba" | "xylophone" | "glockenspiel" | "hand_chimes" | "kalimba" | "timpani" | "mug_struck" | "mug_kit" | "music_box" | "fm_pluck" => .Rings
+        "scream_sax" | "harmonica" | "mug_bowed" | "brushed_bronze" => .Held
+        _ => match how {
+            .Patch => if player is .Some(_) { .Held } else { .Half }
+            .Piano => .Half
+            .Section | .Score => .Held
+            .Special => if organ { .Held } else { .Switch }
+        }
+    }
+    let bend = (how is .Patch || how is .Special || how is .Section) && id != "tonewheel_organ" && id != "brushed_bronze"
+    let brass = player is .Some(_) && sounds.catalog_is_horn(id)
+    let artics = (1u32 << ACCENT) | (1u32 << GHOST) | (1u32 << MARCATO)
+    if !(sustain is .Rings) { artics = artics | (1u32 << STACCATO) | (1u32 << LEGATO) }
+    if bend { artics = artics | (1u32 << SCOOP) | (1u32 << FALL) | (1u32 << DOIT) }
+    if plucked { artics = artics | (1u32 << MUTE) }
+    if player is .Some(_) { artics = artics | (PLAYER_ONLY & ~((1u32 << SUBTONE) | (1u32 << HALF_VALVE))) }
+    if brass {
+        artics = artics | (1u32 << SUBTONE)
+        if !id.ends_with("sax") { artics = artics | (1u32 << HALF_VALVE) }
+    }
+    let (low, high) = range_of(id)
+    Traits {
+        how, pressure, sustain,
+        sostenuto: !(sustain is .Rings),
+        soft: how is .Piano || how is .Patch,
+        bend,
+        // The pipe organ takes a swell and hardly changes, so it is not offered one.
+        dynamics: (!(pressure is .None) || id == "accordion") && id != "pipe_organ",
+        rotary: id == "tonewheel_organ",
+        player, brass, plucked, artics, low, high, gain: sounds.db_to_lin(level_of(id)),
+    }
+}

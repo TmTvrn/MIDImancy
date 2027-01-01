@@ -13,5 +13,10 @@
   "package": "midimancy.voice",
   "flags": ["--opt", "3", "--wasm-stack-size", "4194304"],
   "about": "Melody, beat, key, speech contour and voice repair for recordings. Downloaded when first used."
+ },
+ "catalog": {
+  "package": "midimancy.catalog",
+  "flags": ["--opt", "3", "--wasm-stack-size", "4194304"],
+  "about": "Every blood-sound instrument, drum kit and room, rendered offline one part at a time."
  }
 }

@@ -1,0 +1,244 @@
+/// The drum kits, played hit by hit, and the General MIDI keys each of them answers to.
+namespace midimancy.catalog
+
+/// One drum hit in seconds. `piece` indexes `sounds.drum_pieces_all()`.
+@repr(C)
+@derive(Copy, Eq, Show)
+pub struct Hit {
+    pub at: f64
+    pub vel: f32, pub tune: f32, pub decay: f32, pub pan: f32, pub openness: f32, pub zone: f32, pub flam: f32
+    pub piece: u32
+}
+
+@derive(Copy)
+priv struct Stroke { frame: u64, seq: u64, hit: sounds.DrumHit }
+
+pub struct Drums {
+    priv kit: sounds.DrumKit
+    priv strokes: Vec<Stroke>
+    priv next: u64
+    priv frame: u64
+    priv block: sounds.StereoBlock
+    priv used: u64
+}
+
+/// A key's piece, tuning and decay, and whether it stands in for a drum the kit does not have.
+pub fn kit_key(style: sounds.DrumKitStyle, key: u8) -> Option<(sounds.DrumPiece, f32, f32, bool)> {
+    let brush = style is .JazzBrush
+    let hall = style is .Orchestral
+    let folk = style is .ChamberFolk
+    match key {
+        35u8 => .Some(if hall { (.ConcertBass, 0.0, 1.0, false) } else if folk { (.FrameDrum, -2.0, 1.0, true) } else if style is .Electronic { (.KickSub, 0.0, 1.0, false) } else { (.Kick, -1.0, 1.0, false) })
+        36u8 => .Some(if hall { (.ConcertBass, 1.0, 0.8, false) } else if folk { (.FrameDrum, 0.0, 1.0, true) } else { (.Kick, 0.0, 1.0, false) })
+        37u8 => .Some((.CrossStick, 0.0, 1.0, false))
+        38u8 => .Some(if brush { (.BrushTap, 0.0, 1.0, false) } else if hall { (.RopeSnare, 0.0, 1.0, false) } else { (.Snare, 0.0, 1.0, false) })
+        39u8 => .Some(if brush { (.BrushTap, 1.0, 0.8, false) } else { (.Clap, 0.0, 1.0, false) })
+        40u8 => .Some(if brush { (.BrushSweep, 0.0, 1.0, false) } else if hall { (.RopeSnare, 1.0, 0.8, false) } else { (.Rimshot, 0.0, 1.0, false) })
+        41u8 => .Some((.TomLow, -2.0, 1.0, false))
+        43u8 => .Some((.TomLow, 0.0, 1.0, false))
+        45u8 => .Some((.TomMid, -2.0, 1.0, false))
+        47u8 => .Some((.TomMid, 0.0, 1.0, false))
+        48u8 => .Some((.TomHigh, -2.0, 1.0, false))
+        50u8 => .Some((.TomHigh, 0.0, 1.0, false))
+        42u8 => .Some((.HatClosed, 0.0, 1.0, false))
+        44u8 => .Some((.HatPedal, 0.0, 1.0, false))
+        46u8 => .Some((.HatOpen, 0.0, 1.0, false))
+        49u8 => .Some((.Crash, 0.0, 1.0, false))
+        57u8 => .Some((.Crash, 2.0, 1.0, false))
+        52u8 => .Some((.Crash, -2.0, 0.6, true))
+        51u8 => .Some((.Ride, 0.0, 1.0, false))
+        59u8 => .Some((.Ride, 1.5, 1.0, false))
+        53u8 => .Some((.RideBell, 0.0, 1.0, false))
+        54u8 => .Some((.Tambourine, 0.0, 1.0, false))
+        55u8 => .Some((.Splash, 0.0, 1.0, false))
+        56u8 => .Some((.Cowbell, 0.0, 1.0, false))
+        60u8 => .Some((.Bongo, 2.0, 1.0, false))
+        61u8 => .Some((.Bongo, -3.0, 1.0, false))
+        62u8 => .Some((.Conga, 2.0, 0.4, false))
+        63u8 => .Some((.Conga, 1.0, 1.0, false))
+        64u8 => .Some((.Conga, -3.0, 1.0, false))
+        65u8 => .Some((.Darbuka, 2.0, 1.0, true))
+        66u8 => .Some((.Darbuka, -2.0, 1.0, true))
+        67u8 => .Some((.Cowbell, 7.0, 1.0, true))
+        68u8 => .Some((.Cowbell, 3.0, 1.0, true))
+        69u8 => .Some((.Shaker, 2.0, 0.8, true))
+        70u8 => .Some((.Shaker, 0.0, 0.7, true))
+        73u8 => .Some((.Ratchet, 0.0, 0.5, true))
+        74u8 => .Some((.Ratchet, 0.0, 1.0, true))
+        75u8 => .Some((.Claves, 0.0, 1.0, false))
+        76u8 => .Some((.Woodblock, 2.0, 1.0, false))
+        77u8 => .Some((.Woodblock, -3.0, 1.0, false))
+        80u8 => .Some((.TriangleMuted, 0.0, 1.0, false))
+        81u8 => .Some((.TriangleOpen, 0.0, 1.0, false))
+        82u8 => .Some((.Shaker, 0.0, 1.0, false))
+        83u8 => .Some((.SleighBells, 0.0, 1.0, false))
+        84u8 => .Some((.MarkTree, 0.0, 1.0, true))
+        86u8 => .Some((.ConcertBass, 4.0, 0.4, true))
+        87u8 => .Some((.ConcertBass, 2.0, 1.0, true))
+        _ => .None
+    }
+}
+
+priv fn stroke(mut list: Vec<Stroke>, rate: sounds.SampleRate, h: sounds.DrumHit) {
+    if h.at_s >= 0.0 { list.push(Stroke { frame: rate.frames(h.at_s), seq: list.len(), hit: h }) }
+}
+
+priv fn sub(mut list: Vec<Stroke>, rate: sounds.SampleRate, at: f64, piece: sounds.DrumPiece, vel: f32, tune: f32, pan: f32, decay: f32) {
+    stroke(mut list, rate, sounds.DrumHit {
+        at_s: at, piece, vel: sounds.clamp_f32(vel, 0.03, 1.0), pitch_st: sounds.clamp_f32(tune, -24.0, 24.0),
+        pan: sounds.clamp_f32(pan, -1.0, 1.0), decay: sounds.clamp_f32(decay, 0.2, 3.0),
+    })
+}
+
+/// A ratchet, a chime tree and shaken bells are many small strokes. blood-sound spreads them
+/// inside its whole-part renderer only, so this is the same spread for a kit that is played
+/// as it goes (synth/drum/bank_perc.blood). Returns false for a single stroke.
+priv fn spread(mut list: Vec<Stroke>, rate: sounds.SampleRate, h: sounds.DrumHit, index: u64, code: u32) -> bool {
+    if h.decay <= 0.25 { return false }
+    let dec = sounds.clamp_f32(h.decay, 0.26, 3.0)
+    let v = sounds.clamp_f32(h.vel, 0.04, 1.0)
+    let tune = sounds.clamp_f32(h.pitch_st, -18.0, 18.0)
+    let placed = h.pan >= -1.0 && h.pan <= 1.0
+    let pan = if placed { h.pan } else { h.piece.default_pan() }
+    let back = h.zone > 0.5
+    let dice = sounds.hash_event_seed(0xC45C_AD3E_1107_2026u64, code, index.to_u32()) ^ rate.frames(h.at_s)
+    let d = dec.to_f64()
+    match h.piece {
+        .Ratchet => {
+            let n: u64 = if dec > 1.25 { std.num.min(32u64, 11u64 + std.f32.round((dec - 1.0) * 16.0).to_u64()) } else { 11u64 }
+            let t = h.at_s
+            for j in 0..n {
+                let arch = 0.78 + 0.22 * std.f32.sin(j.to_f32() / (n - 1).to_f32() * 3.14159265)
+                let vel = v * arch * (0.86 + 0.24 * sounds.rng_u01(mut dice))
+                let st = tune + 0.95 * sounds.rng_bipolar(mut dice) + (if j & 1 == 0 { 0.35 } else { -0.35 })
+                let at = pan + 0.06 * sounds.rng_bipolar(mut dice)
+                sub(mut list, rate, t, .Ratchet, vel, st, at, 0.85)
+                t += ((0.036 + 0.014 * (1.0 - arch) + 0.008 * sounds.rng_u01(mut dice)) * dec).to_f64()
+            }
+            true
+        }
+        .MarkTree => {
+            for j in 0..14 {
+                let u = j.to_f32() / 13.0
+                let t = h.at_s + 0.92 * d * u.to_f64() + 0.018 * sounds.rng_u01(mut dice).to_f64()
+                let vel = v * 0.62 * (0.52 + 0.48 * std.f32.sin(u * 3.14159265)) * (0.84 + 0.28 * sounds.rng_u01(mut dice))
+                let st = tune + (-7.0 + 15.0 * (if back { u } else { 1.0 - u })) + 0.35 * sounds.rng_bipolar(mut dice)
+                let sweep = if back { 1.0 - 2.0 * u } else { 2.0 * u - 1.0 }
+                sub(mut list, rate, t, .MarkTree, vel, st, if placed { pan + 0.28 * sweep } else { 0.56 * sweep }, 0.85 * dec)
+            }
+            true
+        }
+        .BellTree => {
+            for j in 0..12 {
+                let u = j.to_f32() / 11.0
+                let t = h.at_s + 0.78 * d * u.to_f64() + 0.012 * sounds.rng_u01(mut dice).to_f64()
+                let vel = v * 0.66 * (0.60 + 0.40 * std.f32.sin(u * 3.14159265)) * (0.86 + 0.24 * sounds.rng_u01(mut dice))
+                let st = tune + (-4.0 + 16.0 * (if back { 1.0 - u } else { u })) + 0.22 * sounds.rng_bipolar(mut dice)
+                let sweep = if back { 1.0 - 2.0 * u } else { 2.0 * u - 1.0 }
+                sub(mut list, rate, t, .BellTree, vel, st, if placed { pan + 0.24 * sweep } else { 0.44 * sweep }, 0.90 * dec)
+            }
+            true
+        }
+        .TambourineShake => {
+            for j in 0..5 {
+                let t = h.at_s + 0.062 * d * j.to_f64() + (if j == 0 { 0.0 } else { 0.009 * sounds.rng_bipolar(mut dice).to_f64() })
+                let vel = v * (if j & 1 == 0 { 0.92 } else { 0.68 }) * (1.0 - 0.35 * (j.to_f32() / 4.0)) * (0.90 + 0.18 * sounds.rng_u01(mut dice))
+                let st = tune + 0.45 * sounds.rng_bipolar(mut dice)
+                sub(mut list, rate, t, .TambourineShake, vel, st, pan + 0.06 * sounds.rng_bipolar(mut dice), 0.48 * dec)
+            }
+            true
+        }
+        .SleighBells => {
+            let offs: [f64; 4] = [0.0, 0.048, 0.105, 0.175]
+            let sizes: [f32; 4] = [0.94, 0.56, 0.38, 0.24]
+            for j in 0..4 {
+                let t = h.at_s + offs[j] * d + (if j == 0 { 0.0 } else { 0.008 * sounds.rng_u01(mut dice).to_f64() })
+                let vel = v * sizes[j] * (0.90 + 0.18 * sounds.rng_u01(mut dice))
+                let st = tune + 0.55 * sounds.rng_bipolar(mut dice)
+                sub(mut list, rate, t, .SleighBells, vel, st, pan + 0.08 * sounds.rng_bipolar(mut dice), 0.72 * dec)
+            }
+            true
+        }
+        _ => false
+    }
+}
+
+priv fn by_stroke(a: Stroke, b: Stroke) -> Ordering {
+    if a.frame < b.frame { .Less } else if a.frame > b.frame { .Greater }
+    else if a.seq < b.seq { .Less } else if a.seq > b.seq { .Greater } else { .Equal }
+}
+
+pub fn Drums.new(spec: sounds.DrumKitSpec, hits: [Hit], rate: sounds.SampleRate, end: f64, mut report: [u32]) -> Drums {
+    let pieces = sounds.drum_pieces_all()
+    let strokes: Vec<Stroke> = Vec.with_capacity(hits.len() + 32)
+    for i in 0..hits.len() {
+        let x = hits[i]
+        let ok = std.f64.is_finite(x.at) && std.f32.is_finite(x.vel) && x.piece.to_u64() < pieces.len()
+        if !ok || x.at < 0.0 || x.at >= end || x.vel <= 0.0 { report[i] = DROPPED; continue }
+        report[i] = 0u32
+        let h = sounds.DrumHit {
+            at_s: x.at, piece: pieces[x.piece.to_u64()], vel: std.num.min(1.0, x.vel), pitch_st: x.tune, pan: x.pan,
+            decay: x.decay, openness: x.openness, zone: x.zone,
+        }
+        if x.flam > 0.0 {
+            let grace = h
+            grace.at_s = std.f64.max(0.0, x.at - sounds.clamp_f32(x.flam, 4.0, 60.0).to_f64() * 0.001)
+            grace.vel = sounds.clamp_f32(h.vel * 0.36, 0.04, 0.45)
+            grace.pitch_st = h.pitch_st - 0.25
+            grace.decay = sounds.clamp_f32(h.decay, 0.2, 3.0) * 0.72
+            stroke(mut strokes, rate, grace)
+        }
+        if !spread(mut strokes, rate, h, i, x.piece) { stroke(mut strokes, rate, h) }
+    }
+    strokes.sort_by(by_stroke)
+    let kit = sounds.DrumKit.new(spec)
+    if !rate.is_studio() { kit.prepare(rate) }
+    Drums { kit, strokes, next: 0, frame: 0, block: sounds.StereoBlock {}, used: 64 }
+}
+
+@budget(max_heap_allocs: 0)
+pub fn Drums.fill(mut d: Drums, mut l: [f32], mut r: [f32]) {
+    for i in 0..l.len() {
+        if d.used == 64 {
+            // A 64-frame quantum, cut where strokes fall.
+            let lo: u64 = 0
+            while lo < 64 {
+                while d.next < d.strokes.len() && d.strokes[d.next].frame <= d.frame + lo {
+                    d.kit.trigger(d.strokes[d.next].hit)
+                    d.next += 1
+                }
+                let hi: u64 = 64
+                if d.next < d.strokes.len() { hi = std.num.min(hi, d.strokes[d.next].frame - d.frame) }
+                d.kit.render_block(sounds.ProcessContext { frame: d.frame, lo, hi, bpm: 120.0 }, mut d.block)
+                lo = hi
+            }
+            d.frame += 64
+            d.used = 0
+        }
+        l[i] = d.block.l[d.used]
+        r[i] = d.block.r[d.used]
+        d.used += 1
+    }
+}
+
+test "midimancy.catalog: a kit played as it goes matches blood-sound's whole render" {
+    let rate = sounds.SampleRate.cd()
+    let spec = sounds.DrumKitSpec { style: .Orchestral }
+    let hits: Vec<Hit> = []
+    let same: Vec<sounds.DrumHit> = []
+    let pieces = sounds.drum_pieces_all()
+    for i in 0..pieces.len() {
+        let at = 0.0337 * i.to_f64()
+        let flam: f32 = if i % 5 == 0 { 18.0 } else { 0.0 }
+        hits.push(Hit { at, vel: 0.7, tune: 0.0, decay: 1.0, pan: 2.0, openness: -1.0, zone: -1.0, flam, piece: i.to_u32() })
+        same.push(sounds.DrumHit { at_s: at, piece: pieces[i], vel: 0.7, flam_ms: flam })
+    }
+    let n = rate.frames(2.0)
+    let want = sounds.render_drum_kit(same.view_of(), 2.0, rate, spec)
+    let report: Vec<u32> = Vec.filled(hits.len(), 0u32)
+    let d = Drums.new(spec, hits.view_of(), rate, 2.0, mut report)
+    let l: Vec<f32> = Vec.filled(n, 0.0)
+    let r: Vec<f32> = Vec.filled(n, 0.0)
+    d.fill(mut l, mut r)
+    for i in 0..n { assert (l[i] - want.samples[2 * i]).abs() < 0.0001 && (r[i] - want.samples[2 * i + 1]).abs() < 0.0001 }
+}

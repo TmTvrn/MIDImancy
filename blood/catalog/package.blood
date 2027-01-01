@@ -1,0 +1,19 @@
+/// `midimancy.catalog`: every blood-sound instrument and drum kit as one offline part.
+Package {
+    name: "midimancy.catalog"
+    caps: []
+    deps: [
+        Dep { name: "sounds" }
+    ]
+    ffi: Ffi {
+        symbols: [
+            "catalog_info",
+            "catalog_part",
+            "catalog_kit",
+            "catalog_room",
+            "catalog_block",
+            "catalog_step",
+            "catalog_end",
+        ]
+    }
+}
