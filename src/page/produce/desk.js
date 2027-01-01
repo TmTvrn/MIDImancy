@@ -60,7 +60,8 @@
  // Rendered instruments. Each lane keeps the stems of its last few scores, so an undo or a
  // loop that changes back is heard at once. The synth plays while one is missing. laneGain is
  // in decibels and brings a lane level with its synth, measured on the starting sketch.
- const laneGain=[-4,6,1],laneLimit=9;let lanesMade=[],laneWork=null,laneTimer=0,lanesSent={},laneFailed='';
+ // laneFailed holds the score each lane could not render, which waits for an edit or for Play.
+ const laneGain=[-4,6,1],laneLimit=9;let lanesMade=[],laneWork=null,laneTimer=0,lanesSent={},laneFailed=[];
  const hasRender=k=>!!p?.rendered?.[k],laneName=k=>catalogOf(p.rendered[k]).name,laneRate=()=>context?.sampleRate??48000;
  const laneKey=(k,rate)=>JSON.stringify([laneRender(p,k,engine().StepTimeline,rate),bloodList.modules.catalog.sha256]);
  const laneStem=(k,rate)=>{if(!hasRender(k))return null;const key=laneKey(k,rate);return lanesMade.find(s=>s.key===key)??null};
@@ -91,16 +92,16 @@
  }
  async function fillLanes(){
   if(laneWork||rendering&&q('Wave').disabled)return lanesMoved();
-  const rate=laneRate(),k=[0,1,2].find(k=>hasRender(k)&&!laneStem(k,rate)&&laneKey(k,rate)!==laneFailed);if(k===undefined)return;
+  const rate=laneRate(),k=[0,1,2].find(k=>hasRender(k)&&!laneStem(k,rate)&&laneKey(k,rate)!==laneFailed[k]);if(k===undefined)return;
   const key=laneKey(k,rate),name=laneName(k);
   try{
    await renderLane(k,rate);const made=laneStem(k,rate);giveLanes();
    if(made){const gaps=renderGaps(made.unsupported,made.notes,!k);info(name+' is ready.'+(gaps.length?' '+gaps.join(' '):''))}
-  }catch(e){if(e.message!=='Stopped.'){laneFailed=key;info(name+' could not be rendered. '+e.message+' The synth plays instead.')}}
+  }catch(e){if(e.message!=='Stopped.'){laneFailed[k]=key;info(name+' could not be rendered. '+e.message+' The synth plays instead.')}}
   if(desk.open)lanesMoved(0)
  }
  function useRender(lane,id){
-  const row=p.rendered?.slice()??[null,null,null];row[lane]=id;laneFailed='';
+  const row=p.rendered?.slice()??[null,null,null];row[lane]=id;laneFailed=[];
   if(row.some(Boolean))p.rendered=row;else delete p.rendered;
   if(id&&p.samples?.[lane])useSample(lane,null);lanesMoved(0);sync()
  }
@@ -121,7 +122,7 @@
    lanesSent=p.rendered?laneStems(laneRate()):{};
    handle=make({production:current(),sample,...p.rendered&&{stems:{...lanesSent}},...ids.length&&{samples:supply(ids)}},worklet,step=>{if(serial===token)tick(step)});
    handle.node.onprocessorerror=()=>{halt();info('Audio processor stopped.')};
-   q('Play').textContent='■ Stop';if(p.rendered)lanesMoved(0)
+   q('Play').textContent='■ Stop';if(p.rendered){laneFailed=[];lanesMoved(0)}
   }catch(e){halt();info(e.message)}
  }
  function changeClock(){
@@ -426,10 +427,13 @@
   halt();const id=++rendering;q('Wave').disabled=true;
   try{
    const missing=await fetchSamples(),have=wanted().filter(i=>stock.has(i));if(id!==rendering)return;
-   // An export never swaps a rendered instrument for the synth in silence.
-   for(let k=0;k<3;k++)while(hasRender(k)&&!p.mute[k+2]&&!laneStem(k,48000)){
+   // An export never swaps a rendered instrument for the synth in silence. An edit while one
+   // lane renders can undo another, so this goes on until every lane is there.
+   const due=()=>[0,1,2].find(k=>hasRender(k)&&!p.mute[k+2]&&!laneStem(k,48000));
+   for(let k=due();k!==undefined;k=due()){
+    const name=laneName(k);
     if(laneWork){laneWork.cancel.abort(Error('Stopped.'));await new Promise(r=>setTimeout(r,20))}
-    else try{await renderLane(k,48000)}catch(e){if(id!==rendering)return;throw Error(laneName(k)+' could not be rendered. '+e.message+' Nothing was exported.')}
+    else try{await renderLane(k,48000)}catch(e){if(id!==rendering)return;if(e.message!=='Stopped.')throw Error(name+' could not be rendered. '+e.message+' Nothing was exported.')}
     if(id!==rendering)return
    }
    const duration=p.bars*4+p.bpm*3/60;

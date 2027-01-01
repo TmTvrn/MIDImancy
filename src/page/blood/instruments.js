@@ -11,7 +11,7 @@
  // What each instrument was last set to while no part had it.
  const drafts=Object.fromEntries(shelf.map(x=>[x.id,freshRow(x.id)]));
  const megabytes=(bloodList.modules.catalog.packed/1e6).toFixed(1)+' MB';
- let active=shelf[0],octave=60,own=null,starting=null,midiAccess=null,lastRow='';
+ let active=shelf[0],listed=new Map(),octave=60,own=null,starting=null,midiAccess=null,lastRow='';
  const keys=[],dials=[],down=new Map(),feet={64:0,66:0,67:0};
  const holders=()=>modeled.map((r,k)=>r?.id===active.id?k:-1).filter(k=>k>=0);
  const rowNow=()=>{const k=holders()[0];return k===undefined?drafts[active.id]:modeled[k]};
@@ -41,14 +41,18 @@
   }
  }
  function list(){
-  const words=$('insFilter').value.toLowerCase().split(/\s+/).filter(Boolean),found=shelf.filter(x=>words.every(w=>(x.name+' '+x.family+' '+x.way).toLowerCase().includes(w))),box=$('insList');box.replaceChildren();
+  const words=$('insFilter').value.toLowerCase().split(/\s+/).filter(Boolean),found=shelf.filter(x=>words.every(w=>(x.name+' '+x.family+' '+x.way).toLowerCase().includes(w))),box=$('insList');box.replaceChildren();listed=new Map();
   let family='';
   for(const x of found){
    if(x.family!==family){family=x.family;const h=document.createElement('h3');h.className='ins-family';h.textContent=family;box.append(h)}
    const b=document.createElement('button'),name=document.createElement('b'),way=document.createElement('span');name.textContent=x.name;way.textContent=x.way==='live'?'Live':'Rendered';way.dataset.way=x.way;
-   b.append(name,way);b.setAttribute('aria-pressed',String(x===active));b.onclick=()=>{release();quiet();heard='';active=x;$('insUseNote').textContent='';list();draw();retune()};box.append(b)
+   b.append(name,way);b.setAttribute('aria-pressed',String(x===active));listed.set(x,b);b.onclick=()=>choose(x);box.append(b)
   }
   $('insCount').textContent=found.length===shelf.length?shelf.length+' instruments':found.length?found.length+' of '+shelf.length:'Nothing matches.'
+ }
+ // The list stays as it is, so a keyboard keeps its place among the names.
+ function choose(x){
+  release();quiet();heard='';listed.get(active)?.setAttribute('aria-pressed','false');active=x;listed.get(x)?.setAttribute('aria-pressed','true');$('insUseNote').textContent='';draw();retune()
  }
  function draw(){
   if(!panel.open)return;
@@ -83,7 +87,10 @@
    heard?heard:!ks.length?(bloodReady.has('catalog')?'':'The first use downloads '+megabytes+'. ')+'Choose a part, or hear it first.':
    ready?'Rendered. It plays as written, and renders again after each edit.':'Waiting to render.'+meanwhile;
   note.classList.toggle('warn',!!trouble&&!trouble.stopped&&!busy);
+  const turns=['insStop','insAgain','insHear'].map($),held=turns.find(b=>b===document.activeElement);
   $('insStop').hidden=!busy;$('insAgain').hidden=!trouble||!!busy;$('insHear').hidden=!!busy;$('insShare').hidden=!busy;
+  // The button under a keyboard may have gone. Its successor takes the focus.
+  if(held?.hidden)turns.find(b=>!b.hidden)?.focus();
   if(busy&&busy.phase!=='fetch')$('insShare').value=busy.share;else $('insShare').removeAttribute('value');
   const can=active.articulations??[];$('insHowRow').hidden=$('insHowNote').hidden=!can.length;
   if(can.length&&$('insHow').dataset.id!==active.id){$('insHow').dataset.id=active.id;$('insHow').replaceChildren(...['normal',...can].map(a=>new Option(artName(a),a)))}

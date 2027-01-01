@@ -50,13 +50,18 @@ function pedalCurves(k){
 // Decibels that bring a rendered instrument toward the level of the synths, measured on the
 // V4 parts. Quiet ones keep a little of their distance.
 const catalogTrim={electric_bass:2,bowed_cello:6,solo_violin:6,viola:4,folk_harp:-2,harpsichord:-3,pizzicato_strings:3,felt_grand:3,glockenspiel:2,xylophone:3,timpani:6,mug_struck:4,mug_kit:3,brushed_bronze:-2,bowed_vibes:8,bowed_piano:9,bowed_glass:6,mug_bowed:5,trumpet:10,chamber_strings:5,tonewheel_organ:-3,barrel_organ:-2,music_box:-3,muted_trumpet:3,trombone:7,french_horn:6,tuba:6,tenor_sax:2,alto_sax:4,bari_sax:5,concert_flute:2,piccolo:3,ocarina:2,oboe:2,clarinet:4,bassoon:4,harmonica:2,reese:2,glass:-3,braam:2,modal_wood:3,brass_section:4,mandolin:2,jazz_brush:7,jazz_stick:6};
+// The notes of a rendered part as indices of its take, in time order, and the articulation of one.
+const takeNow=()=>original?source:draft,noteHowOf=(i,row)=>!original&&noteMarks[i]||row.articulation;
+function renderedIds(k){
+ const take=takeNow(),ids=[];take.forEach((n,i)=>{if(n[4]===k&&(original||!gone.has(i)))ids.push(i)});return ids.sort((a,b)=>take[a][0]-take[b][0])
+}
 // A rendered part as the catalog takes it, without the rate. Times follow the tempo map.
 function renderedJob(k){
- const row=modeled[k],about=catalogOf(row.id),kit=!!kitOf(row.id),c=clip.controls?.[k]??{},take=original?source:draft;
- const at=(list,t,rest)=>{let v=rest;for(const e of list??[]){if(e[0]>t)break;v=e[1]}return v};
- const ids=[];take.forEach((n,i)=>{if(n[4]===k&&(original||!gone.has(i)))ids.push(i)});ids.sort((a,b)=>take[a][0]-take[b][0]);
- const notes=ids.map(i=>{
-  const [t,d,key,v]=take[i],loud=about.dynamics?1:at(c.expression,t,127)/127,how=!original&&noteMarks[i]||row.articulation;
+ const row=modeled[k],about=catalogOf(row.id),kit=!!kitOf(row.id),c=clip.controls?.[k]??{},take=takeNow();
+ // The last value at or before t. An imported clip can have thousands of them, so this halves its way there.
+ const at=(list,t,rest)=>{let a=0,b=list?.length??0;while(a<b){const m=a+b>>1;if(list[m][0]>t)b=m;else a=m+1}return a?list[a-1][1]:rest};
+ const ids=renderedIds(k),notes=ids.map(i=>{
+  const [t,d,key,v]=take[i],loud=about.dynamics?1:at(c.expression,t,127)/127,how=noteHowOf(i,row);
   return {at:clipSeconds(t),key,velocity:Math.max(.01,v/127*loud),...!kit&&{length:clipSeconds(t+d,t)},...!kit&&how&&how!=='normal'&&{articulation:how}}
  });
  const lanes={},lane=(name,list,f)=>{if(list?.length)lanes[name]=list.map(([t,v])=>({at:clipSeconds(t),value:f(v)}))};
@@ -82,8 +87,10 @@ const wantsStem=k=>freezes(k)||renders(k);
 // What a stem was made from. A part whose notes, pedals, tempo or sound moved needs a new one,
 // and so does one made by another version of the sound module. The level is not part of it.
 function stemKey(k){
- if(isRendered(modeled[k]))return JSON.stringify([renderedJob(k),bloodList.modules.catalog.sha256]);
- const {frozen,gain,...row}=modeled[k];return JSON.stringify([row,bloodList.modules.piano.sha256,clip.us,clip.imported,clip.tempos,performed(notes).filter(n=>n[4]===k),pedalCurves(k)])
+ // The panel asks for this all through a render, so it holds what the job is made from and not the job.
+ const {frozen,gain,...row}=modeled[k],take=takeNow();
+ if(isRendered(row))return JSON.stringify([row,bloodList.modules.catalog.sha256,clip.us,clip.imported,clip.tempos,clip.controls?.[k],renderedIds(k).map(i=>[...take[i],noteHowOf(i,row)])]);
+ return JSON.stringify([row,bloodList.modules.piano.sha256,clip.us,clip.imported,clip.tempos,performed(notes).filter(n=>n[4]===k),pedalCurves(k)])
 }
 const stemRate=()=>ctx?.sampleRate??48000;
 // The stem for a part as it is now. Without a rate, one made for another rate will do.
@@ -161,7 +168,8 @@ function scoreMoved(){
  for(const i in noteMarks)if(!draft[i])markNote(i);
  if(!modeled.some(Boolean)){stemJob?.stop(true);return}
  const due=modeled.some((_,k)=>stemDue(k));
- if(due||stemsSent.size)sendModeled();
+ // An undo can bring back a part whose stem is still here, with nothing due and nothing sent.
+ if(stemsSent.size||modeled.some((_,k)=>wantsStem(k)))sendModeled();
  if(stemJob&&(!modeled[stemJob.part]||!wantsStem(stemJob.part)||stemKey(stemJob.part)!==stemJob.key))stemJob.stop(true);
  clearTimeout(stemTimer);if(due)stemTimer=setTimeout(()=>freezeNext().catch(()=>{}),500);drawModeled()
 }
@@ -232,8 +240,8 @@ onmessage=({data:{options,rate,frames}})=>{try{
  })
 }
 // Renders what an export at this rate still needs, and stops between parts when tell returns
-// false. It throws, with the reason, when a part
-// would not sound as it does here, because an export must never swap an instrument in silence.
+// false. It throws, with the reason, when a part would not sound as it does here, because an
+// export must never swap an instrument in silence.
 async function modeledSettled(rate,tell=()=>{}){
  await syncModeled();
  const lost=[...new Set(modeled.filter(isPiano).map(r=>pianoBank.find(p=>p.id===r.id).name))];
@@ -266,12 +274,14 @@ function renderGaps(list,notes,kit){
 }
 // The articulation of the chosen note, beside the other note commands. It shows while the
 // part in the editor has a rendered instrument that knows more than one.
+let noteHowList='';
 function drawNoteHow(){
  const box=$('noteHow'),row=modeled[editing],can=isRendered(row)&&editing!==6?catalogOf(row.id).articulations:[],n=draft[chosen];
  box.hidden=!can.length;if(box.hidden)return;
  const own=noteMarks[chosen]??'',all=['normal',...can],base=row.articulation??'normal';if(own&&!all.includes(own))all.push(own);
- box.replaceChildren(new Option('As the part · '+artName(base),''),...all.map(a=>new Option(artName(a),a)));
- box.value=own;box.disabled=!n||n[4]!==editing||gone.has(chosen)||locks.has(chosen)
+ // A render in progress draws often, and a list someone has open must stay as it is.
+ const now=[base,...all].join();if(noteHowList!==now){noteHowList=now;box.replaceChildren(new Option('As the part · '+artName(base),''),...all.map(a=>new Option(artName(a),a)))}
+ if(box.value!==own)box.value=own;box.disabled=!n||n[4]!==editing||gone.has(chosen)||locks.has(chosen)
 }
 $('noteHow').onchange=()=>{checkpoint();markNote(chosen,$('noteHow').value);original=false;update()};
 modeledWatch.push(drawNoteHow);
