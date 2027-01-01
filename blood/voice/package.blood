@@ -1,0 +1,15 @@
+/// Hears and repairs a voice or any single line: pitch, notes, beat, key, speech contour, cleanup.
+Package {
+    name: "midimancy.voice"
+    caps: []
+    test_caps: []
+    deps: [
+        Dep { name: "sounds" }
+    ]
+    ffi: Ffi {
+        symbols: [
+            "voice_open", "voice_close", "voice_pitch", "voice_pitch_step", "voice_track", "voice_melody",
+            "voice_beats", "voice_prosody", "voice_repair", "voice_audio", "voice_text",
+        ]
+    }
+}

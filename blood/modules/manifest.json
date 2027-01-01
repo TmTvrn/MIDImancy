@@ -5,6 +5,18 @@
    "sha256": "87fb4e62363b285c2e8eb15942126d64ca759e8b4f70dadd0c0cc225fc982a2e",
    "packed": 1274541,
    "packedSha256": "7c8bc1b753beb369a1e0903a5abb9d6ed5d1f69731304c358dc910ccd19b3972"
+  },
+  "meter": {
+   "bytes": 217479,
+   "sha256": "74d2c7ebbb2eef2caa1127c88349277ab198c798a772170b4ee78a35b1dd9e03",
+   "packed": 87581,
+   "packedSha256": "60707a42d643c2e0ffd9ca1bce5f998232b2539457dd1d0802547bf2136d4e57"
+  },
+  "voice": {
+   "bytes": 399772,
+   "sha256": "7540c7998c11b040535578e394a0d5788bd09da9ceddf0d49a0b8c01a8574c28",
+   "packed": 166870,
+   "packedSha256": "149463de0c98bfd06d585c5e052340bdddb41888481887a4bf527090ff6c4823"
   }
  },
  "compiler": "blood 0.0.29 (#60aab0c7, store vintage #0a10e4f8)",

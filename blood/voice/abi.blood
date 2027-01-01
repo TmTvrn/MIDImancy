@@ -1,0 +1,96 @@
+/// The voice C ABI. A count, a length or 0 is fine. -1 a bad handle, -2 a bad argument, and from -10
+/// the library's reasons: empty, too short, too long, bad rate, no signal, no voice, lengths differ, unknown preset.
+/// Calls that answer with text return its length in bytes, and `voice_text` copies it.
+namespace midimancy.voice
+
+/// Copies a recording in. A mono one is passed twice. `why` gets the reason when the handle is 0.
+@export("voice_open")
+pub fn open(rate: u32, l: [f32], r: [f32], mut why: i32) -> u64 {
+    why = 0i32
+    let t = Take.open(rate, l, r) catch { e => { why = code(e); return 0 } }
+    match std.hot.try_box_new<Take>(move t) { .Ok(h) => h, .Err(_) => { why = -1; 0 } }
+}
+
+@export("voice_close")
+pub fn close(h: u64) -> i32 { if std.hot.try_box_drop<Take>(h) { 0 } else { -1 } }
+
+/// Starts a pitch pass and returns its number of frames. Frame i is centered on i hops from the start.
+@export("voice_pitch")
+pub fn pitch(h: u64, lo_hz: f32, hi_hz: f32, hop_ms: f32, strict: f32) -> i32 {
+    if !(lo_hz > 20.0) || !(hi_hz > lo_hz) || !(hop_ms >= 1.0 && hop_ms <= 50.0) || !(strict > 0.0) { return -2 }
+    std.hot.try_with_box_mut<Take, i32>(h) { t => t.aim(sounds.PitchSpec { min_hz: lo_hz, max_hz: hi_hz, hop_ms, voiced_max: strict }).to_i32() } ?? -1
+}
+
+/// Tracks the next part and returns how many frames are done. Call until that is all of them.
+@export("voice_pitch_step")
+pub fn pitch_step(h: u64) -> i32 { std.hot.try_with_box_mut<Take, i32>(h) { t => t.pitch().to_i32() } ?? -1 }
+
+/// Hertz (0 where unvoiced), voicing confidence and level in dB. Returns the hop in samples.
+@export("voice_track")
+pub fn track(h: u64, mut hz: [f32], mut conf: [f32], mut level: [f32]) -> i32 {
+    match std.hot.try_box_lease<Take>(h, std.hot.box_key<Take>()) {
+        .Claimed { value } => {
+            let (lease, t) = move value
+            let n = t.track.len()
+            let fits = hz.len() == n && conf.len() == n && level.len() == n
+            if fits { for i in 0..n { hz[i] = t.track.f0_hz[i]; conf[i] = t.track.conf[i]; level[i] = t.track.level_db[i] } }
+            let hop = t.track.hop.to_i32()
+            std.hot.box_restore<Take>(move lease, move t)
+            if fits { hop } else { -2 }
+        }
+        .Busy | .Invalid => -1
+    }
+}
+
+priv fn answer(mut t: Take, move text: str) -> i32 { t.text = text; t.text.len().to_i32() }
+
+@export("voice_melody")
+pub fn melody(h: u64, split_cents: f32, min_note_ms: f32, dip_db: f32, gap_ms: f32) -> i32 {
+    std.hot.try_with_box_mut<Take, i32>(h) { t => { let s = t.melody(sounds.MelodySpec { split_cents, min_note_ms, dip_db, gap_ms }); answer(mut t, move s) } } ?? -1
+}
+
+/// `mouth` 1 reads beatboxing, 0 any struck thing. `known_bpm` 0 lets it estimate the tempo.
+@export("voice_beats")
+pub fn beats(h: u64, mouth: u32, known_bpm: f32, min_bpm: f32, max_bpm: f32) -> i32 {
+    if !(min_bpm >= 30.0) || !(max_bpm > min_bpm) { return -2 }
+    std.hot.try_with_box_mut<Take, i32>(h) { t => { let s = t.beats(mouth != 0u32, sounds.BeatSpec { known_bpm, min_bpm, max_bpm }); answer(mut t, move s) } } ?? -1
+}
+
+@export("voice_prosody")
+pub fn prosody(h: u64, words: [u8], known_bpm: f32) -> i32 {
+    let text = std.text.from_utf8_lossy(words)
+    std.hot.try_with_box_mut<Take, i32>(h) { t => { let s = t.prosody(text, known_bpm); answer(mut t, move s) } } ?? -1
+}
+
+@export("voice_repair")
+pub fn repair(h: u64, preset: u32, lufs: f32) -> i32 {
+    std.hot.try_with_box_mut<Take, i32>(h) { t => {
+        let out = try { Result<str, i32>.Ok(t.repair(preset, lufs)?) } catch { e => Result<str, i32>.Err(code(e)) }
+        match move out { .Ok(s) => answer(mut t, move s), .Err(c) => c }
+    } } ?? -1
+}
+
+/// The repaired voice (0) or what was taken out of it: clicks (1), sharp s sounds (2), breaths (3).
+@export("voice_audio")
+pub fn audio(h: u64, part: u32, mut out: [f32]) -> i32 {
+    if part > 3u32 { return -2 }
+    match std.hot.try_box_lease<Take>(h, std.hot.box_key<Take>()) {
+        .Claimed { value } => {
+            let (lease, t) = move value
+            let n = t.fixed[part.to_u64()].frames()
+            if out.len() == n { for i in 0..n { out[i] = t.fixed[part.to_u64()].samples[i * 2] } }
+            std.hot.box_restore<Take>(move lease, move t)
+            if out.len() == n { 0 } else { -2 }
+        }
+        .Busy | .Invalid => -1
+    }
+}
+
+@export("voice_text")
+pub fn text(h: u64, mut out: [u8]) -> i32 {
+    let .Some(s) = std.hot.try_with_box<Take, str>(h) { t => t.text.clone() } else { return -1 }
+    if out.len() != s.len() { return -2 }
+    let b = std.bytes.of_str(s)
+    for i in 0..out.len() { out[i] = b[i] }
+    0
+}

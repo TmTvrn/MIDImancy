@@ -3,5 +3,15 @@
   "package": "sounds.live",
   "flags": ["--opt", "3", "--wasm-stack-size", "4194304"],
   "about": "Six modeled pianos, played live. The upstream engine, unchanged."
+ },
+ "meter": {
+  "package": "midimancy.meter",
+  "flags": ["--opt", "3", "--wasm-stack-size", "1048576"],
+  "about": "Loudness, peaks, clicks, loop seam and a picture of a render. Travels inside the page."
+ },
+ "voice": {
+  "package": "midimancy.voice",
+  "flags": ["--opt", "3", "--wasm-stack-size", "4194304"],
+  "about": "Melody, beat, key, speech contour and voice repair for recordings. Downloaded when first used."
  }
 }

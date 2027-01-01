@@ -1,0 +1,88 @@
+/// The picture of a render: both channels, loudness over time, clicks and silence.
+namespace midimancy.meter
+
+priv fn rgb(hex: u32) -> sounds.verify.Rgb { sounds.verify.Rgb.from_hex(hex) }
+priv fn num(x: f64, dp: u32) -> str { if x <= -119.9 { "-inf" } else { sounds.fmt_fixed(x.to_f32(), dp) } }
+priv fn clock(s: f64) -> str {
+    let t = std.f64.round(s * 10.0).to_u64()
+    let m = t / 600
+    let r = t % 600
+    if m > 0 { "${m}:${if r < 100 { "0" } else { "" }}${r / 10}.${r % 10}" } else { "${r / 10}.${r % 10} s" }
+}
+
+priv fn height(mid: i32, x: f64) -> i32 { mid - std.f64.round(std.f64.clamp(x, -1.0, 1.0) * 79.0).to_i32() }
+
+/// Draws a 1440 by 640 PNG.
+pub fn Meter.sheet(m: Meter, title: str) -> Vec<u8> {
+    let c = sounds.verify.Canvas.new(1440, 640, rgb(0x0e1c2c))
+    let (ink, dim, line, wave, core, warm) = (rgb(0xe6eceb), rgb(0x8fa3b0), rgb(0x253849), rgb(0x2a8f96), rgb(0x35dada), rgb(0xffb152))
+    let v: [f64; 24] = [0.0; 24]
+    m.read(mut v)
+    let hz = m.rate.to_f64()
+    let fr = std.f64.max(m.frames.to_f64(), 1.0)
+    let (x0, w): (i32, i32) = (56, 1368)
+    c.text(16, 14, title, ink, 2)
+    c.text_right(1424, 18, "${clock(fr / hz)}  ·  ${m.rate} Hz", dim, 1)
+
+    // Peaks in the dim color, the average level on top of them.
+    for ch in 0..2 {
+        let top: i32 = if ch == 0 { 48 } else { 218 }
+        let mid = top + 80
+        c.fill_rect(x0, top, w, 160, rgb(0x0a1521))
+        for g in [-60i32, -30, 30, 60] { c.hline(x0, x0 + w - 1, mid + g, line) }
+        c.text(16, mid - 3, if ch == 0 { "left" } else { "right" }, dim, 1)
+        for px in 0..w {
+            let a = (px.to_f64() / w.to_f64() * fr).to_u64() / m.col
+            let b = ((px + 1).to_f64() / w.to_f64() * fr).to_u64() / m.col
+            if b <= a { b = a + 1 }
+            let (lo, hi, sq): (f32, f32, f64) = (0.0, 0.0, 0.0)
+            for k in a..(if b < COLS { b } else { COLS }) {
+                let (p, q) = if ch == 0 { (m.lo_l[k], m.hi_l[k]) } else { (m.lo_r[k], m.hi_r[k]) }
+                if p < lo { lo = p }; if q > hi { hi = q }
+                sq += m.col_sq[k].to_f64()
+            }
+            let rms = std.f64.sqrt(sq / ((b - a) * m.col).to_f64())
+            c.vline(x0 + px, height(mid, hi.to_f64()), height(mid, lo.to_f64()), wave)
+            if rms > 0.004 { c.vline(x0 + px, height(mid, rms), height(mid, -rms), core) }
+        }
+    }
+
+    // Loudness from -60 to 0 LUFS: three seconds as a line, 400 ms behind it, integrated dashed.
+    let (top, tall): (i32, i32) = (400, 150)
+    c.fill_rect(x0, top, w, tall, rgb(0x0a1521))
+    for g in 1i32..6 { let y = top + g * tall / 6; c.hline(x0, x0 + w - 1, y, line); c.text_right(x0 - 6, y - 3, "-${g * 10}", dim, 1) }
+    let n = m.k.hop_e.len()
+    for pass in 0..2 {
+        let span: u64 = if pass == 0 { 4 } else { 30 }
+        let (px, py): (f32, f32) = (0.0, 0.0)
+        for i in 0..n {
+            let l = lufs(hop_mean(m.k.hop_e.view_of(), i, span))
+            let x = (x0.to_f64() + (i + 1).to_f64() * m.k.hop_len.to_f64() / fr * w.to_f64()).to_f32()
+            let y = (top.to_f64() + std.f64.clamp(-l / 60.0, 0.0, 1.0) * (tall - 1).to_f64()).to_f32()
+            if i > 0 { c.line_aa(px, py, x, y, if pass == 0 { wave } else { core }, if pass == 0 { 0.7 } else { 1.0 }) }
+            px = x; py = y
+        }
+    }
+    if v[1] > -60.0 {
+        let y = top.to_f32() - (v[1] / 60.0).to_f32() * (tall - 1).to_f32()
+        c.line_dashed(x0.to_f32(), y, (x0 + w).to_f32(), y, 6.0, 6.0, ink, 0.8)
+    }
+
+    let found = m.clicks()
+    for i in 0..found.len() { c.vline_alpha(x0 + (found[i].at.to_f64() / fr * (w - 1).to_f64()).to_i32(), 48, top + tall, warm, 0.8) }
+    if v[21] > 0.0 && m.last > 0 { c.fill_rect_alpha(x0, 48, (v[21] / fr * w.to_f64()).to_i32(), 330, dim, 0.18) }
+    if v[22] > 0.0 && m.last > 0 { let q = (v[22] / fr * w.to_f64()).to_i32(); c.fill_rect_alpha(x0 + w - q, 48, q, 330, dim, 0.18) }
+
+    for g in 0i32..=8 {
+        let x = x0 + g * (w - 1) / 8
+        c.vline(x, top + tall, top + tall + 5, dim)
+        let s = clock(fr / hz * g.to_f64() / 8.0)
+        if g == 8 { c.text_right(x, top + tall + 9, s, dim, 1) } else { c.text(x, top + tall + 9, s, dim, 1) }
+    }
+    c.text(16, 584, "${num(v[1], 1u32)} LUFS", ink, 2)
+    c.text(200, 584, "${num(v[7], 1u32)} dBTP", ink, 2)
+    c.text(384, 584, "range ${num(v[6], 1u32)} LU", ink, 2)
+    c.text(16, 612, "loudest 400 ms ${num(v[4], 1u32)}  ·  loudest 3 s ${num(v[5], 1u32)}  ·  sample peak ${num(v[8], 1u32)} dB  ·  stereo match ${num(v[12], 2u32)}  ·  DC ${num(v[10], 4u32)} ${num(v[11], 4u32)}  ·  full-scale samples ${m.clipped}  ·  silence ${num(v[21] / hz, 2u32)} s before, ${num(v[22] / hz, 2u32)} s after", dim, 1)
+    c.text_right(1424, 584, if found.len() == 0 { "no clicks" } else { "${found.len()} ${if found.len() == 1 { "click" } else { "clicks" }}" }, if found.len() == 0 { dim } else { warm }, 2)
+    c.to_png()
+}

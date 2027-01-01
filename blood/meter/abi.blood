@@ -1,0 +1,75 @@
+/// The meter's C ABI. Codes: 0 or a count is fine, -1 a bad handle, -2 a bad argument, -3 past the reserved length.
+namespace midimancy.meter
+
+/// A handle for up to `frames` frames, or 0. `quiet_db` is the level that counts as silence.
+@export("meter_create")
+pub fn create(rate: u32, frames: u32, quiet_db: f32) -> u64 {
+    let .Some(m) = Meter.new(rate, frames.to_u64(), quiet_db) else { return 0 }
+    match std.hot.try_box_new<Meter>(move m) { .Ok(h) => h, .Err(_) => 0 }
+}
+
+@export("meter_destroy")
+pub fn destroy(h: u64) -> i32 { if std.hot.try_box_drop<Meter>(h) { 0 } else { -1 } }
+
+@export("meter_add")
+pub fn add(h: u64, l: [f32], r: [f32]) -> i32 {
+    if l.len() != r.len() { return -2 }
+    std.hot.try_with_box_mut<Meter, i32>(h) { m => if m.add(l, r) { 0 } else { -3 } } ?? -1
+}
+
+@export("meter_read")
+pub fn read(h: u64, mut out: [f64]) -> i32 {
+    if out.len() < READINGS { return -2 }
+    match std.hot.try_box_lease<Meter>(h, std.hot.box_key<Meter>()) {
+        .Claimed { value } => {
+            let (lease, m) = move value
+            m.read(mut out)
+            std.hot.box_restore<Meter>(move lease, move m)
+            0
+        }
+        .Busy | .Invalid => -1
+    }
+}
+
+/// Loudness every 100 ms over the last `hops` hops. Returns how many it wrote.
+@export("meter_curve")
+pub fn curve(h: u64, hops: u32, mut out: [f32]) -> i32 {
+    if hops == 0u32 { return -2 }
+    match std.hot.try_box_lease<Meter>(h, std.hot.box_key<Meter>()) {
+        .Claimed { value } => {
+            let (lease, m) = move value
+            let n = m.curve(hops.to_u64(), mut out)
+            std.hot.box_restore<Meter>(move lease, move m)
+            n.to_i32()
+        }
+        .Busy | .Invalid => -1
+    }
+}
+
+/// Writes frame, size and kind (1 for a large step) for each click. Returns how many there are.
+@export("meter_clicks")
+pub fn clicks(h: u64, mut out: [f64]) -> i32 {
+    let .Some(found) = std.hot.try_with_box<Meter, Vec<Click>>(h) { m => m.clicks() } else { return -1 }
+    for i in 0..found.len() {
+        if i * 3 + 3 > out.len() { break }
+        out[i * 3] = found[i].at.to_f64()
+        out[i * 3 + 1] = found[i].size.to_f64()
+        out[i * 3 + 2] = if found[i].step { 1.0 } else { 0.0 }
+    }
+    found.len().to_i32()
+}
+
+/// Draws the sheet and holds it until `meter_sheet_copy` takes it. Returns its size in bytes.
+@export("meter_sheet")
+pub fn sheet(h: u64, title: [u8]) -> i32 {
+    let name = std.text.from_utf8_lossy(title)
+    std.hot.try_with_box_mut<Meter, i32>(h) { m => { m.png = m.sheet(name); m.png.len().to_i32() } } ?? -1
+}
+
+@export("meter_sheet_copy")
+pub fn sheet_copy(h: u64, mut out: [u8]) -> i32 {
+    let .Some(png) = std.hot.try_with_box_mut<Meter, Vec<u8>>(h) { m => std.mem.take(mut m.png) } else { return -1 }
+    if out.len() != png.len() { return -2 }
+    for i in 0..out.len() { out[i] = png[i] }
+    0
+}

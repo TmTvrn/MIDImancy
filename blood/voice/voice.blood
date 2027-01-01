@@ -1,0 +1,194 @@
+/// One recording held in memory, and blood-sound's analyses of it. The pitch track is made once and
+/// shared. Results with many fields leave as JSON, long ones as plain arrays.
+namespace midimancy.voice
+
+pub struct Take {
+    buf: sounds.AudioBuffer
+    mono: Vec<f32>
+    sr: sounds.SampleRate
+    spec: sounds.PitchSpec
+    track: sounds.PitchTrack
+    fixed: [sounds.AudioBuffer; 4]
+    text: str = ""
+}
+
+pub fn code(e: sounds.VoiceError) -> i32 {
+    match e { .Empty => -10, .TooShort => -11, .TooLong => -12, .BadRate => -13, .NoSignal => -14, .NoVoice => -15, .LengthMismatch => -16, .UnknownPreset => -17 }
+}
+
+priv fn silent(rate: u32) -> sounds.AudioBuffer { sounds.AudioBuffer.silent(rate, 0) }
+
+/// The library's own limits: a quarter second to 15 minutes at 16 to 192 kHz.
+pub fn Take.open(rate: u32, l: [f32], r: [f32]) -> Take fails { sounds.VoiceError } {
+    if l.len() != r.len() { fail .LengthMismatch }
+    if l.len() == 0 { fail .Empty }
+    if rate < 16000u32 || rate > 192000u32 { fail .BadRate }
+    let sr = sounds.SampleRate.from_hz(rate) catch { sounds.RateError { .. } => fail .BadRate }
+    let s = l.len().to_f64() / sr.hz()
+    if s < 0.25 { fail .TooShort }
+    if s > 900.0 { fail .TooLong }
+    let buf = sounds.AudioBuffer.silent(rate, l.len())
+    for i in 0..l.len() { buf.samples[i * 2] = l[i]; buf.samples[i * 2 + 1] = r[i] }
+    let mono = sounds.voice_mono_input(buf)
+    Take { buf, mono, sr, spec: sounds.PitchSpec {}, track: sounds.PitchTrack.empty(rate, 1u32), fixed: [silent(rate), silent(rate), silent(rate), silent(rate)] }
+}
+
+/// Sets up a pitch pass and returns how many frames it will have.
+pub fn Take.aim(mut t: Take, spec: sounds.PitchSpec) -> u64 {
+    let hop = t.sr.frames_ms(spec.hop_ms)
+    t.spec = spec
+    t.track = sounds.PitchTrack.empty(t.sr.hz_u32(), hop.to_u32())
+    (t.mono.len() - 1) / hop + 1
+}
+
+/// Tracks up to half a minute more and returns how many frames are done, so a long recording can
+/// show progress. A second on either side of each part lets the line settle before it is kept.
+pub fn Take.pitch(mut t: Take) -> u64 {
+    let hop = t.track.hop.to_u64()
+    let pad = t.sr.hz_u32().to_u64() / hop
+    let from = t.track.len()
+    let all = (t.mono.len() - 1) / hop + 1
+    if from >= all { return all }
+    let size = pad * 30
+    // A short remainder joins this part: a quarter second alone is too little to judge.
+    let to = if from + size + pad * 5 >= all { all } else { from + size }
+    let lo = if from > pad { from - pad } else { 0 }
+    let end = if to == all { t.mono.len() } else { std.num.min((to + pad) * hop, t.mono.len()) }
+    let part = sounds.track_pitch(t.mono.view_of()[(lo * hop)..end], t.sr, t.spec)
+    for i in (from - lo)..(to - lo) {
+        t.track.f0_hz.push(part.f0_hz[i]); t.track.conf.push(part.conf[i]); t.track.level_db.push(part.level_db[i])
+    }
+    to
+}
+
+priv fn put(mut w: std.json.Writer, name: str, x: f64) {
+    if std.f64.is_finite(x) { w.field_f64(name, std.f64.round(x * 100000.0) / 100000.0) } else { w.field_null(name) }
+}
+
+priv fn put_key(mut w: std.json.Writer, key: sounds.Key, conf: f32) {
+    w.key("key"); w.begin_object()
+    w.field_str("name", "${sounds.pitch_class_name(key.root_pc)} ${sounds.scale_kind_name(key.scale)}")
+    w.field_u64("root", key.root_pc.to_u64())
+    w.field_str("scale", sounds.scale_kind_name(key.scale))
+    put(mut w, "margin", conf.to_f64())
+    w.end_object()
+}
+
+priv fn put_beat(mut w: std.json.Writer, b: sounds.BeatRead) {
+    w.key("beat"); w.begin_object()
+    put(mut w, "bpm", b.bpm.to_f64()); put(mut w, "confidence", b.bpm_conf.to_f64()); put(mut w, "downbeat", b.downbeat_s)
+    w.field_u64("perBar", b.beats_per_bar.to_u64()); put(mut w, "swing", b.swing_pct.to_f64()); w.field_u64("swingUnit", b.swing_unit.to_u64())
+    w.end_object()
+}
+
+pub fn Take.melody(t: Take, spec: sounds.MelodySpec) -> str {
+    let mel = sounds.transcribe_melody(t.track, spec)
+    let w = std.json.Writer.new()
+    w.begin_object()
+    w.key("notes"); w.begin_array()
+    for i in 0..mel.notes.len() {
+        let n = mel.notes[i]
+        w.begin_object()
+        put(mut w, "start", n.at_s); put(mut w, "end", n.at_s + n.dur_s)
+        w.field_u64("pitch", n.midi.to_u64()); put(mut w, "cents", n.cents.to_f64())
+        put(mut w, "velocity", n.vel.to_f64()); put(mut w, "confidence", n.conf.to_f64())
+        w.end_object()
+    }
+    w.end_array()
+    w.key("phrases"); w.begin_array()
+    for i in 0..mel.phrases.len() { w.begin_array(); w.f64(mel.phrases[i].start_s); w.f64(mel.phrases[i].end_s); w.end_array() }
+    w.end_array()
+    put_key(mut w, mel.key, mel.key_conf)
+    put(mut w, "tuning", mel.tuning_cents.to_f64()); put(mut w, "voiced", mel.voiced_pct.to_f64() / 100.0)
+    put_beat(mut w, sounds.melody_tempo(mel.notes.view_of(), sounds.BeatSpec {}))
+    w.end_object()
+    w.finish()
+}
+
+pub fn Take.beats(t: Take, mouth: bool, spec: sounds.BeatSpec) -> str {
+    let b = sounds.transcribe_beats(t.mono.view_of(), t.sr, if mouth { .Beatbox } else { .Object }, spec)
+    let w = std.json.Writer.new()
+    w.begin_object()
+    w.key("hits"); w.begin_array()
+    for i in 0..b.hits.len() {
+        w.begin_object()
+        put(mut w, "start", b.hits[i].at_s); w.field_str("role", b.hits[i].role.name()); put(mut w, "velocity", b.hits[i].vel.to_f64())
+        w.end_object()
+    }
+    w.end_array()
+    put_beat(mut w, b)
+    w.end_object()
+    w.finish()
+}
+
+/// Speech in phrases, syllables and, when `words` holds the text, words.
+pub fn Take.prosody(t: Take, words: str, known_bpm: f32) -> str {
+    let pm = sounds.extract_prosody(t.mono.view_of(), t.sr, t.track, sounds.ProsodySpec { known_bpm })
+    if !words.is_empty() { sounds.align_transcript_text(mut pm, words) }
+    let w = std.json.Writer.new()
+    w.begin_object()
+    w.key("syllables"); w.begin_array()
+    for i in 0..pm.syllables.len() {
+        let s = pm.syllables[i]
+        w.begin_object()
+        put(mut w, "start", s.onset_s); put(mut w, "center", s.p_center_s); put(mut w, "end", s.end_s)
+        put(mut w, "pitch", s.midi.to_f64()); put(mut w, "cents", s.cents.to_f64()); put(mut w, "slide", s.slope_st.to_f64()); w.field_str("contour", s.contour.name())
+        put(mut w, "level", s.rms_db.to_f64()); put(mut w, "peak", s.peak_db.to_f64())
+        put(mut w, "stress", s.stress.to_f64()); w.field_u64("tier", s.stress_tier.to_u64()); w.field_u64("phrase", s.phrase_idx.to_u64())
+        w.field_i64("word", s.word_idx.to_i64())
+        w.end_object()
+    }
+    w.end_array()
+    w.key("phrases"); w.begin_array()
+    for i in 0..pm.phrases.len() {
+        let p = pm.phrases[i]
+        w.begin_object()
+        put(mut w, "start", p.start_s); put(mut w, "end", p.end_s); w.field_u64("first", p.first_syl.to_u64()); w.field_u64("count", p.syl_count.to_u64()); w.field_u64("strongest", p.nuclear_syl.to_u64())
+        put(mut w, "hz", p.f0_mean_hz.to_f64()); put(mut w, "span", p.f0_span_st.to_f64()); put(mut w, "rate", p.rate_sps.to_f64()); w.field_str("contour", p.contour.name())
+        w.end_object()
+    }
+    w.end_array()
+    w.key("pauses"); w.begin_array()
+    for i in 0..pm.pauses.len() { let p = pm.pauses[i]; w.begin_object(); put(mut w, "start", p.start_s); put(mut w, "end", p.end_s); w.field_bool("breath", p.has_breath); w.end_object() }
+    w.end_array()
+    w.key("words"); w.begin_array()
+    for i in 0..pm.words.len() {
+        let x = pm.words[i]
+        w.begin_object()
+        w.field_str("word", x.word); w.field_str("mark", x.punct); put(mut w, "start", x.start_s); put(mut w, "end", x.end_s); w.field_u64("syllables", x.syllables_est.to_u64())
+        w.end_object()
+    }
+    w.end_array()
+    w.key("attacks"); w.begin_array()
+    for i in 0..pm.transients.len() { let x = pm.transients[i]; w.begin_object(); put(mut w, "at", x.at_s); w.field_str("kind", x.kind.name()); put(mut w, "strength", x.strength.to_f64()); w.end_object() }
+    w.end_array()
+    put_key(mut w, pm.key, pm.key_conf)
+    put(mut w, "tuning", pm.tuning_cents.to_f64())
+    put(mut w, "medianHz", pm.f0_median_hz.to_f64()); put(mut w, "lowHz", pm.f0_lo_hz.to_f64()); put(mut w, "highHz", pm.f0_hi_hz.to_f64())
+    put(mut w, "bpm", pm.bpm.to_f64()); put(mut w, "bpmConfidence", pm.bpm_conf.to_f64()); put(mut w, "downbeat", pm.downbeat_s); put(mut w, "evenness", pm.isochrony.to_f64())
+    w.end_object()
+    w.finish()
+}
+
+/// Repairs with one of the library's presets. The result is one channel: a stereo take is first
+/// reduced to its louder side, or to the average of both. `lufs` above -1 keeps the preset's level.
+pub fn Take.repair(mut t: Take, preset: u32, lufs: f32) -> str fails { sounds.VoiceError } {
+    let all = sounds.clean_presets_all()
+    if preset.to_u64() >= all.len() { fail .UnknownPreset }
+    let spec = all[preset.to_u64()].spec()
+    spec.residuals = true
+    if lufs < -1.0 { spec.loudness.target_lufs = lufs }
+    let done = sounds.clean_voice(t.buf, spec)?
+    let r = done.report
+    let w = std.json.Writer.new()
+    w.begin_object()
+    w.field_str("preset", all[preset.to_u64()].name()); w.field_str("about", all[preset.to_u64()].blurb())
+    w.field_u64("rate", done.audio.sample_rate.to_u64()); w.field_u64("frames", done.audio.frames())
+    put(mut w, "lufsBefore", r.lufs_in.to_f64()); put(mut w, "lufs", r.lufs_out.to_f64())
+    put(mut w, "truePeakBefore", r.true_peak_in.to_f64()); put(mut w, "truePeak", r.true_peak_out.to_f64())
+    put(mut w, "gain", r.gain_db.to_f64()); w.field_u64("clicks", r.clicks.to_u64()); w.field_u64("breaths", r.breaths.to_u64())
+    w.end_object()
+    let sounds.CleanResult { audio, clicks, ess, breaths, .. } = move done
+    t.fixed = [audio, clicks, ess, breaths]
+    w.finish()
+}

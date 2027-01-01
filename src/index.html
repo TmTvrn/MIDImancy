@@ -96,6 +96,9 @@ const Loom=typeof AudioWorkletProcessor==='undefined'?null:createLoom(sampleRate
 /* @include page/samples/sampled.js */
 /* @include shared/blood.js */
 /* @include page/blood/modules.js */
+/* @include page/blood/job.js */
+/* @include page/blood/meter.js */
+/* @include page/blood/blood-voice.js */
 /* @include page/studio/transport.js */
 /* @include page/studio/controls.js */
 /* @include page/studio/audio.js */
@@ -115,6 +118,7 @@ const Loom=typeof AudioWorkletProcessor==='undefined'?null:createLoom(sampleRate
 /* @include page/listen/ear-drums.js */
 /* @include page/listen/listen.js */
 /* @include page/listen/recording.js */
+/* @include page/listen/compare-notes.js */
 /* @include page/session/session.js */
 /* @include page/studio/finish.js */
 /* @include page/studio/layout.js */
@@ -133,4 +137,7 @@ const Loom=typeof AudioWorkletProcessor==='undefined'?null:createLoom(sampleRate
 </script>
 <script type="text/plain" id="blood-piano">
 <!-- @base64 blood/modules/piano.wasm.gz -->
+</script>
+<script type="text/plain" id="blood-meter">
+<!-- @base64 blood/modules/meter.wasm.gz -->
 </script></html>

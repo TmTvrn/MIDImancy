@@ -1,0 +1,351 @@
+/// A streaming meter. Blocks of any length go in, and everything is read at the end or on the way.
+/// The loudness filter and the large-step rule are blood-sound's. All storage is reserved in `create`,
+/// so adding a block allocates nothing.
+namespace midimancy.meter
+
+priv const TAPS: u64 = 24
+priv const CHUNK: u64 = 4096
+priv const COLS: u64 = 4096
+priv const EDGE: u64 = 4800
+priv const STEPS: u64 = 256
+pub const READINGS: u64 = 24
+
+/// The sharpest corner in one short stretch of one channel: its size, its place, and the sharpest
+/// other corner at least `beside` samples from it.
+@derive(Copy)
+priv struct Bend { size: f32 = 0.0, next: f32 = 0.0, at: u64 = 0 }
+
+@inline
+priv fn Bend.see(b: Bend, size: f32, at: u64, beside: u64) -> Bend {
+    let far = at - b.at > beside
+    if size > b.size { return Bend { size, next: if far && b.size > b.next { b.size } else { b.next }, at } }
+    if far && size > b.next { Bend { next: size, ..b } } else { b }
+}
+
+pub struct Click { pub at: u64, pub size: f32, pub step: bool }
+
+pub struct Meter {
+    rate: u32
+    cap: u64
+    frames: u64 = 0
+    k: sounds.KWeightHopMeter
+    fir: Vec<f32>
+    wl: Vec<f32>
+    wr: Vec<f32>
+    sum_l: f64 = 0.0
+    sum_r: f64 = 0.0
+    sq_l: f64 = 0.0
+    sq_r: f64 = 0.0
+    cross: f64 = 0.0
+    peak: f32 = 0.0
+    true_peak: f32 = 0.0
+    clipped: u64 = 0
+    broken: u64 = 0
+    loc: f64 = 0.01
+    max_step: f32 = 0.0
+    step_count: u64 = 0
+    steps: Vec<Click>
+    block: u64
+    beside: u64
+    bends: Vec<Bend>
+    col: u64
+    lo_l: Vec<f32>
+    hi_l: Vec<f32>
+    lo_r: Vec<f32>
+    hi_r: Vec<f32>
+    col_sq: Vec<f32>
+    head: Vec<f32>
+    tail: Vec<f32>
+    quiet: f32
+    first: u64 = 0
+    last: u64 = 0
+    png: Vec<u8> = []
+}
+
+/// A 4x interpolator: three phases between two samples, 24 taps each, Blackman-Harris windowed.
+/// The fourth phase is the sample itself.
+priv fn interpolator() -> Vec<f32> {
+    let fir: Vec<f32> = Vec.filled(3 * TAPS, 0.0)
+    for p in 0..3 {
+        let sum: f64 = 0.0
+        for j in 0..TAPS {
+            let t = j.to_f64() - 11.0 - (p + 1).to_f64() * 0.25
+            let u = (t + 12.0) / 24.0 * std.f64.TAU
+            let w = 0.35875 - 0.48829 * std.f64.cos(u) + 0.14128 * std.f64.cos(2.0 * u) - 0.01168 * std.f64.cos(3.0 * u)
+            let h = std.f64.sin(std.f64.PI * t) / (std.f64.PI * t) * w
+            fir[p * TAPS + j] = h.to_f32()
+            sum += h
+        }
+        for j in 0..TAPS { fir[p * TAPS + j] = (fir[p * TAPS + j].to_f64() / sum).to_f32() }
+    }
+    fir
+}
+
+pub fn Meter.new(rate: u32, cap: u64, quiet_db: f32) -> Option<Meter> {
+    if rate < 8000u32 || rate > 192000u32 || cap == 0 || cap > rate.to_u64() * 3600 || !std.f32.is_finite(quiet_db) { return .None }
+    let block = (rate.to_u64() * 256 + 24000) / 48000
+    let col = (cap + COLS - 1) / COLS
+    .Some(Meter {
+        rate, cap, k: sounds.KWeightHopMeter.new(rate, cap), fir: interpolator()
+        wl: Vec.filled(TAPS + CHUNK, 0.0), wr: Vec.filled(TAPS + CHUNK, 0.0)
+        steps: Vec.with_capacity(STEPS), block, beside: rate.to_u64() / 2000
+        bends: Vec.filled((cap / block + 1) * 2, Bend {}), col
+        lo_l: Vec.filled(COLS, 0.0), hi_l: Vec.filled(COLS, 0.0), lo_r: Vec.filled(COLS, 0.0), hi_r: Vec.filled(COLS, 0.0), col_sq: Vec.filled(COLS, 0.0)
+        head: Vec.filled(EDGE * 2, 0.0), tail: Vec.filled(EDGE * 2, 0.0)
+        quiet: std.f64.pow(10.0, quiet_db.to_f64() / 20.0).to_f32()
+    })
+}
+
+@inline
+priv fn dot(x: [f32], fir: [f32], p: u64) -> f32 {
+    let a = std.simd.f32x8.load_slice(x, 0) * std.simd.f32x8.load_slice(fir, p)
+    let b = std.simd.f32x8.load_slice(x, 8) * std.simd.f32x8.load_slice(fir, p + 8)
+    let c = std.simd.f32x8.load_slice(x, 16) * std.simd.f32x8.load_slice(fir, p + 16)
+    (a + b + c).reduce_add()
+}
+
+/// The highest point between samples, or `best`. A stretch this quiet cannot beat it: no
+/// phase can raise the largest sample by more than the sum of its taps, which stays under 2.5.
+priv fn between(x: [f32], n: u64, fir: [f32], best: f32) -> f32 {
+    let i: u64 = 0
+    let top = best
+    while i < n {
+        let end = if i + 32 < n { i + 32 } else { n }
+        let pk: f32 = 0.0
+        for j in i..(end + TAPS - 1) { let a = x[j].abs(); if a > pk { pk = a } }
+        if pk * 2.5 > top {
+            for j in i..end {
+                let w = x[j..(j + TAPS)]
+                for p in 0..3 { let v = dot(w, fir, p * TAPS).abs(); if v > top { top = v } }
+            }
+        }
+        i = end
+    }
+    top
+}
+
+/// Adds one block. Samples past the reserved length are refused, all or nothing.
+pub fn Meter.add(mut m: Meter, l: [f32], r: [f32]) -> bool {
+    if l.len() > m.cap - m.frames { return false }
+    let at: u64 = 0
+    while at < l.len() {
+        let n = if l.len() - at < CHUNK { l.len() - at } else { CHUNK }
+        m.chunk(l[at..(at + n)], r[at..(at + n)])
+        at += n
+    }
+    true
+}
+
+priv fn Meter.chunk(mut m: Meter, l: [f32], r: [f32]) {
+    let n = l.len()
+    for i in 0..n {
+        let a = l[i]
+        let b = r[i]
+        let ok_a = std.f32.is_finite(a)
+        let ok_b = std.f32.is_finite(b)
+        if !ok_a { a = 0.0; m.broken += 1 }
+        if !ok_b { b = 0.0; m.broken += 1 }
+        let t = m.frames + i
+        let (pa, pb) = (m.wl[TAPS + i - 1], m.wr[TAPS + i - 1])
+        let (qa, qb) = (m.wl[TAPS + i - 2], m.wr[TAPS + i - 2])
+        m.wl[TAPS + i] = a
+        m.wr[TAPS + i] = b
+        let (x, y) = (a.to_f64(), b.to_f64())
+        m.sum_l += x; m.sum_r += y; m.sq_l += x * x; m.sq_r += y * y; m.cross += x * y
+        let big = if a.abs() > b.abs() { a.abs() } else { b.abs() }
+        if big > m.peak { m.peak = big }
+        if a.abs() >= 1.0 { m.clipped += 1 }
+        if b.abs() >= 1.0 { m.clipped += 1 }
+        if big > m.quiet { if m.last == 0 { m.first = t }; m.last = t + 1 }
+        let e = m.k.frame(x, y)
+        m.k.push(e, 1)
+
+        // blood-sound's rule for a step no instrument makes: over 0.42, and 14 times the level around it.
+        if t > 0 {
+            let (sa, sb) = ((a - pa).abs(), (b - pb).abs())
+            let step = if sa > sb { sa } else { sb }
+            if step > m.max_step { m.max_step = step }
+            if step > 0.42 && step.to_f64() > 14.0 * std.f64.sqrt(m.loc) {
+                m.step_count += 1
+                if m.steps.len() < STEPS { m.steps.push(Click { at: t, size: step, step: true }) }
+            }
+        }
+        m.loc = m.loc * 0.985 + 0.5 * (x * x + y * y) * 0.015
+
+        // How sharply the wave bends here, kept as the largest per block and channel.
+        if t > 1 {
+            let (ba, bb) = ((a - 2.0 * pa + qa).abs(), (b - 2.0 * pb + qb).abs())
+            let k = t / m.block * 2
+            m.bends[k] = m.bends[k].see(ba, t - 1, m.beside)
+            m.bends[k + 1] = m.bends[k + 1].see(bb, t - 1, m.beside)
+        }
+
+        let c = t / m.col
+        if t % m.col == 0 { m.lo_l[c] = a; m.hi_l[c] = a; m.lo_r[c] = b; m.hi_r[c] = b }
+        else {
+            if a < m.lo_l[c] { m.lo_l[c] = a }; if a > m.hi_l[c] { m.hi_l[c] = a }
+            if b < m.lo_r[c] { m.lo_r[c] = b }; if b > m.hi_r[c] { m.hi_r[c] = b }
+        }
+        m.col_sq[c] += (0.5 * (x * x + y * y)).to_f32()
+        if t < EDGE { m.head[t * 2] = a; m.head[t * 2 + 1] = b }
+        let z = t % EDGE
+        m.tail[z * 2] = a; m.tail[z * 2 + 1] = b
+    }
+    let top = between(m.wl[1..(n + TAPS)], n, m.fir.view_of(), m.true_peak)
+    top = between(m.wr[1..(n + TAPS)], n, m.fir.view_of(), top)
+    m.true_peak = top
+    for i in 0..TAPS { m.wl[i] = m.wl[n + i]; m.wr[i] = m.wr[n + i] }
+    m.frames += n
+}
+
+priv fn lufs(e: f64) -> f64 { if e > 1.0e-12 { -0.691 + 10.0 * std.f64.log10(e) } else { -120.0 } }
+priv fn db(x: f64) -> f64 { if x > 1.0e-6 { 20.0 * std.f64.log10(x) } else { -120.0 } }
+
+/// Mean energy over `w` hops of 100 ms ending at hop `i`. A shorter start uses what there is.
+priv fn hop_mean(h: [f64], i: u64, w: u64) -> f64 {
+    let a = if i + 1 > w { i + 1 - w } else { 0 }
+    let s: f64 = 0.0
+    for k in a..(i + 1) { s += h[k] }
+    s / (i + 1 - a).to_f64()
+}
+
+/// BS.1770-4 integrated loudness with both gates, over whole 400 ms windows.
+priv fn Meter.integrated(m: Meter) -> f64 {
+    let h = m.k.hop_e.view_of()
+    if h.len() < 4 {
+        if m.frames == 0 { return -120.0 }
+        let s = m.k.cur_sum
+        for i in 0..h.len() { s += h[i] * m.k.hop_len.to_f64() }
+        return lufs(s / m.frames.to_f64())
+    }
+    let gate = std.f64.pow(10.0, -6.9309)
+    for _pass in 0..2 {
+        let s: f64 = 0.0
+        let n: u64 = 0
+        for i in 3..h.len() { let e = hop_mean(h, i, 4); if e > gate { s += e; n += 1 } }
+        if n == 0 { return -120.0 }
+        if _pass == 1 { return lufs(s / n.to_f64()) }
+        let rel = s / n.to_f64() * 0.1
+        if rel > gate { gate = rel }
+    }
+    -120.0
+}
+
+/// EBU Tech 3342 loudness range: the 10th to 95th percentile of three-second loudness.
+priv fn Meter.range(m: Meter) -> f64 {
+    let h = m.k.hop_e.view_of()
+    if h.len() < 31 { return 0.0 }
+    let gate = std.f64.pow(10.0, -6.9309)
+    let s: f64 = 0.0
+    let n: u64 = 0
+    for i in 29..h.len() { let e = hop_mean(h, i, 30); if e > gate { s += e; n += 1 } }
+    if n < 2 { return 0.0 }
+    let rel = s / n.to_f64() * 0.01
+    let v: Vec<u64> = Vec.with_capacity(n)
+    for i in 29..h.len() { let e = hop_mean(h, i, 30); if e > gate && e > rel { v.push(((lufs(e) + 200.0) * 10000.0).to_u64()) } }
+    v.sort_u64()
+    let top = (v.len() - 1).to_f64()
+    (v[std.f64.round(top * 0.95).to_u64()] - v[std.f64.round(top * 0.10).to_u64()]).to_f64() / 10000.0
+}
+
+/// Clicks: blood-sound's large steps, then single sharp corners. A corner counts when the wave bends
+/// five times harder there than anywhere else within about 20 ms on both sides, so attacks, noise and
+/// buzzing waves, which stay sharp before or after, do not. Loud cymbals hide a click from it, as they
+/// do from us: check parts one by one when a break matters.
+pub fn Meter.clicks(m: Meter) -> Vec<Click> {
+    let out: Vec<Click> = []
+    for i in 0..m.steps.len() { out.push(Click { at: m.steps[i].at, size: m.steps[i].size, step: true }) }
+    let blocks = m.frames / m.block
+    let beside = m.beside
+    for b in 0..blocks {
+        for c in 0..2 {
+            let here = m.bends[b * 2 + c]
+            if here.size < 0.004 || here.at < beside || here.at + beside > m.frames { continue }
+            let a = if b > 4 { b - 4 } else { 0 }
+            let z = if b + 5 < blocks { b + 5 } else { blocks }
+            let near = here.next
+            let own = true
+            for k in a..z {
+                let o = m.bends[k * 2 + c]
+                if k == b { continue }
+                // A corner on the border of two blocks shows in both. The larger one speaks.
+                if (if o.at > here.at { o.at - here.at } else { here.at - o.at }) <= beside {
+                    if o.size > here.size || (o.size == here.size && k < b) { own = false }
+                    if o.next > near { near = o.next }
+                    continue
+                }
+                if o.size > near { near = o.size }
+            }
+            if !own || here.size < 5.0 * near { continue }
+            let seen = false
+            for k in 0..out.len() { if (if out[k].at > here.at { out[k].at - here.at } else { here.at - out[k].at }) <= beside { seen = true } }
+            if !seen && out.len() < STEPS * 2 { out.push(Click { at: here.at, size: here.size, step: false }) }
+        }
+    }
+    for i in 1..out.len() {
+        let j = i
+        while j > 0 && out[j - 1].at > out[j].at { out.swap(j - 1, j); j -= 1 }
+    }
+    out
+}
+
+/// The join from the last sample to the first: its step, how much sharper it bends than the 20 ms
+/// around it, and whether blood-sound hears a step there.
+priv fn Meter.seam(m: Meter) -> (f64, f64, bool) {
+    if m.frames < EDGE * 2 { return (0.0, 0.0, false) }
+    let buf = sounds.AudioBuffer.silent(m.rate, EDGE * 2)
+    for i in 0..(EDGE * 2) { buf.samples[i] = m.head[i] }
+    let z = m.frames % EDGE
+    for i in 0..EDGE {
+        let k = (z + i) % EDGE
+        buf.samples[(EDGE + i) * 2] = m.tail[k * 2]
+        buf.samples[(EDGE + i) * 2 + 1] = m.tail[k * 2 + 1]
+    }
+    let n = EDGE * 2
+    let near: f32 = 0.0
+    let join: f32 = 0.0
+    let span = m.rate.to_u64() / 4000
+    for c in 0..2 {
+        for i in 0..(span * 2) {
+            let at = (n - span + i) % n
+            let a = buf.samples[((at + n - 2) % n) * 2 + c]
+            let b = buf.samples[((at + n - 1) % n) * 2 + c]
+            let d = (buf.samples[at * 2 + c] - 2.0 * b + a).abs()
+            if at < 2 { if d > join { join = d } } else if d > near { near = d }
+        }
+    }
+    let wrong = sounds.verify.stitched_wrap_clicks(buf) > 0
+    (buf.seam_delta().to_f64(), if join > 0.002 { join.to_f64() / std.f64.max(near.to_f64(), 0.0005) } else { 0.0 }, wrong)
+}
+
+/// Fills `out` with the readings named in src/page/blood/meter.js, in its order.
+pub fn Meter.read(m: Meter, mut out: [f64]) {
+    let h = m.k.hop_e.view_of()
+    let n = h.len()
+    let fr = std.f64.max(m.frames.to_f64(), 1.0)
+    let (mom, short): (f64, f64) = (-120.0, -120.0)
+    for i in 3..n { mom = std.f64.max(mom, lufs(hop_mean(h, i, 4))) }
+    for i in 29..n { short = std.f64.max(short, lufs(hop_mean(h, i, 30))) }
+    let (ml, mr) = (m.sum_l / fr, m.sum_r / fr)
+    let (vl, vr) = (m.sq_l / fr - ml * ml, m.sq_r / fr - mr * mr)
+    let den = std.f64.sqrt(std.f64.max(vl, 0.0) * std.f64.max(vr, 0.0))
+    let tp = if m.true_peak > m.peak { m.true_peak } else { m.peak }
+    let (gap, sharp, wrong) = m.seam()
+    let v: [f64; 24] = [
+        m.frames.to_f64(), m.integrated(), if n > 3 { lufs(hop_mean(h, n - 1, 4)) } else { -120.0 }, if n > 29 { lufs(hop_mean(h, n - 1, 30)) } else { -120.0 },
+        mom, short, m.range(), db(tp.to_f64()),
+        db(m.peak.to_f64()), db(std.f64.sqrt(0.5 * (m.sq_l + m.sq_r) / fr)), ml, mr,
+        if den > 1.0e-12 { std.f64.clamp((m.cross / fr - ml * mr) / den, -1.0, 1.0) } else { 1.0 }, m.clipped.to_f64(), m.broken.to_f64(), m.step_count.to_f64(),
+        m.max_step.to_f64(), if m.frames < EDGE * 2 { 0.0 } else { 1.0 }, gap, sharp,
+        if wrong { 1.0 } else { 0.0 }, if m.last == 0 { m.frames.to_f64() } else { m.first.to_f64() }, (m.frames - m.last).to_f64(), n.to_f64(),
+    ]
+    for i in 0..READINGS { out[i] = v[i] }
+}
+
+/// Loudness after each 100 ms: over the last 400 ms (`w` = 4) or three seconds (`w` = 30).
+pub fn Meter.curve(m: Meter, w: u64, mut out: [f32]) -> u64 {
+    let h = m.k.hop_e.view_of()
+    let n = if h.len() < out.len() { h.len() } else { out.len() }
+    for i in 0..n { out[i] = lufs(hop_mean(h, i, w)).to_f32() }
+    n
+}

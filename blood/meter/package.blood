@@ -1,0 +1,16 @@
+/// Measures a finished render or a running mix: loudness, peaks, clicks, loop seam, silence, and a picture.
+Package {
+    name: "midimancy.meter"
+    caps: []
+    test_caps: []
+    deps: [
+        Dep { name: "sounds" }
+        Dep { name: "sounds.verify" }
+    ]
+    ffi: Ffi {
+        symbols: [
+            "meter_create", "meter_destroy", "meter_add", "meter_read", "meter_curve",
+            "meter_clicks", "meter_sheet", "meter_sheet_copy",
+        ]
+    }
+}
