@@ -24,3 +24,5 @@ for(const name of ['piano','meter']){
  assert(inside,'The page holds '+name);assert.equal(sha(Buffer.from(inside[1],'base64')),list.modules[name].packedSha256)
 }
 assert.match(read('LICENSES/blood-sound.txt'),/MIT License[\s\S]*Anomaly/);assert.match(read('LICENSES/blood-sound-THIRD-PARTY-NOTICES.md'),/Salamander/);
+// Both texts travel in the page with the engine, because people pass the one file around.
+for(const f of ['blood-sound.txt','blood-sound-THIRD-PARTY-NOTICES.md'])assert(page.includes(read('LICENSES/'+f).trim()),'The page holds '+f);
