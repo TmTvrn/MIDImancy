@@ -9,11 +9,13 @@
 // is linked with a large stack, needs only the top of it, and the rest is used here.
 class Kernels{
  // module is compiled, or its bytes where a browser will not pass a compiled one on.
- constructor(module){
+ constructor(module,bpm){
   const host=this.host=new BloodHost(module instanceof WebAssembly.Module?module:new WebAssembly.Module(module));
   // The stack lies under the module's own data and grows down. Each engine has its own module.
   this.a=1024;this.nums=24576;this.b=this.a+8*this.nums;this.singles=(host.trapAt-131072-this.b)>>2;this.used64=this.used32=0;
-  if(!(this.singles>0))throw Error('The sound module has no room.');
+  // The hall takes 64 samples at a stretch, so its shortest delay must be longer, and its
+  // lines must fit. Audio at 16 kHz, as some headsets ask for, stays with the JavaScript.
+  if(!(sampleRate*Math.min(.00313,30/bpm)>65&&sampleRate*(180/bpm+1.2)<this.singles))throw Error('This rate or tempo does not suit the sound module.');
   this.f64(16)[0]=sampleRate;this.f64(8194).set(sineTable);
   for(const k of ['space','space_flush','filters','heat'])this[k]=host.api['mm_'+k]
  }
@@ -24,9 +26,9 @@ class Kernels{
  spot(x){return x instanceof Float32Array?(x.byteOffset-this.b)>>>2:(x.byteOffset-this.a)>>>3}
 }
 // The kernels for an engine that was given the module, or null when it has to do without.
-function findKernels(options){
+function findKernels(options,bpm){
  if(!options.blood?.dsp)return null;
- try{return new Kernels(options.blood.dsp)}catch{return null}
+ try{return new Kernels(options.blood.dsp,bpm)}catch{return null}
 }
 // SilkSpace, run by the module.
 class KernelSpace{

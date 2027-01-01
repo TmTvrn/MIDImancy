@@ -42,4 +42,12 @@ go('produce',{production:p,once:true},12);go('produce sampled',{production:{...p
 const high=make(192000),slow=high.instantiate({...opts,bpm:20,blood,polish:{...on,pedal:Object.fromEntries(['lead','keys','bass','reply','pad','pluck','drums'].map(k=>[k,[1,50,50,50,1]]))}});
 const k=slow.silk.fx.k,room=k?.host.memory;assert(room);render(slow,12800);assert.equal(k.host.memory,room);
 assert.equal(instantiate({...opts,blood:{dsp:{}}}).silk.fx.k,undefined);
+// So do a rate or a tempo whose delays are too short for a stretch of the hall, or too long for its memory.
+assert.equal(make(16000).instantiate({...opts,blood}).silk.fx.k,undefined);
+for(const bpm of [1,30000])assert.equal(instantiate({...opts,bpm,blood}).silk.fx.k,undefined);
+// Broken numbers in the sends and the returns are cleared the same way in both, and the music goes on.
+for(const bad of [NaN,Infinity,1e300])go('fault '+bad,{...opts,polish:on,silk:{routes:[null,'aurora',null,null,null,null]}},3,(i,e)=>{
+ if(i===24064){const f=e.silk.fx,run=f.run;f.run=(a,b)=>{f.run=run;for(const d of f.input)d.fill(bad);f.run(a,b)};e.polish.backL.fill(bad)}
+ if(i===48000)assert(e.silk.faults>0,'The fault was not met')
+});
 console.log('Blood loops:',count,'renders,',same,'bit identical, largest difference',worst===-Infinity?'none':worst.toFixed(1)+' dB')

@@ -37,7 +37,7 @@ class Loom extends AudioWorkletProcessor{
   // The block before Silk joins it, and how far Flight's fade lets Silk through.
   this.mainL=new Float64Array(128);this.mainR=new Float64Array(128);this.tail=new Float64Array(128).fill(1);
   this.echo=[45,30].map(s=>new Float32Array(Math.round(sampleRate*s/bpm)));
-  const kernels=findKernels(o);this.silk=new SilkRack(o,bpm,kernels);this.silk.changeTone(o.tone);
+  const kernels=findKernels(o,bpm);this.silk=new SilkRack(o,bpm,kernels);this.silk.changeTone(o.tone);
   this.polish=o.polish&&!this.concert&&!o.mirage?new Polish(o.bpm||105,{kitSound:o.polish.kit,kernels}):null;
   this.boost(o.polish);
   this.players=o.samples&&!this.concert&&!o.mirage?new Players(o.samples):null;
