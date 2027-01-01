@@ -7724,6 +7724,8 @@ const freshRow=id=>pianoBank.some(p=>p.id===id)?freshPiano(id):{id,gain:0,seed:1
 // Articulations of single notes, by note ID. A note without one takes its part's. They belong
 // to the take, so they stay when the part changes its instrument, and Undo brings them back.
 let noteMarks={};
+// The band that gave every part its instrument, and what the parts had before it.
+let bandName='',bandBefore=null;
 const markNote=(i,name)=>{const {[i]:_,...rest}=noteMarks;noteMarks=name?{...rest,[i]:name}:rest};
 function modeledSaved(){
  if(!modeled.some(Boolean))return null;
@@ -7733,6 +7735,11 @@ function modeledSaved(){
   return {...structuredClone(r),...marks.length&&{notes:Object.fromEntries(marks)}}
  })
 }
+// Marks whose part has no rendered instrument now. They wait for the next one.
+function marksSaved(){
+ const rest=Object.entries(noteMarks).filter(([i])=>draft[i]&&draft[i][4]!==6&&!isRendered(modeled[draft[i][4]]));return rest.length?Object.fromEntries(rest):null
+}
+const validMarks=(m,take)=>!!m&&typeof m==='object'&&!Array.isArray(m)&&Object.entries(m).every(([i,x])=>String(+i)===i&&!!take[i]&&take[i][4]!==6&&catalogList.articulations.includes(x));
 // A kit plays the drum part and nothing else does. take is the draft that the notes of a row name.
 function validRendered(r,k,take){
  const about=typeof r?.id==='string'&&catalogOf(r.id),plays=x=>catalogList.articulations.includes(x);
@@ -7865,8 +7872,8 @@ function setModeled(part,row){
  return syncModeled().then(()=>{if(row&&stemDue(part)){clearTimeout(stemTimer);freezeNext().catch(()=>{})}})
 }
 // A session brings its own notes, so their articulations come with it. A sound bank does not.
-function restoreModeled(rows,take=false){
- if(take)noteMarks=Object.assign({},...(rows??[]).map(r=>r?.notes));
+function restoreModeled(rows,take=false,marks){
+ if(take){noteMarks=Object.assign({},marks,...(rows??[]).map(r=>r?.notes));bandName='';bandBefore=null}
  modeled.forEach((_,k)=>{modeled[k]=rows?.[k]?modeledRow(rows[k]):null});stemsReady.clear();stemTrouble.clear();strain.clear();if(take)stemsKept=[];nameRows();return syncModeled()
 }
 function clearModeled(ks){let any=false;for(const k of ks)if(modeled[k]){modeled[k]=null;stemsReady.delete(k);any=true}if(any){nameRows();send({notes:performed(notes)});syncModeled()}}
@@ -7921,7 +7928,9 @@ async function makeStem(k,rate,{signal,asked=false,progress=()=>{}}={}){
   if(rendered&&!e.stale&&!signal?.aborted&&modeled[k])stemTrouble.set(k,{key:job.key,stopped:!!e.stopped,message:e.message});throw e
  }finally{signal?.removeEventListener('abort',stop)}
  if(rendered)stemTrouble.delete(k);
- return modeled[k]?keepStem(k,{key:job.key,...made}):made
+ if(!modeled[k])return made;
+ // Whoever asked for it, the running engine gets it too.
+ const kept=keepStem(k,{key:job.key,...made});sendModeled();return kept
 }
 async function renderPart(k,rate,job,ended){
  const {ids,...part}=renderedJob(k),cancel=new AbortController(),{signal}=cancel;job.stop=stale=>cancel.abort(ended(stale));
@@ -7958,7 +7967,7 @@ onmessage=({data:{options,rate,frames}})=>{try{
 }catch(e){postMessage({error:e.message})}}`],{type:'text/javascript'})),worker=job.worker=new Worker(url),finish=()=>{worker.terminate();URL.revokeObjectURL(url)};
   job.stop=stale=>{finish();reject(ended(stale))};
   worker.onerror=()=>{finish();reject(Error('The renderer stopped.'))};
-  worker.onmessage=({data})=>{if(data.share!==undefined){job.share=data.share;job.progress(data.share);drawModeled()}else{finish();data.error?reject(Error(data.error)):resolve(data)}};
+  worker.onmessage=({data})=>{if(data.share!==undefined){job.share=data.share;job.progress?.(data.share);drawModeled()}else{finish();data.error?reject(Error(data.error)):resolve(data)}};
   worker.postMessage({options,rate,frames})
  })
 }
@@ -8461,6 +8470,8 @@ const renderPath=f=>(f.kind==='stem'?'stems/':'')+f.id+'.wav';
 // dry parts never change. Each part's return is kept at full level, so a send is only a
 // level and acts at once. After an edit the old return plays until the new one is ready.
 const roomSend={id:null,sends:Array(7).fill(0)},roomWets=new Map(),roomWatch=[];
+// Returns for an export at another rate than the one that plays. Edits behind it leave them alone.
+const roomOther=new Map(),wetsAt=rate=>rate===stemRate()?roomWets:roomOther;
 // What is heard live: 'both', the 'dry' parts or the 'room' alone. A render always has both.
 let roomSent=new Map(),roomHear='both',roomJob=null,roomTimer=0,roomTrouble='';
 const roomUsed=()=>roomSend.id!==null&&roomSend.sends.some(x=>x>0);
@@ -8475,20 +8486,20 @@ function roomKey(k,rate,{base}=roomDry(rate)){
  return JSON.stringify([roomSend.id,rate,rest,samples?.routes,modeled[k]&&[stemKey(k,rate),modeled[k].gain,!!pianoModule,stemFailed(k)]])
 }
 const roomSings=k=>roomSend.sends[k]>0&&notes.some(n=>n[4]===k);
-const roomFits=(k,rate=stemRate(),dry)=>roomWets.has(k)&&roomWets.get(k).key===roomKey(k,rate,dry);
+const roomFits=(k,rate=stemRate(),dry)=>wetsAt(rate).has(k)&&wetsAt(rate).get(k).key===roomKey(k,rate,dry);
 // The return of part k at full level: {key,left,right,rate}.
 async function roomWet(k,rate,{made,signal,progress=()=>{}}={}){
- const dry=roomDry(rate),key=roomKey(k,rate,dry),had=roomWets.get(k),id=roomSend.id;if(had?.key===key)return had;
+ const dry=roomDry(rate),key=roomKey(k,rate,dry),had=wetsAt(rate).get(k),id=roomSend.id;if(had?.key===key)return had;
  // A part whose instrument could not be rendered plays its synth, and so does its room.
  if(!stemFailed(k))made??=await partStem(k,rate,{signal});const [{left,right}]=await runEngines(rate,[runOf(dry.frame,dryOptions(dry.base,k,made&&{[k]:made}))],{signal,progress:x=>progress(.6*x)});
  const wet=await orStop(renderCatalog({room:id,rate,left,right},{signal,progress:x=>progress(.6+.4*x)}),signal);
  let end=wet.frames;while(end>rate&&Math.abs(wet.left[end-1])<1e-6&&Math.abs(wet.right[end-1])<1e-6)end--;
- const row={key,rate,left:wet.left.slice(0,end),right:wet.right.slice(0,end)};if(rate===stemRate())roomWets.set(k,row);return row
+ const row={key,rate,left:wet.left.slice(0,end),right:wet.right.slice(0,end)};wetsAt(rate).set(k,row);return row
 }
 // The option of an engine that starts now.
 function roomPlay(rate=stemRate()){
  if(!roomUsed())return {};
- const rows={},dry=roomDry(rate);for(let k=0;k<7;k++)if(roomSings(k)&&roomFits(k,rate,dry)){const {left,right}=roomWets.get(k);rows[k]={left,right,rate}}
+ const rows={},dry=roomDry(rate);for(let k=0;k<7;k++)if(roomSings(k)&&roomFits(k,rate,dry)){const {left,right}=wetsAt(rate).get(k);rows[k]={left,right,rate}}
  return {room:{rows,sends:roomSend.sends.slice()}}
 }
 const drawRoom=()=>{for(const f of roomWatch)f()};
@@ -8511,11 +8522,13 @@ async function roomNext(){
  const rate=stemRate(),dry=roomDry(rate),k=[0,1,2,3,4,5,6].find(k=>roomSings(k)&&!roomFits(k,rate,dry));
  for(const j of [...roomWets.keys()])if(!roomSings(j))roomWets.delete(j);
  if(k===undefined){roomTrouble='';sendRoom();drawRoom();return}
- let again=false;const stop=new AbortController(),job=roomJob={part:k,share:0,stop};drawRoom();
+ let again=false;const failed=stemFailed(k),stop=new AbortController(),job=roomJob={part:k,share:0,stop};drawRoom();
  try{
   await orStop(sampledSettled(),stop.signal);await orStop(syncModeled(),stop.signal);
-  await roomWet(k,rate,{signal:stop.signal,progress:x=>{job.share=x;drawRoom()}})
- }catch(e){again=e.stale||stemFailed(k);if(!stop.signal.aborted&&!again){roomTrouble=e.message;$('status').textContent='The room could not be made, so the song plays dry. '+e.message}}
+  await roomWet(k,rate,{signal:stop.signal,progress:x=>{job.share=x;drawRoom()}});roomTrouble=''
+ }catch(e){
+  // The first failure of its instrument leaves the part on its synth, which can still have a room.
+  again=e.stale||!failed&&stemFailed(k);if(!stop.signal.aborted&&!again){roomTrouble=e.message;$('status').textContent='The room could not be made, so the song plays dry. '+e.message}}
  finally{roomJob=null}
  if(stop.signal.aborted||again){roomMoved();return}
  sendRoom();drawRoom();if(!roomTrouble)return roomNext()
@@ -8523,16 +8536,16 @@ async function roomNext(){
 function setRoom(row){
  if(row&&!validRoom({id:row.id,sends:row.sends.some(x=>x>0)?row.sends:[1,0,0,0,0,0,0]}))throw Error('Choose a room and seven sends from 0 to 1.');
  if(row?.id!==roomSend.id)roomJob?.stop.abort();
- roomSend.id=row?.id??null;roomSend.sends=row?.sends.slice()??Array(7).fill(0);roomTrouble='';if(!roomUsed()){roomJob?.stop.abort();roomWets.clear()}
+ roomSend.id=row?.id??null;roomSend.sends=row?.sends.slice()??Array(7).fill(0);roomTrouble='';if(!roomUsed()){roomJob?.stop.abort();roomWets.clear();roomOther.clear()}
  // Without a room its own switch is off, so it must not stay on a room that is silent.
  if(!roomUsed()&&roomHear!=='both')hearRoom('both');
  sendRoom();roomMoved();drawRoom()
 }
-function restoreRoom(row){roomJob?.stop.abort();roomWets.clear();roomSent=new Map();roomSend.id=null;setRoom(row??null)}
+function restoreRoom(row){roomJob?.stop.abort();roomWets.clear();roomOther.clear();roomSent=new Map();roomSend.id=null;setRoom(row??null)}
 // Waits until every send has its return at a rate. Gives the name of a room that cannot be had.
 async function roomSettled(rate){
  if(!roomUsed())return [];
- try{for(let k=0;k<7;k++)if(roomSings(k))roomWets.set(k,await roomWet(k,rate));return []}catch{return [catalogList.rooms.find(r=>r.id===roomSend.id).name]}
+ try{for(let k=0;k<7;k++)if(roomSings(k))await roomWet(k,rate);return []}catch{return [catalogList.rooms.find(r=>r.id===roomSend.id).name]}
 }
 // Play, Rewind and the picture that follows the playhead.
 function send(m){
@@ -10622,7 +10635,7 @@ async function renderRegion(p,which,[from,to],job){
  finally{({draft,gone,flags,carried}=was);setControls(was.controls);original=wasOriginal}
  const beat=Math.max(0,Math.floor(beatAt(from))-2),start=beat*480,rate=48000,lead=from-clipSeconds(start),frames=Math.ceil((to-from+lead)*rate),hold=(auto?targets(beat):p0()).slice(),end=clipSeconds(start)+frames/rate;
  const near=rows.filter(n=>n[0]+n[1]>start&&clipSeconds(n[0])<end).map(([t,d,...rest])=>[Math.max(0,t-start),d-Math.max(0,start-t),...rest]);
- const {stems,...options}=mainOptions(),routes=modeled.map((r,i)=>i===k&&pianoReady(i)?pianoRow(r):null);
+ const {stems,room,...options}=mainOptions(),routes=modeled.map((r,i)=>i===k&&pianoReady(i)?pianoRow(r):null);
  const {left,right}=await renderAway({...options,once:true,duration:64,notes:near,held:hold,auto:false,mix:parts.map((_,i)=>+(i===k)),bpm:tempoAt(beat),...clip.tempos&&{tempos:tempoSlice(start)},...options.pianos&&{pianos:{...options.pianos,routes,pedals:Array(7).fill(null)}}},rate,frames,job);
  // The renderer drops silence from the end. Put it back, so all three last as long.
  return [left,right].map(x=>{const out=new Float32Array(frames-Math.round(lead*rate));out.set(x.subarray(Math.round(lead*rate),frames));return out})
@@ -10866,7 +10879,7 @@ function session(){
  return structuredClone({format:'MIDImancy',version:1,silk:silkSession?.capture(),clip,source,draft,locks:[...locks],chosen,page,original,variant,
   tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]])),...flags&&{flags},...lineage.length&&{lineage},
   // Written only when used, so a session with plain lead edits keeps its older form.
-  ...editing&&{part:editing},...!leadOnly(source,draft,gone,leadSpan(source,clip.imported))&&{noteEdits:{deleted:[...gone].sort((a,b)=>a-b)}},...polishSaved()&&{polish:polishSaved()},...sampledSaved()&&{samples:sampledSaved()},...modeledSaved()&&{instruments:modeledSaved()},...opinionsSaved()&&{opinions:opinionsSaved()},...roomSaved()&&{room:roomSaved()}})
+  ...editing&&{part:editing},...!leadOnly(source,draft,gone,leadSpan(source,clip.imported))&&{noteEdits:{deleted:[...gone].sort((a,b)=>a-b)}},...polishSaved()&&{polish:polishSaved()},...sampledSaved()&&{samples:sampledSaved()},...modeledSaved()&&{instruments:modeledSaved()},...marksSaved()&&{articulations:marksSaved()},...opinionsSaved()&&{opinions:opinionsSaved()},...roomSaved()&&{room:roomSaved()}})
 }
 function validateSession(s){
  const integer=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
@@ -10944,6 +10957,7 @@ function validateSession(s){
  if(s.samples!==undefined&&!validSampled(s.samples))throw Error('Invalid sampled instruments.');
  if(s.instruments!==undefined&&!validModeled(s.instruments,s.samples,s.draft))throw Error('Invalid modeled instruments.');
  if(s.opinions!==undefined&&!validOpinions(s.opinions,s))throw Error('Invalid second opinion.');
+ if(s.articulations!==undefined&&!validMarks(s.articulations,s.draft))throw Error('Invalid articulations.');
  if(s.room!==undefined&&!validRoom(s.room))throw Error('Invalid room.');
  return {tone,lanes:validateScore(s.score)}
 }
@@ -10979,7 +10993,7 @@ function restoreSession(input){
  labelParts();silkSession.restore(s.silk);
  restoreOpinions(s.opinions);setRecording(null);
  drawKeys();edit();window.midimancy.insert(tone);
- restoreRoom(s.room);restoreModeled(s.instruments,true);restoreSampled((s.samples??sampled.map(()=>null)).map(r=>r&&{id:r.id,name:r.name,gain:r.gain}));update();
+ restoreRoom(s.room);restoreModeled(s.instruments,true,s.articulations);restoreSampled((s.samples??sampled.map(()=>null)).map(r=>r&&{id:r.id,name:r.name,gain:r.gain}));update();
  $('status').textContent='Loaded '+clip.title+' · '+source.length+' notes. Press Play to listen.';
  recovery.markClean()
 }
@@ -11527,7 +11541,7 @@ function laneRender(p,lane,Timeline,rate){
   // Six additional beats leave the last chord room to decay.
   const duration=38;
   return {bpm:bpm(),frozen:frozen?.slice(),once:true,duration,notes:performed(notes).map(n=>n.slice()),...clip.tempos&&{tempos:clip.tempos},
-   silk:silkState(),polish:{...polish},...sampledPlay(),...modeledPlay(rate),...roomPlay(48000),tone:currentCart().id,mix:mixLevels(),
+   silk:silkState(),polish:{...polish},...sampledPlay(),...modeledPlay(rate),...roomPlay(rate),tone:currentCart().id,mix:mixLevels(),
    auto,held:auto?held.slice():p.slice(),
    curves:curves.map(c=>[...c.map(pt=>pt.slice()),[duration,c.at(-1)[1]]])}
  }
@@ -13662,17 +13676,18 @@ ${regions.filter((r,i)=>i%2).join('\n')}
   ['Concert hall','oboe','concert_harp','tuba','concert_flute','chamber_strings','pizzicato_strings','orchestral'],
   ['Engine room','scream_sax','rhodes_mk1','reese','glass','swell','fm_pluck','electronic'],
   ['Toy box','music_box','kalimba','electric_bass','celesta','bowed_glass','hand_chimes','hyper_tight']];
- let before=null,bandName='';
- function drawBand(){$('insBand').replaceChildren(new Option('Choose',''),...bands.map(([name])=>new Option(name,name)),...before?[new Option('As it was before','before')]:[]);$('insBand').value=bandName}
+ let bandSet='';const soundsNow=()=>JSON.stringify([modeled,sampled]);
+ function drawBand(){$('insBand').replaceChildren(new Option('Choose',''),...bands.map(([name])=>new Option(name,name)),...bandBefore?[new Option('As it was before','before')]:[]);$('insBand').value=bandName}
  // Replaces what every part plays. The way back holds the modeled and the sampled instruments.
  async function useBand(name){
-  const band=bands.find(b=>b[0]===name);if(!band&&!(name==='before'&&before))throw Error('There is no band called '+name+'.');
+  const band=bands.find(b=>b[0]===name);if(!band&&!(name==='before'&&bandBefore))throw Error('There is no band called '+name+'.');
   quiet();release();
   if(band){
-   before??={modeled:structuredClone(modeled),sampled:structuredClone(sampled)};sampled.fill(null);syncSampled();
-   await restoreModeled(band.slice(1).map(freshRow))
-  }else{bandName='';const {modeled:rows,sampled:packs}=before;before=null;restoreSampled(packs);await restoreModeled(rows)}
-  send({notes:performed(notes)});active=shelf.find(x=>x.id===modeled[0]?.id)??active;bandName=band?name:'';drawBand();if(panel.open)list();draw();
+   // From band to band the way back stays. Anything changed by hand since is worth a new one.
+   if(!bandBefore||soundsNow()!==bandSet)bandBefore={modeled:structuredClone(modeled),sampled:structuredClone(sampled)};
+   sampled.fill(null);syncSampled();const done=restoreModeled(band.slice(1).map(freshRow));bandSet=soundsNow();bandName=name;drawBand();await done;if(bandName!==name)return
+  }else{const {modeled:rows,sampled:packs}=bandBefore;bandBefore=null;bandName='';restoreSampled(packs);await restoreModeled(rows)}
+  send({notes:performed(notes)});active=shelf.find(x=>x.id===modeled[0]?.id)??active;drawBand();if(panel.open)list();draw();
   $('insUseNote').textContent=band?'':'Every part has its earlier sound again.';draw()
  }
  // What each instrument was last set to while no part had it.
@@ -13723,6 +13738,8 @@ ${regions.filter((r,i)=>i%2).join('\n')}
  }
  function draw(){
   if(!panel.open)return;
+  // A part changed by hand ends the band, wherever that happened.
+  if(bandName&&bands.find(b=>b[0]===bandName).some((id,i)=>i&&modeled[i-1]?.id!==id)){bandName='';$('insUseNote').textContent='';drawBand()}
   if(bandName){
    const parts=modeled.map((_,k)=>k).filter(renders),made=parts.filter(k=>stemFits(k)).length,lost=parts.filter(stemFailed).length;
    $('insUseNote').textContent=made===parts.length?bandName+' plays every part.':made+lost===parts.length?bandName+' plays, but '+lost+(lost>1?' parts stay':' part stays')+' on the synth.':bandName+' is getting ready · '+made+' of '+parts.length+' parts rendered. Synths play the others.'
@@ -13798,7 +13815,7 @@ ${regions.filter((r,i)=>i%2).join('\n')}
  function quiet(){hearing?.stop();hearing=null;phrase?.context.close().catch(()=>{});phrase=null}
  async function use(k){
   const on=modeled[k]?.id===active.id,row=structuredClone(rowNow());release();
-  bandName='';drawBand();await setModeled(k,on?null:row);
+  await setModeled(k,on?null:row);
   $('insUseNote').textContent=on?partNames[k]+' is back on its synth.':active.way!=='live'||pianoTrouble?'':active.name+' plays the '+partWords[k].toLowerCase()+' part.';draw()
  }
  // The song's engine when it runs and a part plays this live, or one of our own.
@@ -14185,7 +14202,7 @@ if(typeof location!=='undefined'&&/[?&]qa=1\b/.test(location.search))(()=>{
   },
   // Render the current project. Returns base64 interleaved float32 PCM.
   async render({seconds=loopSeconds(),rate=48000,path='export'}={}){
-   await modeledSettled(rate);const opts=structuredClone({...mainOptions(),...modeledPlay(rate)}),frames=Math.round(seconds*rate);
+   await modeledSettled(rate);await roomSettled(rate);const opts=structuredClone({...mainOptions(),...modeledPlay(rate),...roomPlay(rate)}),frames=Math.round(seconds*rate);
    if(path==='worklet'){const [l,r]=await worklet(opts,frames,rate);return {rate,frames,path,pcm:encode(interleave(l,r))}}
    const {channels:[l,r],blocks,voices,steals}=chunked(opts,frames,rate);
    return {rate,frames,path,pcm:encode(interleave(l,r)),blocks:blockStats(blocks,rate),voices,steals}

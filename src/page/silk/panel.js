@@ -29,7 +29,7 @@
   // Six additional beats leave the last chord room to decay.
   const duration=38;
   return {bpm:bpm(),frozen:frozen?.slice(),once:true,duration,notes:performed(notes).map(n=>n.slice()),...clip.tempos&&{tempos:clip.tempos},
-   silk:silkState(),polish:{...polish},...sampledPlay(),...modeledPlay(rate),...roomPlay(48000),tone:currentCart().id,mix:mixLevels(),
+   silk:silkState(),polish:{...polish},...sampledPlay(),...modeledPlay(rate),...roomPlay(rate),tone:currentCart().id,mix:mixLevels(),
    auto,held:auto?held.slice():p.slice(),
    curves:curves.map(c=>[...c.map(pt=>pt.slice()),[duration,c.at(-1)[1]]])}
  }

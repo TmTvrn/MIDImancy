@@ -88,4 +88,11 @@ for(const [name,...ids] of plain(run('midimancy.instruments.bands()'))){
  for(let k=0;k<6;k++)assert(run(`(()=>{const x=catalogList.instruments.find(x=>x.id==='${ids[k]}');return source.every(n=>n[4]!==${k}||n[2]>=x.low&&n[2]<=x.high)})()`),name+' '+ids[k])
 }
 await run('midimancy.instruments.band("before")');assert.deepEqual(plain(run('session()')),band);
+// The way back belongs to the sounds someone chose, not to the first ones of the day, and not to another song.
+await run('midimancy.instruments.band("Jazz club")');await run('midimancy.instruments.set(0,{id:"oboe"})');const mine=plain(run('modeled'));await run('midimancy.instruments.band("Tavern")');await run('midimancy.instruments.band("before")');assert.deepEqual(plain(run('modeled')),mine);
+await run('midimancy.instruments.band("Tavern")');run('restoreSession('+JSON.stringify(factory)+')');await assert.rejects(run('midimancy.instruments.band("before")'),/no band/);
+await Promise.all([run('midimancy.instruments.band("Jazz club")'),run('midimancy.instruments.band("Toy box")')]);assert.equal(run('bandName'),'Toy box');
+// A marked note keeps its articulation while its part is back on a synth.
+run('restoreSession('+JSON.stringify(band)+')');await run('midimancy.instruments.set(0,null)');const resting=plain(run('session()'));assert.deepEqual(resting.articulations,{[trill]:'trill'});
+run('restoreSession('+JSON.stringify(resting)+')');assert.deepEqual(plain(run('session()')),resting);resting.articulations={[trill]:'yodel'};assert.throws(()=>run('validateSession('+JSON.stringify(resting)+')'),/Invalid articulations/);
 console.log('Modeled and rendered instruments: sessions, older files, pedals, stems and mapping passed.');

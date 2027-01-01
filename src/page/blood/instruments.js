@@ -14,17 +14,18 @@
   ['Concert hall','oboe','concert_harp','tuba','concert_flute','chamber_strings','pizzicato_strings','orchestral'],
   ['Engine room','scream_sax','rhodes_mk1','reese','glass','swell','fm_pluck','electronic'],
   ['Toy box','music_box','kalimba','electric_bass','celesta','bowed_glass','hand_chimes','hyper_tight']];
- let before=null,bandName='';
- function drawBand(){$('insBand').replaceChildren(new Option('Choose',''),...bands.map(([name])=>new Option(name,name)),...before?[new Option('As it was before','before')]:[]);$('insBand').value=bandName}
+ let bandSet='';const soundsNow=()=>JSON.stringify([modeled,sampled]);
+ function drawBand(){$('insBand').replaceChildren(new Option('Choose',''),...bands.map(([name])=>new Option(name,name)),...bandBefore?[new Option('As it was before','before')]:[]);$('insBand').value=bandName}
  // Replaces what every part plays. The way back holds the modeled and the sampled instruments.
  async function useBand(name){
-  const band=bands.find(b=>b[0]===name);if(!band&&!(name==='before'&&before))throw Error('There is no band called '+name+'.');
+  const band=bands.find(b=>b[0]===name);if(!band&&!(name==='before'&&bandBefore))throw Error('There is no band called '+name+'.');
   quiet();release();
   if(band){
-   before??={modeled:structuredClone(modeled),sampled:structuredClone(sampled)};sampled.fill(null);syncSampled();
-   await restoreModeled(band.slice(1).map(freshRow))
-  }else{bandName='';const {modeled:rows,sampled:packs}=before;before=null;restoreSampled(packs);await restoreModeled(rows)}
-  send({notes:performed(notes)});active=shelf.find(x=>x.id===modeled[0]?.id)??active;bandName=band?name:'';drawBand();if(panel.open)list();draw();
+   // From band to band the way back stays. Anything changed by hand since is worth a new one.
+   if(!bandBefore||soundsNow()!==bandSet)bandBefore={modeled:structuredClone(modeled),sampled:structuredClone(sampled)};
+   sampled.fill(null);syncSampled();const done=restoreModeled(band.slice(1).map(freshRow));bandSet=soundsNow();bandName=name;drawBand();await done;if(bandName!==name)return
+  }else{const {modeled:rows,sampled:packs}=bandBefore;bandBefore=null;bandName='';restoreSampled(packs);await restoreModeled(rows)}
+  send({notes:performed(notes)});active=shelf.find(x=>x.id===modeled[0]?.id)??active;drawBand();if(panel.open)list();draw();
   $('insUseNote').textContent=band?'':'Every part has its earlier sound again.';draw()
  }
  // What each instrument was last set to while no part had it.
@@ -75,6 +76,8 @@
  }
  function draw(){
   if(!panel.open)return;
+  // A part changed by hand ends the band, wherever that happened.
+  if(bandName&&bands.find(b=>b[0]===bandName).some((id,i)=>i&&modeled[i-1]?.id!==id)){bandName='';$('insUseNote').textContent='';drawBand()}
   if(bandName){
    const parts=modeled.map((_,k)=>k).filter(renders),made=parts.filter(k=>stemFits(k)).length,lost=parts.filter(stemFailed).length;
    $('insUseNote').textContent=made===parts.length?bandName+' plays every part.':made+lost===parts.length?bandName+' plays, but '+lost+(lost>1?' parts stay':' part stays')+' on the synth.':bandName+' is getting ready · '+made+' of '+parts.length+' parts rendered. Synths play the others.'
@@ -150,7 +153,7 @@
  function quiet(){hearing?.stop();hearing=null;phrase?.context.close().catch(()=>{});phrase=null}
  async function use(k){
   const on=modeled[k]?.id===active.id,row=structuredClone(rowNow());release();
-  bandName='';drawBand();await setModeled(k,on?null:row);
+  await setModeled(k,on?null:row);
   $('insUseNote').textContent=on?partNames[k]+' is back on its synth.':active.way!=='live'||pianoTrouble?'':active.name+' plays the '+partWords[k].toLowerCase()+' part.';draw()
  }
  // The song's engine when it runs and a part plays this live, or one of our own.

@@ -59,6 +59,16 @@ run('globalThis.halt=new AbortController();globalThis.hung=orStop(new Promise(()
  // One that cannot be rendered stops a strict render, and is named by any other.
  run('globalThis.real=renderCatalog;renderCatalog=(j,o)=>j.instrument?Promise.reject(Error("no module")):real(j,o);modeled[0].seed=9');
  await assert.rejects(run('renderArrangement({strict:true})'),/no module/);const some=await run('renderArrangement({tail:0})');assert(some.missing.some(m=>m.why==='no module'));run('renderCatalog=real')}
+// A room that cannot be had is tried once and then reported, and one good render clears the trouble for the rest.
+{const ins=Array(7).fill(null);ins[0]={id:'oboe',gain:0,seed:1,dry:true};ctx.s={...factory,instruments:ins,room:{id:'guildhall',sends:[.5,0,0,.5,0,0,0]}};
+ run('globalThis.real=renderCatalog;globalThis.tries=0;renderCatalog=()=>{tries++;return Promise.reject(Error("offline"))};restoreSession(s)');
+ const wait=ms=>new Promise(r=>setTimeout(r,ms)),until=async q=>{for(let i=0;i<300&&!run(q);i++)await wait(50);assert(run(q),q)};
+ await until('roomTrouble');const tries=run('tries');assert(tries<=3);await wait(1500);assert.equal(run('tries'),tries);assert.equal(run('roomJob'),null);
+ run('renderCatalog=real;stemTrouble.clear();scoreMoved();roomMoved()');await until('roomFits(0)&&roomFits(3)');assert.equal(run('roomTrouble'),'');
+ // An export at another rate has its own returns.
+ assert.deepEqual(plain(await run('roomSettled(44100)')),[]);assert.deepEqual(plain(run('Object.keys(roomPlay(44100).room.rows)')),['0','3']);assert(run('roomFits(0)&&roomFits(3)'));
+ // A stem made for the room or a file reaches the engine that plays.
+ run('node={port:{postMessage:m=>{if(m.stems?.[0])told.push(!!m.stems[0].left)}}};globalThis.told=[];stemsSent.clear();stemsReady.clear();stemsKept=[]');await run('partStem(0,48000)');assert(run('told.includes(true)'));run('node=null')}
 // The zip opens, and its checksums hold.
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'render-'));
 try{

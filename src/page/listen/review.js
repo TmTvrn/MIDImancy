@@ -208,7 +208,7 @@ async function renderRegion(p,which,[from,to],job){
  finally{({draft,gone,flags,carried}=was);setControls(was.controls);original=wasOriginal}
  const beat=Math.max(0,Math.floor(beatAt(from))-2),start=beat*480,rate=48000,lead=from-clipSeconds(start),frames=Math.ceil((to-from+lead)*rate),hold=(auto?targets(beat):p0()).slice(),end=clipSeconds(start)+frames/rate;
  const near=rows.filter(n=>n[0]+n[1]>start&&clipSeconds(n[0])<end).map(([t,d,...rest])=>[Math.max(0,t-start),d-Math.max(0,start-t),...rest]);
- const {stems,...options}=mainOptions(),routes=modeled.map((r,i)=>i===k&&pianoReady(i)?pianoRow(r):null);
+ const {stems,room,...options}=mainOptions(),routes=modeled.map((r,i)=>i===k&&pianoReady(i)?pianoRow(r):null);
  const {left,right}=await renderAway({...options,once:true,duration:64,notes:near,held:hold,auto:false,mix:parts.map((_,i)=>+(i===k)),bpm:tempoAt(beat),...clip.tempos&&{tempos:tempoSlice(start)},...options.pianos&&{pianos:{...options.pianos,routes,pedals:Array(7).fill(null)}}},rate,frames,job);
  // The renderer drops silence from the end. Put it back, so all three last as long.
  return [left,right].map(x=>{const out=new Float32Array(frames-Math.round(lead*rate));out.set(x.subarray(Math.round(lead*rate),frames));return out})

@@ -16,6 +16,8 @@ const freshRow=id=>pianoBank.some(p=>p.id===id)?freshPiano(id):{id,gain:0,seed:1
 // Articulations of single notes, by note ID. A note without one takes its part's. They belong
 // to the take, so they stay when the part changes its instrument, and Undo brings them back.
 let noteMarks={};
+// The band that gave every part its instrument, and what the parts had before it.
+let bandName='',bandBefore=null;
 const markNote=(i,name)=>{const {[i]:_,...rest}=noteMarks;noteMarks=name?{...rest,[i]:name}:rest};
 function modeledSaved(){
  if(!modeled.some(Boolean))return null;
@@ -25,6 +27,11 @@ function modeledSaved(){
   return {...structuredClone(r),...marks.length&&{notes:Object.fromEntries(marks)}}
  })
 }
+// Marks whose part has no rendered instrument now. They wait for the next one.
+function marksSaved(){
+ const rest=Object.entries(noteMarks).filter(([i])=>draft[i]&&draft[i][4]!==6&&!isRendered(modeled[draft[i][4]]));return rest.length?Object.fromEntries(rest):null
+}
+const validMarks=(m,take)=>!!m&&typeof m==='object'&&!Array.isArray(m)&&Object.entries(m).every(([i,x])=>String(+i)===i&&!!take[i]&&take[i][4]!==6&&catalogList.articulations.includes(x));
 // A kit plays the drum part and nothing else does. take is the draft that the notes of a row name.
 function validRendered(r,k,take){
  const about=typeof r?.id==='string'&&catalogOf(r.id),plays=x=>catalogList.articulations.includes(x);
@@ -157,8 +164,8 @@ function setModeled(part,row){
  return syncModeled().then(()=>{if(row&&stemDue(part)){clearTimeout(stemTimer);freezeNext().catch(()=>{})}})
 }
 // A session brings its own notes, so their articulations come with it. A sound bank does not.
-function restoreModeled(rows,take=false){
- if(take)noteMarks=Object.assign({},...(rows??[]).map(r=>r?.notes));
+function restoreModeled(rows,take=false,marks){
+ if(take){noteMarks=Object.assign({},marks,...(rows??[]).map(r=>r?.notes));bandName='';bandBefore=null}
  modeled.forEach((_,k)=>{modeled[k]=rows?.[k]?modeledRow(rows[k]):null});stemsReady.clear();stemTrouble.clear();strain.clear();if(take)stemsKept=[];nameRows();return syncModeled()
 }
 function clearModeled(ks){let any=false;for(const k of ks)if(modeled[k]){modeled[k]=null;stemsReady.delete(k);any=true}if(any){nameRows();send({notes:performed(notes)});syncModeled()}}
@@ -213,7 +220,9 @@ async function makeStem(k,rate,{signal,asked=false,progress=()=>{}}={}){
   if(rendered&&!e.stale&&!signal?.aborted&&modeled[k])stemTrouble.set(k,{key:job.key,stopped:!!e.stopped,message:e.message});throw e
  }finally{signal?.removeEventListener('abort',stop)}
  if(rendered)stemTrouble.delete(k);
- return modeled[k]?keepStem(k,{key:job.key,...made}):made
+ if(!modeled[k])return made;
+ // Whoever asked for it, the running engine gets it too.
+ const kept=keepStem(k,{key:job.key,...made});sendModeled();return kept
 }
 async function renderPart(k,rate,job,ended){
  const {ids,...part}=renderedJob(k),cancel=new AbortController(),{signal}=cancel;job.stop=stale=>cancel.abort(ended(stale));
@@ -250,7 +259,7 @@ onmessage=({data:{options,rate,frames}})=>{try{
 }catch(e){postMessage({error:e.message})}}`],{type:'text/javascript'})),worker=job.worker=new Worker(url),finish=()=>{worker.terminate();URL.revokeObjectURL(url)};
   job.stop=stale=>{finish();reject(ended(stale))};
   worker.onerror=()=>{finish();reject(Error('The renderer stopped.'))};
-  worker.onmessage=({data})=>{if(data.share!==undefined){job.share=data.share;job.progress(data.share);drawModeled()}else{finish();data.error?reject(Error(data.error)):resolve(data)}};
+  worker.onmessage=({data})=>{if(data.share!==undefined){job.share=data.share;job.progress?.(data.share);drawModeled()}else{finish();data.error?reject(Error(data.error)):resolve(data)}};
   worker.postMessage({options,rate,frames})
  })
 }
