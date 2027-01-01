@@ -38,7 +38,10 @@ for(const name of BloodVoice.order){
  if(name==='raw')assert(r.audio.every((x,i)=>x===hissy[i]));else{near(r.lufs,-16.1,.3,name);assert(r.truePeak<=-1.4)}
  if(['institute','singing_clean','room_rescue'].includes(name))assert(clear(r.audio)>clear(hissy)+3,name+' cleans')
 }
-assert.throws(()=>sick.repair('nope'),/No repair/);near(sick.repair('institute',-20).lufs,-20,.3,'asked level');sick.close();
+assert.throws(()=>sick.repair('nope'),/No repair/);assert.throws(()=>BloodVoice.prototype.repair.call({frames:96000*600}),/too long to repair/);near(sick.repair('institute',-20).lufs,-20,.3,'asked level');sick.close();
+// At other rates the library answers at 48 kHz and says so. The voice still lasts as long.
+const low=new BloodVoice(module,{L:sing(22050,4,wave),rate:22050});for(const name of ['raw','institute']){const r=low.repair(name);assert.equal(r.rate,48000);assert.equal(r.audio.length,192000)}low.close();
+assert.throws(()=>new BloodVoice(module,{L:one,R:one.subarray(9),rate:48000}),/differ in length/);
 assert.throws(()=>new BloodVoice(module,{L:new Float32Array(100),rate:48000}),/too short/);assert.throws(()=>new BloodVoice(module,{L:new Float32Array(9000),rate:8000}),/sample rate/);
 const empty=new BloodVoice(module,{L:new Float32Array(48000),rate:48000});assert.throws(()=>empty.repair(),/too quiet/);assert.deepEqual(empty.melody().notes,[]);empty.close();
 // The worker job: progress, results, errors and cancelling. A stand-in worker runs the same text.
@@ -47,7 +50,8 @@ URL.createObjectURL=b=>(text=b.text(),'x');URL.revokeObjectURL=()=>{};
 globalThis.Worker=class{constructor(){this.run=text.then(t=>new Function('postMessage',t.replace(/\nonmessage=/,'\nreturn ')))}postMessage(data){this.run.then(f=>f(d=>this.gone||this.onmessage({data:d}))({data}))}terminate(){this.gone=true;ended++}};
 const parts=[BloodHost,BloodVoice,voiceJob],got=[],ask={module,L:one,R:one,rate:48000},done=await bloodJob(parts,{...ask,ask:{melody:{},repair:{preset:'raw'}}},{progress:x=>got.push(x)});
 assert.equal(done.melody.notes[0].pitch,57);assert.equal(done.repair.audio.length,one.length);assert.equal(got.at(-1),1);
+const twice=[];await bloodJob(parts,{...ask,ask:{melody:{},prosody:{}}},{progress:x=>twice.push(x)});assert.deepEqual(twice,[.5,1]);
 await assert.rejects(bloodJob(parts,{...ask,rate:9,ask:{}}),/sample rate/);
-const stop=new AbortController(),job=bloodJob(parts,{...ask,ask:{melody:{}}},{signal:stop.signal});stop.abort();await assert.rejects(job,/Stopped/);assert.equal(ended,3);
+const stop=new AbortController(),job=bloodJob(parts,{...ask,ask:{melody:{}}},{signal:stop.signal});stop.abort();await assert.rejects(job,/Stopped/);assert.equal(ended,4);
 Object.assign(URL,{createObjectURL:old.make,revokeObjectURL:old.drop});globalThis.Worker=old.Worker;
 console.log('Voice passed.');

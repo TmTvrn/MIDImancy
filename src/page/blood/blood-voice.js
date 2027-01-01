@@ -15,7 +15,8 @@ class BloodVoice{
  static order=['raw','institute','institute_soft','narrator','warm_narrator','singing_clean','room_rescue','percussive'];
  static why={[-10]:'The recording is empty.',[-11]:'The recording is too short. It needs a quarter of a second.',[-12]:'The recording is longer than 15 minutes.',[-13]:'The sample rate must be between 16 and 192 kHz.',[-14]:'The recording is too quiet to work with.',[-15]:'No voice was found.',[-17]:'No repair has that name.'};
  constructor(module,{L,R=L,rate}){
-  this.rate=rate;this.seconds=L.length/rate;this.host=new BloodHost(module);
+  if(L.length!==R.length)throw Error('The two channels differ in length.');
+  this.rate=rate;this.frames=L.length;this.host=new BloodHost(module);
   const n=L.length,at=this.host.reserve(4*n+16),to=R===L?at:this.host.reserve(4*n+16),why=this.host.reserve(4);
   this.host.view(Float32Array,at,n).set(L);if(to!==at)this.host.view(Float32Array,to,n).set(R);
   this.h=this.host.api.voice_open(rate,at,n,to,n,why);const code=this.host.view(Int32Array,why,1)[0];
@@ -69,8 +70,12 @@ class BloodVoice{
   out.doubt=out.words.length&&guess!==out.syllables.length?'The text has about '+guess+' syllables and '+out.syllables.length+' were heard, so word times may be wrong.':null;
   return out
  }
- // The repaired voice is one channel, even from a stereo recording. removed holds what each step took out.
+ // The repaired voice is one channel, even from a stereo recording, and lasts as long. Below 44.1 or
+ // above 96 kHz the library works and answers at 48 kHz, so read the rate from the report. removed
+ // holds what each step took out.
  repair(preset='institute',lufs=0){
+  // A repair needs about 88 bytes a sample, and a module's memory ends at 4 GB.
+  if(this.frames>44e6)throw Error('This recording is too long to repair at this sample rate. Use a shorter part, or 48 kHz.');
   const report=this.answer(this.host.api.voice_repair(this.h,BloodVoice.order.indexOf(preset)>>>0,lufs)),take=(part,n)=>{const at=this.host.reserve(4*n+4),code=this.host.api.voice_audio(this.h,part,at,n),out=code?new Float32Array(0):this.host.view(Float32Array,at,n).slice();this.host.release(at);return out};
   return {...report,audio:take(0,report.frames),removed:{clicks:take(1,report.frames),sharp:take(2,report.frames),breaths:take(3,report.frames)}}
  }
@@ -78,10 +83,11 @@ class BloodVoice{
 }
 // ask is {melody}, {beats}, {prosody} or {repair}, each with its options. Several may go together.
 function voiceJob({module,L,R,rate,ask},progress){
- const voice=new BloodVoice(module,{L,R,rate}),result={},give=[];
- if(ask.melody){result.melody=voice.melody({...ask.melody,progress});result.line=voice.line}
+ // Melody and prosody each track the pitch over their own range, so together they share the progress.
+ const voice=new BloodVoice(module,{L,R,rate}),result={},give=[],both=ask.melody&&ask.prosody,part=from=>both?x=>progress((from+x)/2):progress;
+ if(ask.melody){result.melody=voice.melody({...ask.melody,progress:part(0)});result.line=voice.line}
  if(ask.beats)result.beats=voice.beats(ask.beats);
- if(ask.prosody){result.prosody=voice.prosody({...ask.prosody,progress});result.line=voice.line}
+ if(ask.prosody){result.prosody=voice.prosody({...ask.prosody,progress:part(1)});result.line=voice.line}
  if(result.line)give.push(result.line.hz.buffer);
  if(ask.repair){const {preset,lufs}=ask.repair,r=result.repair=voice.repair(preset,lufs);give.push(r.audio.buffer,...Object.values(r.removed).map(x=>x.buffer))}
  return {result,give}

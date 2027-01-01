@@ -70,7 +70,7 @@ A note is right when its key matches and it starts within 50 ms. The table leave
 | Sung, noise 20 dB below | 100% / 100% | 59% / 87% |
 | Sung, noise 6 dB below | 100% / 93% | 50% / 100% |
 
-Typical starts were within 11 ms for voice and 5 ms for the model, except 29 ms for the model on vibrato. Voice took about 0.2 to 0.9 s for 8 to 13 s of sound in Node, the model 2.5 to 5.7 s.
+Typical starts were within 11 ms for voice and 5 ms for the model, except 29 ms for the model on vibrato. Voice took about 0.2 to 0.9 s for 8 to 13 s of sound in Node, the model 2.5 to 5.7 s. Speech analysis slows down on long takes: 1.2 s for half a minute of sound, 8 s for two minutes and 35 s for four, so give it a passage at a time.
 
 **Pitch.** On the sung cases the voice line sat within 4 cents of the truth, and within 11 cents for nine tenths of the time at the noisiest. It made no octave slips there and heard nothing in rests. At 6 dB of noise it missed 6% of the sounding time. An octave glide was followed to under a cent. Taking trace.py's lowest strong peak instead was 0 to 12 cents off, but slipped an octave in up to 7% of sung frames, 29% of the glide and 25% of speech.
 
@@ -81,7 +81,7 @@ Typical starts were within 11 ms for voice and 5 ms for the model, except 29 ms 
 - The model splits vibrato and breathy notes into extra notes, and in a mix it cannot say which note is the lead.
 - trace.py found a peak for every true note, but also for 54 of 63 wrong voice notes in the mix and for 12 of 12 in the slides. A peak rules a note out. It does not prove one.
 
-So the model suits our instruments and anything with chords, and voice suits singing, humming and bends. Where both agreed on a single line, 12 of 12, 12 of 12, 15 of 15, 13 of 13 and 14 of 14 notes were true in five cases, and 23 of 24 in the V4 lead. Agreement was weaker on slides (8 of 13) and the V4 reply (4 of 5), and meant nothing in the mix (0 of 2). [`compare-notes.js`](../src/page/listen/compare-notes.js) lists agreements, disagreements and gaps with their times.
+So the model suits our instruments and anything with chords, and voice suits singing, humming and bends. Where both agreed on a single line, 70 ms allowed, 12 of 12, 12 of 12, 15 of 15, 13 of 13 and 14 of 14 notes were true in five cases, and 23 of 24 in the V4 lead. Agreement was weaker on slides (8 of 13) and the V4 reply (4 of 5), and meant nothing in the mix (0 of 2). [`compare-notes.js`](../src/page/listen/compare-notes.js) lists agreements, disagreements and gaps with their times.
 
 **Beat.** Three drum grooves at 72, 105, 128 and 170 BPM. The page's beat finder named the tempo in 9 of 12 and twice the tempo in the other three, all at 72. Voice named 6, was half or double in 2, found none in 3 of the busy or fast ones, and was wrong once, 96 for 72, without doubting it. Voice heard 63 to 77% of hits in grooves with hi-hats, against 78 to 100% for the page. Keep the page's finder. The voice beat is for knocks and beatboxing.
 

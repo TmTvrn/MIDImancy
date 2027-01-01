@@ -28,10 +28,13 @@ const solo=render(instantiate({...opts,mix:[0,0,0,1,0,0,0]}),48000*14).data,part
 assert.deepEqual(measure(part,part,48000).clicks,[],'the part has no clicks');
 for(const [k,s] of spots.entries()){const at=Math.round(s*48000);if(k%2){for(let i=at;i<at+3;i++)broke[i]+=.1}else for(let i=at;i<n;i++)broke[i]+=.1*Math.exp(-(i-at)/4800)}
 assert.deepEqual(measure(broke,part,48000).clicks.map(c=>c.at.toFixed(2)),spots.map(s=>s.toFixed(2)));
+// A break in the last, part-full stretch counts too, at any rate.
+for(const rate of [22050,44100,48000]){const x=tone(rate,2,220,.3);x[2*rate-50]+=.1;assert.deepEqual(measure(x,x,rate).clicks.map(c=>Math.round(c.at*rate)),[2*rate-50])}
 const soft=tone(48000,3,220,.3);for(const s of [.7,2.2])soft[Math.round(s*48000)]+=.03;assert.deepEqual(measure(soft,soft,48000).clicks.map(c=>c.at.toFixed(3)),['0.700','2.200']);
 // A tone that fits its loop joins cleanly. One cut short does not. Silence and broken samples are told apart.
 const loop=tone(48000,2,200),cut=loop.subarray(0,loop.length-60);assert(measure(loop,loop,48000).seam.ok);assert(!measure(cut,cut,48000).seam.ok);
 const padded=new Float32Array(48000*3);padded.set(tone(48000,1,300),36000);padded[100]=NaN;const p=measure(padded,padded,48000);close(p.silence.before,.75,.001,'silence before');close(p.silence.after,1.25,.001,'silence after');assert.equal(p.broken,2);
 const off=loop.map(x=>x+.02),none=measure(new Float32Array(48000),new Float32Array(48000),48000);close(measure(off,off,48000).dc[0],.02,1e-4,'DC');assert.equal(none.lufs,null);assert.equal(none.silence.before,1);
+assert.throws(()=>measure(loop,loop.subarray(9),48000),/differ in length/);assert.equal(measure(loop,loop,48000,null).sheet,null);
 assert.throws(()=>new BloodMeter(module,1000,100),/cannot be measured/);
 console.log('Meter passed.');

@@ -2,10 +2,10 @@
 // in the song. Each list is {name, notes:[{start, end, pitch, doubt?}]} with times in seconds of the
 // same recording. Nothing is changed or merged. Every item points back to its notes by list and index,
 // so an editor can show, solo, accept or reject them:
-//  agreements     every list has this key at this time
+//  agreements     every list starts this key at this time. Ends are not compared
 //  disagreements  the lists answer differently: 'octave', 'pitch', 'timing' (the same key, started
 //                 apart) or 'repeat' (one holds a note that another strikes again)
-//  gaps           some lists have a note here and the others are silent
+//  gaps           some lists start a note here and the others start none, though they may hold another key
 function compareNotes(lists,{onset=.08}={}){
  if(lists.length<2)throw Error('Compare at least two note lists.');
  if(new Set(lists.map(l=>l.name)).size<lists.length)throw Error('Give each note list its own name.');

@@ -255,7 +255,8 @@ priv fn Meter.range(m: Meter) -> f64 {
 pub fn Meter.clicks(m: Meter) -> Vec<Click> {
     let out: Vec<Click> = []
     for i in 0..m.steps.len() { out.push(Click { at: m.steps[i].at, size: m.steps[i].size, step: true }) }
-    let blocks = m.frames / m.block
+    // The last block may be part full.
+    let blocks = (m.frames + m.block - 1) / m.block
     let beside = m.beside
     for b in 0..blocks {
         for c in 0..2 {

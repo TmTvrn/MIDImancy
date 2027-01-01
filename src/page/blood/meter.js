@@ -8,6 +8,7 @@ class BloodMeter{
   this.at=this.host.reserve(32768);this.out=this.host.reserve(12288)
  }
  add(L,R=L){
+  if(L.length!==R.length)throw Error('The two channels differ in length.');
   for(let i=0;i<L.length;i+=4096){
    const n=Math.min(4096,L.length-i);this.host.view(Float32Array,this.at,n).set(L.subarray(i,i+n));this.host.view(Float32Array,this.at+16384,n).set(R.subarray(i,i+n));
    const code=this.host.api.meter_add(this.h,this.at,n,this.at+16384,n);if(code)throw Error(code===-3?'The render is longer than the meter was made for.':'The meter refused this block.')
@@ -45,7 +46,7 @@ class BloodMeter{
 function meterJob({module,L,R,rate,quiet,title},progress){
  const meter=new BloodMeter(module,rate,L.length,quiet);
  for(let i=0;i<L.length;i+=2*rate){meter.add(L.subarray(i,i+2*rate),R.subarray(i,i+2*rate));progress(Math.min(1,(i+2*rate)/L.length))}
- const sheet=title===undefined?null:meter.sheet(title);
+ const sheet=title==null?null:meter.sheet(title);
  return {result:{...meter.read(),clicks:meter.clicks(),sheet},give:sheet?[sheet.buffer]:[]}
 }
 // Measures planar stereo off the page's thread. With a title it draws the sheet too.
