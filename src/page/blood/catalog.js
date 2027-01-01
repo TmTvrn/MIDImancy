@@ -47,7 +47,8 @@ function createCatalog(module,lanes=catalogLanes){
     for(const lane in curves){
      if(!curves[lane]?.length)continue;
      const k=lanes.indexOf(lane),known=lane==='sustain'?about.sustain!=='rings':k>=0&&about[lane];if(!known){unsupported.push({lane,type:'lane'});continue}
-     for(const c of [...curves[lane]].sort((a,b)=>a.at-b.at))points.push([before+sec(c.at),sec(c.over,0),c.value,k])
+     const good=curves[lane].filter((c,point)=>[c.at*unit,sec(c.over,0),c.value].every(Number.isFinite)||(unsupported.push({lane,point,type:'point'}),false));
+     for(const c of good.sort((a,b)=>a.at-b.at))points.push([before+sec(c.at),sec(c.over,0),c.value,k])
     }
     const p=block(notes,32,(v,o,n)=>{
      v.setFloat64(o,before+sec(n.at),true);v.setFloat64(o+8,sec(n.length,.25),true);v.setFloat32(o+16,n.key,true);v.setFloat32(o+20,n.velocity??.8,true);
@@ -97,13 +98,13 @@ onmessage=async({data:{module,job,lanes}})=>{try{
  let last=0;const out=createCatalog(module,lanes).render(job,x=>{if(x-last>.01||x===1){last=x;postMessage({x})}});
  postMessage({out},[out.left.buffer,out.right.buffer])
 }catch(e){postMessage({error:e.message})}}`],{type:'text/javascript'}));
- const worker=new Worker(catalogCode);
+ const worker=new Worker(catalogCode);let stop;
  try{return await new Promise((done,fail)=>{
   // Some browsers will not pass a compiled module on, so the code goes instead.
   const send=m=>worker.postMessage({module:m,job,lanes:catalogLanes});
-  signal?.addEventListener('abort',()=>fail(signal.reason),{once:true});
+  signal?.addEventListener('abort',stop=()=>fail(signal.reason));
   worker.onmessage=({data})=>{if(data.again)send(bytes);else if(data.x!==undefined)progress(data.x);else if(data.error)fail(Error(data.error));else done(data.out)};
   worker.onerror=()=>fail(Error('The instrument renderer stopped unexpectedly.'));
   try{send(module)}catch{send(bytes)}
- })}finally{worker.terminate()}
+ })}finally{worker.terminate();signal?.removeEventListener('abort',stop)}
 }

@@ -66,7 +66,7 @@ priv fn run<P: sounds.Playable>(mut s: Vec<sounds.Stream<P>>, events: [sounds.Ev
     if !s.is_empty() { s[0].process_from(events, mut cursor, mut l, mut r) }
 }
 
-priv fn load(mut p: Part, id: str, t: Traits, notes: [Shaped], controls: [Control], rate: sounds.SampleRate, dry: bool, bpm: f32, seed: u64) -> bool {
+priv fn load(mut p: Part, id: str, t: Traits, notes: [Shaped], solo: bool, controls: [Control], rate: sounds.SampleRate, dry: bool, bpm: f32, seed: u64) -> bool {
     let dur = p.frames.to_f64() / rate.hz()
     if t.how is .Score {
         let list: Vec<sounds.SynthNote> = Vec.with_capacity(notes.len())
@@ -79,7 +79,7 @@ priv fn load(mut p: Part, id: str, t: Traits, notes: [Shaped], controls: [Contro
         p.whole.push(sounds.render_instrument_notes(id, list.view_of(), none, dur, spec) catch { _ => return false })
         return true
     }
-    p.events = compile(t, notes, controls, rate, dur, bpm.to_f64(), seed)
+    p.events = compile(t, notes, solo, controls, rate, dur, bpm.to_f64(), seed)
     let spec = sounds.StreamSpec { rate, taps: .Off, seed, trace_s: 0.0 }
     let n = p.frames
     let knobs = sounds.PhysKnobs.nominal()
@@ -148,8 +148,8 @@ pub fn part(instrument: u32, rate: u32, frames: u32, seed: u32, dry: u32, bpm: f
     let t = traits_of(id)
     let p = Part.new(frames.to_u64())
     p.gain = t.gain
-    let shaped = shape(t, notes, controls, frames.to_f64() / sr.hz(), mut report)
-    if !load(mut p, id, t, shaped.view_of(), controls, sr, dry != 0u32, bpm, seed.to_u64()) { return 0 }
+    let (shaped, solo) = shape(t, notes, controls, frames.to_f64() / sr.hz(), mut report)
+    if !load(mut p, id, t, shaped.view_of(), solo, controls, sr, dry != 0u32, bpm, seed.to_u64()) { return 0 }
     keep(move p)
 }
 

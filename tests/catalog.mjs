@@ -50,6 +50,17 @@ for(const [instrument,key] of [['concert_flute',72],['bowed_cello',50],['trumpet
 }
 const bent=catalog.render({instrument:'nylon_guitar',dry:true,tail:0,notes:[{at:0,length:.8,key:52}],lanes:{bend:[{at:0,value:2}]}});
 assert(Math.abs(cents(bent,440*2**((54-69)/12)))<=14);
+// A note's own fall must not reach the next note on its key, and a note that rings on follows the bend.
+const fell=catalog.render({instrument:'nylon_guitar',dry:true,tail:.2,notes:[{at:0,length:.5,key:60,articulation:'fall'},{at:.5,length:.6,key:60}],lanes:{bend:[{at:0,value:0},{at:.1,value:.01,over:3}]}});
+assert(Math.abs(cents(fell,440*2**((60-69)/12),.6,.9))<=14);
+const ringing=catalog.render({instrument:'vibraphone',dry:true,duration:2,notes:[{at:0,length:.2,key:60}],lanes:{sustain:[{at:0,value:1}],bend:[{at:1.2,value:2}]}});
+assert(Math.abs(cents(ringing,440*2**((62-69)/12),1.5,1.9))<=14);
+// Overlapping staccato notes are shortened once: the first lasts .45 of its written second.
+const short=catalog.render({instrument:'trumpet',dry:true,tail:0,notes:[60,64].map((key,i)=>({at:i*.46,length:1,key,articulation:'staccato'}))});
+assert(peak({left:short.left.subarray(.36*48000,.42*48000),right:[]})>.01,'Staccato was applied twice');
+// A pedal move far longer than the part costs nothing, and an unreadable point is reported.
+const points=catalog.render({instrument:'jazz_grand',dry:true,tail:0,notes:[{at:0,length:.1,key:60}],lanes:{sustain:[{at:-1e7,value:.5,over:1e7},{at:0,value:1,over:1e9},{value:1}]}});
+assert(catalog.bytes<1e8);assert.deepEqual(points.unsupported,[{lane:'sustain',point:2,type:'point'}]);
 // What an instrument cannot do comes back with its note or lane.
 const odd=catalog.render({instrument:'jazz_grand',dry:true,tail:0,notes:[{at:0,length:.1,key:60,articulation:'fall'},{at:.1,length:.1,key:61.5},{at:.1,length:-1,key:60},{at:0,length:.1,key:12,articulation:'yodel'}],lanes:{bend:[{at:0,value:1}],growl:[{at:0,value:1}]}});
 assert.deepEqual(odd.unsupported.map(u=>[u.lane??u.note,u.type]),[['bend','lane'],['growl','lane'],[0,'articulation'],[1,'fraction'],[2,'note'],[3,'articulation'],[3,'range']]);

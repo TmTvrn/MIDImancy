@@ -92,7 +92,8 @@ priv fn lifted(pedal: [Point], t: f64) -> f64 {
         let p = pedal[i]
         if p.at + p.over < t || p.to >= 0.5 { continue }
         let x = if p.from <= 0.5 { p.at } else { p.at + p.over * ((p.from - 0.5) / (p.from - p.to)).to_f64() }
-        if x >= t { return x }
+        // A move that the next point interrupts may never get there.
+        if x >= t && (i + 1 == pedal.len() || x <= pedal[i + 1].at) { return x }
     }
     1.0e9
 }
@@ -103,7 +104,7 @@ priv fn caught(pedal: [Point], on: f64, off: f64) -> f64 {
         let p = pedal[i]
         if p.from >= 0.5 || p.to < 0.5 { continue }
         let x = p.at + p.over * ((0.5 - p.from) / (p.to - p.from)).to_f64()
-        if x >= on && x < off { return std.f64.max(off, lifted(pedal, x)) }
+        if x >= on && x < off && (i + 1 == pedal.len() || x <= pedal[i + 1].at) { return std.f64.max(off, lifted(pedal, x)) }
     }
     off
 }
@@ -153,13 +154,15 @@ priv fn follow(mut q: Queue, note: Option<sounds.NoteRef>, bend: bool, base: [Po
     }
 }
 
-priv fn press_pedal(mut q: Queue, kind: sounds.PedalKind, lane: [Point]) {
+priv fn press_pedal(mut q: Queue, kind: sounds.PedalKind, lane: [Point], stop: f64) {
     for i in 0..lane.len() {
         let p = lane[i]
-        let end = p.at + p.over
+        if p.at >= stop { break }
+        // A move may be far longer than the part, or begin far before it.
+        let end = std.f64.min(p.at + p.over, stop)
         // The next point takes over from a move it interrupts.
         if i + 1 < lane.len() && lane[i + 1].at < end { end = lane[i + 1].at }
-        let t = p.at + STEP
+        let t = std.f64.max(0.0, p.at) + STEP
         while t < end {
             push(mut q, t, .Pedal { kind, to: sounds.Norm.of(value(lane, t, 0.0)) })
             t += STEP
@@ -188,8 +191,9 @@ priv fn split_lanes(controls: [Control]) -> Vec<Vec<Point>> {
 }
 
 /// Checks the notes, applies articulations that are a matter of length and weight, and holds
-/// notes under pedals the instrument does not have. Returns them in time order.
-pub fn shape(t: Traits, notes: [Note], controls: [Control], end: f64, mut report: [u32]) -> Vec<Shaped> {
+/// notes under pedals the instrument does not have. Returns them in time order, and whether they
+/// are a solo line for the phrase player.
+pub fn shape(t: Traits, notes: [Note], controls: [Control], end: f64, mut report: [u32]) -> (Vec<Shaped>, bool) {
     let lanes = split_lanes(controls)
     let out: Vec<Shaped> = Vec.with_capacity(notes.len())
     for i in 0..notes.len() {
@@ -259,7 +263,7 @@ pub fn shape(t: Traits, notes: [Note], controls: [Control], end: f64, mut report
         kept.push(n)
     }
     kept.sort_by(by_onset)
-    kept
+    (kept, solo)
 }
 
 /// Whether a part is a line of single notes, allowing for the overlaps of legato playing.
@@ -407,7 +411,7 @@ priv fn swell(notes: [Shaped]) -> Vec<Point> {
 }
 
 /// The whole part as frame-stamped gestures in playing order.
-pub fn compile(t: Traits, notes: [Shaped], controls: [Control], rate: sounds.SampleRate, end: f64, bpm: f64, seed: u64) -> Vec<sounds.Event> {
+pub fn compile(t: Traits, notes: [Shaped], solo: bool, controls: [Control], rate: sounds.SampleRate, end: f64, bpm: f64, seed: u64) -> Vec<sounds.Event> {
     let lanes = split_lanes(controls)
     let q = Queue { rate, list: Vec.with_capacity(notes.len() * 4 + 16) }
     let bent = false
@@ -420,12 +424,26 @@ pub fn compile(t: Traits, notes: [Shaped], controls: [Control], rate: sounds.Sam
     }
     let none: Vec<Point> = []
     let lines = match t.player {
-        .Some(style) if single(notes) => perform(mut q, style, t.brass, notes, bpm, seed)
+        .Some(style) if solo => perform(mut q, style, t.brass, notes, bpm, seed)
         _ => play(mut q, t, notes, bent)
     }
+    // Curves name a note by its key, so they stop where the next note on that key begins.
+    let until: Vec<f64> = Vec.filled(lines.len(), end)
+    let later: Vec<f64> = Vec.filled(128, end)
+    for back in 0..lines.len() {
+        let i = lines.len() - 1 - back
+        let key = lines[i].note.key.to_u64()
+        until[i] = later[key]
+        later[key] = lines[i].on
+    }
     for i in 0..lines.len() {
-        // A released note can still ring, so its curves run on for a moment.
-        let to = std.f64.min(end, lines[i].off + 0.5)
+        // A released note can still ring, under the pedal or on its own, so its curves run on.
+        let rings = match t.sustain {
+            .Rings => lines[i].off + 4.0
+            .Held => lines[i].off + 0.5
+            _ => lifted(lanes[SUSTAIN].view_of(), lines[i].off) + 0.5
+        }
+        let to = std.f64.min(until[i], rings)
         if t.bend {
             if lines[i].bend.is_empty() && !lanes[BEND].is_empty() { add(mut lines[i].bend, lines[i].on, 0.0, 0.0, 0.0) }
             follow(mut q, .Some(lines[i].note), true, lines[i].bend.view_of(), lanes[BEND].view_of(), lines[i].on, to)
@@ -436,10 +454,10 @@ pub fn compile(t: Traits, notes: [Shaped], controls: [Control], rate: sounds.Sam
     if t.pressure is .Swell || (t.dynamics && t.pressure is .None && !lanes[DYNAMICS].is_empty()) {
         follow(mut q, .None, false, swell(notes).view_of(), lanes[DYNAMICS].view_of(), 0.0, end)
     }
-    if t.sustain is .Half || t.sustain is .Switch { press_pedal(mut q, .Sustain, lanes[SUSTAIN].view_of()) }
-    if t.how is .Patch && t.sustain is .Half { press_pedal(mut q, .Sostenuto, lanes[SOSTENUTO].view_of()) }
-    if t.soft { press_pedal(mut q, .Soft, lanes[SOFT_PEDAL].view_of()) }
-    if t.rotary { press_pedal(mut q, .Sustain, lanes[ROTARY].view_of()) }
+    if t.sustain is .Half || t.sustain is .Switch { press_pedal(mut q, .Sustain, lanes[SUSTAIN].view_of(), end) }
+    if t.how is .Patch && t.sustain is .Half { press_pedal(mut q, .Sostenuto, lanes[SOSTENUTO].view_of(), end) }
+    if t.soft { press_pedal(mut q, .Soft, lanes[SOFT_PEDAL].view_of(), end) }
+    if t.rotary { press_pedal(mut q, .Sustain, lanes[ROTARY].view_of(), end) }
     q.list.sort_by(by_time)
     let out: Vec<sounds.Event> = Vec.with_capacity(q.list.len())
     for i in 0..q.list.len() { out.push(sounds.Event { frame: q.list[i].frame, what: q.list[i].what }) }
