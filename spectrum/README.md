@@ -40,6 +40,55 @@ python3 spectrum/trace.py references/input.wav --length 5 --part Lead=renders/st
 
 With two or more parts the tool writes `Parts.mid` instead of `Lead.mid`: one named track and channel per part. Every note carries its time in the recording, and notes flagged for review carry the reason, so MIDImancy shows them with a dashed amber edge after import. `notes.csv` gains a `part` column. Where the matched peaks sit more than 15 cents from a proposed note, the MIDI follows them with a few pitch bends at a ±2 semitone range. Bends measure the strongest nearby peak, so check them against the map.
 
+## Which listener to trust
+
+Three things in this project can hear notes. [`compare.mjs`](compare.mjs) scores them on material whose notes we know: parts rendered by our engine, and a singer and speaker made from harmonics and formants.
+
+```sh
+node spectrum/compare.mjs             # every case, about three minutes
+node spectrum/compare.mjs glide       # the cases whose name contains a word
+node spectrum/compare.mjs --file references/hum.wav    # set the listeners against each other on your recording
+```
+
+- **Voice** is the Blood module in [`blood/voice/`](../blood/voice). It follows one pitch at a time and gives each note a bend, a confidence and a reason when it is doubtful.
+- **Model** is the note model the page already uses. It hears chords.
+- **trace.py** proposes nothing. It says whether a note you propose has a peak within half a key.
+
+A note is right when its key matches and it starts within 50 ms. The table leaves out notes a listener marked doubtful.
+
+| Case | Voice precision / recall | Model precision / recall |
+| --- | --- | --- |
+| Plain tune, engine lead | 92% / 80% | 100% / 100% |
+| Plain tune, staccato with echoes | 100% / 93% | 93% / 87% |
+| V4 lead | 78% / 66% | 97% / 100% |
+| V4 reply | 36% / 24% | 94% / 100% |
+| V4 pad, chords | 0% / 0% | 87% / 90% |
+| V4 mix, lead wanted | 0% / 0% | 25% / 91% |
+| Sung, steady | 100% / 100% | 100% / 100% |
+| Sung, ±60 cent vibrato and scoops | 100% / 100% | 36% / 80% |
+| Sung, 120 ms slides between notes | 50% / 47% | 19% / 20% |
+| Sung, noise 20 dB below | 100% / 100% | 59% / 87% |
+| Sung, noise 6 dB below | 100% / 93% | 50% / 100% |
+
+Typical starts were within 11 ms for voice and 5 ms for the model, except 29 ms for the model on vibrato. Voice took about 0.2 to 0.9 s for 8 to 13 s of sound in Node, the model 2.5 to 5.7 s.
+
+**Pitch.** On the sung cases the voice line sat within 4 cents of the truth, and within 11 cents for nine tenths of the time at the noisiest. It made no octave slips there and heard nothing in rests. At 6 dB of noise it missed 6% of the sounding time. An octave glide was followed to under a cent. Taking trace.py's lowest strong peak instead was 0 to 12 cents off, but slipped an octave in up to 7% of sung frames, 29% of the glide and 25% of speech.
+
+**Where each one fails**
+
+- Voice hears two ringing notes as one low note. Echo and release in our own lead and reply are enough to cause it, and chords or a mix defeat it completely. It marked 33 of 39 wrong pad notes as doubtful, but only 5 of 11 in the V4 lead.
+- Slides into a note make both listeners start it early or on the wrong key. The bend stays right when the note does not. A long slide becomes a stair of keys, marked “part of a slide”.
+- The model splits vibrato and breathy notes into extra notes, and in a mix it cannot say which note is the lead.
+- trace.py found a peak for every true note, but also for 54 of 63 wrong voice notes in the mix and for 12 of 12 in the slides. A peak rules a note out. It does not prove one.
+
+So the model suits our instruments and anything with chords, and voice suits singing, humming and bends. Where both agreed on a single line, 12 of 12, 12 of 12, 15 of 15, 13 of 13 and 14 of 14 notes were true in five cases, and 23 of 24 in the V4 lead. Agreement was weaker on slides (8 of 13) and the V4 reply (4 of 5), and meant nothing in the mix (0 of 2). [`compare-notes.js`](../src/page/listen/compare-notes.js) lists agreements, disagreements and gaps with their times.
+
+**Beat.** Three drum grooves at 72, 105, 128 and 170 BPM. The page's beat finder named the tempo in 9 of 12 and twice the tempo in the other three, all at 72. Voice named 6, was half or double in 2, found none in 3 of the busy or fast ones, and was wrong once, 96 for 72, without doubting it. Voice heard 63 to 77% of hits in grooves with hi-hats, against 78 to 100% for the page. Keep the page's finder. The voice beat is for knocks and beatboxing.
+
+**Speech.** Voice found all 10 syllables of a made-up sentence within 50 ms, clean and with noise 12 dB below, and told the question from the statement. Words started within 29 ms. In the question it heard 7 syllables for 6, which moved the words by about 0.23 s. It marks the text doubtful whenever the two counts differ. Words are spread over syllables. It does not recognize them.
+
+**Not covered.** No human voice with known notes was available, so real singing and speech are unscored. Three separated stems of unknown origin were only set against each other: voice and model agreed on 46 notes of a vocal and 45 of a bass, and on 40 of a guitar that plays chords. Separating several parts from one recording is experimental. Nothing here does it, and a note list from a mix needs a listener for every note.
+
 ## Where the original studies live
 
 These Python sources were preserved from the local Duath work in the neighboring esper-elfy-whittle-girls checkout. No other checkout is needed now.
