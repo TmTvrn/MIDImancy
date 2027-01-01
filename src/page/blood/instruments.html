@@ -3,11 +3,11 @@
   <div class="lib-sign"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 31V9h32v22zM12 31V20m8 11V20m8 11V20M10 9v11h4V9m4 0v11h4V9m4 0v11h4V9"/></svg><span>Instruments</span><small>MIDIMANCY &nbsp;/&nbsp; MODELED</small></div>
   <button id="insClose" aria-label="Close instruments">Close &nbsp;×</button>
  </div>
- <div class="lib-intake"><p class="lib-note">These instruments are computed, not recorded. Live ones answer as you play. Rendered ones are made ahead of time, and again after each edit.</p>
+ <div class="lib-intake"><p class="lib-note">These instruments are computed, not recorded. Live ones answer as you play. Rendered ones are made ahead of time, and again after each edit. The synth has the part until they are ready.</p>
   <div class="lib-actions"><button id="insMidi" title="Play the selected piano from a MIDI keyboard">MIDI keyboard</button></div></div>
  <div class="lib-body">
   <div class="lib-shelf">
-   <label class="lib-filter">Find <input id="insFilter" type="search" placeholder="Name or family" autocomplete="off"></label>
+   <label class="lib-filter">Find <input id="insFilter" type="search" placeholder="Name, family, live or rendered" autocomplete="off"></label>
    <div class="lib-list" id="insList" role="group" aria-label="Instruments"></div>
    <p id="insCount" role="status"></p>
   </div>
@@ -21,6 +21,18 @@
     <p id="insUseNote" role="status"></p>
    </div>
    <div class="ins-freeze" id="insFreezeRow"><button id="insFreeze" aria-pressed="false">Freeze</button><p id="insFreezeNote" role="status"></p></div>
+   <div class="ins-render" id="insRender">
+    <div class="ins-freeze"><button id="insHear">Hear a phrase</button><button id="insStop">Cancel</button><button id="insAgain">Render again</button><p id="insRenderNote" role="status"></p></div>
+    <progress id="insShare" max="1" value="0" aria-label="Render progress"></progress>
+    <div class="ins-voice">
+     <label id="insHowRow">Articulation <select id="insHow"></select></label>
+     <label>Room <select id="insDry"><option value="">Its own room</option><option value="1">Dry</option></select></label>
+     <button id="insTake" title="Renders it with other small differences in timing and touch">Another take</button>
+    </div>
+    <p id="insHowNote">This sets every note of the part. Choose single notes in the note editor.</p>
+    <div id="insGaps"><h3>What it cannot play</h3><ul id="insGapList"></ul></div>
+    <div id="insKit"><h3>Drum map</h3><dl id="insKitMap"></dl></div>
+   </div>
    <div class="ins-voice" id="insVoice">
     <label>Voicing <select id="insPreset"></select></label>
     <label>Room <select id="insRoom"></select></label>

@@ -101,7 +101,7 @@
 /* Instruments */
 #instruments .lib-head{display:grid;gap:4px}
 #instruments .lib-head h2{margin:0}
-#insList{max-height:min(560px,56dvh);overflow:auto}
+#insList{height:min(560px,56dvh);align-content:start;overflow:auto}
 #instruments .ins-family{margin:12px 0 4px;font:600 11px ui-monospace,Menlo,monospace;letter-spacing:1.2px;text-transform:uppercase;color:#aab7c4}
 #instruments .ins-family:first-child{margin-top:0}
 #insList button{grid-template-columns:minmax(0,1fr) auto;align-items:center}
@@ -117,8 +117,18 @@
 #instruments .ins-freeze{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #instruments .ins-freeze p{margin:0;font-size:12px;color:#aab7c4}
 #instruments button[aria-pressed=true]{color:var(--accent)}
+#instruments .ins-render{display:grid;gap:16px}
+#instruments .ins-render h3{margin:0 0 4px;font:600 13px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#cfd9e3}
+#insShare{width:100%;height:4px;accent-color:var(--accent)}
+#instruments #insRenderNote.warn{color:#ffcb80}
+#insHowNote{margin:0;font-size:12px;color:#aab7c4}
+#insGapList{margin:0;padding-left:16px;font-size:12px;color:#ffcb80}
+#insKitMap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px;margin:0;font-size:12px}
+#insKitMap div{display:grid;grid-template-columns:128px minmax(0,1fr);gap:8px}
+#insKitMap dt{color:#cfd9e3}
+#insKitMap dd{margin:0;color:#aab7c4}
 #insTrouble{margin:0;padding:8px 12px;border-radius:6px;font-size:12px;background:#3a2424;color:#ffd0c8}
-#instruments [hidden]{display:none}
+#instruments [hidden],#instruments .ins-voice [hidden]{display:none}
 @media(max-width:990px){
  :is(#library,#instruments) .lib-use{grid-template-columns:auto minmax(0,1fr)}
  :is(#library,#instruments) .lib-use .lib-parts{grid-column:1/-1;grid-row:2}
@@ -132,8 +142,8 @@
  :is(#library,#instruments){width:calc(100vw - 12px);max-height:96dvh}
  :is(#library,#instruments) .lib-body{grid-template-columns:minmax(0,1fr);gap:24px}
  .lib-list{max-height:180px;overflow:auto}
- #insList{max-height:220px}
- #instruments .ins-dials{grid-template-columns:minmax(0,1fr)}
+ #insList{height:auto;max-height:220px}
+ :is(#instruments .ins-dials,#insKitMap){grid-template-columns:minmax(0,1fr)}
  :is(#library,#instruments) .lib-sign :is(svg,small){display:none}
  :is(#library,#instruments) .lib-sign span{font-size:26px}
  :is(#library,#instruments) .lib-head h2{font-size:22px}

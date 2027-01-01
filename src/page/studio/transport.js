@@ -67,7 +67,7 @@ async function toggle(){
  try{
  if(!node){
  ctx=new AudioContext();followAudio();await ctx.resume();await loadEngine(ctx);
- node=engineNode(ctx,{...mainOptions(),lite:slowDevice(),live:true});playedBefore([]);stemsSent=new Map(stemsReady);if(beat)send({seek:beat});
+ const options=mainOptions();node=engineNode(ctx,{...options,lite:slowDevice(),live:true});playedBefore([]);stemsGiven(options);if(beat)send({seek:beat});scoreMoved();
  node.port.onmessage=e=>{if(e.data.blood)return bloodFailed(e.data);if(playing){
   // A hidden page keeps its place and draws nothing.
   if(document.hidden)[beat,p]=e.data;else paint(...e.data);

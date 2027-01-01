@@ -54,7 +54,7 @@ class AudioWorkletNode{
 }
 const env={structuredClone,document:{getElementById:n=>ids[n],querySelectorAll:()=>[],createElement:tag=>elem(tag)},devicePixelRatio:1,
  URL,Blob,AudioContext,AudioWorkletNode,requestAnimationFrame:()=>1,cancelAnimationFrame:noop,addEventListener:noop,removeEventListener:noop,
- setTimeout,clearTimeout,confirm:()=>true,console,location:{hash:''}};
+ setTimeout,clearTimeout,AbortController,confirm:()=>true,console,location:{hash:''}};
 env.window=env;
 vm.runInNewContext(dsp,env);
 vm.runInNewContext(ui,env);
@@ -313,6 +313,22 @@ assert.equal(voiceSolo.getAttribute('aria-pressed'),'true');
 assert(pump(created.at(-1),160)>.005);
 ids.pdPlay.click();
 assert.equal(voiceSolo.getAttribute('aria-pressed'),'false');
+// Rendered lanes. Two that fail are each tried once, until Play or another choice, and an
+// export waits for a lane that was changed while another one rendered.
+{
+ const own=Object.fromEntries(['bloodModule','renderCatalog','silkWave','download'].map(f=>[f,env[f]])),until=async f=>{for(let i=0;i<400&&!f();i++)await wait();assert(f())};
+ const lane=(name,id)=>{const s=ids.pdTools.children.flatMap(c=>[c,...c.children]).find(c=>c.textContent===name+' ').querySelector('select');s.value='render:'+id;s.onchange()};
+ let tries=0;ids.pdTabs.children[0].click();
+ env.bloodModule=async()=>{tries++;throw Error('No module.')};lane('Perc','electronic');lane('Melody','nylon_guitar');
+ await until(()=>/No module/.test(ids.pdInfo.textContent));await new Promise(r=>setTimeout(r,200));assert(tries<=3,'A lane that fails was tried '+tries+' times');
+ const jobs=[],stem=()=>({left:new Float32Array(9),right:new Float32Array(9),unsupported:[]});let sent=null,hold=null;
+ env.bloodModule=async()=>({});env.renderCatalog=async job=>{jobs.push(job.kit??job.instrument);if(job.instrument==='vibraphone')await new Promise(r=>hold=r);return stem()};
+ env.silkWave=async o=>{sent=Object.keys(o.stems);return new ArrayBuffer(8)};env.download=noop;
+ lane('Harmony','vibraphone');ids.pdWave.click();await until(()=>hold);lane('Melody','glockenspiel');
+ await until(()=>{hold();return sent});assert.deepEqual(sent,['2','3','4'],'An export left a rendered lane to its synth');assert(jobs.includes('glockenspiel'));
+ for(const [name,id] of [['Perc',''],['Melody','halo'],['Harmony','halo']]){const s=ids.pdTools.children.flatMap(c=>[c,...c.children]).find(c=>c.textContent===name+' ').querySelector('select');s.value=id;s.onchange()}
+ Object.assign(env,own)
+}
 ids.pdDone.click();assert(!ids.pd.open);
 const wave=Buffer.from(await api.render('halo','compare'));
 assert.equal(wave.toString('utf8',0,4),'RIFF');

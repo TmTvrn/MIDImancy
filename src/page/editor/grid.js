@@ -94,7 +94,7 @@ function renderReview(){
  drawKeys();drawRecording();drawNotes(grid);describeChosen();
  // Roving tabindex: the grid is one Tab stop. The chosen note holds it; the grid itself only when that note is on another page.
  grid.tabIndex=grid.querySelector('.chosen')?-1:0;if(had)gridFocus();
- decorate();for(const f of reviewWatch)f();cursorAt(beat)
+ decorate();drawNoteHow();for(const f of reviewWatch)f();cursorAt(beat)
 }
 // Called after the notes are drawn, by whatever draws beside them.
 var reviewWatch=[];

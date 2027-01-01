@@ -26,7 +26,7 @@ function silkSeconds(options,beat){
 // Standalone PCM export. The same processor runs on the worklet audio thread,
 // in this chunked renderer and in the offline test harness.
 async function silkWave(options,progress,rate=48000){
- const Offline=offlineEngine(rate);
+ let lost='';const Offline=offlineEngine(rate,m=>{if(m?.blood)lost=m.error});
  const engine=new Offline({processorOptions:withDsp(options)});
  const frames=Math.round(silkSeconds(options,options.duration)*rate);
  const bytes=frames*6,buffer=new ArrayBuffer(44+bytes);
@@ -39,6 +39,8 @@ async function silkWave(options,progress,rate=48000){
  let pos=44;
  for(let base=0;base<frames;base+=128){
   engine.process([],out);
+  // The synths would take over from here. An export does not change its instruments.
+  if(lost)throw Error(lost+' Nothing was exported.');
   for(let j=0;j<128&&base+j<frames;j++){
    const tail=Math.min(1,(frames-base-j-1)/(.025*rate));
    for(let ch=0;ch<2;ch++){

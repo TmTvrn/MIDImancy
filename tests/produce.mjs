@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {make,read,render,send,split} from './lib/engine.mjs';
 const [dsp]=split('MIDImancy.html');
 const {syllables}=new Function('AudioWorkletProcessor','sampleRate','registerProcessor',dsp+';return Loom')(class{},48000,()=>{});
-const {productionScore,readProduction,packSlice,unpackSlice}=new Function(read('src/shared/bank.js')+read('src/page/produce/sequence.js')+';return {productionScore,readProduction,packSlice,unpackSlice}')();
+const {productionScore,readProduction,packSlice,unpackSlice,laneRender}=new Function(read('src/shared/bank.js')+read('src/page/produce/sequence.js')+';return {productionScore,readProduction,packSlice,unpackSlice,laneRender}')();
 const bank=new Function(read('src/shared/bank.js')+';return silkBank')();
 const settings=Object.fromEntries(bank.map(({id,settings})=>[id,settings]));
 assert.deepEqual(syllables('Hello world'),syllables('/h ax / l oh / w er l d'));
@@ -118,4 +118,24 @@ for(const rate of [44100,48000,96000]){
  const e=instantiate({production:{...q,mute:only(3)}});send(e,{production:{...q,mute:only(3)},samples:load});assert.deepEqual(render(e,R*7).data,x);
  send(e,{production:{...p,mute:only(3)}});render(e,R*4);assert.equal(e.production.players.sampler.count,0);
  console.log('Sampled lanes passed.')
+}
+// Rendered lanes: the job keeps the synth's timing, and the stem takes over its lane alone.
+{
+ const {instantiate}=make(),R=48000,Timeline=Object.getPrototypeOf(instantiate()).constructor.StepTimeline,q={...structuredClone(p),rendered:['electronic',null,'vibraphone']};
+ assert.deepEqual(readProduction(JSON.parse(JSON.stringify(q)),bank).rendered,q.rendered);assert(!('rendered' in readProduction(p,bank)));
+ for(const rendered of [[],[1,null,null],['a b',null,null]])assert.throws(()=>readProduction({...q,rendered},bank));
+ assert.throws(()=>readProduction({...q,samples:[{id:'a',name:'x'},null,null]},bank));
+ const clock=new Timeline(q,R),kit=laneRender(q,0,Timeline,R),chords=laneRender(q,2,Timeline,R);
+ assert.deepEqual(kit.notes.map(n=>n.at),clock.events.filter(e=>e.row===2).map(e=>e.frame));assert(kit.kit==='electronic'&&chords.instrument==='vibraphone');
+ assert.deepEqual(chords.notes.slice(0,3).map(n=>n.key-chords.notes[0].key),[0,7,15]);
+ const only=k=>p.mute.map((_,i)=>i!==k),one=(production,stems)=>instantiate({production,once:true,...stems&&{stems}}),loop=clock.frames;
+ const ramp=new Float32Array(loop+R).fill(.1),stems={3:{left:ramp,right:ramp,rate:R,gain:0}},nothing={3:{left:new Float32Array(9),right:new Float32Array(9),rate:R,gain:0}};
+ assert.equal(render(one({...p,mute:only(3)},nothing),R*4).peak,0,'the synth rests under a stem');
+ const plain=render(one({...p,mute:only(4)}),R*4).data;assert(render(one({...p,mute:only(4)},stems),R*4).data.every((x,i)=>x===plain[i]),'a muted stem is silent');
+ // Two passes overlap after the loop, for as long as the tail rings.
+ const e=instantiate({production:{...p,bars:1,mute:only(3)}}),P=e.production,sum=[];send(e,{stems});
+ const short=P.clock.frames,hear=()=>{P.lay(128);sum.push(...P.stemL);P.frame+=128;if(P.frame>=short)P.frame-=short};while(sum.length<short+4000)hear();
+ assert(Math.abs(sum[short-100]-.1)<1e-6&&Math.abs(sum[short+100]-.2)<1e-6,'the tail rings over the next pass');
+ send(e,{stems:{3:null}});assert(!P.stems.rows[3]);assert(render(e,R*3).peak>.01,'the synth has the lane again');
+ console.log('Rendered lanes passed.')
 }

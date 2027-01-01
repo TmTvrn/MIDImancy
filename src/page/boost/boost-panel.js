@@ -78,7 +78,7 @@
  const level=()=>trimOutput(matched&&gap!==null&&(gap>0)===polish.power?10**(-Math.abs(gap)/20):1);
  async function match(){
   // The two mixes only need measuring again when something other than the main switch changed.
-  const {polish:{power,...rest},samples,...song}=mainOptions(),key=JSON.stringify([song,rest,samples?.routes]);
+  const {polish:{power,...rest},samples,stems,...song}=mainOptions(),key=JSON.stringify([song,rest,samples?.routes,stems&&modeled.map((_,k)=>stems[k]&&[stemFor(k)?.key,stems[k].gain])]);
   if(key===measured){level();return}
   const id=++turn;info('Measuring both mixes…');
   try{

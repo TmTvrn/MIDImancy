@@ -2,7 +2,7 @@
 // the pedals of an imported song.
 import assert from 'node:assert/strict';
 import {openPage} from './lib/page.mjs';
-const {run}=openPage(),plain=x=>JSON.parse(JSON.stringify(x));
+const {run}=openPage({setTimeout:()=>0,AbortController,Worker:class{},Option:class{}},ids=>{ids.noteHow.replaceChildren=()=>{}}),plain=x=>JSON.parse(JSON.stringify(x));
 const factory=plain(run('session()'));assert(!('instruments' in factory),'A session without one keeps its older form');
 // The module stays away here, so the synths keep their parts and the page says so.
 run('bloodReady.set("piano",Promise.reject(Error("No module.")));bloodReady.get("piano").catch(()=>{})');
@@ -31,4 +31,54 @@ run('modeled[1].frozen=true;stemsReady.set(1,{key:stemKey(1,48000),left:new Floa
 assert.equal(run('modeledPlay().pianos.routes[1]'),null);assert(run('modeledPlay().stems[1]'));
 run('modeled[1].gain=-3');assert.equal(run('modeledPlay().stems[1].gain'),-3);
 run('modeled[1].knobs[0]=.1');assert.equal(run('modeledPlay().pianos.routes[1].knobs[0]'),.1);assert(!run('modeledPlay().stems'));
-console.log('Modeled instruments: sessions, older files, pedals and stems passed.');
+// Rendered instruments come from the catalog. The six pianos in it stay live, and no ID means two things.
+assert.equal(run('catalogList.instruments.filter(x=>catalogOf(x.id)).length'),68);
+assert.equal(run('new Set([...catalogList.instruments,...catalogList.kits].map(x=>x.id)).size'),83);
+run('bloodReady.set("catalog",Promise.reject(Error("No module.")));bloodReady.get("catalog").catch(()=>{})');
+run('restoreSession('+JSON.stringify(factory)+')');
+await run('midimancy.instruments.set(0,{id:"solo_violin",articulation:"legato"})');await run('midimancy.instruments.set(6,{id:"jazz_brush",gain:-3})');
+assert.equal(run('partLabels[6].textContent'),'Jazz brush');
+// Without the module the synth keeps the part, and the page and an export both say why.
+await run('freezeNext()');assert.match(run('$("status").textContent'),/No module.*synth/);assert.equal(run('JSON.stringify(modeledPlay())'),'{}');
+await assert.rejects(run('modeledSettled(48000)'),/Solo Violin could not be rendered.*No module.*Nothing was exported/);
+assert.throws(()=>run('modeledPlay(48000)'),/Solo Violin changed/);
+// Articulations of single notes undo, and travel in the row of their part.
+run('chosen=lead[2];$("noteHow").value="trill";$("noteHow").onchange()');const trill=run('String(lead[2])');
+assert.equal(run('renderedJob(0).notes[2].articulation'),'trill');assert.equal(run('renderedJob(0).notes[1].articulation'),'legato');
+run('$("undo").onclick()');assert.equal(run('renderedJob(0).notes[2].articulation'),'legato');
+// A render draws often. The list of articulations someone has open stays as it is.
+run('editing=0;drawNoteHow();var filled=0;$("noteHow").replaceChildren=()=>{filled++}');run('drawModeled();drawModeled()');assert.equal(run('filled'),0);run('modeled[0].articulation="trill";drawNoteHow()');assert.equal(run('filled'),1);run('modeled[0].articulation="legato"');
+run('$("noteHow").value="trill";$("noteHow").onchange()');
+const band=plain(run('session()'));
+assert.deepEqual(band.instruments[0],{id:'solo_violin',gain:0,seed:1,dry:false,articulation:'legato',notes:{[trill]:'trill'}});assert.deepEqual(band.instruments[6],{id:'jazz_brush',gain:-3,seed:1,dry:false});
+run('restoreSession('+JSON.stringify(factory)+')');assert.equal(run('Object.keys(noteMarks).length'),0);assert.deepEqual(plain(run('session()')),factory);
+run('restoreSession('+JSON.stringify(band)+')');assert.deepEqual(plain(run('session()')),band);
+for(const edit of [r=>{r[0].id='kazoo'},r=>{r[0].id='jazz_brush'},r=>{r[6].id='solo_violin'},r=>{r[0].seed=0},r=>{r[0].gain=99},r=>{r[0].dry=1},r=>{r[0].articulation='yodel'},r=>{r[0].notes={9999:'trill'}},r=>{r[0].notes={[trill]:'yodel'}},r=>{r[6].notes={}},r=>{r[0].frozen=true},r=>{r[0].id='toString'}]){
+ const s=structuredClone(band);edit(s.instruments);assert.throws(()=>run('validateSession('+JSON.stringify(s)+')'),/Invalid modeled/)
+}
+// Everything a stem was made from moves its key. Its level does not.
+const key=k=>run('stemKey('+k+')'),violin=key(0),kit=key(6);run('modeled[0].gain=3');assert.equal(key(0),violin);
+run('modeled[0].seed=2');assert.notEqual(key(0),violin);run('modeled[0].seed=1;modeled[0].dry=true');assert.notEqual(key(0),violin);run('modeled[0].dry=false');assert.equal(key(0),violin);
+run('chosen=lead[0];move(30,0)');assert.notEqual(key(0),violin);assert.equal(key(6),kit,'Another part has nothing to render again');run('$("undo").onclick()');assert.equal(key(0),violin);
+run('bloodList.modules.catalog.sha256+="0"');assert.notEqual(key(0),violin);run('bloodList.modules.catalog.sha256=bloodList.modules.catalog.sha256.slice(0,-1)');
+// An edit takes the stem from the running engine, and an undo gives it back at once.
+run('stemsReady.set(0,{key:stemKey(0),left:new Float32Array(2),right:new Float32Array(2),rate:48000,unsupported:[]});var told=[];send=m=>{if(m.stems)told.push(m.stems[0]&&m.stems[0].rate)};node={};sendModeled()');
+run('chosen=lead[0];move(30,0)');run('$("undo").onclick()');assert.deepEqual(plain(run('told')),[48000,null,48000]);run('node=null;stemsSent.clear();stemsReady.clear()');
+// A stem made for another rate will do to listen, but an export wants its own.
+run('stemsReady.set(0,{key:stemKey(0),left:new Float32Array(2),right:new Float32Array(2),rate:44100,unsupported:[]});stemsReady.set(6,{...stemsReady.get(0),key:stemKey(6),rate:48000})');
+assert.deepEqual(plain(run('Object.entries(modeledPlay().stems).map(([k,s])=>[k,s.rate,s.gain])')),[['0',44100,9],['6',48000,4]]);
+assert.throws(()=>run('modeledPlay(48000)'),/Solo Violin changed/);run('stemsReady.get(0).rate=48000');assert.deepEqual(plain(run('Object.keys(modeledPlay(48000).stems)')),['0','6']);
+// A tempo map, pedals, expression, the wheel and bends, as the renderer takes them.
+const moves=run(`(()=>{const e=[[0,480,60,127],[480,960,64,127],[960,1920,67,127]],controls={sustain:[[0,127],[900,0]],expression:[[0,127],[960,64]],modulation:[[480,127]],bend:[[480,4096]]};return excerpt({format:1,division:480,us:500000,tempos:[[0,500000],[480,1000000]],meters:[],name:'',lanes:[
+ {track:1,channel:0,title:'Lead',program:0,controls,events:e},{track:2,channel:1,title:'Piano',program:0,controls,events:e}]},0,1,'Moves')})()`);
+run('restoreSession('+JSON.stringify(moves)+');modeled[0]=freshRow("solo_violin");modeled[1]=freshRow("acoustic_guitar")');
+const job=plain(run('renderedJob(0)')),picked=plain(run('renderedJob(1)'));
+assert.deepEqual(job.notes.map(n=>[n.at,n.length]),[[0,.5],[.5,1],[1.5,2]]);assert.deepEqual(job.notes.map(n=>n.velocity),[1,1,1]);
+assert.deepEqual(job.lanes.dynamics.map(x=>[x.at,+x.value.toFixed(3)]),[[0,.5],[.5,1],[1.5,.504]]);assert.deepEqual(job.lanes.bend,[{at:.5,value:1}]);
+// Thousands of controller points do not hold up the page, and the last of several on one tick counts.
+run('var was=clip.controls;clip.controls=was.map((c,k)=>k===1?{expression:Array.from({length:16000},(_,i)=>[i>>1,i%2?127:1])}:c)');assert.equal(run('renderedJob(1).notes[1].velocity'),1);
+{const t=performance.now();for(let i=0;i<20;i++)run('stemKey(1)');assert((performance.now()-t)/20<50)}run('clip.controls=was');
+assert.deepEqual(job.lanes.sustain.map(x=>x.value),[1,0,1]);assert.equal(job.lanes.sustain[2].at,run('clipSeconds()'));
+assert.deepEqual(picked.notes.map(n=>+n.velocity.toFixed(3)),[1,1,.504],'A plucked string takes expression as velocity');assert.deepEqual(Object.keys(picked.lanes),['sustain','bend','modulation']);
+assert.deepEqual(plain(run('renderGaps([{lane:"modulation",type:"lane"},{note:0,type:"key",value:71,played:false},{note:1,type:"stand-in",value:"shaker",played:true}],[{key:71},{key:70}],true)')),['The modulation wheel has no effect on drums.','Whistle (71) is not in this kit: 1 hit left out.','Maracas (70) plays shaker instead: 1 hit.']);
+console.log('Modeled and rendered instruments: sessions, older files, pedals, stems and mapping passed.');

@@ -61,6 +61,8 @@ With Boost off, the sound is exactly the plain mix. That mix is also about 4 dB 
 
 ## Samples
 
+**Instruments** holds sounds that are computed. Six pianos play live on any melodic part. Another 68 instruments and nine drum kits are rendered in the background: strings, guitars, winds, brass, organs, mallets and more. The first one downloads 4.3 MB. The synth plays a part until its render is ready, and again after each edit. Renders follow the tempo map, pedals, expression and bends. Set an articulation for the whole part in the panel, or for one note in the note editor. The panel lists whatever an instrument cannot play, and those notes and controllers stay in the project. A WAV export renders what is missing first, and stops with the reason if it cannot.
+
 **Samples** holds instruments made of recordings. The page itself includes none, so it stays small. Install a pack from the list, or import your own.
 
 **Sample packs** are kept in [Samples/Packs](Samples/Packs/README.md), 1 to 21 MB each. All are CC0.

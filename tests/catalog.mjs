@@ -5,6 +5,8 @@ import fs from 'node:fs';
 import zlib from 'node:zlib';
 import {fileURLToPath} from 'node:url';
 import {source} from '../tools/source.mjs';
+import {make,render} from './lib/engine.mjs';
+import {openPage} from './lib/page.mjs';
 const root=fileURLToPath(new URL('..',import.meta.url)),file=root+'src/page/blood/catalog.json';
 const {createCatalog}=new Function(source('blood','catalog').replace(/\/\* @data .*? \*\//,'null')+';return {createCatalog}')();
 const module=new WebAssembly.Module(zlib.gunzipSync(fs.readFileSync(root+'blood/modules/catalog.wasm.gz')));
@@ -73,6 +75,24 @@ for(const [i,r] of list.rooms.entries()){
  const rate=i&1?44100:48000,o=catalog.render({room:r.id,rate,left:click,right:click,tail:.4});let early=0,all=0;
  for(let j=0;j<o.frames;j++){const e=o.left[j]**2;all+=e;if(j<8)early+=e}
  assert(all>.1&&all<4&&early<.02*all&&peak({left:o.right,right:o.right})>.02,r.id+' '+all+' '+early)
+}
+// With trim a part ends when it has died away, and one that still rings is faded.
+const gone=catalog.render({instrument:'analog_sub',dry:true,trim:true,duration:9,notes:[{at:0,length:.3,key:43}]}),cut=catalog.render({instrument:'concert_harp',trim:true,duration:1.5,notes:[{at:0,length:.3,key:48}]});
+assert(gone.frames<4*48000&&gone.left.length===gone.frames&&Math.abs(gone.left.at(-1))<1e-5);assert(cut.frames===72000&&cut.left.at(-1)===0&&peak({left:cut.left.subarray(40000,48000),right:[]})>1e-3);
+// A part of the arrangement: the page's own job, rendered and played by the engine. The synth
+// under it is silent, its first note comes in with the synth's, and its tail rings on after the loop.
+const {run}=openPage(),near=(a,b,e)=>Math.abs(a-b)<=e;
+for(const rate of [44100,48000])for(const [part,id] of [[0,'nylon_guitar'],[6,'electronic']]){
+ run(`modeled.fill(null);modeled[${part}]=freshRow("${id}")`);const {ids,...job}=JSON.parse(JSON.stringify(run(`renderedJob(${part})`)));
+ const stem=catalog.render({...job,rate,dry:true}),{instantiate,opts}=make(rate),notes=opts.notes.filter(n=>n[4]===part),flat=[50,75,70,80,100,0],options={raw:true,notes,auto:false,held:flat,curves:flat.map(x=>[[0,x],[32,x]])};
+ const heard=(data,from,level)=>{for(let i=from;i<data.length/2;i++)if(Math.abs(data[2*i])>level||Math.abs(data[2*i+1])>level)return i;return -1};
+ const synth=heard(render(instantiate(options),rate).data,0,1e-4),loop=32*60/105*rate,two=render(instantiate({...options,stems:{[part]:{...stem,gain:0}}}),Math.round(loop+2*rate)).data;
+ assert(near(heard(two,0,1e-4),synth,.001*rate),id+' starts '+(heard(two,0,1e-4)-synth)+' frames from the synth');
+ const quiet=render(instantiate({...options,stems:{[part]:{left:new Float32Array(stem.frames),right:new Float32Array(stem.frames),rate,gain:0}}}),rate);assert.equal(quiet.peak,0,'The synth stays silent under a stem');
+ // Around the seam the sound is the stem's tail plus its start, to within the rounding of the loop point.
+ let worst=0;for(let i=-2000;i<rate;i++){const at=Math.round(loop)+i,want=(stem.left[at]??0)+(i>=0?stem.left[i]:0);worst=Math.max(worst,Math.abs(two[2*at]-want))}
+ let step=0,own=0;for(let i=1;i<two.length/2;i++){const d=Math.abs(two[2*i]-two[2*i-2]);if(near(i,loop,3))step=Math.max(step,d);else own=Math.max(own,d)}
+ assert(worst<.35*own&&step<own,id+' seam '+worst+' '+step+' '+own)
 }
 assert.throws(()=>catalog.render({instrument:'kazoo',notes:[]}),/kazoo/);assert.throws(()=>catalog.render({instrument:'glass',duration:0}),/empty/);
 console.log('74 instruments, 9 kits and 7 rooms,',(catalog.bytes/1e6).toFixed(0),'MB of module memory at the end');

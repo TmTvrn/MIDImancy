@@ -57,11 +57,59 @@
   if(row.some(Boolean))p.samples=row;else delete p.samples;
   await fetchSamples();sync()
  }
+ // Rendered instruments. Each lane keeps the stems of its last few scores, so an undo or a
+ // loop that changes back is heard at once. The synth plays while one is missing. laneGain is
+ // in decibels and brings a lane level with its synth, measured on the starting sketch.
+ // laneFailed holds the score each lane could not render, which waits for an edit or for Play.
+ const laneGain=[-4,6,1],laneLimit=9;let lanesMade=[],laneWork=null,laneTimer=0,lanesSent={},laneFailed=[];
+ const hasRender=k=>!!p?.rendered?.[k],laneName=k=>catalogOf(p.rendered[k]).name,laneRate=()=>context?.sampleRate??48000;
+ const laneKey=(k,rate)=>JSON.stringify([laneRender(p,k,engine().StepTimeline,rate),bloodList.modules.catalog.sha256]);
+ const laneStem=(k,rate)=>{if(!hasRender(k))return null;const key=laneKey(k,rate);return lanesMade.find(s=>s.key===key)??null};
+ function laneStems(rate){
+  const rows={};for(let k=0;k<3;k++){const s=laneStem(k,rate);if(s)rows[k+2]={left:s.left,right:s.right,rate,gain:laneGain[k]+(catalogTrim[p.rendered[k]]??0)}}
+  return rows
+ }
+ async function renderLane(k,rate){
+  const key=laneKey(k,rate),job=laneRender(p,k,engine().StepTimeline,rate),cancel=new AbortController(),name=laneName(k),mine=laneWork={k,key,rate,cancel};
+  const say=text=>{if(laneWork===mine)info(name+' · '+text+' The synth plays until it is ready.')};
+  try{
+   say(bloodReady.has('catalog')?'rendering.':'downloading the instruments, '+(bloodList.modules.catalog.packed/1e6).toFixed(1)+' MB.');await bloodModule('catalog');
+   const out=await renderCatalog(job,{signal:cancel.signal,progress:x=>say('rendering '+Math.round(100*x)+'%.')});
+   lanesMade=[{key,...out,notes:job.notes,name},...lanesMade].slice(0,laneLimit)
+  }finally{if(laneWork===mine)laneWork=null}
+ }
+ // Only a stem that is new to the engine goes, because each is large.
+ function giveLanes(){
+  if(!handle)return;
+  const now=laneStems(laneRate()),change={};
+  for(const k of [2,3,4])if(now[k]?.left!==lanesSent[k]?.left){change[k]=now[k]??null;lanesSent[k]=now[k]}
+  if(Object.keys(change).length)sendTo(handle,{stems:change})
+ }
+ function lanesMoved(wait=500){
+  clearTimeout(laneTimer);giveLanes();
+  if(laneWork&&(!hasRender(laneWork.k)||laneKey(laneWork.k,laneWork.rate)!==laneWork.key))laneWork.cancel.abort(Error('Stopped.'));
+  if(p?.rendered)laneTimer=setTimeout(fillLanes,wait)
+ }
+ async function fillLanes(){
+  if(laneWork||rendering&&q('Wave').disabled)return lanesMoved();
+  const rate=laneRate(),k=[0,1,2].find(k=>hasRender(k)&&!laneStem(k,rate)&&laneKey(k,rate)!==laneFailed[k]);if(k===undefined)return;
+  const key=laneKey(k,rate),name=laneName(k);
+  try{
+   await renderLane(k,rate);const made=laneStem(k,rate);giveLanes();
+   if(made){const gaps=renderGaps(made.unsupported,made.notes,!k);info(name+' is ready.'+(gaps.length?' '+gaps.join(' '):''))}
+  }catch(e){if(e.message!=='Stopped.'){laneFailed[k]=key;info(name+' could not be rendered. '+e.message+' The synth plays instead.')}}
+  if(desk.open)lanesMoved(0)
+ }
+ function useRender(lane,id){
+  const row=p.rendered?.slice()??[null,null,null];row[lane]=id;laneFailed=[];
+  if(row.some(Boolean))p.rendered=row;else delete p.rendered;
+  if(id&&p.samples?.[lane])useSample(lane,null);lanesMoved(0);sync()
+ }
  const current=()=>solo?{...p,mute:ids.map((_,i)=>i!==5)}:p;
  let due=0;
  const sync=()=>{if(due){cancelAnimationFrame(due);due=0}
   const fresh=handle?wanted().filter(id=>stock.has(id)&&!supplied.has(id)):[];for(const id of fresh)supplied.add(id);
-  sendTo(handle,{production:current(),...fresh.length&&{samples:supply(fresh)}})};
+  sendTo(handle,{production:current(),...fresh.length&&{samples:supply(fresh)}});if(p?.rendered||lanesSent[2]||lanesSent[3]||lanesSent[4])lanesMoved()};
  // A slider drag fires many inputs per frame; each send makes the audio thread reparse the whole config.
  const soon=()=>{due||=requestAnimationFrame(()=>{due=0;sync()})};
  const flush=()=>{if(due)sync()};
@@ -71,16 +119,17 @@
    const worklet=await prepare();await fetchSamples();
    if(token!==serial||!desk.open)return;
    const ids=wanted().filter(id=>stock.has(id));supplied=new Set(ids);
-   handle=make({production:current(),sample,...ids.length&&{samples:supply(ids)}},worklet,step=>{if(serial===token)tick(step)});
+   lanesSent=p.rendered?laneStems(laneRate()):{};
+   handle=make({production:current(),sample,...p.rendered&&{stems:{...lanesSent}},...ids.length&&{samples:supply(ids)}},worklet,step=>{if(serial===token)tick(step)});
    handle.node.onprocessorerror=()=>{halt();info('Audio processor stopped.')};
-   q('Play').textContent='■ Stop'
+   q('Play').textContent='■ Stop';if(p.rendered){laneFailed=[];lanesMoved(0)}
   }catch(e){halt();info(e.message)}
  }
  function changeClock(){
   const resume=!!handle,voiceOnly=solo;halt();
   p.bpm=Math.round(Math.max(45,Math.min(200,+q('Tempo').value||96)));
   p.bars=+q('Bars').value;bar=Math.min(bar,p.bars-1);pos=bar*16+pos%16;
-  refresh();if(resume)play(voiceOnly)
+  refresh();if(resume)play(voiceOnly);else if(p.rendered)lanesMoved()
  }
  function pages(){
   q('Pages').replaceChildren();
@@ -150,14 +199,17 @@
    const patches=silkBank.map(v=>[v.id,v.name]);
    // A sampled instrument stays listed even where it is not installed.
    const sampledFor=k=>[...offers.filter(o=>o.ready&&(o.drums||k>0)&&!(o.drums&&k>0)),...p.samples?.[k]&&!offers.some(o=>o.id===p.samples[k].id)?[p.samples[k]]:[]].map(o=>['sample:'+o.id,o.name]);
-   const pick=(k,own,set)=>choose(controls,ids[2+k],[...own,...sampledFor(k)],p.samples?.[k]?'sample:'+p.samples[k].id:k?p.instruments[k-1]:'',id=>{
+   const renders=k=>(k?catalogList.instruments.filter(x=>catalogOf(x.id)):catalogList.kits).map(x=>['render:'+x.id,x.name+' · rendered']);
+   const pick=(k,own,set)=>choose(controls,ids[2+k],[...own,...sampledFor(k),...renders(k)],hasRender(k)?'render:'+p.rendered[k]:p.samples?.[k]?'sample:'+p.samples[k].id:k?p.instruments[k-1]:'',id=>{
+    if(id.startsWith('render:')){useRender(k,id.slice(7));return}
+    if(hasRender(k))useRender(k,null);
     if(id.startsWith('sample:'))useSample(k,id.slice(7));else{set(id);if(p.samples?.[k])useSample(k,null);else sync()}
    });
    pick(0,[['','Synth kit']],()=>{});
    for(const i of [0,1])pick(1+i,patches,id=>{p.instruments[i]=id});
    btn(controls,'Use current Silk settings',()=>{const {settings,forms={}}=silkState();Object.assign(p,{settings,forms});sync();info('Copied current Silk patch settings.')});
    sliders(p,[['swing','Swing'],['human','Timing variation'],['transition','Final-bar push']]);
-   el(b,'p','Timing variation leaves kick and bass locked. Step ms, Send and Throw affect the whole column. Harmony adds a fifth and the Top interval. Kit 38 snare · 42 hat · 46 open · 70 shaker · other notes play tuned drums.')
+   el(b,'p','Timing variation leaves kick and bass locked. Step ms, Send and Throw affect the whole column. Harmony adds a fifth and the Top interval. Kit 38 snare · 42 hat · 46 open · 70 shaker · other notes play tuned drums. A rendered instrument is made ahead of time, without its room, and again after each edit. The synth plays until it is ready.')
   }else if(tab===1){
    btn(controls,'Fill bar · rolling bass',()=>{
     for(let i=bar*16;i<bar*16+16;i++){
@@ -333,6 +385,7 @@
  q('Done').onclick=()=>desk.close();
  desk.onclose=()=>{
   halt();rendering++;q('Wave').disabled=false;
+  clearTimeout(laneTimer);laneWork?.cancel.abort(Error('Stopped.'));
   const c=context;context=ready=scope=null;
   if(c)setTimeout(()=>c.close().catch(()=>{}),100)
  };
@@ -354,8 +407,9 @@
    if(file.size>32000000)throw Error('Project exceeds 32 MB.');
    const raw=JSON.parse(await file.text()),project=readProduction(raw,silkBank);
    const clip=unpackSlice(raw.sample);
+   if(project.rendered?.some((id,k)=>id&&(!catalogOf(id)||!kitOf(id)===!k)))throw Error('It names an instrument this version does not have.');
    if(!desk.open||produceChanged()&&!window.confirm('Replace the Produce project? Its unsaved changes will be lost.'))return;
-   load(project,clip);info('Produce project loaded.')
+   load(project,clip);info('Produce project loaded.');if(p.rendered)lanesMoved(0)
   }catch(e){info('Cannot open project. '+e.message)}
  };
  q('Audio').onchange=async e=>{
@@ -373,8 +427,17 @@
   halt();const id=++rendering;q('Wave').disabled=true;
   try{
    const missing=await fetchSamples(),have=wanted().filter(i=>stock.has(i));if(id!==rendering)return;
+   // An export never swaps a rendered instrument for the synth in silence. An edit while one
+   // lane renders can undo another, so this goes on until every lane is there.
+   const due=()=>[0,1,2].find(k=>hasRender(k)&&!p.mute[k+2]&&!laneStem(k,48000));
+   for(let k=due();k!==undefined;k=due()){
+    const name=laneName(k);
+    if(laneWork){laneWork.cancel.abort(Error('Stopped.'));await new Promise(r=>setTimeout(r,20))}
+    else try{await renderLane(k,48000)}catch(e){if(id!==rendering)return;if(e.message!=='Stopped.')throw Error(name+' could not be rendered. '+e.message+' Nothing was exported.')}
+    if(id!==rendering)return
+   }
    const duration=p.bars*4+p.bpm*3/60;
-   const buffer=await silkWave({production:structuredClone(p),sample,...have.length&&{samples:supply(have)},once:true,bpm:p.bpm,duration},x=>{
+   const buffer=await silkWave({production:structuredClone(p),sample,...p.rendered&&{stems:laneStems(48000)},...have.length&&{samples:supply(have)},once:true,bpm:p.bpm,duration},x=>{
     if(id!==rendering)return false;
     info('Rendering '+Math.round(x*100)+'%')
    });
