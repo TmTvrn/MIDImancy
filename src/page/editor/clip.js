@@ -31,16 +31,17 @@ function performed(seq){
  const starts=new Map();
  for(const [t,,n,,k] of seq){const key=k*128+n;if(!starts.has(key))starts.set(key,[]);starts.get(key).push(t)}
  return seq.map(n=>{
-  const [t,d,pitch,v,k]=n,c=controls?.[k];let end=t+d,vel=v,expr=null;
+  // A modeled piano has real pedals, so its keys go up when the player lifted them.
+  const [t,d,pitch,v,k]=n,c=controls?.[k],own=pianoReady(k);let end=t+d,vel=v,expr=null;
   if(c){
-   const pedal=c.sustain;let i=pedal?last(pedal,end-1):-1;
+   const pedal=own?null:c.sustain;let i=pedal?last(pedal,end-1):-1;
    if(i>=0&&pedal[i][1]>=64){
     while(++i<pedal.length&&pedal[i][1]>=64);
     end=Math.max(end,Math.min(pedal[i]?.[0]??clipTicks,starts.get(k*128+pitch).find(s=>s>t)??clipTicks,clipTicks))
    }
    vel=Math.max(1,Math.round(v*at(c.expression,t,127)/127));
    const bend=at(c.bend,t,0),mod=at(c.modulation,t,0);
-   if(bend||mod)expr={bend:bend/8192*200,vib:1+2*mod/127}
+   if(!own&&(bend||mod))expr={bend:bend/8192*200,vib:1+2*mod/127}
   }
   let len=end-t;
   if(map?.some(([m])=>m>t&&m<end))len=clipSeconds(end,t)*1e6/at(map,t,clip.us)*480;

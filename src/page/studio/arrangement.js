@@ -50,5 +50,9 @@ parts.forEach((part,k)=>{
  }
  partLabels.push(title);$('tracks').append(row)
 });
-$('bars').innerHTML=Array.from({length:8},(_,i)=>'<span>'+(17+i)+'</span>').join('');
+// Each bar number is a key that moves the playhead there.
+function seek(b){send({seek:b});paint(b,targets(b),0,0)}
+const barKeys=Array.from({length:8},(_,i)=>{const b=document.createElement('button');b.onclick=()=>seek(4*i);$('bars').append(b);return b});
+function labelBars(){barKeys.forEach((b,i)=>{b.textContent=clip.bar+i;b.title='Go to bar '+(clip.bar+i);b.setAttribute('aria-label',b.title)})}
+labelBars();
 $('roll').onclick=e=>{page=Math.min(3,Math.floor(e.offsetX*4/$('roll').clientWidth));chosen=onPage();renderReview()};

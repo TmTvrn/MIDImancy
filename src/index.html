@@ -15,7 +15,7 @@
 <div class="row transport"><button id="reset" aria-label="Rewind" title="Return to bar 17">⏮</button><button id="play" title="Space" aria-keyshortcuts="Space">▶ Play</button></div>
 <div class="lcd"><div id="bar"></div><div><b id="tempo">105</b> <small>BPM</small></div></div>
 <div class="levels" aria-hidden="true"><div>L<span class="meter"><i></i></span></div><div>R<span class="meter"><i></i></span></div></div>
-<div class="row keypad"><button id="files" aria-haspopup="dialog">Files</button><button id="silkOpen" title="Open the Silk sound bank">✦ Synths</button><button id="libOpen" aria-haspopup="dialog">Samples</button><button id="pdOpen" aria-haspopup="dialog">Produce</button><button id="midi">Export MIDI ↓</button><button id="ai">AI handoff</button><button id="museum">♫ Title theme</button><button id="boostOpen" aria-haspopup="dialog" title="Turn the mix engine stages on and off">Boost</button></div>
+<div class="row keypad"><button id="files" aria-haspopup="dialog">Files</button><button id="silkOpen" title="Open the Silk sound bank">✦ Synths</button><button id="insOpen" aria-haspopup="dialog" title="Modeled pianos and other instruments for your parts">Instruments</button><button id="libOpen" aria-haspopup="dialog">Samples</button><button id="pdOpen" aria-haspopup="dialog">Produce</button><button id="midi">Export MIDI ↓</button><button id="ai">AI handoff</button><button id="museum">♫ Title theme</button><button id="boostOpen" aria-haspopup="dialog" title="Turn the mix engine stages on and off">Boost</button></div>
 </header>
 <div id="studio">
 <section id="module">
@@ -46,6 +46,7 @@
 <!-- @include page/boost/boost-panel.html -->
 <!-- @include page/silk/panel.html -->
 <!-- @include page/samples/library.html -->
+<!-- @include page/blood/instruments.html -->
 </main>
 <script id="engine">
 function createLoom(sampleRate,AudioWorkletProcessor,registerProcessor){
@@ -64,6 +65,8 @@ function createLoom(sampleRate,AudioWorkletProcessor,registerProcessor){
 /* @include engine/silk/mirage.js */
 /* @include engine/samples/sampler.js */
 /* @include engine/samples/players.js */
+/* @include engine/blood/pianos.js */
+/* @include engine/blood/stems.js */
 /* @include engine/silk/rack.js */
 /* @include engine/produce/pocket.js */
 /* @include engine/produce/timeline.js */
@@ -79,7 +82,7 @@ function createLoom(sampleRate,AudioWorkletProcessor,registerProcessor){
 /* @include engine/studio/classic.js */
 /* @include engine/studio/concert.js */
 /* @include engine/studio/loom.js */
-Object.assign(Loom,{Polish,bakeFamily,kitForms,Rework,Pocket,syllables,StepTimeline,Sampler,SampleInstrument,SampleZone,Players,Pedal,pedalForms});
+Object.assign(Loom,{Polish,bakeFamily,kitForms,Rework,Pocket,syllables,StepTimeline,Sampler,SampleInstrument,SampleZone,Players,Pianos,Stems,Pedal,pedalForms});
 registerProcessor('loom',Loom);
 return Loom
 }
@@ -96,6 +99,7 @@ const Loom=typeof AudioWorkletProcessor==='undefined'?null:createLoom(sampleRate
 /* @include page/samples/sampled.js */
 /* @include shared/blood.js */
 /* @include page/blood/modules.js */
+/* @include page/blood/modeled.js */
 /* @include page/studio/transport.js */
 /* @include page/studio/controls.js */
 /* @include page/studio/audio.js */
@@ -126,6 +130,7 @@ const Loom=typeof AudioWorkletProcessor==='undefined'?null:createLoom(sampleRate
 /* @include page/samples/sfz.js */
 /* @include page/samples/sf2.js */
 /* @include page/samples/library.js */
+/* @include page/blood/instruments.js */
 /* @include page/boost/boost-panel.js */
 /* @include page/studio/shortcuts.js */
 /* @include page/session/autosave.js */

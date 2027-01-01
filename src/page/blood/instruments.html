@@ -1,0 +1,42 @@
+<dialog id="instruments" aria-label="Instruments">
+ <div class="lib-top">
+  <div class="lib-sign"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 31V9h32v22zM12 31V20m8 11V20m8 11V20M10 9v11h4V9m4 0v11h4V9m4 0v11h4V9"/></svg><span>Instruments</span><small>MIDIMANCY &nbsp;/&nbsp; MODELED</small></div>
+  <button id="insClose" aria-label="Close instruments">Close &nbsp;×</button>
+ </div>
+ <div class="lib-intake"><p class="lib-note">These instruments are computed, not recorded. Live ones answer as you play. Rendered ones are made ahead of time, and again after each edit.</p>
+  <div class="lib-actions"><button id="insMidi" title="Play the selected piano from a MIDI keyboard">MIDI keyboard</button></div></div>
+ <div class="lib-body">
+  <div class="lib-shelf">
+   <label class="lib-filter">Find <input id="insFilter" type="search" placeholder="Name or family" autocomplete="off"></label>
+   <div class="lib-list" id="insList" role="group" aria-label="Instruments"></div>
+   <p id="insCount" role="status"></p>
+  </div>
+  <div class="lib-detail">
+   <div class="lib-head"><small id="insKind"></small><h2 id="insName"></h2><p id="insAbout"></p></div>
+   <p id="insTrouble" role="alert" hidden></p>
+   <div class="lib-use">
+    <h3>Play on</h3>
+    <div class="lib-parts" id="insParts" role="group" aria-label="Play on"></div>
+    <label class="lib-velocity">Level <input id="insLevel" type="range" min="-24" max="12" step="1" value="0"><output id="insLevelValue">0 dB</output></label>
+    <p id="insUseNote" role="status"></p>
+   </div>
+   <div class="ins-freeze" id="insFreezeRow"><button id="insFreeze" aria-pressed="false">Freeze</button><p id="insFreezeNote" role="status"></p></div>
+   <div class="ins-voice" id="insVoice">
+    <label>Voicing <select id="insPreset"></select></label>
+    <label>Room <select id="insRoom"></select></label>
+    <label>Touch <select id="insTouch"><option value="0.6">Light</option><option value="0.8">Easy</option><option value="1">Normal</option><option value="1.3">Firm</option><option value="1.7">Heavy</option></select></label>
+    <button id="insReset">Reset voicing</button>
+   </div>
+   <div class="ins-dials" id="insDials"></div>
+   <div class="lib-audition" id="insAudition">
+    <div class="lib-play">
+     <div class="lib-actions"><button id="insDown" aria-label="Octave down">−</button><small id="insOctave"></small><button id="insUp" aria-label="Octave up">+</button></div>
+     <div class="lib-actions" role="group" aria-label="Pedals"><button id="insSoft" aria-pressed="false">Soft</button><button id="insSost" aria-pressed="false" title="Holds only the notes that are down when you press it">Sostenuto</button></div>
+     <label class="lib-velocity">Sustain <input id="insSustain" type="range" min="0" max="100" value="0" aria-label="Sustain pedal"><output id="insSustainValue">Up</output></label>
+    </div>
+    <div id="insKeys" role="group" aria-label="Play the keys"></div>
+    <label class="lib-velocity">Velocity <input id="insVelocity" type="range" min="1" max="127" value="84"><output id="insVelValue">84</output></label>
+   </div>
+  </div>
+ </div>
+</dialog>

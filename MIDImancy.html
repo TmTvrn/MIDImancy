@@ -52,7 +52,9 @@ button[aria-pressed=true]{color:#a6f1ff;border-color:#47859a;background:linear-g
 .map{position:relative;overflow:hidden}
 #roll{position:absolute;width:100%;height:calc(100% - 22px);bottom:0;left:0;cursor:pointer}
 #bars,#beats{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));font:11px Menlo,monospace;letter-spacing:0;height:22px}
-#bars span,#beats span{padding:4px 6px;border-left:1px solid #455263}
+#bars button,#beats span{padding:4px 6px;border-left:1px solid #455263}
+#bars button{min-height:0;height:100%;border-width:0 0 0 1px;border-radius:0;background:none;box-shadow:none;color:inherit;font:inherit;text-align:left}
+#bars button:hover{color:#fff;background:#ffffff14}
 #window{position:absolute;top:0;bottom:0;width:25%;border:1px solid #b6ecff;background:#8cdcff0c;box-shadow:inset 0 0 9px #63d7ff38;pointer-events:none;border-radius:4px}
 #review{display:flex;flex-direction:column;padding:12px;gap:4px}
 h2{margin:0;font-size:15px}
@@ -409,7 +411,7 @@ header .levels div{display:flex;align-items:center;gap:6px}
 #projectTitle{max-width:190px}
 .lcd{white-space:nowrap;flex:none}
 /* Dark caps. The legend carries the colour, and Boost has a lamp. */
-#silkOpen,#libOpen{color:#ffe1a5}#pdOpen{color:#98f4df}#ai{color:#dccbff}
+#silkOpen,#insOpen,#libOpen{color:#ffe1a5}#pdOpen{color:#98f4df}#ai{color:#dccbff}
 #boostOpen:before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;vertical-align:1px;background:#3b2d1a;box-shadow:inset 0 1px 1px #000,0 1px #ffffff30}
 #boostOpen[aria-pressed=true]{color:#ffcf82;border-color:#0b0e14;background:linear-gradient(#485360,#323b46 48%,#27303b 51%,#323a44);box-shadow:var(--edge);text-shadow:0 0 8px #ffae4680}
 #boostOpen[aria-pressed=true]:before{background:#ffc465;box-shadow:0 0 6px #ffae46}
@@ -419,7 +421,7 @@ header .levels div{display:flex;align-items:center;gap:6px}
  .project{flex:0 1 280px;min-width:0;overflow:hidden}
  #projectTitle{max-width:none}
  .transport,.levels{flex:none}
- header>.keypad{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-left:auto}
+ header>.keypad{flex:none;display:grid;grid-template-columns:repeat(5,auto);gap:4px;margin-left:auto}
  header>.keypad button{height:32px;padding:0 6px}
 }
 @media(min-width:991px) and (max-width:1600px){header{--gap:8px}.brand svg{width:48px}.project,.lcd,.levels{padding:0 8px}.lcd{gap:8px}#bar{padding-right:8px}.project small{letter-spacing:.5px}#play{width:88px}header>.keypad button{font-size:11px}}
@@ -456,14 +458,14 @@ header .levels div{display:flex;align-items:center;gap:6px}
  /* The strip is as wide as the space left, and the lit part is cut from the same scale. */
  .meter{container-type:inline-size;flex:1;margin-left:8px;background-size:100% 100%}
  .meter i{background-size:100cqw 100%}
- header>.row.keypad{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;width:100%;border-radius:8px}
+ header>.row.keypad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:100%;border-radius:8px}
  header>.row.keypad button{height:var(--control);padding:0 4px;line-height:1.15;white-space:normal;text-wrap:balance}
  #studio{grid-template:none/minmax(0,1fr)}
  #module{grid-row:3}
  /* Track rows and the drawn lanes both share out this height by sevenths. */
  #screen{--mute:32px;grid-template-columns:168px minmax(0,1fr)}
  #tracks{grid-template-rows:22px repeat(7,36px)}
- #bars span,#beats span{padding-inline:2px 0}
+ #bars button,#beats span{padding-inline:2px 0}
  .keys{min-height:340px}
  .focus #review{min-height:80vh}
  :where(dialog) .row{flex-wrap:wrap}
@@ -502,13 +504,12 @@ header .levels div{display:flex;align-items:center;gap:6px}
  #status{grid-area:4/2;align-self:center}
 }
 @media(max-width:600px){
- header{column-gap:8px}
+ header{column-gap:8px}header>.row.keypad button{font-size:11px;padding:0 2px}
  .brand{flex-basis:calc(100% - 172px);min-width:140px;padding-left:16px}.brand strong{font-size:22px}
  .project{flex:1 1 160px;padding:0 8px}
  .transport,#play,.lcd{flex:1 0 auto}#play{width:72px}.transport{gap:4px}
  .lcd{gap:8px;padding:0 8px}.lcd small{letter-spacing:0}#bar{font-size:15px;padding-right:8px}#page{padding:0}
  header .levels{flex:0 0 100%;height:36px}
- header>.row.keypad{grid-template-columns:repeat(4,minmax(0,1fr))}
  .strip{gap:8px}
  .pager{flex:1 0 auto}#page{flex:1;text-align:center}
  #compare{flex:1 0 132px}
@@ -533,10 +534,10 @@ header .levels div{display:flex;align-items:center;gap:6px}
 #module #bay .plate svg.wyrm{left:auto;right:-3%;width:48%}
 #module #bay .plate svg.jewel{left:auto;right:9%;top:18%;width:27%;height:64%}
 /* Chassis shared by every dialog */
-#silkPanel,#pd,#library,#filePanel,#panel,#finish,#boost,#recover{border:1px solid #05080b;border-radius:12px;background:var(--screw) 5px 5px/13px no-repeat,var(--screw) calc(100% - 5px) 5px/13px no-repeat,var(--screw) 5px calc(100% - 5px)/13px no-repeat,var(--screw) calc(100% - 5px) calc(100% - 5px)/13px no-repeat,var(--chassis);box-shadow:inset 0 2px 1px #ffffff5c,inset 2px 0 2px #b3bcc740,inset -2px -2px 2px #050910,0 30px 90px #000c}
-#pd,#library,#filePanel,#panel,#finish,#boost,#recover{padding:24px}
-@media(max-width:600px){#library,#filePanel,#panel,#finish,#recover{padding:24px 16px}}
-#silkPanel :is(button,select):not(#silkKeys button,#silkBank button),#pd button:not(#pdGrid button),#library button:not(#libKeys button,#libList button){border:1px solid #0b0e14;box-shadow:inset 0 1px #ffffff55,inset 0 -2px 2px #0005,0 2px 3px #000a;text-shadow:0 1px 1px #000a}
+#silkPanel,#pd,#library,#instruments,#filePanel,#panel,#finish,#boost,#recover{border:1px solid #05080b;border-radius:12px;background:var(--screw) 5px 5px/13px no-repeat,var(--screw) calc(100% - 5px) 5px/13px no-repeat,var(--screw) 5px calc(100% - 5px)/13px no-repeat,var(--screw) calc(100% - 5px) calc(100% - 5px)/13px no-repeat,var(--chassis);box-shadow:inset 0 2px 1px #ffffff5c,inset 2px 0 2px #b3bcc740,inset -2px -2px 2px #050910,0 30px 90px #000c}
+#pd,#library,#instruments,#filePanel,#panel,#finish,#boost,#recover{padding:24px}
+@media(max-width:600px){#library,#instruments,#filePanel,#panel,#finish,#recover{padding:24px 16px}}
+#silkPanel :is(button,select):not(#silkKeys button,#silkBank button),#pd button:not(#pdGrid button),:is(#library,#instruments) button:not(#libKeys button,#insKeys button,.lib-list button){border:1px solid #0b0e14;box-shadow:inset 0 1px #ffffff55,inset 0 -2px 2px #0005,0 2px 3px #000a;text-shadow:0 1px 1px #000a}
 #silkPanel :is(button,select):active:not(#silkKeys button),#pd button:active{box-shadow:inset 0 2px 4px #000a}
 /* A machined dial between its name and its readout */
 :is(.silk-faders,.boost-dials) label{position:relative;display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;text-align:center;text-shadow:0 1px 2px #000}
@@ -551,11 +552,11 @@ header .levels div{display:flex;align-items:center;gap:6px}
 /* A chosen key stays down, with a lit legend over a small lamp. */
 #silkPanel .silk-room :is(#silkDry,#silkHold,#silkLayer,.silk-forms button)[aria-pressed=true],#boost .boost-keys [aria-pressed=true]{border-color:#06090c;color:var(--honey);text-shadow:0 0 8px color-mix(in srgb,var(--honey) 60%,transparent);background:linear-gradient(var(--honey),var(--honey)) 50% calc(100% - 2px)/16px 2px no-repeat,linear-gradient(#0c1015,#1a2027);box-shadow:inset 0 2px 5px #000c,0 1px #ffffff2e}
 /* Metal faders wherever a slider remains */
-#pd input[type=range],#silkPanel .silk-tools input[type=range],#library input[type=range],#finish input[type=range],#gallery #songSeek{-webkit-appearance:none;appearance:none;height:26px;background:none;cursor:pointer}
-#pd input[type=range]::-webkit-slider-runnable-track,#silkPanel .silk-tools input::-webkit-slider-runnable-track,#library input[type=range]::-webkit-slider-runnable-track,#finish input::-webkit-slider-runnable-track,#gallery #songSeek::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#ffffff38 calc(10% - 1px) 10%) 0 100%/100% 2px no-repeat,#06090d;box-shadow:var(--well)}
-#pd input[type=range]::-moz-range-track,#silkPanel .silk-tools input::-moz-range-track,#library input[type=range]::-moz-range-track,#finish input::-moz-range-track,#gallery #songSeek::-moz-range-track{height:8px;border-radius:4px;background:#06090d;box-shadow:var(--well)}
-#pd input[type=range]::-webkit-slider-thumb,#silkPanel .silk-tools input::-webkit-slider-thumb,#library input[type=range]::-webkit-slider-thumb,#finish input::-webkit-slider-thumb,#gallery #songSeek::-webkit-slider-thumb{/*drawn*/-webkit-appearance:none;width:27px;height:22px;margin-top:-7px;border:1px solid #0a0d11;border-radius:4px;background:var(--cap);box-shadow:inset 0 1px #fff9,0 3px 4px #000b}
-#pd input[type=range]::-moz-range-thumb,#silkPanel .silk-tools input::-moz-range-thumb,#library input[type=range]::-moz-range-thumb,#finish input::-moz-range-thumb,#gallery #songSeek::-moz-range-thumb{width:25px;height:20px;border:1px solid #0a0d11;border-radius:4px;background:var(--cap);box-shadow:inset 0 1px #fff9,0 3px 4px #000b}
+#pd input[type=range],#silkPanel .silk-tools input[type=range],:is(#library,#instruments) input[type=range],#finish input[type=range],#gallery #songSeek{-webkit-appearance:none;appearance:none;height:26px;background:none;cursor:pointer}
+#pd input[type=range]::-webkit-slider-runnable-track,#silkPanel .silk-tools input::-webkit-slider-runnable-track,:is(#library,#instruments) input[type=range]::-webkit-slider-runnable-track,#finish input::-webkit-slider-runnable-track,#gallery #songSeek::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#ffffff38 calc(10% - 1px) 10%) 0 100%/100% 2px no-repeat,#06090d;box-shadow:var(--well)}
+#pd input[type=range]::-moz-range-track,#silkPanel .silk-tools input::-moz-range-track,:is(#library,#instruments) input[type=range]::-moz-range-track,#finish input::-moz-range-track,#gallery #songSeek::-moz-range-track{height:8px;border-radius:4px;background:#06090d;box-shadow:var(--well)}
+#pd input[type=range]::-webkit-slider-thumb,#silkPanel .silk-tools input::-webkit-slider-thumb,:is(#library,#instruments) input[type=range]::-webkit-slider-thumb,#finish input::-webkit-slider-thumb,#gallery #songSeek::-webkit-slider-thumb{/*drawn*/-webkit-appearance:none;width:27px;height:22px;margin-top:-7px;border:1px solid #0a0d11;border-radius:4px;background:var(--cap);box-shadow:inset 0 1px #fff9,0 3px 4px #000b}
+#pd input[type=range]::-moz-range-thumb,#silkPanel .silk-tools input::-moz-range-thumb,:is(#library,#instruments) input[type=range]::-moz-range-thumb,#finish input::-moz-range-thumb,#gallery #songSeek::-moz-range-thumb{width:25px;height:20px;border:1px solid #0a0d11;border-radius:4px;background:var(--cap);box-shadow:inset 0 1px #fff9,0 3px 4px #000b}
 #pd{--lane:104px;width:min(1060px,97vw);max-width:none;max-height:95dvh;color:#eff3f9;font:13px/1.45 system-ui,sans-serif;letter-spacing:0}
 #pd::backdrop{background:#050a10c9;backdrop-filter:blur(5px)}
 #pd .pdbar,#pdPages{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
@@ -818,89 +819,89 @@ header .levels div{display:flex;align-items:center;gap:6px}
  #silkPanel #silkKeys button.black{width:7.6%;height:calc(var(--key)*.62);left:calc(var(--xr)*12.5% - 3.8%);top:calc((1 - var(--row))*(var(--key) + var(--gap)))}
  #silkPanel #silkKeys:after{/*drawn*/content:"";position:absolute;right:0;bottom:0;width:12.5%;height:var(--key);border-radius:0 0 5px 0;background:repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 3px),linear-gradient(90deg,#0b0e12,#2b3036 30%,#1c2025 70%,#101317);box-shadow:inset 1px 0 #ffffff1c,inset 0 -5px #07090c}
 }
-/* Sample library • local instruments with sizes, rights and audition */
-#library{
+/* Sample library and instrument panel • the two share their layout. Local instruments with sizes, rights and audition */
+:is(#library,#instruments){
  --accent:var(--mint,#82efbe);--cool:var(--ice,#88e3ff);--edge-line:#3c4652;
  width:min(1000px,96vw);max-width:none;max-height:94dvh;margin:auto;overflow:auto;color:#edf2fa;line-height:1.4;
  font:13px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;
  scrollbar-color:#6c7782 #161b22
 }
-#library::backdrop{background:#020306d6;backdrop-filter:blur(6px)}
-#library button{min-height:var(--control);padding:4px 12px;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,Arial,sans-serif;border-radius:6px}
-#library button:disabled{opacity:.45}
-#library :is(button,input,summary):focus-visible{outline:2px solid #f4fbff;outline-offset:2px}
-#library small{font:600 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:1.2px;color:#aab7c4;text-transform:uppercase}
-#library .lib-top,#library .lib-sign,#library .lib-actions,#library .lib-play,#library .lib-intake,#library .lib-remove,#library .lib-axis{display:flex;align-items:center;gap:8px}
-#library .lib-top{justify-content:space-between;padding:0 0 16px;border-bottom:1px solid #11161c;box-shadow:0 1px #ffffff2b}
-#library .lib-sign{color:var(--accent);gap:8px}
-#library .lib-sign svg{margin-left:-2px}
-#library .lib-sign span{font:italic 32px/1 Georgia,serif;letter-spacing:-1.4px;color:#dffbee;text-shadow:0 -1px #000a,0 1px #ffffff2e}
-#library .lib-sign small{margin-left:8px}
-#library .lib-actions{flex:none}
-#library #libImport{color:#10261d;background:linear-gradient(#a6f7d2,#5fcf9d)}
-#library .lib-intake{gap:24px;padding:16px 0}
-#library .lib-actions #libImport{text-shadow:0 1px #fff8}
-#library .lib-note{flex:1;margin:0;font-size:12px;color:#b6c5d5}
-#library .lib-body{display:grid;grid-template-columns:256px minmax(0,1fr);gap:16px}
+:is(#library,#instruments)::backdrop{background:#020306d6;backdrop-filter:blur(6px)}
+:is(#library,#instruments) button{min-height:var(--control);padding:4px 12px;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,Arial,sans-serif;border-radius:6px}
+:is(#library,#instruments) button:disabled{opacity:.45}
+:is(#library,#instruments) :is(button,input,summary):focus-visible{outline:2px solid #f4fbff;outline-offset:2px}
+:is(#library,#instruments) small{font:600 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:1.2px;color:#aab7c4;text-transform:uppercase}
+:is(#library,#instruments) .lib-top,:is(#library,#instruments) .lib-sign,:is(#library,#instruments) .lib-actions,:is(#library,#instruments) .lib-play,:is(#library,#instruments) .lib-intake,:is(#library,#instruments) .lib-remove,:is(#library,#instruments) .lib-axis{display:flex;align-items:center;gap:8px}
+:is(#library,#instruments) .lib-top{justify-content:space-between;padding:0 0 16px;border-bottom:1px solid #11161c;box-shadow:0 1px #ffffff2b}
+:is(#library,#instruments) .lib-sign{color:var(--accent);gap:8px}
+:is(#library,#instruments) .lib-sign svg{margin-left:-2px}
+:is(#library,#instruments) .lib-sign span{font:italic 32px/1 Georgia,serif;letter-spacing:-1.4px;color:#dffbee;text-shadow:0 -1px #000a,0 1px #ffffff2e}
+:is(#library,#instruments) .lib-sign small{margin-left:8px}
+:is(#library,#instruments) .lib-actions{flex:none}
+:is(#library,#instruments) #libImport{color:#10261d;background:linear-gradient(#a6f7d2,#5fcf9d)}
+:is(#library,#instruments) .lib-intake{gap:24px;padding:16px 0}
+:is(#library,#instruments) .lib-actions #libImport{text-shadow:0 1px #fff8}
+:is(#library,#instruments) .lib-note{flex:1;margin:0;font-size:12px;color:#b6c5d5}
+:is(#library,#instruments) .lib-body{display:grid;grid-template-columns:256px minmax(0,1fr);gap:16px}
 /* The shelf is a recess, so its rim lines up with the title above it. */
-#library .lib-shelf{display:grid;align-content:start;gap:12px;padding:12px;border-radius:8px;background:#0d10154f;box-shadow:var(--well);min-width:0}
-#library .lib-shelf>:is(ul,p):empty{display:none}
-#library .lib-filter{display:grid;gap:4px;font-weight:600;color:#cfd9e3}
-#library input[type=search],#library input[type=text]{width:100%;height:var(--control);padding:0 8px;border-radius:6px;border:1px solid #070b10;background:#101720;color:#f4fbff;font:13px -apple-system,BlinkMacSystemFont,Arial,sans-serif;box-shadow:inset 0 2px 4px #0007,0 1px 0 #ffffff1c}
-#library input:disabled{opacity:.5}
-#libList{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-#library #libList button{width:100%;display:grid;gap:2px;text-align:left;padding:8px;white-space:normal;background:none;border:1px solid transparent;box-shadow:none}
-#library #libList button[aria-pressed=true]{background:linear-gradient(110deg,#82efbe22,#ffffff05);border-color:var(--accent)}
-#libList b{font-size:13px;color:#f4fbff}
-#libList span{font-size:11px;font-weight:500;color:#aab7c4}
-#libEmpty,#libTotals,#libSpace{margin:0;font-size:12px;color:#aab7c4}
-#library :is(.lib-packs,.lib-use) h3{margin:0;font:600 13px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#cfd9e3}
-#library .lib-packs{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--edge-line)}
-#library .lib-packs[hidden]{display:none}
-#library .lib-packs-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+:is(#library,#instruments) .lib-shelf{display:grid;align-content:start;gap:12px;padding:12px;border-radius:8px;background:#0d10154f;box-shadow:var(--well);min-width:0}
+:is(#library,#instruments) .lib-shelf>:is(ul,p):empty{display:none}
+:is(#library,#instruments) .lib-filter{display:grid;gap:4px;font-weight:600;color:#cfd9e3}
+:is(#library,#instruments) input[type=search],:is(#library,#instruments) input[type=text]{width:100%;height:var(--control);padding:0 8px;border-radius:6px;border:1px solid #070b10;background:#101720;color:#f4fbff;font:13px -apple-system,BlinkMacSystemFont,Arial,sans-serif;box-shadow:inset 0 2px 4px #0007,0 1px 0 #ffffff1c}
+:is(#library,#instruments) input:disabled{opacity:.5}
+.lib-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+:is(#library,#instruments) .lib-list button{width:100%;display:grid;gap:2px;text-align:left;padding:8px;white-space:normal;background:none;border:1px solid transparent;box-shadow:none}
+:is(#library,#instruments) .lib-list button[aria-pressed=true]{background:linear-gradient(110deg,#82efbe22,#ffffff05);border-color:var(--accent)}
+.lib-list b{font-size:13px;color:#f4fbff}
+.lib-list span{font-size:11px;font-weight:500;color:#aab7c4}
+#libEmpty,#libTotals,#libSpace,#insCount{margin:0;font-size:12px;color:#aab7c4}
+:is(#library,#instruments) :is(.lib-packs,.lib-use) h3{margin:0;font:600 13px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#cfd9e3}
+:is(#library,#instruments) .lib-packs{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--edge-line)}
+:is(#library,#instruments) .lib-packs[hidden]{display:none}
+:is(#library,#instruments) .lib-packs-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #libPacks{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-#library #libPacks button{width:100%;display:grid;gap:2px;text-align:left;padding:8px;white-space:normal}
+:is(#library,#instruments) #libPacks button{width:100%;display:grid;gap:2px;text-align:left;padding:8px;white-space:normal}
 #libPacks b{font-size:13px;color:#f4fbff}
 #libPacks span{font-size:11px;font-weight:500;color:#aab7c4}
-#libPacksNote,#libUseNote{margin:0;font-size:12px;color:#aab7c4}
-#library .lib-use{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 12px}
-#library .lib-parts{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-#library .lib-parts button{padding:4px;min-width:0}
-#library .lib-parts button[aria-pressed=true]{color:var(--accent);background:#0f1a17}
-#library .lib-use .lib-velocity input{width:96px}
-#library .lib-use output{min-width:6ch}
-#libUseNote{grid-column:1/-1}
-#libUseNote:empty{display:none}
-#library .lib-detail{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;align-content:start}
-#library .lib-head h2{margin:4px 0 0;font:normal 26px/1.1 Georgia,serif;letter-spacing:-1px;color:#f4fbff;overflow-wrap:anywhere}
-#library #libFormat{color:var(--cool)}
-#library .lib-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
-#library .lib-stats div{padding:8px 12px;border-radius:8px;background:#101720;box-shadow:var(--well);min-width:0}
-#library .lib-stats dt{font:600 11px ui-monospace,Menlo,monospace;letter-spacing:1.2px;text-transform:uppercase;color:#aab7c4}
-#library .lib-stats dd{margin:4px 0 0;font:15px/1.25 ui-monospace,Menlo,monospace;color:var(--cool);overflow-wrap:anywhere}
-#library .lib-rights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px 12px}
-#library .lib-rights label{display:grid;gap:4px;font-weight:600;color:#cfd9e3}
+#libPacksNote,#libUseNote,#insUseNote,#insAbout{margin:0;font-size:12px;color:#aab7c4}
+:is(#library,#instruments) .lib-use{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 12px}
+:is(#library,#instruments) .lib-parts{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+:is(#library,#instruments) .lib-parts button{padding:4px;min-width:0}
+:is(#library,#instruments) .lib-parts button[aria-pressed=true]{color:var(--accent);background:#0f1a17}
+:is(#library,#instruments) .lib-use .lib-velocity input{width:96px}
+:is(#library,#instruments) .lib-use output{min-width:6ch}
+#libUseNote,#insUseNote{grid-column:1/-1}
+#libUseNote:empty,#insUseNote:empty{display:none}
+:is(#library,#instruments) .lib-detail{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;align-content:start}
+:is(#library,#instruments) .lib-head h2{margin:4px 0 0;font:normal 26px/1.1 Georgia,serif;letter-spacing:-1px;color:#f4fbff;overflow-wrap:anywhere}
+:is(#library,#instruments) :is(#libFormat,#insKind){color:var(--cool)}
+:is(#library,#instruments) .lib-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+:is(#library,#instruments) .lib-stats div{padding:8px 12px;border-radius:8px;background:#101720;box-shadow:var(--well);min-width:0}
+:is(#library,#instruments) .lib-stats dt{font:600 11px ui-monospace,Menlo,monospace;letter-spacing:1.2px;text-transform:uppercase;color:#aab7c4}
+:is(#library,#instruments) .lib-stats dd{margin:4px 0 0;font:15px/1.25 ui-monospace,Menlo,monospace;color:var(--cool);overflow-wrap:anywhere}
+:is(#library,#instruments) .lib-rights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px 12px}
+:is(#library,#instruments) .lib-rights label{display:grid;gap:4px;font-weight:600;color:#cfd9e3}
 #libRightsNote{grid-column:1/-1;margin:0;font-size:12px;color:#aab7c4}
 #libRightsNote.warn{color:#ffcb80}
-#library .lib-map{padding:8px 12px;border-radius:8px;background:#0d1319;box-shadow:var(--well)}
+:is(#library,#instruments) .lib-map{padding:8px 12px;border-radius:8px;background:#0d1319;box-shadow:var(--well)}
 #libMap{display:block;width:100%;height:110px}
 #libMap .lib-zone{fill:#88e3ff1f;stroke:#88e3ffaa;stroke-width:1}
 #libMap .lib-zone.hit{fill:#82efbe55;stroke:#82efbe;stroke-width:2}
 #libMap .lib-root{stroke:#cdb3ff;stroke-width:2}
 #libMap .lib-octave{stroke:#ffffff17;stroke-width:1}
 #libMap .lib-hitpoint{stroke:#f4fbff;stroke-width:4;stroke-linecap:round}
-#library .lib-axis{justify-content:space-between;margin-top:4px}
-#library .lib-audition{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-#library .lib-play{flex-wrap:wrap}
-#library .lib-play button{min-width:var(--control);padding:4px}
-#library #libOctave{min-width:64px;text-align:center}
-#library .lib-velocity{display:flex;align-items:center;gap:8px;margin-left:auto;font-weight:600;color:#cfd9e3}
-#library .lib-velocity input{width:140px;margin:0}
-#library output{font:12px ui-monospace,Menlo,monospace;color:var(--accent);min-width:3ch;text-align:right}
-#libKeys{display:grid;grid-template-columns:repeat(13,minmax(24px,1fr));gap:2px;padding:4px;border-radius:8px;overflow-x:auto;overscroll-behavior-x:contain;background:#080c10}
-#library #libKeys button{height:46px;min-height:46px;padding:0 0 6px;display:flex;align-items:flex-end;justify-content:center;font:600 11px ui-monospace,Menlo,monospace;border-radius:0 0 5px 5px;box-shadow:inset 0 -4px #b1afa9;border:1px solid #181818;color:#3a4048;background:linear-gradient(#b2b2ae,#fbf8ef 25%,#e7e5de)/*drawn*/}
-#library #libKeys button.black{color:#c3c9cf;background:linear-gradient(#14171c,#2d3238);box-shadow:inset 0 -5px #090b0d}
-#library #libKeys button:hover:not(:disabled){filter:brightness(1.1);box-shadow:inset 0 -3px var(--accent)}
+:is(#library,#instruments) .lib-axis{justify-content:space-between;margin-top:4px}
+:is(#library,#instruments) .lib-audition{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+:is(#library,#instruments) .lib-play{flex-wrap:wrap}
+:is(#library,#instruments) .lib-play button{min-width:var(--control);padding:4px}
+:is(#library,#instruments) :is(#libOctave,#insOctave){min-width:64px;text-align:center}
+:is(#library,#instruments) .lib-velocity{display:flex;align-items:center;gap:8px;margin-left:auto;font-weight:600;color:#cfd9e3}
+:is(#library,#instruments) .lib-velocity input{width:140px;margin:0}
+:is(#library,#instruments) output{font:12px ui-monospace,Menlo,monospace;color:var(--accent);min-width:3ch;text-align:right}
+:is(#libKeys,#insKeys){display:grid;grid-template-columns:repeat(13,minmax(24px,1fr));gap:2px;padding:4px;border-radius:8px;overflow-x:auto;overscroll-behavior-x:contain;background:#080c10}
+:is(#library,#instruments) :is(#libKeys,#insKeys) button{height:46px;min-height:46px;padding:0 0 6px;display:flex;align-items:flex-end;justify-content:center;font:600 11px ui-monospace,Menlo,monospace;border-radius:0 0 5px 5px;box-shadow:inset 0 -4px #b1afa9;border:1px solid #181818;color:#3a4048;background:linear-gradient(#b2b2ae,#fbf8ef 25%,#e7e5de)/*drawn*/}
+:is(#library,#instruments) :is(#libKeys,#insKeys) button.black{color:#c3c9cf;background:linear-gradient(#14171c,#2d3238);box-shadow:inset 0 -5px #090b0d}
+:is(#library,#instruments) :is(#libKeys,#insKeys) button:hover:not(:disabled){filter:brightness(1.1);box-shadow:inset 0 -3px var(--accent)}
 #libZone{margin:0;min-height:2.8em;font:12px/1.4 ui-monospace,Menlo,monospace;color:#d7e4ef}
 #libReport{border-top:1px solid var(--edge-line);padding:12px 0 0}
 #libReport summary{min-height:24px;font-weight:600;color:#cfd9e3}
@@ -909,8 +910,8 @@ header .levels div{display:flex;align-items:center;gap:6px}
 #libReport p{margin:4px 0}
 #libReport .lib-opcodes li{color:#ffcb80;font-family:ui-monospace,Menlo,monospace}
 #libReport .lib-files li{overflow-wrap:anywhere;font-size:12px}
-#library .lib-remove{flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--edge-line)}
-#library #libUninstall,#library #libDelete{color:#ffd0c8;background:linear-gradient(#5a3534,#3a2424)}
+:is(#library,#instruments) .lib-remove{flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--edge-line)}
+:is(#library,#instruments) #libUninstall,:is(#library,#instruments) #libDelete{color:#ffd0c8;background:linear-gradient(#5a3534,#3a2424)}
 #libConfirm{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 #libConfirm[hidden]{display:none}
 #libAlert,#libStatus{margin:16px 0 0;padding:8px 12px;border-radius:6px;font-size:12px;overflow-wrap:anywhere}
@@ -918,28 +919,51 @@ header .levels div{display:flex;align-items:center;gap:6px}
 #libAlert[hidden]{display:none}
 #libStatus{background:#88e3ff12;color:#c9faff}
 #libStatus:empty{margin:0;padding:0}
+/* Instruments */
+#instruments .lib-head{display:grid;gap:4px}
+#instruments .lib-head h2{margin:0}
+#insList{max-height:min(560px,56dvh);overflow:auto}
+#instruments .ins-family{margin:12px 0 4px;font:600 11px ui-monospace,Menlo,monospace;letter-spacing:1.2px;text-transform:uppercase;color:#aab7c4}
+#instruments .ins-family:first-child{margin-top:0}
+#insList button{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+#insList [data-way]{letter-spacing:.5px;color:#aab7c4}
+#insList [data-way=live]{color:var(--accent)}
+#instruments .ins-voice{display:flex;align-items:end;flex-wrap:wrap;gap:8px 12px}
+#instruments .ins-voice label{display:grid;gap:4px;font-weight:600;color:#cfd9e3;flex:1 1 140px}
+#instruments select{height:var(--control);padding:0 8px;border-radius:6px;border:1px solid #070b10;background:#101720;color:#f4fbff;font:13px -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+#instruments .ins-dials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px}
+#instruments .ins-dials label{display:grid;grid-template-columns:72px minmax(0,1fr) 56px;align-items:center;gap:8px;font-weight:600;color:#cfd9e3}
+#instruments .ins-dials input{width:100%;margin:0}
+#instruments .ins-dials .moved output{color:#f4fbff;font-weight:700}
+#instruments .ins-freeze{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#instruments .ins-freeze p{margin:0;font-size:12px;color:#aab7c4}
+#instruments button[aria-pressed=true]{color:var(--accent)}
+#insTrouble{margin:0;padding:8px 12px;border-radius:6px;font-size:12px;background:#3a2424;color:#ffd0c8}
+#instruments [hidden]{display:none}
 @media(max-width:990px){
- #library .lib-use{grid-template-columns:auto minmax(0,1fr)}
- #library .lib-use .lib-parts{grid-column:1/-1;grid-row:2}
- #library .lib-body{grid-template-columns:208px minmax(0,1fr)}
- #library .lib-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :is(#library,#instruments) .lib-use{grid-template-columns:auto minmax(0,1fr)}
+ :is(#library,#instruments) .lib-use .lib-parts{grid-column:1/-1;grid-row:2}
+ :is(#library,#instruments) .lib-body{grid-template-columns:208px minmax(0,1fr)}
+ :is(#library,#instruments) .lib-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:600px){
- #library .lib-use{grid-template-columns:minmax(0,1fr)}
- #library .lib-parts{grid-template-columns:repeat(4,minmax(0,1fr))}
+ :is(#library,#instruments) .lib-use{grid-template-columns:minmax(0,1fr)}
+ :is(#library,#instruments) .lib-parts{grid-template-columns:repeat(4,minmax(0,1fr))}
  #libPacks{max-height:240px;overflow:auto}
- #library{width:calc(100vw - 12px);max-height:96dvh}
- #library .lib-body{grid-template-columns:minmax(0,1fr);gap:24px}
- #libList{max-height:180px;overflow:auto}
- #library .lib-sign :is(svg,small){display:none}
- #library .lib-sign span{font-size:26px}
- #library .lib-head h2{font-size:22px}
- #library .lib-intake{display:grid;gap:12px}
- #library .lib-intake button{flex:1}
- #library .lib-velocity{width:100%}
- #library .lib-velocity input{flex:1;width:0}
- #libKeys{gap:1px;padding:2px}
- #libKeys span{display:none}
+ :is(#library,#instruments){width:calc(100vw - 12px);max-height:96dvh}
+ :is(#library,#instruments) .lib-body{grid-template-columns:minmax(0,1fr);gap:24px}
+ .lib-list{max-height:180px;overflow:auto}
+ #insList{max-height:220px}
+ #instruments .ins-dials{grid-template-columns:minmax(0,1fr)}
+ :is(#library,#instruments) .lib-sign :is(svg,small){display:none}
+ :is(#library,#instruments) .lib-sign span{font-size:26px}
+ :is(#library,#instruments) .lib-head h2{font-size:22px}
+ :is(#library,#instruments) .lib-intake{display:grid;gap:12px}
+ :is(#library,#instruments) .lib-intake button{flex:1}
+ :is(#library,#instruments) .lib-velocity{width:100%}
+ :is(#library,#instruments) .lib-velocity input{flex:1;width:0}
+ :is(#libKeys,#insKeys){gap:1px;padding:2px}
+ :is(#libKeys,#insKeys) span{display:none}
 }
 /* The Thirteenth Room, a brass music box */
 #gallery{/*drawn*/padding:16px;border:19px solid transparent;border-radius:14px;box-shadow:0 26px 90px #000c;background:var(--screw) 4px 4px/14px no-repeat border-box,var(--screw) calc(100% - 4px) 4px/14px no-repeat border-box,var(--screw) 4px calc(100% - 4px)/14px no-repeat border-box,var(--screw) calc(100% - 4px) calc(100% - 4px)/14px no-repeat border-box,linear-gradient(#0b2529,#0a1726) padding-box,var(--filing,none) border-box,linear-gradient(118deg,#f8e2a4,#a87632 16%,#e8c578 31%,#85571f 50%,#dcb364 68%,#80531e 84%,#f0d490) border-box;width:min(600px,95vw);color:#fbefcf}
@@ -1007,7 +1031,7 @@ header .levels div{display:flex;align-items:center;gap:6px}
 <div class="row transport"><button id="reset" aria-label="Rewind" title="Return to bar 17">⏮</button><button id="play" title="Space" aria-keyshortcuts="Space">▶ Play</button></div>
 <div class="lcd"><div id="bar"></div><div><b id="tempo">105</b> <small>BPM</small></div></div>
 <div class="levels" aria-hidden="true"><div>L<span class="meter"><i></i></span></div><div>R<span class="meter"><i></i></span></div></div>
-<div class="row keypad"><button id="files" aria-haspopup="dialog">Files</button><button id="silkOpen" title="Open the Silk sound bank">✦ Synths</button><button id="libOpen" aria-haspopup="dialog">Samples</button><button id="pdOpen" aria-haspopup="dialog">Produce</button><button id="midi">Export MIDI ↓</button><button id="ai">AI handoff</button><button id="museum">♫ Title theme</button><button id="boostOpen" aria-haspopup="dialog" title="Turn the mix engine stages on and off">Boost</button></div>
+<div class="row keypad"><button id="files" aria-haspopup="dialog">Files</button><button id="silkOpen" title="Open the Silk sound bank">✦ Synths</button><button id="insOpen" aria-haspopup="dialog" title="Modeled pianos and other instruments for your parts">Instruments</button><button id="libOpen" aria-haspopup="dialog">Samples</button><button id="pdOpen" aria-haspopup="dialog">Produce</button><button id="midi">Export MIDI ↓</button><button id="ai">AI handoff</button><button id="museum">♫ Title theme</button><button id="boostOpen" aria-haspopup="dialog" title="Turn the mix engine stages on and off">Boost</button></div>
 </header>
 <div id="studio">
 <section id="module">
@@ -1269,7 +1293,7 @@ header .levels div{display:flex;align-items:center;gap:6px}
  <div class="lib-body">
   <div class="lib-shelf">
    <label class="lib-filter">Filter <input id="libFilter" type="search" placeholder="Name, source or license" autocomplete="off"></label>
-   <ul id="libList" aria-label="Installed instruments"></ul>
+   <ul class="lib-list" id="libList" aria-label="Installed instruments"></ul>
    <p id="libEmpty">No instruments yet. Import files to start.</p>
    <div class="lib-packs" id="libPacksBox" hidden>
     <div class="lib-packs-head"><h3>Sample packs</h3><button id="libPacksAll"></button></div>
@@ -1316,6 +1340,48 @@ header .levels div{display:flex;align-items:center;gap:6px}
  </div>
  <p id="libAlert" role="alert" hidden></p>
  <p id="libStatus" role="status" aria-live="polite"></p>
+</dialog>
+<dialog id="instruments" aria-label="Instruments">
+ <div class="lib-top">
+  <div class="lib-sign"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 31V9h32v22zM12 31V20m8 11V20m8 11V20M10 9v11h4V9m4 0v11h4V9m4 0v11h4V9"/></svg><span>Instruments</span><small>MIDIMANCY &nbsp;/&nbsp; MODELED</small></div>
+  <button id="insClose" aria-label="Close instruments">Close &nbsp;×</button>
+ </div>
+ <div class="lib-intake"><p class="lib-note">These instruments are computed, not recorded. Live ones answer as you play. Rendered ones are made ahead of time, and again after each edit.</p>
+  <div class="lib-actions"><button id="insMidi" title="Play the selected piano from a MIDI keyboard">MIDI keyboard</button></div></div>
+ <div class="lib-body">
+  <div class="lib-shelf">
+   <label class="lib-filter">Find <input id="insFilter" type="search" placeholder="Name or family" autocomplete="off"></label>
+   <div class="lib-list" id="insList" role="group" aria-label="Instruments"></div>
+   <p id="insCount" role="status"></p>
+  </div>
+  <div class="lib-detail">
+   <div class="lib-head"><small id="insKind"></small><h2 id="insName"></h2><p id="insAbout"></p></div>
+   <p id="insTrouble" role="alert" hidden></p>
+   <div class="lib-use">
+    <h3>Play on</h3>
+    <div class="lib-parts" id="insParts" role="group" aria-label="Play on"></div>
+    <label class="lib-velocity">Level <input id="insLevel" type="range" min="-24" max="12" step="1" value="0"><output id="insLevelValue">0 dB</output></label>
+    <p id="insUseNote" role="status"></p>
+   </div>
+   <div class="ins-freeze" id="insFreezeRow"><button id="insFreeze" aria-pressed="false">Freeze</button><p id="insFreezeNote" role="status"></p></div>
+   <div class="ins-voice" id="insVoice">
+    <label>Voicing <select id="insPreset"></select></label>
+    <label>Room <select id="insRoom"></select></label>
+    <label>Touch <select id="insTouch"><option value="0.6">Light</option><option value="0.8">Easy</option><option value="1">Normal</option><option value="1.3">Firm</option><option value="1.7">Heavy</option></select></label>
+    <button id="insReset">Reset voicing</button>
+   </div>
+   <div class="ins-dials" id="insDials"></div>
+   <div class="lib-audition" id="insAudition">
+    <div class="lib-play">
+     <div class="lib-actions"><button id="insDown" aria-label="Octave down">−</button><small id="insOctave"></small><button id="insUp" aria-label="Octave up">+</button></div>
+     <div class="lib-actions" role="group" aria-label="Pedals"><button id="insSoft" aria-pressed="false">Soft</button><button id="insSost" aria-pressed="false" title="Holds only the notes that are down when you press it">Sostenuto</button></div>
+     <label class="lib-velocity">Sustain <input id="insSustain" type="range" min="0" max="100" value="0" aria-label="Sustain pedal"><output id="insSustainValue">Up</output></label>
+    </div>
+    <div id="insKeys" role="group" aria-label="Play the keys"></div>
+    <label class="lib-velocity">Velocity <input id="insVelocity" type="range" min="1" max="127" value="84"><output id="insVelValue">84</output></label>
+   </div>
+  </div>
+ </div>
 </dialog>
 </main>
 <script id="engine">
@@ -1394,6 +1460,33 @@ Object.assign(silkPairs,{
 
 // Attack, velocity sensitivity, parallel saturation and paired voice level.
 for(const p of silkBank)p.settings.push(50,50,0,50);
+// The modeled pianos, in the order the Blood module numbers them. Sessions keep these
+// ids, so never rename one. The grands are heavy to play live, the electric ones are not.
+const pianoBank=[
+ {id:'jazz_grand',name:'Jazz Grand',preset:1,heavy:true,description:'A close, warm grand for a small club. Quick to answer.'},
+ {id:'felt_upright',name:'Felt Upright',preset:3,heavy:true,description:'A small upright with felt over its strings. The action is part of the sound.'},
+ {id:'modal_grand',name:'Modal Grand',preset:2,heavy:true,description:'A concert grand made from the measured modes of its strings.'},
+ {id:'waveguide_grand',name:'Waveguide Grand',preset:2,heavy:true,description:'A concert grand whose strings are traveling waves. Strong in the bass.'},
+ {id:'rhodes_mk1',name:'Tine Electric',preset:7,heavy:false,description:'Bells when played softly, bark when struck hard.'},
+ {id:'wurlitzer_200',name:'Reed Electric',preset:8,heavy:false,description:'A reed piano with a slow tremolo.'}
+];
+// The module's controls: [name, unit, lowest, highest, normal].
+const pianoKnobs=[['Hammer','',0,1,.5],['Felt','',0,1,0],['Lid','',0,1,1],['Body','',0,1,.5],['Unison','',0,1.2,.5],['Stretch','',0,3,1],['Strings','×',.3,4,1],['Age','',0,1,0],
+ ['Action','',0,1,.5],['Sympathy','',0,1.2,.5],['Width','',0,1.5,1],['Room','',0,.85,0],['Drive','',0,1,0],['Tremolo','',0,1,0],['Rate','Hz',.2,14,4.2],['Tuning','Hz',415,466,440]];
+// The module's voicings: a name, and the controls each one moves, so a dial shows where it stands.
+const pianoPresets=[['Even',{}],['Jazz club',{8:.6,9:.6,11:.13}],['Concert',{9:.65,10:1.05,11:.16}],['Felt, close',{0:.32,1:.78,2:.55,3:.7,4:.62,8:.72,9:.55,10:1.15,11:.16}],
+ ['Felt, midnight',{0:.18,1:.96,2:.35,3:.8,4:.68,7:.25,8:.85,9:.6,10:1.25,11:.24}],['Twenty-foot',{0:.48,3:.85,4:.38,5:.14,6:2.6,8:.55,9:.9,10:1.25,11:.28}],
+ ['Suitcase',{12:.22,13:.42,14:3.6,10:1.15,11:.14}],['Jazz electric',{0:.42,2:.9,12:.14,13:.2,14:4.4,11:.16}],['Reed vibrato',{12:.28,13:.36,14:5.4,10:.9,11:.12}]];
+const pianoRooms=['Dry','Its own room','Maida Vale','St Margaret’s','Guildhall','Heslington'];
+// A part's piano: {id, preset, room, mix, gain, touch, knobs:{number: value}}. mix is how much
+// room, 0 to 1, or null for the voicing's own. gain is in decibels. touch bends the velocity
+// curve: above 1 takes a firmer hand.
+const validPiano=r=>{
+ const span=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b,whole=(x,n)=>Number.isInteger(x)&&x>=0&&x<n;
+ return !!r&&typeof r==='object'&&pianoBank.some(p=>p.id===r.id)&&whole(r.preset,pianoPresets.length)&&whole(r.room,pianoRooms.length)&&(r.mix===null||span(r.mix,0,1))&&
+  span(r.gain,-24,12)&&span(r.touch,.25,4)&&!!r.knobs&&typeof r.knobs==='object'&&!Array.isArray(r.knobs)&&
+  Object.entries(r.knobs).every(([k,x])=>String(+k)===k&&whole(+k,pianoKnobs.length)&&span(x,pianoKnobs[k][2],pianoKnobs[k][3]))
+};
 // The parts Boost mixes and the drum versions it offers. The engine and the page share
 // this list with bank.js. A drum row is [version, punch, body, click, tail].
 const mixLanes=['lead','keys','bass','reply','pad','pluck','drums'];
@@ -4159,6 +4252,183 @@ class Players{
   s.count=n
  }
 }
+// Modeled pianos on the arrangement's parts. One Blood module holds them all, with one
+// instrument per part. During a block the score's notes and pedals collect here with
+// their sample offsets. run() then renders the block. Keys still down are tracked here,
+// so a loop, a retrigger or a full list can never leave one hanging.
+//
+// An event is three words: offset, then kind, two data bytes and flags, then a float.
+const pianoEvents=256,pianoReserve=64,pianoBytes=12;
+const pianoPedals=[64,66,67];
+// Decibels that bring each piano level with the synths it replaces.
+const pianoTrim=[1,-3,-3,-3,-6,-8];
+class PianoPart{
+ constructor(host,row){
+  this.host=host;this.row=row;this.events=host.reserve(pianoEvents*pianoBytes);this.out=[host.reserve(512),host.reserve(512)];this.peak=host.reserve(4);
+  const model=pianoBank.findIndex(p=>p.id===row.id);
+  this.handle=host.api.bs_piano_create(model,Math.round(sampleRate),128,row.preset,row.room,row.mix??-1,1n);
+  if(!this.handle||host.trap){this.dispose();throw Error('The piano could not start.')}
+  this.trim=pianoTrim[model];this.ends=new Float64Array(128).fill(-1);this.keys=new Uint8Array(128);this.born=new Float64Array(128);this.clock=0;this.down=0;this.count=0;this.quiet=0;this.fresh=true;
+  this.want=new Float32Array(3);this.sent=new Float32Array(3);
+  this.look();this.turn(row,true)
+ }
+ // Views over the module's memory. It may grow when another piano is made.
+ look(){
+  const h=this.host;this.memory=h.memory;this.words=h.view(Uint32Array,this.events,pianoEvents*3);this.floats=h.view(Float32Array,this.events,pianoEvents*3);
+  this.L=h.view(Float32Array,this.out[0],128);this.R=h.view(Float32Array,this.out[1],128);this.top=h.view(Float32Array,this.peak,1)
+ }
+ dispose(){
+  if(this.handle)this.host.api.bs_piano_destroy(this.handle);this.handle=0n;
+  for(const at of [this.events,...this.out,this.peak])this.host.release(at)
+ }
+ // Settings that move without making the instrument again.
+ turn(row,all=false){
+  const old=this.row;this.row=row;
+  if(all||row.gain!==old.gain)this.add(0,4,0,0,0,row.gain+this.trim);
+  if(all||row.touch!==old.touch)this.add(0,5,0,0,0,row.touch);
+  if(!all&&row.mix!==old.mix&&row.mix!==null)this.add(0,8,0,0,0,row.mix);
+  for(const k in row.knobs)if(all||row.knobs[k]!==old.knobs[k])this.add(0,3,+k,0,0,row.knobs[k])
+ }
+ // Keeps the list in order of time. At one moment releases go first, then pedals, then notes.
+ // New notes leave room at the end of the list for what must not be lost.
+ add(at,kind,a,b,flags,value){
+  if(this.count>=(kind===1?pianoEvents-pianoReserve:pianoEvents))return false;
+  const {words,floats}=this,rank=k=>k===0||k===7?0:k===1?2:1,own=rank(kind);let i=3*this.count++;
+  for(;i>0;i-=3){
+   const t=words[i-3];if(t<at||t===at&&rank(words[i-2]&255)<=own)break;
+   words[i]=t;words[i+1]=words[i-2];floats[i+2]=floats[i-1]
+  }
+  words[i]=at;words[i+1]=kind|a<<8|b<<16|flags<<24;floats[i+2]=value;return true
+ }
+ on(key,velocity,at,end){
+  if(key<21||key>108)return;
+  end=Math.max(at+1,end);
+  // The same key twice at one moment is one note, as long as the longer. A release there
+  // would be sent before both.
+  if(this.ends[key]>=0){if(this.born[key]===this.clock+at){this.ends[key]=Math.max(end,this.ends[key]);return}this.off(key,Math.min(at,this.ends[key]))}
+  if(!this.add(at,1,key,0,1,clip(velocity/127,.01,1)))return;
+  if(this.ends[key]<0)this.keys[this.down++]=key;
+  this.ends[key]=end;this.born[key]=this.clock+at;this.fresh=true
+ }
+ off(key,at){
+  if(!this.add(Math.min(127,Math.max(0,Math.floor(at))),0,key,64,0,0))return false;
+  this.ends[key]=-1;const i=this.keys.indexOf(key);this.keys[i]=this.keys[--this.down];return true
+ }
+ silence(){
+  // Notes and pedals still in the list go. Settings stay.
+  const {words,floats}=this;let n=0;
+  for(let i=0;i<this.count;i++){const a=3*i,b=3*n;if((words[a+1]&255)>2){words[b]=0;words[b+1]=words[a+1];floats[b+2]=floats[a+2];n++}}
+  this.count=n;this.add(0,7,0,0,0,0);this.ends.fill(-1);this.down=0;this.want.fill(0);this.sent.fill(0);this.fresh=true
+ }
+ // Renders n frames. False when the part is silent and nothing is due.
+ run(n){
+  if(this.memory!==this.host.memory)this.look();
+  this.clock+=n;
+  for(let i=this.down-1;i>=0;i--){const key=this.keys[i],end=this.ends[key];if(end<n)this.off(key,end);else this.ends[key]=end-n}
+  // A pedal the full list had no room for is sent with the next block.
+  for(let k=0;k<3;k++)if(this.sent[k]!==this.want[k]&&this.add(n-1,2,pianoPedals[k],0,1,this.want[k])){this.sent[k]=this.want[k];this.fresh=true}
+  if(!this.fresh&&!this.count){if(this.quiet>.5*sampleRate)return false}
+  else this.quiet=0;
+  const code=this.host.api.bs_piano_process(this.handle,this.events,this.count,this.out[0],n,this.out[1],n,this.peak);
+  this.count=0;this.fresh=this.down>0;
+  if(code)throw Error('The piano stopped (code '+code+(this.host.trap?', trap '+this.host.trap:'')+').');
+  this.quiet=this.top[0]>1e-5?0:this.quiet+n;return true
+ }
+}
+class Pianos{
+ constructor(port){this.port=port;this.parts=Array(7).fill(null);this.curves=Array(7).fill(null);this.place=Array(7).fill(null);this.host=null;this.on=false;this.next=Infinity;this.bye=[new Float32Array(128),new Float32Array(128)];this.left=false;this.eased=false}
+ // {module, bytes, routes:[piano|null × 7], pedals:[{64:[[tick,0..127]],66:…,67:…}|null × 7]}
+ configure(o){
+  try{
+   if(!this.host&&(o.module||o.bytes))this.host=new BloodHost(o.module??new WebAssembly.Module(o.bytes));
+   if(o.routes&&this.host)o.routes.forEach((row,k)=>{
+    const p=this.parts[k];
+    if(p&&row&&p.row.id===row.id&&p.row.preset===row.preset&&p.row.room===row.room&&(p.row.mix===null)===(row.mix===null)&&Object.keys(p.row.knobs).every(x=>x in row.knobs)){p.turn(row);return}
+    if(p)this.part(p);this.parts[k]=null;if(row)this.parts[k]=new PianoPart(this.host,row);this.place[k]=null
+   })
+  }catch(e){this.fail(e)}
+  if(o.pedals){this.curves=o.pedals;this.place.fill(null)}
+  this.on=this.parts.some(Boolean);this.next=-Infinity
+ }
+ // A piano that goes plays one more block, falling to silence.
+ part(p){
+  if(p.run(128)){const [l,r]=this.bye;for(let j=0;j<128;j++){const g=1-(j+1)/128;l[j]+=p.L[j]*g;r[j]+=p.R[j]*g}this.left=true}
+  p.dispose()
+ }
+ // The parts go back to their synths, and the page says why.
+ fail(e){
+  this.parts.fill(null);this.host=null;this.on=false;this.port.postMessage({blood:'piano',error:e.message})
+ }
+ reset(){for(const p of this.parts)p?.silence();this.place.fill(null);this.next=-Infinity}
+ // Puts every pedal where its curve has it at this tick, and finds the tick of the next change.
+ pedal(tick,at){
+  let next=Infinity;
+  for(let k=0;k<7;k++){
+   const p=this.parts[k],c=this.curves[k];if(!p)continue;
+   const place=this.place[k]??=[0,0,0];
+   for(let j=0;j<3;j++){
+    const list=c?.[pianoPedals[j]];let i=place[j];
+    if(list){while(i<list.length&&list[i][0]<=tick)i++;place[j]=i;if(i<list.length)next=Math.min(next,list[i][0])}
+    const v=this.soften(j,i?list[i-1][1]/127:0);
+    if(v!==p.want[j]){p.want[j]=v;if(p.add(at,2,pianoPedals[j],0,1,v)){p.sent[j]=v;p.fresh=true}}
+   }
+  }
+  this.next=next
+ }
+ // A computer that cannot keep up gets a shallower sustain pedal, which lets old strings
+ // stop sooner. The page hears about it and can freeze the part.
+ soften(j,v){return this.eased&&!j?Math.min(v,.45):v}
+ ease(load){
+  if(this.eased?load<.45:load>.8){this.eased=!this.eased;this.jump()}
+ }
+ foot(part,pedal,value){const p=this.parts[part],j=pianoPedals.indexOf(pedal);if(p&&j>=0)p.want[j]=clip(value)}
+ // The score went back to its start or to another place.
+ jump(){this.place.fill(null);this.next=-Infinity}
+ // True when a piano has the part. Keys it does not have stay silent, as on the real one.
+ note(n,frames,at){
+  const p=this.parts[n[4]];if(!p)return false;
+  p.on(n[2],n[3],at,at+frames);return true
+ }
+ run(k,n){
+  const p=this.parts[k];if(!p)return null;
+  try{return p.run(n)?p:null}catch(e){this.fail(e);return null}
+ }
+}
+// Parts that were rendered ahead of time. A stem starts on the first bar at the song's
+// tempo and runs past the end, so its tail still rings when the song goes round. Each
+// part has a few cursors: the first follows the song, the others let an earlier pass die
+// away or fade out a stem that was replaced.
+class Stems{
+ constructor(){
+  this.rows=Array(7).fill(null);this.on=false;this.fade=settle(.006);
+  this.cursors=this.rows.map(()=>Array.from({length:4},()=>({row:null,at:0,g:0,aim:0})))
+ }
+ // {part:{left,right,rate,gain}|null}, and where the song is.
+ configure(rows,seconds){
+  for(const k in rows){const row=rows[k];this.leave(k,0);this.rows[k]=row;if(row)this.enter(k,seconds,seconds?0:1)}
+  this.on=this.rows.some(Boolean)||this.cursors.some(list=>list.some(c=>c.row))
+ }
+ // The first cursor moves to a free place, or to the quietest, and goes on alone.
+ leave(k,aim){
+  const list=this.cursors[k],c=list[0];if(!c.row)return;
+  let i=1;for(let j=1;j<4;j++)if(!list[j].row||list[i].row&&list[j].g<list[i].g)i=j;
+  list[0]=list[i];list[i]=c;c.aim=aim;list[0].row=null
+ }
+ enter(k,seconds,g){const c=this.cursors[k][0],row=this.rows[k];c.row=row;c.at=Math.max(0,seconds*row.rate);c.g=g;c.aim=1}
+ // The song jumped to another place, or came round and lets the last pass ring out.
+ seek(seconds,ring=false){for(let k=0;k<7;k++){if(ring)this.leave(k,1);else for(const c of this.cursors[k])c.row=null;if(this.rows[k])this.enter(k,seconds,ring||!seconds?1:0)}}
+ // Adds frames from to to of part k. False when it is silent.
+ read(k,L,R,from,to){
+  let on=false;const fade=this.fade;
+  for(const c of this.cursors[k]){
+   const row=c.row;if(!row)continue;
+   const {left,right}=row,step=row.rate/sampleRate,level=db(row.gain??0),size=left.length-1,aim=c.aim;let p=c.at,g=c.g;on=true;
+   for(let j=from;j<to&&p<size;j++,p+=step){const i=p|0,f=p-i,v=level*(g+=(aim-g)*fade);L[j]+=v*(left[i]+(left[i+1]-left[i])*f);R[j]+=v*(right[i]+(right[i+1]-right[i])*f)}
+   c.at=p;c.g=g;if(p>=size||!aim&&g<1e-4)c.row=null
+  }
+  return on
+ }
+}
 // Per-lane balance calibrated with the V4 performance. Solo trims are
 // measured on a shared phrase, so changing one means running tests/levels.mjs. Concert events can carry a separate trim.
 const silkPan={monolith:0,comet:-.03,aurora:-.12,talon:.2,reverie:0,spring:.18,sirocco:0,pewter:-.16,nacre:0,moire:.04,cedar:.27,orbit:-.2,mistral:-.045,lumen:.22,caldera:0,velour:-.22,ember:-.035,atlas:0,halo:0,opal:-.275,copper:.16,vesper:-.08,jet:0,mycelium:-.14,tachyon:.06,helix:.24,sitara:.26,terrarium:-.24};
@@ -5992,11 +6262,40 @@ class Loom extends AudioWorkletProcessor{
   this.polish=o.polish&&!this.concert&&!o.mirage?new Polish(o.bpm||105,{kitSound:o.polish.kit}):null;
   this.boost(o.polish);
   this.players=o.samples&&!this.concert&&!o.mirage?new Players(o.samples):null;
-  this.port.onmessage=e=>this.receive(e.data);this.reset()
+  this.pianos=null;this.stems=null;this.partL=new Float32Array(128);this.partR=new Float32Array(128);this.partGain=new Float64Array(7);
+  // raw gives a part as it enters the mixer, for a stem. timed measures what share of
+  // real time the last half second took, for an engine that plays live.
+  this.raw=!!o.raw;this.timed=!!o.live;this.busy=0;this.spent=0;this.load=0;
+  this.port.onmessage=e=>this.receive(e.data);this.reset();this.furnish(o);
+  for(let k=0;k<7;k++)this.partGain[k]=this.level(k)
  }
  // A Silk sound on its own has nothing to make room for.
  boost(settings){if(settings)this.polish?.configure(this.silk.solo?{...settings,carve:false}:settings)}
+ // Modeled pianos and rendered stems: {pianos, stems}.
+ furnish(o){
+  if(this.concert||o.mirage)return;
+  if(o.pianos)(this.pianos??=new Pianos(this.port)).configure(o.pianos);
+  if(o.stems)(this.stems??=new Stems()).configure(o.stems,this.seconds())
+ }
+ // Seconds from the first bar to the playhead.
+ seconds(){
+  const t=this.tempos;if(!t)return this.beat/(this.step*sampleRate);
+  let s=0;for(let i=0;i<t.length;i++)s+=Math.max(0,Math.min(this.beat*480,t[i+1]?.[0]??Infinity)-t[i][0])/480*t[i][1]/1e6;return s
+ }
+ // Start at another beat, with the pedals and the held notes that belong there.
+ seek(beat){
+  this.reset();this.beat=Math.max(0,Math.min(this.duration-1e-6,beat));if(this.tempos)this.pace();this.cue();this.stems?.seek(this.seconds());
+  const tick=this.beat*480;this.at=0;this.pianos?.pedal(tick,0);
+  for(let i=0;i<this.idx;i++){const n=this.notes[i],rest=n[0]+n[1]-tick;if(n[4]!==6&&rest>1)this.start([tick,rest,...n.slice(2)])}
+ }
  receive(m){
+  this.furnish(m);
+  if(m.seek!=null&&!this.concert)this.seek(m.seek);
+  if(m.panic){this.pianos?.reset();this.stems?.seek(1e9)}
+  // A hand on the keys and a foot on the pedals, for a part that has a piano.
+  if(m.press)this.pianos?.parts[m.press.part]?.on(m.press.pitch,m.press.velocity,0,Infinity);
+  if(m.lift)this.pianos?.parts[m.lift.part]?.off(m.lift.pitch,0);
+  if(m.foot)this.pianos?.foot(m.foot.part,m.foot.pedal,m.foot.value);
   this.silk.message(m);
   if(this.concert&&m.seek!=null){this.reset();this.beat=m.seek;this.cue(-8)}
   if(m.kitHits&&this.polish)Object.assign(this.polish.kit.hits,m.kitHits);
@@ -6015,7 +6314,7 @@ class Loom extends AudioWorkletProcessor{
  // Pass over the notes before the playhead.
  cue(slack=0){while(this.idx<this.notes.length&&this.notes[this.idx][0]<this.beat*480+slack)this.idx++}
  reset(){
-  this.polish?.reset();this.silk.reset();this.players?.reset();this.hall?.reset();
+  this.polish?.reset();this.silk.reset();this.players?.reset();this.hall?.reset();this.pianos?.reset();this.stems?.seek(0);
   this.seed=417;this.beat=0;this.idx=0;this.count=0;this.l=0;this.r=0;this.head=0;this.lo=0;this.ro=0;
   for(const v of this.voices)v.left=0;
   for(const d of this.echo)d.fill(0);
@@ -6032,6 +6331,9 @@ class Loom extends AudioWorkletProcessor{
   const [,length,pitch,velocity,part,,own]=n,frames=length/480/this.step;
   if(this.silk.stage&&own==='drum'){this.silk.stage.hit(n);return}
   if(this.players?.on&&typeof own!=='string'&&this.players.note(n,frames)){
+   if(part===6&&this.polish?.power)this.polish.kick(pitch,(velocity/110)**1.4,this.at);return
+  }
+  if(typeof own!=='string'&&(this.stems?.rows[part]||this.pianos?.on&&this.pianos.note(n,frames,this.at))){
    if(part===6&&this.polish?.power)this.polish.kick(pitch,(velocity/110)**1.4,this.at);return
   }
   if(part!==6&&this.silk.note(n,frames,null,typeof own==='string'?this.silk.index[own]:-1))return;
@@ -6051,6 +6353,23 @@ class Loom extends AudioWorkletProcessor{
    const [a,x]=c[i-1],[b,y]=c[i];this.val[k]=x+(y-x)*(this.beat-a)/(b-a)
   }
  }
+ // What a part's level is now: its fader, and the dial that Lead, Bass and Bells have.
+ level(k){const p=this.p;return this.raw?1: this.mix[k]*(k===0?p[1]/75:k===2?p[2]/70:k===3?p[3]/80:1)}
+ // A finished part joins its mixer lane. Its level glides from where the last block left it.
+ lane(k,L,R,from,to,desk){
+  const a=desk?desk.strips[k].L:this.mainL,b=desk?desk.strips[k].R:this.mainR,aim=this.level(k),move=(aim-this.partGain[k])/128;let g=this.partGain[k];
+  for(let j=from;j<to;j++){g+=move;a[j]+=L[j]*g;b[j]+=R[j]*g}
+  this.partGain[k]=g
+ }
+ stem(from,to,desk){
+  const L=this.partL,R=this.partR;
+  for(let k=0;k<7;k++){L.fill(0,from,to);R.fill(0,from,to);if(this.stems.read(k,L,R,from,to))this.lane(k,L,R,from,to,desk);else this.partGain[k]=this.level(k)}
+ }
+ grand(n,mainL,mainR,desk){
+  const s=this.pianos,[l,r]=s.bye;
+  for(let k=0;k<7;k++){const p=s.run(k,n);if(p)this.lane(k,p.L,p.R,0,n,desk);else if(!this.stems?.rows[k])this.partGain[k]=this.level(k)}
+  if(s.left){for(let j=0;j<n;j++){mainL[j]+=l[j];mainR[j]+=r[j]}l.fill(0);r.fill(0);s.left=false}
+ }
  meter(a,b){this.l=Math.max(this.l,Math.abs(a));this.r=Math.max(this.r,Math.abs(b))}
  process(_,outputs){
   if(this.production)return this.production.process(outputs[0]);
@@ -6063,14 +6382,16 @@ class Loom extends AudioWorkletProcessor{
   silk.desk=desk?.strips??null;
   const players=this.players?.on||this.players?.sampler.count?this.players:null,played=players?.live;
   silk.fed=!!players;
+  const pianos=this.pianos?.on?this.pianos:null,stems=this.stems?.on?this.stems:null,began=this.timed?Date.now():0;let read=0;
   // Silk renders in stretches: up to each note, then to the end of the block.
   const awake=()=>silk.serial>0||silk.stage!=null||this.players!=null,mainL=desk?.backL??this.mainL,mainR=desk?.backR??this.mainR;let from=0,n=L.length,over=false;
   const catchUp=j=>{if(awake())silk.run(from,j);else{silk.outL.fill(0,from,j);silk.outR.fill(0,from,j)}from=j};
   if(desk){desk.kitLevel=mix[6];desk.beat=this.beat;desk.step=this.step}
   for(let j=0;j<L.length;j++){
-   if(desk)this.at=j;
+   this.at=j;
    if(players&&players.at===0)players.fill();
    if(turning)for(let k=0;k<6;k++)p[k]+=(aim[k]-p[k])*.0016;
+   if(pianos&&this.beat*480>=pianos.next)pianos.pedal(this.beat*480,j);
    while(this.idx<this.notes.length&&this.notes[this.idx][0]<=this.beat*480){if(from<j)catchUp(j);this.start(this.notes[this.idx++])}
    if(fading)for(let i=0;i<mix.length;i++)mix[i]+=(target[i]-mix[i])*.005;
    if(awake())silk.cue(j,p,mix);
@@ -6108,21 +6429,25 @@ class Loom extends AudioWorkletProcessor{
    mainL[j]=(desk?0:this.lo)+sampleL+drums+u*p[5]*.006;mainR[j]=(desk?0:this.ro)+sampleR+drums+w*p[5]*.006;
    this.beat+=this.step;
    // End of the material: go round again, or stop here.
-   if(this.beat>=this.duration){if(this.once){n=j+1;over=true;break}this.beat-=this.duration;this.idx=0}
+   if(this.beat>=this.duration){if(this.once){n=j+1;over=true;break}this.beat-=this.duration;this.idx=0;pianos?.jump();if(stems){this.stem(read,j+1,desk);read=j+1;stems.seek(this.seconds(),true)}}
    if(this.tempos&&(this.beat<this.from||this.beat>=this.until))this.pace()
   }
   catchUp(n);
+  if(stems)this.stem(read,n,desk);
+  if(this.pianos?.on||this.pianos?.left)this.grand(n,mainL,mainR,desk);
   for(let j=0;j<n;j++){mainL[j]+=silk.outL[j]*tail[j];mainR[j]+=silk.outR[j]*tail[j]}
-  if(desk)desk.run(L,R,n);else for(let j=0;j<n;j++){L[j]=.92*Math.tanh(mainL[j]);R[j]=.92*Math.tanh(mainR[j])}
+  if(desk)desk.run(L,R,n);else if(this.raw)for(let j=0;j<n;j++){L[j]=mainL[j];R[j]=mainR[j]}else for(let j=0;j<n;j++){L[j]=.92*Math.tanh(mainL[j]);R[j]=.92*Math.tanh(mainR[j])}
   for(let j=0;j<n;j++)this.meter(L[j],R[j]);
   if(over){L.fill(0,n);R.fill(0,n);this.port.postMessage(this.concert?[this.duration]:[this.duration,this.p,this.l,this.r,'end']);return false}
   this.count+=L.length;
+  // Clocks here tick in whole milliseconds, but over a second the average is true.
+  if(this.timed){this.busy+=Date.now()-began;this.spent+=L.length;if(this.spent>=sampleRate/2){this.load=this.busy*sampleRate/(1000*this.spent);this.busy=this.spent=0;this.pianos?.ease(this.load)}}
   if(this.count>=sampleRate/30){// The audio clock at this beat, for whoever plays along and reads the message late.
-   this.port.postMessage([this.beat,p,this.l,this.r,null,(globalThis.currentTime??NaN)+L.length/sampleRate]);this.count=0;this.l=this.r=0}
+   this.port.postMessage([this.beat,p,this.l,this.r,null,(globalThis.currentTime??NaN)+L.length/sampleRate,this.load]);this.count=0;this.l=this.r=0}
   return true
  }
 }
-Object.assign(Loom,{Polish,bakeFamily,kitForms,Rework,Pocket,syllables,StepTimeline,Sampler,SampleInstrument,SampleZone,Players,Pedal,pedalForms});
+Object.assign(Loom,{Polish,bakeFamily,kitForms,Rework,Pocket,syllables,StepTimeline,Sampler,SampleInstrument,SampleZone,Players,Pianos,Stems,Pedal,pedalForms});
 registerProcessor('loom',Loom);
 return Loom
 }
@@ -6217,6 +6542,33 @@ Object.assign(silkPairs,{
 
 // Attack, velocity sensitivity, parallel saturation and paired voice level.
 for(const p of silkBank)p.settings.push(50,50,0,50);
+// The modeled pianos, in the order the Blood module numbers them. Sessions keep these
+// ids, so never rename one. The grands are heavy to play live, the electric ones are not.
+const pianoBank=[
+ {id:'jazz_grand',name:'Jazz Grand',preset:1,heavy:true,description:'A close, warm grand for a small club. Quick to answer.'},
+ {id:'felt_upright',name:'Felt Upright',preset:3,heavy:true,description:'A small upright with felt over its strings. The action is part of the sound.'},
+ {id:'modal_grand',name:'Modal Grand',preset:2,heavy:true,description:'A concert grand made from the measured modes of its strings.'},
+ {id:'waveguide_grand',name:'Waveguide Grand',preset:2,heavy:true,description:'A concert grand whose strings are traveling waves. Strong in the bass.'},
+ {id:'rhodes_mk1',name:'Tine Electric',preset:7,heavy:false,description:'Bells when played softly, bark when struck hard.'},
+ {id:'wurlitzer_200',name:'Reed Electric',preset:8,heavy:false,description:'A reed piano with a slow tremolo.'}
+];
+// The module's controls: [name, unit, lowest, highest, normal].
+const pianoKnobs=[['Hammer','',0,1,.5],['Felt','',0,1,0],['Lid','',0,1,1],['Body','',0,1,.5],['Unison','',0,1.2,.5],['Stretch','',0,3,1],['Strings','×',.3,4,1],['Age','',0,1,0],
+ ['Action','',0,1,.5],['Sympathy','',0,1.2,.5],['Width','',0,1.5,1],['Room','',0,.85,0],['Drive','',0,1,0],['Tremolo','',0,1,0],['Rate','Hz',.2,14,4.2],['Tuning','Hz',415,466,440]];
+// The module's voicings: a name, and the controls each one moves, so a dial shows where it stands.
+const pianoPresets=[['Even',{}],['Jazz club',{8:.6,9:.6,11:.13}],['Concert',{9:.65,10:1.05,11:.16}],['Felt, close',{0:.32,1:.78,2:.55,3:.7,4:.62,8:.72,9:.55,10:1.15,11:.16}],
+ ['Felt, midnight',{0:.18,1:.96,2:.35,3:.8,4:.68,7:.25,8:.85,9:.6,10:1.25,11:.24}],['Twenty-foot',{0:.48,3:.85,4:.38,5:.14,6:2.6,8:.55,9:.9,10:1.25,11:.28}],
+ ['Suitcase',{12:.22,13:.42,14:3.6,10:1.15,11:.14}],['Jazz electric',{0:.42,2:.9,12:.14,13:.2,14:4.4,11:.16}],['Reed vibrato',{12:.28,13:.36,14:5.4,10:.9,11:.12}]];
+const pianoRooms=['Dry','Its own room','Maida Vale','St Margaret’s','Guildhall','Heslington'];
+// A part's piano: {id, preset, room, mix, gain, touch, knobs:{number: value}}. mix is how much
+// room, 0 to 1, or null for the voicing's own. gain is in decibels. touch bends the velocity
+// curve: above 1 takes a firmer hand.
+const validPiano=r=>{
+ const span=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b,whole=(x,n)=>Number.isInteger(x)&&x>=0&&x<n;
+ return !!r&&typeof r==='object'&&pianoBank.some(p=>p.id===r.id)&&whole(r.preset,pianoPresets.length)&&whole(r.room,pianoRooms.length)&&(r.mix===null||span(r.mix,0,1))&&
+  span(r.gain,-24,12)&&span(r.touch,.25,4)&&!!r.knobs&&typeof r.knobs==='object'&&!Array.isArray(r.knobs)&&
+  Object.entries(r.knobs).every(([k,x])=>String(+k)===k&&whole(+k,pianoKnobs.length)&&span(x,pianoKnobs[k][2],pianoKnobs[k][3]))
+};
 // The parts Boost mixes and the drum versions it offers. The engine and the page share
 // this list with bank.js. A drum row is [version, punch, body, click, tail].
 const mixLanes=['lead','keys','bass','reply','pad','pluck','drums'];
@@ -6781,6 +7133,7 @@ const sampledPlay=()=>sampledZones.size?{samples:sampledOption()}:{};
 // The name on each arrangement row: the sampled instrument, the synth, or the part.
 function nameRows(){
  partLabels.forEach((label,k)=>{
+  if(modeled[k]){label.textContent=modeledName(k);return}
   const synth=k?silkBank.find(v=>v.id===silkRoutes[k])?.name:clip.parts?.[0]?.title||currentCart().name;
   label.textContent=sampled[k]?.name??synth??parts[k]
  });
@@ -6814,11 +7167,11 @@ function playedBefore(ids){
 }
 function setSampled(part,row){
  if(!Number.isInteger(part)||part<0||part>6||!validSampled(sampled.map((r,k)=>k===part?row:r)))throw Error('Invalid sampled part.');
- sampled[part]=row&&{id:row.id,name:row.name,gain:row.gain};nameRows();return syncSampled()
+ sampled[part]=row&&{id:row.id,name:row.name,gain:row.gain};if(row)clearModeled([part]);nameRows();return syncSampled()
 }
 function restoreSampled(rows){rows.forEach((r,k)=>{sampled[k]=r&&{...r}});nameRows();return syncSampled()}
 function clearSampled(ks=[0,1,2,3,4,5,6]){
- let any=false;for(const k of ks)if(sampled[k]){sampled[k]=null;any=true}
+ clearModeled(ks);let any=false;for(const k of ks)if(sampled[k]){sampled[k]=null;any=true}
  if(any){nameRows();syncSampled()}
 }
 // The one way into a module built from Blood source (blood/README.md). It runs on the
@@ -6883,6 +7236,128 @@ function bloodModule(name){
  }
  return bloodReady.get(name)
 }
+// Which parts play a modeled instrument. A piano row is the one validPiano describes,
+// plus frozen when the part should play from a stem. Pianos play live when the computer
+// can keep up. The session keeps the rows, never the audio.
+const modeled=Array(7).fill(null),modeledWatch=[];
+const modeledSaved=()=>modeled.some(Boolean)?structuredClone(modeled):null;
+const pianoRow=r=>({id:r.id,preset:r.preset,room:r.room,mix:r.mix,gain:r.gain,touch:r.touch,knobs:{...r.knobs},...r.frozen&&{frozen:true}});
+const freshPiano=id=>({id,preset:pianoBank.find(p=>p.id===id).preset,room:1,mix:null,gain:0,touch:1,knobs:{}});
+const isPiano=r=>!!r&&pianoBank.some(p=>p.id===r.id);
+// A part has one instrument, and the drum part has no piano.
+const validModeled=(a,samples)=>Array.isArray(a)&&a.length===7&&Array.from(a).every((r,k)=>r===null||k!==6&&!samples?.[k]&&validPiano(r)&&(r.frozen===undefined||r.frozen===true));
+const modeledName=k=>pianoBank.find(p=>p.id===modeled[k].id).name;
+// The compiled module, once it has arrived, or the reason it could not.
+let pianoModule=null,pianoTrouble='';
+const pianoReady=k=>isPiano(modeled[k])&&!!pianoModule&&(k||trial===null);
+// The pedals an imported clip has, in the numbers the engine uses.
+function pedalCurves(k){
+ const c=clip.controls?.[k],out={};
+ for(const [name,cc] of [['sustain',64],['sostenuto',66],['soft',67]])if(c?.[name])out[cc]=c[name];
+ return out
+}
+// Rendered stems by part: {key, left, right, rate}. stemsSent is what the running engine has.
+const stemsReady=new Map(),strain=new Set();let stemsSent=new Map(),stemJob=null,stemTimer=0;
+const freezes=k=>pianoReady(k)&&(!!modeled[k].frozen||strain.has(k));
+// What a stem was made from. A part whose notes, pedals, tempo or sound moved needs a new one.
+const stemKey=(k,rate)=>{const {frozen,gain,...row}=modeled[k];return JSON.stringify([row,rate,clip.us,clip.imported,clip.tempos,performed(notes).filter(n=>n[4]===k),pedalCurves(k)])};
+const stemRate=()=>ctx?.sampleRate??48000;
+const stemFits=(k,rate=stemRate())=>stemsReady.get(k)?.key===stemKey(k,rate);
+const stemOption=k=>{const {left,right,rate}=stemsReady.get(k);return {left,right,rate,gain:modeled[k].gain}};
+function modeledPlay(rate){
+ if(!pianoModule||!modeled.some(Boolean))return {};
+ const live=[],stems={};
+ for(let k=0;k<7;k++){const held=freezes(k)&&stemFits(k,rate);live.push(pianoReady(k)&&!held?pianoRow(modeled[k]):null);if(held)stems[k]=stemOption(k)}
+ return {pianos:{module:pianoModule,routes:live,pedals:modeled.map((r,k)=>r&&pedalCurves(k))},...Object.keys(stems).length&&{stems}}
+}
+// Tells the running engine. A stem is large, so only a new one goes.
+function sendModeled(){
+ if(!node)return;
+ const {pianos,stems={}}=modeledPlay(),change={};
+ for(let k=0;k<7;k++){const has=stems[k]?stemsReady.get(k):null;if((stemsSent.get(k)??null)!==has){change[k]=stems[k]??null;if(has)stemsSent.set(k,has);else stemsSent.delete(k)}}
+ send({...(pianos||pianoModule)&&{pianos:pianos??{routes:Array(7).fill(null)}},...Object.keys(change).length&&{stems:change}})
+}
+const drawModeled=()=>{for(const f of modeledWatch)f()};
+async function syncModeled(){
+ if(modeled.some(isPiano)&&!pianoModule&&!pianoTrouble){
+  try{pianoModule=(await bloodModule('piano')).module}catch(e){pianoTrouble=e.message;$('status').textContent=e.message+' The synths play instead.'}
+  // The notes change too: a piano takes the pedals, a synth takes longer notes.
+  if(pianoModule)send({notes:performed(notes)})
+ }
+ sendModeled();scoreMoved();drawModeled()
+}
+function setModeled(part,row){
+ if(!Number.isInteger(part)||part<0||part>5||row&&!validModeled(modeled.map((r,k)=>k===part?row:null)))throw Error('Invalid instrument.');
+ if(row&&sampled[part]){sampled[part]=null;syncSampled()}
+ strain.delete(part);modeled[part]=row&&pianoRow(row);if(!row)stemsReady.delete(part);nameRows();send({notes:performed(notes)});return syncModeled()
+}
+function restoreModeled(rows){
+ modeled.forEach((_,k)=>{modeled[k]=rows?.[k]?pianoRow(rows[k]):null});stemsReady.clear();strain.clear();nameRows();return syncModeled()
+}
+function clearModeled(ks){let any=false;for(const k of ks)if(modeled[k]){modeled[k]=null;stemsReady.delete(k);any=true}if(any){nameRows();send({notes:performed(notes)});syncModeled()}}
+// The engine gave up on the module. The synths have the parts again.
+function bloodFailed({error}){pianoTrouble=error;pianoModule=null;nameRows();send({notes:performed(notes)});$('status').textContent=error+' The synths play instead. Reload to try again.';drawModeled()}
+// The audio thread reports its load. A grand that is too much for it is frozen in the
+// background, and the live one goes on with a shallower pedal until the stem is ready.
+function strained(load){
+ if(!(load>.8))return;
+ const k=modeled.findIndex((r,k)=>pianoReady(k)&&!freezes(k)&&pianoBank.find(p=>p.id===r.id).heavy);if(k<0)return;
+ strain.add(k);$('status').textContent=modeledName(k)+' is heavy for this computer, so MIDImancy is freezing the part. It will sound the same.';scoreMoved();drawModeled()
+}
+// After an edit, a frozen piano plays live at once and is rendered again when the editing rests.
+function scoreMoved(){
+ if(!modeled.some(Boolean))return;
+ const stale=modeled.some((r,k)=>freezes(k)&&!stemFits(k));
+ if(stale||stemsSent.size)sendModeled();
+ clearTimeout(stemTimer);if(stale)stemTimer=setTimeout(()=>freezeNext().catch(()=>{}),500)
+}
+async function freezeNext(){
+ if(stemJob)return stemJob.done;
+ const k=modeled.findIndex((r,k)=>freezes(k)&&!stemFits(k));if(k<0)return;
+ const rate=stemRate();
+ try{await makeStem(k,rate)}catch(e){if(e.message==='Stopped.')return;strain.delete(k);if(modeled[k])delete modeled[k].frozen;$('status').textContent='The part could not be frozen. '+e.message}
+ sendModeled();drawModeled();return freezeNext()
+}
+// Renders part k as it enters the mixer, in a worker that runs the same engine.
+async function makeStem(k,rate){
+ const key=stemKey(k,rate),had=stemsReady.get(k);if(had?.key===key)return had;
+ const tail=8*(clip.tempos?tempoAt(31.99):bpm())/60,pedals=Array(7).fill(null),routes=Array(7).fill(null),rest={};
+ // The song goes round with its pedals back where they start. So does the tail of a stem.
+ for(const [cc,list] of Object.entries(pedalCurves(k)))rest[cc]=[...list.filter(e=>e[0]<clipTicks),[clipTicks,list[0][0]===0?list[0][1]:0]];
+ pedals[k]=rest;routes[k]={...pianoRow(modeled[k]),gain:0};
+ const level=[50,75,70,80,100,0];
+ const options={raw:true,once:true,duration:32+tail,bpm:bpm(),...clip.tempos&&{tempos:clip.tempos},tone:'prism',notes:performed(notes).filter(n=>n[4]===k),auto:false,held:level,curves:level.map(x=>[[0,x],[32+tail,x]]),silk:silkState(),pianos:{module:pianoModule,routes,pedals}};
+ const job=stemJob={part:k,share:0,worker:null};
+ job.done=renderAway(options,rate,(clipSeconds()+8)*rate|0,job).finally(()=>{if(stemJob===job)stemJob=null;drawModeled()});
+ const made={key,rate,...await job.done};
+ if(modeled[k]){stemsReady.set(k,made);drawModeled()}return made
+}
+// Runs an engine faster than real time, away from the page. Resolves to the two channels
+// with the silence at the end cut off.
+function renderAway(options,rate,frames,job){
+ return new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(new Blob([$('engine').textContent+`;
+onmessage=({data:{options,rate,frames}})=>{try{
+ let wrong='';const Engine=createLoom(rate,class{port={postMessage:m=>{if(m?.error)wrong=m.error}}},()=>{}),engine=new Engine({processorOptions:options}),left=new Float32Array(frames),right=new Float32Array(frames),out=[[new Float32Array(128),new Float32Array(128)]];
+ for(let i=0;i<frames;i+=128){
+  const on=engine.process([],out);if(wrong)throw Error(wrong);
+  left.set(i+128>frames?out[0][0].subarray(0,frames-i):out[0][0],i);right.set(i+128>frames?out[0][1].subarray(0,frames-i):out[0][1],i);
+  if(!on)break;if(i%65536===0)postMessage({share:i/frames})
+ }
+ let end=frames;while(end>rate&&Math.abs(left[end-1])<1e-5&&Math.abs(right[end-1])<1e-5)end--;
+ const a=left.slice(0,end),b=right.slice(0,end);postMessage({left:a,right:b},[a.buffer,b.buffer])
+}catch(e){postMessage({error:e.message})}}`],{type:'text/javascript'})),worker=job.worker=new Worker(url),finish=()=>{worker.terminate();URL.revokeObjectURL(url)};
+  job.stop=()=>{finish();reject(Error('Stopped.'))};
+  worker.onerror=()=>{finish();reject(Error('The renderer stopped.'))};
+  worker.onmessage=({data})=>{if(data.share!==undefined){job.share=data.share;drawModeled()}else{finish();data.error?reject(Error(data.error)):resolve(data)}};
+  worker.postMessage({options,rate,frames})
+ })
+}
+// Waits until every modeled part can be exported at a rate. Returns the names of those that cannot.
+async function modeledSettled(rate){
+ await syncModeled();
+ return modeled.some(isPiano)&&!pianoModule?[...new Set(modeled.filter(isPiano).map(r=>pianoBank.find(p=>p.id===r.id).name))]:[]
+}
 // Play, Rewind and the picture that follows the playhead.
 function send(m){
  node?.port.postMessage(m);
@@ -6933,7 +7408,7 @@ function drawScope(morph){
  }
 }
 // The options Play sends to the processor. The QA renderer uses the same function.
-function mainOptions(){return {silk:silkState(),polish:{...polish},bpm:bpm(),frozen,mix:mixLevels(),notes:performed(notes),curves,held,auto,tone:currentCart().id,...clip.tempos&&{tempos:clip.tempos},...sampledPlay()}}
+function mainOptions(){return {silk:silkState(),polish:{...polish},bpm:bpm(),frozen,mix:mixLevels(),notes:performed(notes),curves,held,auto,tone:currentCart().id,...clip.tempos&&{tempos:clip.tempos},...sampledPlay(),...modeledPlay()}}
 // Sleep, a phone call or the browser can stop the sound without the button. Follow it.
 let speaker=null,monitor=null,trim=1;
 function followAudio(){
@@ -6952,10 +7427,11 @@ async function toggle(){
  try{
  if(!node){
  ctx=new AudioContext();followAudio();await ctx.resume();await loadEngine(ctx);
- node=engineNode(ctx,{...mainOptions(),lite:slowDevice()});playedBefore([]);
- node.port.onmessage=e=>{if(playing){
+ node=engineNode(ctx,{...mainOptions(),lite:slowDevice(),live:true});playedBefore([]);stemsSent=new Map(stemsReady);if(beat)send({seek:beat});
+ node.port.onmessage=e=>{if(e.data.blood)return bloodFailed(e.data);if(playing){
   // A hidden page keeps its place and draws nothing.
   if(document.hidden)[beat,p]=e.data;else paint(...e.data);
+  strained(e.data[6]);
   followRecording(e.data[0],e.data[5])}};
  speaker=ctx.createGain();speaker.gain.value=trim;node.connect(speaker);monitor=ctx.createGain();speaker.connect(monitor);monitor.connect(ctx.destination);levelRecording()
  }
@@ -7018,8 +7494,9 @@ $('apply').onclick=()=>{try{apply(JSON.parse($('score').value))}catch(e){$('msg'
 $('restore').onclick=()=>apply(demo);
 // The engine on the audio thread, or in the page for faster-than-real-time work.
 async function loadEngine(context){
- const url=URL.createObjectURL(new Blob([$('engine').textContent],{type:'text/javascript'}));
- try{await context.audioWorklet.addModule(url)}finally{URL.revokeObjectURL(url)}
+ const code=$('engine').textContent,url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+ // Chrome refuses a blob here when the page was opened from disk. It takes the same code as a data address.
+ try{await context.audioWorklet.addModule(url).catch(()=>context.audioWorklet.addModule('data:text/javascript;charset=utf-8,'+encodeURIComponent(code)))}finally{URL.revokeObjectURL(url)}
 }
 function engineNode(context,processorOptions){
  return new AudioWorkletNode(context,'loom',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions})
@@ -7095,16 +7572,17 @@ function performed(seq){
  const starts=new Map();
  for(const [t,,n,,k] of seq){const key=k*128+n;if(!starts.has(key))starts.set(key,[]);starts.get(key).push(t)}
  return seq.map(n=>{
-  const [t,d,pitch,v,k]=n,c=controls?.[k];let end=t+d,vel=v,expr=null;
+  // A modeled piano has real pedals, so its keys go up when the player lifted them.
+  const [t,d,pitch,v,k]=n,c=controls?.[k],own=pianoReady(k);let end=t+d,vel=v,expr=null;
   if(c){
-   const pedal=c.sustain;let i=pedal?last(pedal,end-1):-1;
+   const pedal=own?null:c.sustain;let i=pedal?last(pedal,end-1):-1;
    if(i>=0&&pedal[i][1]>=64){
     while(++i<pedal.length&&pedal[i][1]>=64);
     end=Math.max(end,Math.min(pedal[i]?.[0]??clipTicks,starts.get(k*128+pitch).find(s=>s>t)??clipTicks,clipTicks))
    }
    vel=Math.max(1,Math.round(v*at(c.expression,t,127)/127));
    const bend=at(c.bend,t,0),mod=at(c.modulation,t,0);
-   if(bend||mod)expr={bend:bend/8192*200,vib:1+2*mod/127}
+   if(!own&&(bend||mod))expr={bend:bend/8192*200,vib:1+2*mod/127}
   }
   let len=end-t;
   if(map?.some(([m])=>m>t&&m<end))len=clipSeconds(end,t)*1e6/at(map,t,clip.us)*480;
@@ -7195,7 +7673,7 @@ function controlCheckpoint(gesture){
 function update(){
  regroup();
  const seq=(original?source.slice():draft.filter((_,i)=>!gone.has(i))).sort(order);
- notes.splice(0,notes.length,...seq);edited=new Set(original?[]:draft.filter((_,i)=>changes(i)));send({notes:performed(seq)});renderReview();
+ notes.splice(0,notes.length,...seq);edited=new Set(original?[]:draft.filter((_,i)=>changes(i)));send({notes:performed(seq)});scoreMoved();renderReview();
  if(!playing)paint(beat,p,0,0)
 }
 const notesUpdated=n=>n+(n===1?' note':' notes')+' updated.';
@@ -7724,7 +8202,11 @@ parts.forEach((part,k)=>{
  }
  partLabels.push(title);$('tracks').append(row)
 });
-$('bars').innerHTML=Array.from({length:8},(_,i)=>'<span>'+(17+i)+'</span>').join('');
+// Each bar number is a key that moves the playhead there.
+function seek(b){send({seek:b});paint(b,targets(b),0,0)}
+const barKeys=Array.from({length:8},(_,i)=>{const b=document.createElement('button');b.onclick=()=>seek(4*i);$('bars').append(b);return b});
+function labelBars(){barKeys.forEach((b,i)=>{b.textContent=clip.bar+i;b.title='Go to bar '+(clip.bar+i);b.setAttribute('aria-label',b.title)})}
+labelBars();
 $('roll').onclick=e=>{page=Math.min(3,Math.floor(e.offsetX*4/$('roll').clientWidth));chosen=onPage();renderReview()};
 // The committed cartridge is independent of the one being tried.
 const library=[
@@ -8113,7 +8595,7 @@ $('module').onkeydown=e=>{if(e.key==='Escape'&&trial!==null){e.preventDefault();
 // clipping so the two edges of a shared note boundary round identically.
 // Tempo and meter changes keep their ticks. Pedal, modulation, expression and
 // bends stay with the track and channel that sent them. The rest is counted.
-const controlKinds={1:'modulation',11:'expression',64:'sustain'};
+const controlKinds={1:'modulation',11:'expression',64:'sustain',66:'sostenuto',67:'soft'};
 const ccNames={0:'bank select',7:'volume',10:'pan',32:'bank select',91:'reverb send',93:'chorus send',121:'controller reset',123:'all notes off'};
 const metaNames={1:'text',2:'text',4:'text',5:'lyric',6:'marker',7:'cue point',33:'port',84:'SMPTE offset',89:'key signature',127:'sequencer data'};
 function parseMidi(bytes){
@@ -8274,7 +8756,7 @@ function openingBar(song){
 }
 // Controller lanes inside a window, led by any state already in force at its
 // first tick. A release on the closing bar line still belongs to the excerpt.
-const controlRest={sustain:0,modulation:0,expression:127,bend:0};
+const controlRest={sustain:0,sostenuto:0,soft:0,modulation:0,expression:127,bend:0};
 function windowControls(controls,a,b,toTick){
  let out=null;
  for(const kind of Object.keys(controlRest)){
@@ -8632,7 +9114,7 @@ function session(){
  return structuredClone({format:'MIDImancy',version:1,silk:silkSession?.capture(),clip,source,draft,locks:[...locks],chosen,page,original,variant,
   tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]])),...flags&&{flags},...lineage.length&&{lineage},
   // Written only when used, so a session with plain lead edits keeps its older form.
-  ...editing&&{part:editing},...!leadOnly(source,draft,gone,leadSpan(source,clip.imported))&&{noteEdits:{deleted:[...gone].sort((a,b)=>a-b)}},...polishSaved()&&{polish:polishSaved()},...sampledSaved()&&{samples:sampledSaved()}})
+  ...editing&&{part:editing},...!leadOnly(source,draft,gone,leadSpan(source,clip.imported))&&{noteEdits:{deleted:[...gone].sort((a,b)=>a-b)}},...polishSaved()&&{polish:polishSaved()},...sampledSaved()&&{samples:sampledSaved()},...modeledSaved()&&{instruments:modeledSaved()}})
 }
 function validateSession(s){
  const integer=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
@@ -8708,6 +9190,7 @@ function validateSession(s){
  }
  if(s.polish!==undefined&&!validPolish(s.polish))throw Error('Invalid Boost settings.');
  if(s.samples!==undefined&&!validSampled(s.samples))throw Error('Invalid sampled instruments.');
+ if(s.instruments!==undefined&&!validModeled(s.instruments,s.samples))throw Error('Invalid modeled instruments.');
  return {tone,lanes:validateScore(s.score)}
 }
 function restoreSession(input){
@@ -8736,13 +9219,13 @@ function restoreSession(input){
  $('clipInfo').textContent=clip.imported?'Bars '+clip.bar+'–'+(clip.bar+7)+'  /  4⁄4':'Chorus  /  E minor  /  4⁄4';
  $('tempo').textContent=+bpm().toFixed(2);
  $('reset').title='Return to bar '+clip.bar;
- $('bars').innerHTML=Array.from({length:8},(_,i)=>'<span>'+(clip.bar+i)+'</span>').join('');
+ labelBars();
  $('suggest').disabled=clip.imported;
  clearReview();$('reply').value=$('receipt').textContent=$('msg').textContent=$('io').textContent='';
  labelParts();silkSession.restore(s.silk);
  setRecording(null);
  drawKeys();edit();window.midimancy.insert(tone);
- restoreSampled((s.samples??sampled.map(()=>null)).map(r=>r&&{id:r.id,name:r.name,gain:r.gain}));update();
+ restoreModeled(s.instruments);restoreSampled((s.samples??sampled.map(()=>null)).map(r=>r&&{id:r.id,name:r.name,gain:r.gain}));update();
  $('status').textContent='Loaded '+clip.title+' · '+source.length+' notes. Press Play to listen.';
  recovery.markClean()
 }
@@ -8766,7 +9249,7 @@ function importSummary(song,s){
  const c=s.clip,list=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):a[0];
  const plural=(n,word)=>n+' '+word+(n===1?'':'s'),total=kind=>(c.controls||[]).reduce((n,x)=>n+(x?.[kind]?.length||0),0);
  const kept=[c.tempos?'the tempo map ('+plural(c.tempos.length-1,'change')+')':'one tempo'];
- const moves=['sustain','modulation','expression','bend'].filter(total).map(kind=>total(kind)+' '+kind);
+ const moves=['sustain','sostenuto','soft','modulation','expression','bend'].filter(total).map(kind=>total(kind)+' '+kind);
  if(moves.length)kept.push(list(moves)+' events');
  const from=(c.parts||[]).filter(Boolean),programs=from.filter(x=>x.program!==null).length,named=from.filter(x=>x.title).length;
  if(programs)kept.push(plural(programs,'program'));
@@ -9276,7 +9759,7 @@ function unpackSlice(s){
   // Six additional beats leave the last chord room to decay.
   const duration=38;
   return {bpm:bpm(),frozen:frozen?.slice(),once:true,duration,notes:performed(notes).map(n=>n.slice()),...clip.tempos&&{tempos:clip.tempos},
-   silk:silkState(),polish:{...polish},...sampledPlay(),tone:currentCart().id,mix:mixLevels(),
+   silk:silkState(),polish:{...polish},...sampledPlay(),...modeledPlay(),tone:currentCart().id,mix:mixLevels(),
    auto,held:auto?held.slice():p.slice(),
    curves:curves.map(c=>[...c.map(pt=>pt.slice()),[duration,c.at(-1)[1]]])}
  }
@@ -9414,7 +9897,7 @@ function unpackSlice(s){
   nameParts();broadcast();refresh();
   if(player?.mode==='mix')play()
  }
- const keep=()=>initial??={lead:library[installed].id,routes:silkRoutes.slice(),forms:{...silkForms},kit:structuredClone(polish.kit),samples:structuredClone(sampled)};
+ const keep=()=>initial??={lead:library[installed].id,routes:silkRoutes.slice(),forms:{...silkForms},kit:structuredClone(polish.kit),samples:structuredClone(sampled),modeled:structuredClone(modeled)};
  function install(all){
   keep();
   const page=pageOf(active);
@@ -9444,7 +9927,7 @@ function unpackSlice(s){
   const saved=initial;initial=null;
   for(const id in silkForms)silkForms[id]=saved.forms[id]??0;
   if(JSON.stringify(polish.kit)!==JSON.stringify(saved.kit)){Object.assign(polish.kit,saved.kit);polishChanged(kitFamilies)}
-  applyRoutes(saved.routes,saved.lead);restoreSampled(saved.samples);status('Previous instruments restored.')
+  applyRoutes(saved.routes,saved.lead);restoreModeled(saved.modeled);restoreSampled(saved.samples);status('Previous instruments restored.')
  }
  function failure(e){
   now('Audio unavailable. '+e.message);
@@ -9630,7 +10113,7 @@ function unpackSlice(s){
  $('silkReset').onclick=()=>{remember();silkControls[active.id]=active.settings.slice();silkLayers[active.id]=false;silkForms[active.id]=0;silkWet=true;broadcast();refresh()};
  $('silkUndo').onclick=()=>{
   const last=previous.pop();if(!last)return;
-  if(last.bank){initial=last.original;recall(last.bank,false);restoreSampled(last.samples);return}
+  if(last.bank){initial=last.original;recall(last.bank,false);restoreModeled(last.modeled);restoreSampled(last.samples);return}
   silkControls[last.id]=last.values;silkWet=last.wet;silkLayers[last.id]=last.layer;silkForms[last.id]=last.form;broadcast();
   if(last.id!==active.id)patch(last.id);else refresh()
  };
@@ -9640,7 +10123,7 @@ function unpackSlice(s){
   const token=++renderId,scene=mode(),id=active.id;
   exporting=true;btn.textContent='Cancel';
   try{
-   const missing=scene==='mix'?await sampledSettled():[];if(token!==renderId)return;
+   const missing=scene==='mix'?[...await sampledSettled(),...await modeledSettled(48000)]:[];if(token!==renderId)return;
    const options=auditionOptions(id,scene);
    const wave=await silkWave(options,f=>{
     if(renderId!==token)return false;
@@ -10084,7 +10567,7 @@ function unpackSlice(s){
  function recall(raw,record=true){
   raw=checkBank(raw);
   if(record){
-   previous.push({bank:capture(),original:initial&&structuredClone(initial),samples:structuredClone(sampled)});
+   previous.push({bank:capture(),original:initial&&structuredClone(initial),samples:structuredClone(sampled),modeled:structuredClone(modeled)});
    if(previous.length>64)previous.shift();
    keep()
   }
@@ -10143,7 +10626,7 @@ function unpackSlice(s){
    if(active.id!==id)patch(id);version(n)
   },
   ensemble:()=>install(true),skylight,restore,
-  render:async(id,scene='solo')=>{if(scene==='mix')await sampledSettled();return silkWave(auditionOptions(id,scene),()=>true)}
+  render:async(id,scene='solo')=>{if(scene==='mix'){await sampledSettled();await modeledSettled(48000)}return silkWave(auditionOptions(id,scene),()=>true)}
  };
  if(window.location?.hash==='#silk'||/MIDImancy-Silk(?:-02)?\.html$/i.test(window.location?.pathname||'')&&window.location.hash!=='#theme')$('silkOpen').onclick()
 })();
@@ -11326,6 +11809,141 @@ ${regions.filter((r,i)=>i%2).join('\n')}
   read:()=>({open:!!dialog?.open,selected,loaded:loaded?.id??null,storage:store?store.persistent?'indexeddb':'memory':null,freeBytes:space,limits:{fileBytes:FILE_CAP,instrumentBytes:INSTRUMENT_CAP},busy,playing:playing.size,alert:byId('libAlert')?.textContent||'',status:byId('libStatus')?.textContent||'',lastZone:lastZone&&JSON.parse(JSON.stringify(lastZone)),errors:lastErrors.slice(),items:items.map(summary)})};
  if(typeof window!=='undefined')(window.midimancy??={}).sampler=api;
  return api
+})();
+// The instrument panel. It shows one instrument at a time, as the part that plays it has
+// it set, or as it would start. Keys here play it live: through the running song when a
+// part has it, and through an engine of the panel's own when none does.
+(()=>{
+ const panel=$('instruments'),partWords=['Lead','Keys','Bass','Reply','Pad','Pluck','Drums'],keyNames=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+ const shelf=pianoBank.map(p=>({...p,family:'Pianos',way:'live'}));
+ // What each piano was last set to while no part had it.
+ const drafts=Object.fromEntries(pianoBank.map(p=>[p.id,freshPiano(p.id)]));
+ let active=shelf[0],octave=60,own=null,starting=null,midiAccess=null,lastRow='';
+ const keys=[],dials=[],down=new Map(),feet={64:0,66:0,67:0};
+ const holders=()=>modeled.map((r,k)=>r?.id===active.id?k:-1).filter(k=>k>=0);
+ const rowNow=()=>{const k=holders()[0];return k===undefined?drafts[active.id]:modeled[k]};
+ // Every part that has the instrument moves together.
+ function change(edit){
+  const ks=holders(),row=structuredClone(rowNow());edit(row);drafts[active.id]=pianoRow(row);delete drafts[active.id].frozen;
+  if(ks.length){for(const k of ks)modeled[k]=pianoRow(row);sendModeled();scoreMoved()}
+  own?.node.port.postMessage({pianos:{routes:route(row)}});draw()
+ }
+ const route=row=>{const a=Array(7).fill(null);a[1]=pianoRow(row);return a};
+ // Dials show what the voicing set until a hand moves them.
+ const stands=(row,i)=>row.knobs[i]??(i===11&&row.room!==1?0:pianoPresets[row.preset][1][i]??pianoKnobs[i][4]);
+ const shown=(i,v)=>{const [,unit,lo,hi]=pianoKnobs[i];return unit?v.toFixed(unit==='Hz'&&i===15?0:1)+(unit==='×'?'×':' Hz'):Math.round(100*(v-lo)/(hi-lo))+'%'};
+ function build(){
+  if(keys.length)return;
+  for(const [id,list] of [['insPreset',pianoPresets.map(p=>p[0])],['insRoom',pianoRooms]])$(id).append(...list.map((name,i)=>new Option(name,i)));
+  partWords.forEach((word,k)=>{const b=document.createElement('button');b.textContent=word;b.onclick=()=>use(k);$('insParts').append(b)});
+  pianoKnobs.forEach(([name,unit,lo,hi],i)=>{
+   const label=document.createElement('label'),input=document.createElement('input'),out=document.createElement('output');
+   label.append(name,input,out);Object.assign(input,{type:'range',min:lo,max:hi,step:unit==='Hz'&&i===15?1:.01});
+   input.oninput=()=>{const v=+input.value;change(r=>{if(i===11&&r.room>1)r.mix=Math.min(1,v/.85);else r.knobs[i]=v})};$('insDials').append(label);dials.push([label,input,out])
+  });
+  for(let i=0;i<13;i++){
+   const b=document.createElement('button');b.classList.toggle('black',[1,3,6,8,10].includes(i));
+   b.onpointerdown=e=>{if(e.button)return;e.preventDefault();b.setPointerCapture(e.pointerId);press('p'+e.pointerId,octave+i)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>lift('p'+e.pointerId);
+   b.onclick=e=>{if(!e.detail){press('k'+i,octave+i);setTimeout(()=>lift('k'+i),600)}};$('insKeys').append(b);keys.push(b)
+  }
+ }
+ function list(){
+  const words=$('insFilter').value.toLowerCase().split(/\s+/).filter(Boolean),found=shelf.filter(x=>words.every(w=>(x.name+' '+x.family+' '+x.way).toLowerCase().includes(w))),box=$('insList');box.replaceChildren();
+  let family='';
+  for(const x of found){
+   if(x.family!==family){family=x.family;const h=document.createElement('h3');h.className='ins-family';h.textContent=family;box.append(h)}
+   const b=document.createElement('button'),name=document.createElement('b'),way=document.createElement('span');name.textContent=x.name;way.textContent=x.way==='live'?'Live':'Rendered';way.dataset.way=x.way;
+   b.append(name,way);b.setAttribute('aria-pressed',String(x===active));b.onclick=()=>{release();active=x;list();draw();retune()};box.append(b)
+  }
+  $('insCount').textContent=found.length===shelf.length?shelf.length+' instruments':found.length?found.length+' of '+shelf.length:'Nothing matches.'
+ }
+ function draw(){
+  if(!panel.open)return;
+  const ks=holders(),row=rowNow(),job=stemJob&&ks.includes(stemJob.part)?stemJob:null;
+  $('insKind').textContent=active.family+' · '+(active.way==='live'?'Live':'Rendered');$('insName').textContent=active.name;$('insAbout').textContent=active.description;
+  $('insTrouble').hidden=!pianoTrouble;$('insTrouble').textContent=pianoTrouble&&pianoTrouble+' Your parts play their synths until it works.';
+  [...$('insParts').children].forEach((b,k)=>{b.setAttribute('aria-pressed',String(ks.includes(k)));b.disabled=k===6;b.title=k===6?'A piano cannot play the drum part':''});
+  $('insLevel').value=row.gain;$('insLevel').disabled=!ks.length;$('insLevelValue').textContent=(row.gain>0?'+':'')+row.gain+' dB';
+  $('insPreset').value=row.preset;$('insRoom').value=row.room;
+  const touch=[...$('insTouch').options].reduce((a,b)=>Math.abs(b.value-row.touch)<Math.abs(a.value-row.touch)?b:a);$('insTouch').value=touch.value;
+  dials.forEach(([label,input,out],i)=>{
+   const v=i===11&&row.room>1?.85*(row.mix??.18):stands(row,i);input.value=v;input.disabled=i===11&&!row.room;out.value=shown(i,v);label.classList.toggle('moved',i in row.knobs||i===11&&row.room>1&&row.mix!==null)
+  });
+  $('insFreezeRow').hidden=!ks.length;const frozen=ks.some(freezes),ready=ks.every(k=>stemFits(k));
+  $('insFreeze').setAttribute('aria-pressed',String(frozen));$('insFreeze').textContent=frozen?'Unfreeze':'Freeze';
+  $('insFreezeNote').textContent=job?'Freezing · '+Math.round(100*job.share)+'%':!frozen?'Playing live.'+(active.heavy?' Freeze a busy part to save power.':''):!ready?'Waiting to freeze.':ks.some(k=>strain.has(k))&&!ks.some(k=>modeled[k].frozen)?'Frozen, because this computer could not play it live.':'Frozen. It plays as rendered, and again after each edit.';
+  $('insOctave').textContent=keyNames[octave%12]+(octave/12-1)+'–'+keyNames[octave%12]+octave/12;$('insDown').disabled=octave<=24;$('insUp').disabled=octave>=96;
+  const held=new Set(down.values());
+  keys.forEach((b,i)=>{const n=octave+i,name=keyNames[n%12]+(Math.floor(n/12)-1);b.textContent=name;b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',String(held.has(n)))});
+  $('insSoft').setAttribute('aria-pressed',String(feet[67]>0));$('insSost').setAttribute('aria-pressed',String(feet[66]>0));
+  const foot=Math.round(100*feet[64]);$('insSustain').value=foot;$('insSustainValue').textContent=foot?foot<100?foot+'%':'Down':'Up'
+ }
+ async function use(k){
+  const on=modeled[k]?.id===active.id,row=structuredClone(rowNow());release();
+  await setModeled(k,on?null:row);
+  $('insUseNote').textContent=on?partNames[k]+' is back on its synth.':pianoTrouble?'':active.name+' plays the '+partWords[k].toLowerCase()+' part.';draw()
+ }
+ // The song's engine when it runs and a part plays this live, or one of our own.
+ async function engine(){
+  const k=holders().find(k=>pianoReady(k)&&!(freezes(k)&&stemFits(k)));
+  if(playing&&node&&k!==undefined)return {port:node.port,part:k};
+  if(!own)await (starting??=(async()=>{
+   try{
+    pianoModule??=(await bloodModule('piano')).module;
+    const c=new AudioContext();await c.resume();await loadEngine(c);
+    const level=[50,75,70,80,100,0],n=engineNode(c,{...silkOptions([],120,32,silkState(),false),held:level,curves:level.map(x=>[[0,x],[32,x]]),live:true,pianos:{module:pianoModule,routes:route(rowNow())}});
+    n.port.onmessage=e=>{if(e.data.blood){bloodFailed(e.data);shut()}};n.connect(c.destination);own={context:c,node:n}
+   }finally{starting=null}
+  })());
+  return {port:own.node.port,part:1}
+ }
+ const retune=()=>own?.node.port.postMessage({pianos:{routes:route(rowNow())}});
+ async function press(source,pitch,velocity=+$('insVelocity').value){
+  if(pitch<21||pitch>108)return;down.set(source,pitch);draw();
+  try{const e=await engine();if(down.get(source)===pitch)e.port.postMessage({press:{part:e.part,pitch,velocity}})}
+  catch(e){down.delete(source);$('insTrouble').hidden=false;$('insTrouble').textContent=e.message}
+ }
+ function lift(source){
+  const pitch=down.get(source);if(pitch===undefined)return;down.delete(source);
+  if(![...down.values()].includes(pitch))everywhere({lift:{pitch}});draw()
+ }
+ // A key may have gone down in either engine, so both hear it come up.
+ function everywhere(m){
+  const of=part=>{const [name]=Object.keys(m);return {[name]:{part,...m[name]}}};
+  own?.node.port.postMessage(of(1));if(node)for(const k of holders())node.port.postMessage(of(k))
+ }
+ function foot(pedal,value){feet[pedal]=value;everywhere({foot:{pedal,value}});draw()}
+ function release(){for(const s of [...down.keys()])lift(s);for(const p in feet)if(feet[p])foot(+p,0)}
+ function shut(){own?.node.port.postMessage({dispose:true});own?.context.close().catch(()=>{});own=null}
+ function hear(e){
+  const [status,a,b=0]=e.data,kind=status>>4;
+  if(kind===9&&b)press('m'+a,a,b);else if(kind===8||kind===9)lift('m'+a);else if(kind===11&&a in feet)foot(a,b/127);else if(kind===11&&(a===120||a===123))release()
+ }
+ async function connect(){
+  const b=$('insMidi');
+  if(midiAccess){for(const i of midiAccess.inputs.values())i.onmidimessage=null;midiAccess.onstatechange=null;midiAccess=null;release();b.setAttribute('aria-pressed','false');b.textContent='MIDI keyboard';return}
+  if(!navigator.requestMIDIAccess){$('insUseNote').textContent='This browser does not offer MIDI keyboards. Chrome and Edge do.';return}
+  try{
+   midiAccess=await navigator.requestMIDIAccess();
+   const listen=()=>{const all=[...midiAccess.inputs.values()];for(const i of all)i.onmidimessage=hear;b.textContent=all.length?all.length>1?all.length+' keyboards':all[0].name||'MIDI keyboard':'Waiting for a keyboard'};
+   midiAccess.onstatechange=listen;listen();b.setAttribute('aria-pressed','true')
+  }catch{midiAccess=null;$('insUseNote').textContent='MIDI access was not allowed.'}
+ }
+ $('insOpen').onclick=()=>{build();const k=modeled.findIndex(Boolean);if(!holders().length&&k>=0)active=shelf.find(x=>x.id===modeled[k].id)??active;panel.showModal();list();draw()};
+ $('insClose').onclick=()=>panel.close();panel.onclose=()=>{release();shut()};
+ $('insFilter').oninput=list;$('insMidi').onclick=connect;
+ $('insLevel').oninput=e=>change(r=>{r.gain=+e.target.value});
+ $('insPreset').onchange=e=>change(r=>{r.preset=+e.target.value;r.knobs={};r.mix=null});
+ $('insRoom').onchange=e=>change(r=>{r.room=+e.target.value;r.mix=null;delete r.knobs[11]});
+ $('insTouch').onchange=e=>change(r=>{r.touch=+e.target.value});
+ $('insReset').onclick=()=>change(r=>{const f=freshPiano(r.id);for(const x of ['preset','room','mix','touch','knobs'])r[x]=f[x]});
+ $('insFreeze').onclick=()=>{const ks=holders(),on=ks.some(freezes);for(const k of ks){strain.delete(k);if(on)delete modeled[k].frozen;else modeled[k].frozen=true}sendModeled();scoreMoved();draw()};
+ $('insDown').onclick=()=>{release();octave-=12;draw()};$('insUp').onclick=()=>{release();octave+=12;draw()};
+ $('insVelocity').oninput=e=>{$('insVelValue').textContent=e.target.value};$('insSustain').oninput=e=>foot(64,e.target.value/100);
+ $('insSoft').onclick=()=>foot(67,feet[67]?0:1);$('insSost').onclick=()=>foot(66,feet[66]?0:1);
+ window.addEventListener('blur',release);
+ modeledWatch.push(draw);
+ window.midimancy.instruments={open:()=>$('insOpen').click(),list:()=>shelf.map(({id,name,family,way})=>({id,name,family,way})),read:()=>structuredClone(modeled),set:(part,row)=>setModeled(part,row&&{...freshPiano(row.id),...row}),ready:modeledSettled,stems:()=>[...stemsReady.keys()]}
 })();
 // Boost panel: one flip switch for each stage of the mix engine.
 ;(()=>{

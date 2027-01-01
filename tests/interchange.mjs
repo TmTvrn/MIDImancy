@@ -160,7 +160,7 @@ try{
   assert.equal(options.tone,'ember');
   assert(expressive.some((x,i)=>Math.abs(x-plainTake[i])>1e-3),'Controllers change the Silk lead');
   const rev=studio.revision(),saved=plain(studio.session());
-  for(const change of [s=>s.clip.controls[0].bend[0][1]=9000,s=>s.clip.controls[1].sostenuto=[[0,127]],s=>s.clip.controls[1].sustain.reverse(),
+  for(const change of [s=>s.clip.controls[0].bend[0][1]=9000,s=>s.clip.controls[1].aftertouch=[[0,127]],s=>s.clip.controls[1].sustain.reverse(),
    s=>s.clip.controls[2]={},s=>s.clip.controls[0].modulation[0][0]=15361]){
    const bad=plain(saved);change(bad);assert.throws(()=>studio.restoreSession(bad),/controller/);assert.equal(studio.revision(),rev)
   }

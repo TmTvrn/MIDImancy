@@ -28,7 +28,7 @@
   // Six additional beats leave the last chord room to decay.
   const duration=38;
   return {bpm:bpm(),frozen:frozen?.slice(),once:true,duration,notes:performed(notes).map(n=>n.slice()),...clip.tempos&&{tempos:clip.tempos},
-   silk:silkState(),polish:{...polish},...sampledPlay(),tone:currentCart().id,mix:mixLevels(),
+   silk:silkState(),polish:{...polish},...sampledPlay(),...modeledPlay(),tone:currentCart().id,mix:mixLevels(),
    auto,held:auto?held.slice():p.slice(),
    curves:curves.map(c=>[...c.map(pt=>pt.slice()),[duration,c.at(-1)[1]]])}
  }
@@ -166,7 +166,7 @@
   nameParts();broadcast();refresh();
   if(player?.mode==='mix')play()
  }
- const keep=()=>initial??={lead:library[installed].id,routes:silkRoutes.slice(),forms:{...silkForms},kit:structuredClone(polish.kit),samples:structuredClone(sampled)};
+ const keep=()=>initial??={lead:library[installed].id,routes:silkRoutes.slice(),forms:{...silkForms},kit:structuredClone(polish.kit),samples:structuredClone(sampled),modeled:structuredClone(modeled)};
  function install(all){
   keep();
   const page=pageOf(active);
@@ -196,7 +196,7 @@
   const saved=initial;initial=null;
   for(const id in silkForms)silkForms[id]=saved.forms[id]??0;
   if(JSON.stringify(polish.kit)!==JSON.stringify(saved.kit)){Object.assign(polish.kit,saved.kit);polishChanged(kitFamilies)}
-  applyRoutes(saved.routes,saved.lead);restoreSampled(saved.samples);status('Previous instruments restored.')
+  applyRoutes(saved.routes,saved.lead);restoreModeled(saved.modeled);restoreSampled(saved.samples);status('Previous instruments restored.')
  }
  function failure(e){
   now('Audio unavailable. '+e.message);
@@ -382,7 +382,7 @@
  $('silkReset').onclick=()=>{remember();silkControls[active.id]=active.settings.slice();silkLayers[active.id]=false;silkForms[active.id]=0;silkWet=true;broadcast();refresh()};
  $('silkUndo').onclick=()=>{
   const last=previous.pop();if(!last)return;
-  if(last.bank){initial=last.original;recall(last.bank,false);restoreSampled(last.samples);return}
+  if(last.bank){initial=last.original;recall(last.bank,false);restoreModeled(last.modeled);restoreSampled(last.samples);return}
   silkControls[last.id]=last.values;silkWet=last.wet;silkLayers[last.id]=last.layer;silkForms[last.id]=last.form;broadcast();
   if(last.id!==active.id)patch(last.id);else refresh()
  };
@@ -392,7 +392,7 @@
   const token=++renderId,scene=mode(),id=active.id;
   exporting=true;btn.textContent='Cancel';
   try{
-   const missing=scene==='mix'?await sampledSettled():[];if(token!==renderId)return;
+   const missing=scene==='mix'?[...await sampledSettled(),...await modeledSettled(48000)]:[];if(token!==renderId)return;
    const options=auditionOptions(id,scene);
    const wave=await silkWave(options,f=>{
     if(renderId!==token)return false;
@@ -424,7 +424,7 @@
    if(active.id!==id)patch(id);version(n)
   },
   ensemble:()=>install(true),skylight,restore,
-  render:async(id,scene='solo')=>{if(scene==='mix')await sampledSettled();return silkWave(auditionOptions(id,scene),()=>true)}
+  render:async(id,scene='solo')=>{if(scene==='mix'){await sampledSettled();await modeledSettled(48000)}return silkWave(auditionOptions(id,scene),()=>true)}
  };
  if(window.location?.hash==='#silk'||/MIDImancy-Silk(?:-02)?\.html$/i.test(window.location?.pathname||'')&&window.location.hash!=='#theme')$('silkOpen').onclick()
 })();

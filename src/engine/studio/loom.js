@@ -41,11 +41,40 @@ class Loom extends AudioWorkletProcessor{
   this.polish=o.polish&&!this.concert&&!o.mirage?new Polish(o.bpm||105,{kitSound:o.polish.kit}):null;
   this.boost(o.polish);
   this.players=o.samples&&!this.concert&&!o.mirage?new Players(o.samples):null;
-  this.port.onmessage=e=>this.receive(e.data);this.reset()
+  this.pianos=null;this.stems=null;this.partL=new Float32Array(128);this.partR=new Float32Array(128);this.partGain=new Float64Array(7);
+  // raw gives a part as it enters the mixer, for a stem. timed measures what share of
+  // real time the last half second took, for an engine that plays live.
+  this.raw=!!o.raw;this.timed=!!o.live;this.busy=0;this.spent=0;this.load=0;
+  this.port.onmessage=e=>this.receive(e.data);this.reset();this.furnish(o);
+  for(let k=0;k<7;k++)this.partGain[k]=this.level(k)
  }
  // A Silk sound on its own has nothing to make room for.
  boost(settings){if(settings)this.polish?.configure(this.silk.solo?{...settings,carve:false}:settings)}
+ // Modeled pianos and rendered stems: {pianos, stems}.
+ furnish(o){
+  if(this.concert||o.mirage)return;
+  if(o.pianos)(this.pianos??=new Pianos(this.port)).configure(o.pianos);
+  if(o.stems)(this.stems??=new Stems()).configure(o.stems,this.seconds())
+ }
+ // Seconds from the first bar to the playhead.
+ seconds(){
+  const t=this.tempos;if(!t)return this.beat/(this.step*sampleRate);
+  let s=0;for(let i=0;i<t.length;i++)s+=Math.max(0,Math.min(this.beat*480,t[i+1]?.[0]??Infinity)-t[i][0])/480*t[i][1]/1e6;return s
+ }
+ // Start at another beat, with the pedals and the held notes that belong there.
+ seek(beat){
+  this.reset();this.beat=Math.max(0,Math.min(this.duration-1e-6,beat));if(this.tempos)this.pace();this.cue();this.stems?.seek(this.seconds());
+  const tick=this.beat*480;this.at=0;this.pianos?.pedal(tick,0);
+  for(let i=0;i<this.idx;i++){const n=this.notes[i],rest=n[0]+n[1]-tick;if(n[4]!==6&&rest>1)this.start([tick,rest,...n.slice(2)])}
+ }
  receive(m){
+  this.furnish(m);
+  if(m.seek!=null&&!this.concert)this.seek(m.seek);
+  if(m.panic){this.pianos?.reset();this.stems?.seek(1e9)}
+  // A hand on the keys and a foot on the pedals, for a part that has a piano.
+  if(m.press)this.pianos?.parts[m.press.part]?.on(m.press.pitch,m.press.velocity,0,Infinity);
+  if(m.lift)this.pianos?.parts[m.lift.part]?.off(m.lift.pitch,0);
+  if(m.foot)this.pianos?.foot(m.foot.part,m.foot.pedal,m.foot.value);
   this.silk.message(m);
   if(this.concert&&m.seek!=null){this.reset();this.beat=m.seek;this.cue(-8)}
   if(m.kitHits&&this.polish)Object.assign(this.polish.kit.hits,m.kitHits);
@@ -64,7 +93,7 @@ class Loom extends AudioWorkletProcessor{
  // Pass over the notes before the playhead.
  cue(slack=0){while(this.idx<this.notes.length&&this.notes[this.idx][0]<this.beat*480+slack)this.idx++}
  reset(){
-  this.polish?.reset();this.silk.reset();this.players?.reset();this.hall?.reset();
+  this.polish?.reset();this.silk.reset();this.players?.reset();this.hall?.reset();this.pianos?.reset();this.stems?.seek(0);
   this.seed=417;this.beat=0;this.idx=0;this.count=0;this.l=0;this.r=0;this.head=0;this.lo=0;this.ro=0;
   for(const v of this.voices)v.left=0;
   for(const d of this.echo)d.fill(0);
@@ -81,6 +110,9 @@ class Loom extends AudioWorkletProcessor{
   const [,length,pitch,velocity,part,,own]=n,frames=length/480/this.step;
   if(this.silk.stage&&own==='drum'){this.silk.stage.hit(n);return}
   if(this.players?.on&&typeof own!=='string'&&this.players.note(n,frames)){
+   if(part===6&&this.polish?.power)this.polish.kick(pitch,(velocity/110)**1.4,this.at);return
+  }
+  if(typeof own!=='string'&&(this.stems?.rows[part]||this.pianos?.on&&this.pianos.note(n,frames,this.at))){
    if(part===6&&this.polish?.power)this.polish.kick(pitch,(velocity/110)**1.4,this.at);return
   }
   if(part!==6&&this.silk.note(n,frames,null,typeof own==='string'?this.silk.index[own]:-1))return;
@@ -100,6 +132,23 @@ class Loom extends AudioWorkletProcessor{
    const [a,x]=c[i-1],[b,y]=c[i];this.val[k]=x+(y-x)*(this.beat-a)/(b-a)
   }
  }
+ // What a part's level is now: its fader, and the dial that Lead, Bass and Bells have.
+ level(k){const p=this.p;return this.raw?1: this.mix[k]*(k===0?p[1]/75:k===2?p[2]/70:k===3?p[3]/80:1)}
+ // A finished part joins its mixer lane. Its level glides from where the last block left it.
+ lane(k,L,R,from,to,desk){
+  const a=desk?desk.strips[k].L:this.mainL,b=desk?desk.strips[k].R:this.mainR,aim=this.level(k),move=(aim-this.partGain[k])/128;let g=this.partGain[k];
+  for(let j=from;j<to;j++){g+=move;a[j]+=L[j]*g;b[j]+=R[j]*g}
+  this.partGain[k]=g
+ }
+ stem(from,to,desk){
+  const L=this.partL,R=this.partR;
+  for(let k=0;k<7;k++){L.fill(0,from,to);R.fill(0,from,to);if(this.stems.read(k,L,R,from,to))this.lane(k,L,R,from,to,desk);else this.partGain[k]=this.level(k)}
+ }
+ grand(n,mainL,mainR,desk){
+  const s=this.pianos,[l,r]=s.bye;
+  for(let k=0;k<7;k++){const p=s.run(k,n);if(p)this.lane(k,p.L,p.R,0,n,desk);else if(!this.stems?.rows[k])this.partGain[k]=this.level(k)}
+  if(s.left){for(let j=0;j<n;j++){mainL[j]+=l[j];mainR[j]+=r[j]}l.fill(0);r.fill(0);s.left=false}
+ }
  meter(a,b){this.l=Math.max(this.l,Math.abs(a));this.r=Math.max(this.r,Math.abs(b))}
  process(_,outputs){
   if(this.production)return this.production.process(outputs[0]);
@@ -112,14 +161,16 @@ class Loom extends AudioWorkletProcessor{
   silk.desk=desk?.strips??null;
   const players=this.players?.on||this.players?.sampler.count?this.players:null,played=players?.live;
   silk.fed=!!players;
+  const pianos=this.pianos?.on?this.pianos:null,stems=this.stems?.on?this.stems:null,began=this.timed?Date.now():0;let read=0;
   // Silk renders in stretches: up to each note, then to the end of the block.
   const awake=()=>silk.serial>0||silk.stage!=null||this.players!=null,mainL=desk?.backL??this.mainL,mainR=desk?.backR??this.mainR;let from=0,n=L.length,over=false;
   const catchUp=j=>{if(awake())silk.run(from,j);else{silk.outL.fill(0,from,j);silk.outR.fill(0,from,j)}from=j};
   if(desk){desk.kitLevel=mix[6];desk.beat=this.beat;desk.step=this.step}
   for(let j=0;j<L.length;j++){
-   if(desk)this.at=j;
+   this.at=j;
    if(players&&players.at===0)players.fill();
    if(turning)for(let k=0;k<6;k++)p[k]+=(aim[k]-p[k])*.0016;
+   if(pianos&&this.beat*480>=pianos.next)pianos.pedal(this.beat*480,j);
    while(this.idx<this.notes.length&&this.notes[this.idx][0]<=this.beat*480){if(from<j)catchUp(j);this.start(this.notes[this.idx++])}
    if(fading)for(let i=0;i<mix.length;i++)mix[i]+=(target[i]-mix[i])*.005;
    if(awake())silk.cue(j,p,mix);
@@ -157,17 +208,21 @@ class Loom extends AudioWorkletProcessor{
    mainL[j]=(desk?0:this.lo)+sampleL+drums+u*p[5]*.006;mainR[j]=(desk?0:this.ro)+sampleR+drums+w*p[5]*.006;
    this.beat+=this.step;
    // End of the material: go round again, or stop here.
-   if(this.beat>=this.duration){if(this.once){n=j+1;over=true;break}this.beat-=this.duration;this.idx=0}
+   if(this.beat>=this.duration){if(this.once){n=j+1;over=true;break}this.beat-=this.duration;this.idx=0;pianos?.jump();if(stems){this.stem(read,j+1,desk);read=j+1;stems.seek(this.seconds(),true)}}
    if(this.tempos&&(this.beat<this.from||this.beat>=this.until))this.pace()
   }
   catchUp(n);
+  if(stems)this.stem(read,n,desk);
+  if(this.pianos?.on||this.pianos?.left)this.grand(n,mainL,mainR,desk);
   for(let j=0;j<n;j++){mainL[j]+=silk.outL[j]*tail[j];mainR[j]+=silk.outR[j]*tail[j]}
-  if(desk)desk.run(L,R,n);else for(let j=0;j<n;j++){L[j]=.92*Math.tanh(mainL[j]);R[j]=.92*Math.tanh(mainR[j])}
+  if(desk)desk.run(L,R,n);else if(this.raw)for(let j=0;j<n;j++){L[j]=mainL[j];R[j]=mainR[j]}else for(let j=0;j<n;j++){L[j]=.92*Math.tanh(mainL[j]);R[j]=.92*Math.tanh(mainR[j])}
   for(let j=0;j<n;j++)this.meter(L[j],R[j]);
   if(over){L.fill(0,n);R.fill(0,n);this.port.postMessage(this.concert?[this.duration]:[this.duration,this.p,this.l,this.r,'end']);return false}
   this.count+=L.length;
+  // Clocks here tick in whole milliseconds, but over a second the average is true.
+  if(this.timed){this.busy+=Date.now()-began;this.spent+=L.length;if(this.spent>=sampleRate/2){this.load=this.busy*sampleRate/(1000*this.spent);this.busy=this.spent=0;this.pianos?.ease(this.load)}}
   if(this.count>=sampleRate/30){// The audio clock at this beat, for whoever plays along and reads the message late.
-   this.port.postMessage([this.beat,p,this.l,this.r,null,(globalThis.currentTime??NaN)+L.length/sampleRate]);this.count=0;this.l=this.r=0}
+   this.port.postMessage([this.beat,p,this.l,this.r,null,(globalThis.currentTime??NaN)+L.length/sampleRate,this.load]);this.count=0;this.l=this.r=0}
   return true
  }
 }

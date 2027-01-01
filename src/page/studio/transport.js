@@ -48,7 +48,7 @@ function drawScope(morph){
  }
 }
 // The options Play sends to the processor. The QA renderer uses the same function.
-function mainOptions(){return {silk:silkState(),polish:{...polish},bpm:bpm(),frozen,mix:mixLevels(),notes:performed(notes),curves,held,auto,tone:currentCart().id,...clip.tempos&&{tempos:clip.tempos},...sampledPlay()}}
+function mainOptions(){return {silk:silkState(),polish:{...polish},bpm:bpm(),frozen,mix:mixLevels(),notes:performed(notes),curves,held,auto,tone:currentCart().id,...clip.tempos&&{tempos:clip.tempos},...sampledPlay(),...modeledPlay()}}
 // Sleep, a phone call or the browser can stop the sound without the button. Follow it.
 let speaker=null,monitor=null,trim=1;
 function followAudio(){
@@ -67,10 +67,11 @@ async function toggle(){
  try{
  if(!node){
  ctx=new AudioContext();followAudio();await ctx.resume();await loadEngine(ctx);
- node=engineNode(ctx,{...mainOptions(),lite:slowDevice()});playedBefore([]);
- node.port.onmessage=e=>{if(playing){
+ node=engineNode(ctx,{...mainOptions(),lite:slowDevice(),live:true});playedBefore([]);stemsSent=new Map(stemsReady);if(beat)send({seek:beat});
+ node.port.onmessage=e=>{if(e.data.blood)return bloodFailed(e.data);if(playing){
   // A hidden page keeps its place and draws nothing.
   if(document.hidden)[beat,p]=e.data;else paint(...e.data);
+  strained(e.data[6]);
   followRecording(e.data[0],e.data[5])}};
  speaker=ctx.createGain();speaker.gain.value=trim;node.connect(speaker);monitor=ctx.createGain();speaker.connect(monitor);monitor.connect(ctx.destination);levelRecording()
  }
