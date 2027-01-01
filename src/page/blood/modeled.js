@@ -99,7 +99,9 @@ function stemFor(k,rate){
  return all.find(s=>s.rate===(rate??stemRate()))??(rate?null:all[0]??null)
 }
 const stemFits=(k,rate=stemRate())=>!!stemFor(k,rate);
-const stemDue=k=>wantsStem(k)&&!stemFits(k)&&stemTrouble.get(k)?.key!==stemKey(k);
+// The last try failed or was cancelled, and nothing has changed since.
+const stemFailed=k=>stemTrouble.has(k)&&stemTrouble.get(k).key===stemKey(k);
+const stemDue=k=>wantsStem(k)&&!stemFits(k)&&!stemFailed(k);
 const stemOption=(k,{left,right,rate})=>({left,right,rate,gain:modeled[k].gain+(catalogTrim[modeled[k].id]??0)});
 function keepStem(k,made){
  const old=stemsReady.get(k),now=made.rate===stemRate()||!old||old.key!==made.key;
@@ -170,17 +172,15 @@ function scoreMoved(){
  const due=modeled.some((_,k)=>stemDue(k));
  // An undo can bring back a part whose stem is still here, with nothing due and nothing sent.
  if(stemsSent.size||modeled.some((_,k)=>wantsStem(k)))sendModeled();
- if(stemJob&&(!modeled[stemJob.part]||!wantsStem(stemJob.part)||stemKey(stemJob.part)!==stemJob.key))stemJob.stop(true);
+ if(stemJob&&(!modeled[stemJob.part]||!stemJob.asked&&!wantsStem(stemJob.part)||stemKey(stemJob.part)!==stemJob.key))stemJob.stop(true);
  clearTimeout(stemTimer);if(due)stemTimer=setTimeout(()=>freezeNext().catch(()=>{}),500);drawModeled()
 }
 async function freezeNext(){
  if(stemJob)return stemJob.done.catch(()=>{}).then(freezeNext);
  const k=modeled.findIndex((_,k)=>stemDue(k));if(k<0)return;
- const key=stemKey(k);
  try{await makeStem(k,stemRate())}catch(e){
   if(e.stale){if(modeled.some((_,k)=>stemDue(k))){clearTimeout(stemTimer);stemTimer=setTimeout(()=>freezeNext().catch(()=>{}),500)}drawModeled();return}
   if(isRendered(modeled[k])){
-   stemTrouble.set(k,{key,stopped:!!e.stopped,message:e.message});
    if(!e.stopped)$('status').textContent=modeledName(k)+' could not be rendered. '+e.message+' The synth plays instead.'
   }else{strain.delete(k);if(modeled[k])delete modeled[k].frozen;if(!e.stopped)$('status').textContent='The part could not be frozen. '+e.message}
  }
@@ -190,14 +190,22 @@ async function freezeNext(){
 function renderAgain(k){stemTrouble.delete(k);scoreMoved()}
 // Renders part k as it enters the mixer, in a worker. A piano runs in the same engine that
 // plays live, a catalog instrument in its own module. One at a time, because each fills a core.
-async function makeStem(k,rate){
- while(stemJob)await stemJob.done.catch(()=>{});
+// asked means that a file or the room needs the part, so a piano is rendered even if it plays
+// live. signal stops this caller's render and no other.
+async function makeStem(k,rate,{signal,asked=false,progress=()=>{}}={}){
+ while(stemJob)await orStop(stemJob.done.catch(()=>{}),signal);
+ if(!modeled[k])throw Error('The part has another instrument now.');
  const had=stemFor(k,rate);if(had)return keepStem(k,had);
- const job=stemJob={part:k,key:stemKey(k),share:0,phase:'render',stop:()=>{}},rendered=isRendered(modeled[k]);
+ const job=stemJob={part:k,key:stemKey(k),share:0,phase:'render',asked,progress,stop:()=>{}},rendered=isRendered(modeled[k]);
  // stale: an edit ended it, and a new one follows. Otherwise someone pressed Cancel.
  const ended=stale=>Object.assign(Error('Stopped.'),stale?{stale}:{stopped:true});
  job.done=(rendered?renderPart(k,rate,job,ended):freezePart(k,rate,job,ended)).finally(()=>{if(stemJob===job)stemJob=null;drawModeled()});
- const made=await job.done;
+ const stop=()=>job.stop();if(signal?.aborted)stop();signal?.addEventListener('abort',stop);
+ let made;try{made=await job.done}catch(e){
+  // The same notes would fail again, so nothing tries them until something changes.
+  if(rendered&&!e.stale&&!signal?.aborted&&modeled[k])stemTrouble.set(k,{key:job.key,stopped:!!e.stopped,message:e.message});throw e
+ }finally{signal?.removeEventListener('abort',stop)}
+ if(rendered)stemTrouble.delete(k);
  return modeled[k]?keepStem(k,{key:job.key,...made}):made
 }
 async function renderPart(k,rate,job,ended){
@@ -206,7 +214,7 @@ async function renderPart(k,rate,job,ended){
  // A download goes on after a cancel, so the next try finds it done.
  await Promise.race([bloodModule('catalog'),new Promise((_,no)=>signal.addEventListener('abort',()=>no(signal.reason)))]);
  job.phase='render';drawModeled();
- const {left,right,unsupported}=await renderCatalog({...part,rate},{signal,progress:x=>{job.share=x;drawModeled()}});
+ const {left,right,unsupported}=await renderCatalog({...part,rate},{signal,progress:x=>{job.share=x;job.progress(x);drawModeled()}});
  return {rate,left,right,unsupported,notes:part.notes}
 }
 async function freezePart(k,rate,job,ended){
@@ -235,17 +243,18 @@ onmessage=({data:{options,rate,frames}})=>{try{
 }catch(e){postMessage({error:e.message})}}`],{type:'text/javascript'})),worker=job.worker=new Worker(url),finish=()=>{worker.terminate();URL.revokeObjectURL(url)};
   job.stop=stale=>{finish();reject(ended(stale))};
   worker.onerror=()=>{finish();reject(Error('The renderer stopped.'))};
-  worker.onmessage=({data})=>{if(data.share!==undefined){job.share=data.share;drawModeled()}else{finish();data.error?reject(Error(data.error)):resolve(data)}};
+  worker.onmessage=({data})=>{if(data.share!==undefined){job.share=data.share;job.progress(data.share);drawModeled()}else{finish();data.error?reject(Error(data.error)):resolve(data)}};
   worker.postMessage({options,rate,frames})
  })
 }
+const lostPianos=()=>pianoModule?[]:[...new Set(modeled.filter(isPiano).map(r=>pianoBank.find(p=>p.id===r.id).name))];
 // Renders what an export at this rate still needs, and stops between parts when tell returns
 // false. It throws, with the reason, when a part would not sound as it does here, because an
 // export must never swap an instrument in silence.
 async function modeledSettled(rate,tell=()=>{}){
  await syncModeled();
- const lost=[...new Set(modeled.filter(isPiano).map(r=>pianoBank.find(p=>p.id===r.id).name))];
- if(lost.length&&!pianoModule)throw Error(lost.join(' and ')+' cannot play. '+pianoTrouble+' Nothing was exported. Choose another instrument for the part to export without it.');
+ const lost=lostPianos();
+ if(lost.length)throw Error(lost.join(' and ')+' cannot play. '+pianoTrouble+' Nothing was exported. Choose another instrument for the part to export without it.');
  let quit=false;const watch=()=>{if(stemJob&&tell(stemJob)===false)quit=true};modeledWatch.push(watch);
  try{for(let k=0;k<7;k++)while(!quit&&renders(k)&&!stemFor(k,rate))try{await makeStem(k,rate)}catch(e){
   if(!e.stale)throw Error(e.stopped?'The render was stopped. Nothing was exported.':modeledName(k)+' could not be rendered. '+e.message+' Nothing was exported. Choose another instrument for the part to export without it.')

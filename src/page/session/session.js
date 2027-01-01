@@ -7,7 +7,7 @@ function session(){
  return structuredClone({format:'MIDImancy',version:1,silk:silkSession?.capture(),clip,source,draft,locks:[...locks],chosen,page,original,variant,
   tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]])),...flags&&{flags},...lineage.length&&{lineage},
   // Written only when used, so a session with plain lead edits keeps its older form.
-  ...editing&&{part:editing},...!leadOnly(source,draft,gone,leadSpan(source,clip.imported))&&{noteEdits:{deleted:[...gone].sort((a,b)=>a-b)}},...polishSaved()&&{polish:polishSaved()},...sampledSaved()&&{samples:sampledSaved()},...modeledSaved()&&{instruments:modeledSaved()},...opinionsSaved()&&{opinions:opinionsSaved()}})
+  ...editing&&{part:editing},...!leadOnly(source,draft,gone,leadSpan(source,clip.imported))&&{noteEdits:{deleted:[...gone].sort((a,b)=>a-b)}},...polishSaved()&&{polish:polishSaved()},...sampledSaved()&&{samples:sampledSaved()},...modeledSaved()&&{instruments:modeledSaved()},...opinionsSaved()&&{opinions:opinionsSaved()},...roomSaved()&&{room:roomSaved()}})
 }
 function validateSession(s){
  const integer=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
@@ -85,6 +85,7 @@ function validateSession(s){
  if(s.samples!==undefined&&!validSampled(s.samples))throw Error('Invalid sampled instruments.');
  if(s.instruments!==undefined&&!validModeled(s.instruments,s.samples,s.draft))throw Error('Invalid modeled instruments.');
  if(s.opinions!==undefined&&!validOpinions(s.opinions,s))throw Error('Invalid second opinion.');
+ if(s.room!==undefined&&!validRoom(s.room))throw Error('Invalid room.');
  return {tone,lanes:validateScore(s.score)}
 }
 function restoreSession(input){
@@ -119,7 +120,7 @@ function restoreSession(input){
  labelParts();silkSession.restore(s.silk);
  restoreOpinions(s.opinions);setRecording(null);
  drawKeys();edit();window.midimancy.insert(tone);
- restoreModeled(s.instruments,true);restoreSampled((s.samples??sampled.map(()=>null)).map(r=>r&&{id:r.id,name:r.name,gain:r.gain}));update();
+ restoreRoom(s.room);restoreModeled(s.instruments,true);restoreSampled((s.samples??sampled.map(()=>null)).map(r=>r&&{id:r.id,name:r.name,gain:r.gain}));update();
  $('status').textContent='Loaded '+clip.title+' · '+source.length+' notes. Press Play to listen.';
  recovery.markClean()
 }

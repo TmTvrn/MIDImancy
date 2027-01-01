@@ -1,86 +1,86 @@
-/* Sample library and instrument panel • the two share their layout. Local instruments with sizes, rights and audition */
-:is(#library,#instruments){
+/* Sample library, instrument and render panels • they share their layout. Local instruments with sizes, rights and audition */
+:is(#library,#instruments,#render){
  --accent:var(--mint,#82efbe);--cool:var(--ice,#88e3ff);--edge-line:#3c4652;
  width:min(1000px,96vw);max-width:none;max-height:94dvh;margin:auto;overflow:auto;color:#edf2fa;line-height:1.4;
  font:13px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;
  scrollbar-color:#6c7782 #161b22
 }
-:is(#library,#instruments)::backdrop{background:#020306d6;backdrop-filter:blur(6px)}
-:is(#library,#instruments) button{min-height:var(--control);padding:4px 12px;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,Arial,sans-serif;border-radius:6px}
-:is(#library,#instruments) button:disabled{opacity:.45}
-:is(#library,#instruments) :is(button,input,summary):focus-visible{outline:2px solid #f4fbff;outline-offset:2px}
-:is(#library,#instruments) small{font:600 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:1.2px;color:#aab7c4;text-transform:uppercase}
-:is(#library,#instruments) .lib-top,:is(#library,#instruments) .lib-sign,:is(#library,#instruments) .lib-actions,:is(#library,#instruments) .lib-play,:is(#library,#instruments) .lib-intake,:is(#library,#instruments) .lib-remove,:is(#library,#instruments) .lib-axis{display:flex;align-items:center;gap:8px}
-:is(#library,#instruments) .lib-top{justify-content:space-between;padding:0 0 16px;border-bottom:1px solid #11161c;box-shadow:0 1px #ffffff2b}
-:is(#library,#instruments) .lib-sign{color:var(--accent);gap:8px}
-:is(#library,#instruments) .lib-sign svg{margin-left:-2px}
-:is(#library,#instruments) .lib-sign span{font:italic 32px/1 Georgia,serif;letter-spacing:-1.4px;color:#dffbee;text-shadow:0 -1px #000a,0 1px #ffffff2e}
-:is(#library,#instruments) .lib-sign small{margin-left:8px}
-:is(#library,#instruments) .lib-actions{flex:none}
-:is(#library,#instruments) #libImport{color:#10261d;background:linear-gradient(#a6f7d2,#5fcf9d)}
-:is(#library,#instruments) .lib-intake{gap:24px;padding:16px 0}
-:is(#library,#instruments) .lib-actions #libImport{text-shadow:0 1px #fff8}
-:is(#library,#instruments) .lib-note{flex:1;margin:0;font-size:12px;color:#b6c5d5}
-:is(#library,#instruments) .lib-body{display:grid;grid-template-columns:256px minmax(0,1fr);gap:16px}
+:is(#library,#instruments,#render)::backdrop{background:#020306d6;backdrop-filter:blur(6px)}
+:is(#library,#instruments,#render) button{min-height:var(--control);padding:4px 12px;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,Arial,sans-serif;border-radius:6px}
+:is(#library,#instruments,#render) button:disabled{opacity:.45}
+:is(#library,#instruments,#render) :is(button,input,summary):focus-visible{outline:2px solid #f4fbff;outline-offset:2px}
+:is(#library,#instruments,#render) small{font:600 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:1.2px;color:#aab7c4;text-transform:uppercase}
+:is(#library,#instruments,#render) .lib-top,:is(#library,#instruments,#render) .lib-sign,:is(#library,#instruments,#render) .lib-actions,:is(#library,#instruments,#render) .lib-play,:is(#library,#instruments,#render) .lib-intake,:is(#library,#instruments,#render) .lib-remove,:is(#library,#instruments,#render) .lib-axis{display:flex;align-items:center;gap:8px}
+:is(#library,#instruments,#render) .lib-top{justify-content:space-between;padding:0 0 16px;border-bottom:1px solid #11161c;box-shadow:0 1px #ffffff2b}
+:is(#library,#instruments,#render) .lib-sign{color:var(--accent);gap:8px}
+:is(#library,#instruments,#render) .lib-sign svg{margin-left:-2px}
+:is(#library,#instruments,#render) .lib-sign span{font:italic 32px/1 Georgia,serif;letter-spacing:-1.4px;color:#dffbee;text-shadow:0 -1px #000a,0 1px #ffffff2e}
+:is(#library,#instruments,#render) .lib-sign small{margin-left:8px}
+:is(#library,#instruments,#render) .lib-actions{flex:none}
+:is(#library,#instruments,#render) #libImport{color:#10261d;background:linear-gradient(#a6f7d2,#5fcf9d)}
+:is(#library,#instruments,#render) .lib-intake{gap:24px;padding:16px 0}
+:is(#library,#instruments,#render) .lib-actions #libImport{text-shadow:0 1px #fff8}
+:is(#library,#instruments,#render) .lib-note{flex:1;margin:0;font-size:12px;color:#b6c5d5}
+:is(#library,#instruments,#render) .lib-body{display:grid;grid-template-columns:256px minmax(0,1fr);gap:16px}
 /* The shelf is a recess, so its rim lines up with the title above it. */
-:is(#library,#instruments) .lib-shelf{display:grid;align-content:start;gap:12px;padding:12px;border-radius:8px;background:#0d10154f;box-shadow:var(--well);min-width:0}
-:is(#library,#instruments) .lib-shelf>:is(ul,p):empty{display:none}
-:is(#library,#instruments) .lib-filter{display:grid;gap:4px;font-weight:600;color:#cfd9e3}
-:is(#library,#instruments) input[type=search],:is(#library,#instruments) input[type=text]{width:100%;height:var(--control);padding:0 8px;border-radius:6px;border:1px solid #070b10;background:#101720;color:#f4fbff;font:13px -apple-system,BlinkMacSystemFont,Arial,sans-serif;box-shadow:inset 0 2px 4px #0007,0 1px 0 #ffffff1c}
-:is(#library,#instruments) input:disabled{opacity:.5}
+:is(#library,#instruments,#render) .lib-shelf{display:grid;align-content:start;gap:12px;padding:12px;border-radius:8px;background:#0d10154f;box-shadow:var(--well);min-width:0}
+:is(#library,#instruments,#render) .lib-shelf>:is(ul,p):empty{display:none}
+:is(#library,#instruments,#render) .lib-filter{display:grid;gap:4px;font-weight:600;color:#cfd9e3}
+:is(#library,#instruments,#render) input[type=search],:is(#library,#instruments,#render) input[type=text]{width:100%;height:var(--control);padding:0 8px;border-radius:6px;border:1px solid #070b10;background:#101720;color:#f4fbff;font:13px -apple-system,BlinkMacSystemFont,Arial,sans-serif;box-shadow:inset 0 2px 4px #0007,0 1px 0 #ffffff1c}
+:is(#library,#instruments,#render) input:disabled{opacity:.5}
 .lib-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-:is(#library,#instruments) .lib-list button{width:100%;display:grid;gap:2px;text-align:left;padding:8px;white-space:normal;background:none;border:1px solid transparent;box-shadow:none}
-:is(#library,#instruments) .lib-list button[aria-pressed=true]{background:linear-gradient(110deg,#82efbe22,#ffffff05);border-color:var(--accent)}
+:is(#library,#instruments,#render) .lib-list button{width:100%;display:grid;gap:2px;text-align:left;padding:8px;white-space:normal;background:none;border:1px solid transparent;box-shadow:none}
+:is(#library,#instruments,#render) .lib-list button[aria-pressed=true]{background:linear-gradient(110deg,#82efbe22,#ffffff05);border-color:var(--accent)}
 .lib-list b{font-size:13px;color:#f4fbff}
 .lib-list span{font-size:11px;font-weight:500;color:#aab7c4}
 #libEmpty,#libTotals,#libSpace,#insCount{margin:0;font-size:12px;color:#aab7c4}
-:is(#library,#instruments) :is(.lib-packs,.lib-use) h3{margin:0;font:600 13px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#cfd9e3}
-:is(#library,#instruments) .lib-packs{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--edge-line)}
-:is(#library,#instruments) .lib-packs[hidden]{display:none}
-:is(#library,#instruments) .lib-packs-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+:is(#library,#instruments,#render) :is(.lib-packs,.lib-use) h3{margin:0;font:600 13px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#cfd9e3}
+:is(#library,#instruments,#render) .lib-packs{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--edge-line)}
+:is(#library,#instruments,#render) .lib-packs[hidden]{display:none}
+:is(#library,#instruments,#render) .lib-packs-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #libPacks{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-:is(#library,#instruments) #libPacks button{width:100%;display:grid;gap:2px;text-align:left;padding:8px;white-space:normal}
+:is(#library,#instruments,#render) #libPacks button{width:100%;display:grid;gap:2px;text-align:left;padding:8px;white-space:normal}
 #libPacks b{font-size:13px;color:#f4fbff}
 #libPacks span{font-size:11px;font-weight:500;color:#aab7c4}
 #libPacksNote,#libUseNote,#insUseNote,#insAbout{margin:0;font-size:12px;color:#aab7c4}
-:is(#library,#instruments) .lib-use{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 12px}
-:is(#library,#instruments) .lib-parts{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-:is(#library,#instruments) .lib-parts button{padding:4px;min-width:0}
-:is(#library,#instruments) .lib-parts button[aria-pressed=true]{color:var(--accent);background:#0f1a17}
-:is(#library,#instruments) .lib-use .lib-velocity input{width:96px}
-:is(#library,#instruments) .lib-use output{min-width:6ch}
+:is(#library,#instruments,#render) .lib-use{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 12px}
+:is(#library,#instruments,#render) .lib-parts{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+:is(#library,#instruments,#render) .lib-parts button{padding:4px;min-width:0}
+:is(#library,#instruments,#render) .lib-parts button[aria-pressed=true]{color:var(--accent);background:#0f1a17}
+:is(#library,#instruments,#render) .lib-use .lib-velocity input{width:96px}
+:is(#library,#instruments,#render) .lib-use output{min-width:6ch}
 #libUseNote,#insUseNote{grid-column:1/-1}
 #libUseNote:empty,#insUseNote:empty{display:none}
-:is(#library,#instruments) .lib-detail{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;align-content:start}
-:is(#library,#instruments) .lib-head h2{margin:4px 0 0;font:normal 26px/1.1 Georgia,serif;letter-spacing:-1px;color:#f4fbff;overflow-wrap:anywhere}
-:is(#library,#instruments) :is(#libFormat,#insKind){color:var(--cool)}
-:is(#library,#instruments) .lib-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
-:is(#library,#instruments) .lib-stats div{padding:8px 12px;border-radius:8px;background:#101720;box-shadow:var(--well);min-width:0}
-:is(#library,#instruments) .lib-stats dt{font:600 11px ui-monospace,Menlo,monospace;letter-spacing:1.2px;text-transform:uppercase;color:#aab7c4}
-:is(#library,#instruments) .lib-stats dd{margin:4px 0 0;font:15px/1.25 ui-monospace,Menlo,monospace;color:var(--cool);overflow-wrap:anywhere}
-:is(#library,#instruments) .lib-rights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px 12px}
-:is(#library,#instruments) .lib-rights label{display:grid;gap:4px;font-weight:600;color:#cfd9e3}
+:is(#library,#instruments,#render) .lib-detail{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;align-content:start}
+:is(#library,#instruments,#render) .lib-head h2{margin:4px 0 0;font:normal 26px/1.1 Georgia,serif;letter-spacing:-1px;color:#f4fbff;overflow-wrap:anywhere}
+:is(#library,#instruments,#render) :is(#libFormat,#insKind){color:var(--cool)}
+:is(#library,#instruments,#render) .lib-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+:is(#library,#instruments,#render) .lib-stats div{padding:8px 12px;border-radius:8px;background:#101720;box-shadow:var(--well);min-width:0}
+:is(#library,#instruments,#render) .lib-stats dt{font:600 11px ui-monospace,Menlo,monospace;letter-spacing:1.2px;text-transform:uppercase;color:#aab7c4}
+:is(#library,#instruments,#render) .lib-stats dd{margin:4px 0 0;font:15px/1.25 ui-monospace,Menlo,monospace;color:var(--cool);overflow-wrap:anywhere}
+:is(#library,#instruments,#render) .lib-rights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px 12px}
+:is(#library,#instruments,#render) .lib-rights label{display:grid;gap:4px;font-weight:600;color:#cfd9e3}
 #libRightsNote{grid-column:1/-1;margin:0;font-size:12px;color:#aab7c4}
 #libRightsNote.warn{color:#ffcb80}
-:is(#library,#instruments) .lib-map{padding:8px 12px;border-radius:8px;background:#0d1319;box-shadow:var(--well)}
+:is(#library,#instruments,#render) .lib-map{padding:8px 12px;border-radius:8px;background:#0d1319;box-shadow:var(--well)}
 #libMap{display:block;width:100%;height:110px}
 #libMap .lib-zone{fill:#88e3ff1f;stroke:#88e3ffaa;stroke-width:1}
 #libMap .lib-zone.hit{fill:#82efbe55;stroke:#82efbe;stroke-width:2}
 #libMap .lib-root{stroke:#cdb3ff;stroke-width:2}
 #libMap .lib-octave{stroke:#ffffff17;stroke-width:1}
 #libMap .lib-hitpoint{stroke:#f4fbff;stroke-width:4;stroke-linecap:round}
-:is(#library,#instruments) .lib-axis{justify-content:space-between;margin-top:4px}
-:is(#library,#instruments) .lib-audition{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-:is(#library,#instruments) .lib-play{flex-wrap:wrap}
-:is(#library,#instruments) .lib-play button{min-width:var(--control);padding:4px}
-:is(#library,#instruments) :is(#libOctave,#insOctave){min-width:64px;text-align:center}
-:is(#library,#instruments) .lib-velocity{display:flex;align-items:center;gap:8px;margin-left:auto;font-weight:600;color:#cfd9e3}
-:is(#library,#instruments) .lib-velocity input{width:140px;margin:0}
-:is(#library,#instruments) output{font:12px ui-monospace,Menlo,monospace;color:var(--accent);min-width:3ch;text-align:right}
+:is(#library,#instruments,#render) .lib-axis{justify-content:space-between;margin-top:4px}
+:is(#library,#instruments,#render) .lib-audition{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+:is(#library,#instruments,#render) .lib-play{flex-wrap:wrap}
+:is(#library,#instruments,#render) .lib-play button{min-width:var(--control);padding:4px}
+:is(#library,#instruments,#render) :is(#libOctave,#insOctave){min-width:64px;text-align:center}
+:is(#library,#instruments,#render) .lib-velocity{display:flex;align-items:center;gap:8px;margin-left:auto;font-weight:600;color:#cfd9e3}
+:is(#library,#instruments,#render) .lib-velocity input{width:140px;margin:0}
+:is(#library,#instruments,#render) output{font:12px ui-monospace,Menlo,monospace;color:var(--accent);min-width:3ch;text-align:right}
 :is(#libKeys,#insKeys){display:grid;grid-template-columns:repeat(13,minmax(24px,1fr));gap:2px;padding:4px;border-radius:8px;overflow-x:auto;overscroll-behavior-x:contain;background:#080c10}
-:is(#library,#instruments) :is(#libKeys,#insKeys) button{height:46px;min-height:46px;padding:0 0 6px;display:flex;align-items:flex-end;justify-content:center;font:600 11px ui-monospace,Menlo,monospace;border-radius:0 0 5px 5px;box-shadow:inset 0 -4px #b1afa9;border:1px solid #181818;color:#3a4048;background:linear-gradient(#b2b2ae,#fbf8ef 25%,#e7e5de)/*drawn*/}
-:is(#library,#instruments) :is(#libKeys,#insKeys) button.black{color:#c3c9cf;background:linear-gradient(#14171c,#2d3238);box-shadow:inset 0 -5px #090b0d}
-:is(#library,#instruments) :is(#libKeys,#insKeys) button:hover:not(:disabled){filter:brightness(1.1);box-shadow:inset 0 -3px var(--accent)}
+:is(#library,#instruments,#render) :is(#libKeys,#insKeys) button{height:46px;min-height:46px;padding:0 0 6px;display:flex;align-items:flex-end;justify-content:center;font:600 11px ui-monospace,Menlo,monospace;border-radius:0 0 5px 5px;box-shadow:inset 0 -4px #b1afa9;border:1px solid #181818;color:#3a4048;background:linear-gradient(#b2b2ae,#fbf8ef 25%,#e7e5de)/*drawn*/}
+:is(#library,#instruments,#render) :is(#libKeys,#insKeys) button.black{color:#c3c9cf;background:linear-gradient(#14171c,#2d3238);box-shadow:inset 0 -5px #090b0d}
+:is(#library,#instruments,#render) :is(#libKeys,#insKeys) button:hover:not(:disabled){filter:brightness(1.1);box-shadow:inset 0 -3px var(--accent)}
 #libZone{margin:0;min-height:2.8em;font:12px/1.4 ui-monospace,Menlo,monospace;color:#d7e4ef}
 #libReport{border-top:1px solid var(--edge-line);padding:12px 0 0}
 #libReport summary{min-height:24px;font-weight:600;color:#cfd9e3}
@@ -89,8 +89,8 @@
 #libReport p{margin:4px 0}
 #libReport .lib-opcodes li{color:#ffcb80;font-family:ui-monospace,Menlo,monospace}
 #libReport .lib-files li{overflow-wrap:anywhere;font-size:12px}
-:is(#library,#instruments) .lib-remove{flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--edge-line)}
-:is(#library,#instruments) #libUninstall,:is(#library,#instruments) #libDelete{color:#ffd0c8;background:linear-gradient(#5a3534,#3a2424)}
+:is(#library,#instruments,#render) .lib-remove{flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--edge-line)}
+:is(#library,#instruments,#render) #libUninstall,:is(#library,#instruments,#render) #libDelete{color:#ffd0c8;background:linear-gradient(#5a3534,#3a2424)}
 #libConfirm{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 #libConfirm[hidden]{display:none}
 #libAlert,#libStatus{margin:16px 0 0;padding:8px 12px;border-radius:6px;font-size:12px;overflow-wrap:anywhere}
@@ -130,27 +130,27 @@
 #insTrouble{margin:0;padding:8px 12px;border-radius:6px;font-size:12px;background:#3a2424;color:#ffd0c8}
 #instruments [hidden],#instruments .ins-voice [hidden]{display:none}
 @media(max-width:990px){
- :is(#library,#instruments) .lib-use{grid-template-columns:auto minmax(0,1fr)}
- :is(#library,#instruments) .lib-use .lib-parts{grid-column:1/-1;grid-row:2}
- :is(#library,#instruments) .lib-body{grid-template-columns:208px minmax(0,1fr)}
- :is(#library,#instruments) .lib-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :is(#library,#instruments,#render) .lib-use{grid-template-columns:auto minmax(0,1fr)}
+ :is(#library,#instruments,#render) .lib-use .lib-parts{grid-column:1/-1;grid-row:2}
+ :is(#library,#instruments,#render) .lib-body{grid-template-columns:208px minmax(0,1fr)}
+ :is(#library,#instruments,#render) .lib-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:600px){
- :is(#library,#instruments) .lib-use{grid-template-columns:minmax(0,1fr)}
- :is(#library,#instruments) .lib-parts{grid-template-columns:repeat(4,minmax(0,1fr))}
+ :is(#library,#instruments,#render) .lib-use{grid-template-columns:minmax(0,1fr)}
+ :is(#library,#instruments,#render) .lib-parts{grid-template-columns:repeat(4,minmax(0,1fr))}
  #libPacks{max-height:240px;overflow:auto}
- :is(#library,#instruments){width:calc(100vw - 12px);max-height:96dvh}
- :is(#library,#instruments) .lib-body{grid-template-columns:minmax(0,1fr);gap:24px}
+ :is(#library,#instruments,#render){width:calc(100vw - 12px);max-height:96dvh}
+ :is(#library,#instruments,#render) .lib-body{grid-template-columns:minmax(0,1fr);gap:24px}
  .lib-list{max-height:180px;overflow:auto}
  #insList{height:auto;max-height:220px}
  :is(#instruments .ins-dials,#insKitMap){grid-template-columns:minmax(0,1fr)}
- :is(#library,#instruments) .lib-sign :is(svg,small){display:none}
- :is(#library,#instruments) .lib-sign span{font-size:26px}
- :is(#library,#instruments) .lib-head h2{font-size:22px}
- :is(#library,#instruments) .lib-intake{display:grid;gap:12px}
- :is(#library,#instruments) .lib-intake button{flex:1}
- :is(#library,#instruments) .lib-velocity{width:100%}
- :is(#library,#instruments) .lib-velocity input{flex:1;width:0}
+ :is(#library,#instruments,#render) .lib-sign :is(svg,small){display:none}
+ :is(#library,#instruments,#render) .lib-sign span{font-size:26px}
+ :is(#library,#instruments,#render) .lib-head h2{font-size:22px}
+ :is(#library,#instruments,#render) .lib-intake{display:grid;gap:12px}
+ :is(#library,#instruments,#render) .lib-intake button{flex:1}
+ :is(#library,#instruments,#render) .lib-velocity{width:100%}
+ :is(#library,#instruments,#render) .lib-velocity input{flex:1;width:0}
  :is(#libKeys,#insKeys){gap:1px;padding:2px}
  :is(#libKeys,#insKeys) span{display:none}
 }

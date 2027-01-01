@@ -504,7 +504,7 @@ header .levels div{display:flex;align-items:center;gap:6px}
  #status{grid-area:4/2;align-self:center}
 }
 @media(max-width:600px){
- header{column-gap:8px}header>.row.keypad button{font-size:11px;padding:0 2px}
+ header{column-gap:8px}header>.row.keypad{grid-template-columns:repeat(5,auto)}header>.row.keypad button{font-size:11px;padding:0 1px}
  .brand{flex-basis:calc(100% - 172px);min-width:140px;padding-left:16px}.brand strong{font-size:22px}
  .project{flex:1 1 160px;padding:0 8px}
  .transport,#play,.lcd{flex:1 0 auto}#play{width:72px}.transport{gap:4px}
@@ -534,10 +534,10 @@ header .levels div{display:flex;align-items:center;gap:6px}
 #module #bay .plate svg.wyrm{left:auto;right:-3%;width:48%}
 #module #bay .plate svg.jewel{left:auto;right:9%;top:18%;width:27%;height:64%}
 /* Chassis shared by every dialog */
-#silkPanel,#pd,#library,#instruments,#filePanel,#panel,#finish,#boost,#recover{border:1px solid #05080b;border-radius:12px;background:var(--screw) 5px 5px/13px no-repeat,var(--screw) calc(100% - 5px) 5px/13px no-repeat,var(--screw) 5px calc(100% - 5px)/13px no-repeat,var(--screw) calc(100% - 5px) calc(100% - 5px)/13px no-repeat,var(--chassis);box-shadow:inset 0 2px 1px #ffffff5c,inset 2px 0 2px #b3bcc740,inset -2px -2px 2px #050910,0 30px 90px #000c}
-#pd,#library,#instruments,#filePanel,#panel,#finish,#boost,#recover{padding:24px}
-@media(max-width:600px){#library,#instruments,#filePanel,#panel,#finish,#recover{padding:24px 16px}}
-#silkPanel :is(button,select):not(#silkKeys button,#silkBank button),#pd button:not(#pdGrid button),:is(#library,#instruments) button:not(#libKeys button,#insKeys button,.lib-list button){border:1px solid #0b0e14;box-shadow:inset 0 1px #ffffff55,inset 0 -2px 2px #0005,0 2px 3px #000a;text-shadow:0 1px 1px #000a}
+#silkPanel,#pd,#library,#instruments,#render,#filePanel,#panel,#finish,#boost,#recover{border:1px solid #05080b;border-radius:12px;background:var(--screw) 5px 5px/13px no-repeat,var(--screw) calc(100% - 5px) 5px/13px no-repeat,var(--screw) 5px calc(100% - 5px)/13px no-repeat,var(--screw) calc(100% - 5px) calc(100% - 5px)/13px no-repeat,var(--chassis);box-shadow:inset 0 2px 1px #ffffff5c,inset 2px 0 2px #b3bcc740,inset -2px -2px 2px #050910,0 30px 90px #000c}
+#pd,#library,#instruments,#render,#filePanel,#panel,#finish,#boost,#recover{padding:24px}
+@media(max-width:600px){#library,#instruments,#render,#filePanel,#panel,#finish,#recover{padding:24px 16px}}
+#silkPanel :is(button,select):not(#silkKeys button,#silkBank button),#pd button:not(#pdGrid button),:is(#library,#instruments,#render) button:not(#libKeys button,#insKeys button,.lib-list button){border:1px solid #0b0e14;box-shadow:inset 0 1px #ffffff55,inset 0 -2px 2px #0005,0 2px 3px #000a;text-shadow:0 1px 1px #000a}
 #silkPanel :is(button,select):active:not(#silkKeys button),#pd button:active{box-shadow:inset 0 2px 4px #000a}
 /* A machined dial between its name and its readout */
 :is(.silk-faders,.boost-dials) label{position:relative;display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;text-align:center;text-shadow:0 1px 2px #000}
@@ -552,11 +552,11 @@ header .levels div{display:flex;align-items:center;gap:6px}
 /* A chosen key stays down, with a lit legend over a small lamp. */
 #silkPanel .silk-room :is(#silkDry,#silkHold,#silkLayer,.silk-forms button)[aria-pressed=true],#boost .boost-keys [aria-pressed=true]{border-color:#06090c;color:var(--honey);text-shadow:0 0 8px color-mix(in srgb,var(--honey) 60%,transparent);background:linear-gradient(var(--honey),var(--honey)) 50% calc(100% - 2px)/16px 2px no-repeat,linear-gradient(#0c1015,#1a2027);box-shadow:inset 0 2px 5px #000c,0 1px #ffffff2e}
 /* Metal faders wherever a slider remains */
-#pd input[type=range],#silkPanel .silk-tools input[type=range],:is(#library,#instruments) input[type=range],#finish input[type=range],#gallery #songSeek{-webkit-appearance:none;appearance:none;height:26px;background:none;cursor:pointer}
-#pd input[type=range]::-webkit-slider-runnable-track,#silkPanel .silk-tools input::-webkit-slider-runnable-track,:is(#library,#instruments) input[type=range]::-webkit-slider-runnable-track,#finish input::-webkit-slider-runnable-track,#gallery #songSeek::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#ffffff38 calc(10% - 1px) 10%) 0 100%/100% 2px no-repeat,#06090d;box-shadow:var(--well)}
-#pd input[type=range]::-moz-range-track,#silkPanel .silk-tools input::-moz-range-track,:is(#library,#instruments) input[type=range]::-moz-range-track,#finish input::-moz-range-track,#gallery #songSeek::-moz-range-track{height:8px;border-radius:4px;background:#06090d;box-shadow:var(--well)}
-#pd input[type=range]::-webkit-slider-thumb,#silkPanel .silk-tools input::-webkit-slider-thumb,:is(#library,#instruments) input[type=range]::-webkit-slider-thumb,#finish input::-webkit-slider-thumb,#gallery #songSeek::-webkit-slider-thumb{/*drawn*/-webkit-appearance:none;width:27px;height:22px;margin-top:-7px;border:1px solid #0a0d11;border-radius:4px;background:var(--cap);box-shadow:inset 0 1px #fff9,0 3px 4px #000b}
-#pd input[type=range]::-moz-range-thumb,#silkPanel .silk-tools input::-moz-range-thumb,:is(#library,#instruments) input[type=range]::-moz-range-thumb,#finish input::-moz-range-thumb,#gallery #songSeek::-moz-range-thumb{width:25px;height:20px;border:1px solid #0a0d11;border-radius:4px;background:var(--cap);box-shadow:inset 0 1px #fff9,0 3px 4px #000b}
+#pd input[type=range],#silkPanel .silk-tools input[type=range],:is(#library,#instruments,#render) input[type=range],#finish input[type=range],#gallery #songSeek{-webkit-appearance:none;appearance:none;height:26px;background:none;cursor:pointer}
+#pd input[type=range]::-webkit-slider-runnable-track,#silkPanel .silk-tools input::-webkit-slider-runnable-track,:is(#library,#instruments,#render) input[type=range]::-webkit-slider-runnable-track,#finish input::-webkit-slider-runnable-track,#gallery #songSeek::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#ffffff38 calc(10% - 1px) 10%) 0 100%/100% 2px no-repeat,#06090d;box-shadow:var(--well)}
+#pd input[type=range]::-moz-range-track,#silkPanel .silk-tools input::-moz-range-track,:is(#library,#instruments,#render) input[type=range]::-moz-range-track,#finish input::-moz-range-track,#gallery #songSeek::-moz-range-track{height:8px;border-radius:4px;background:#06090d;box-shadow:var(--well)}
+#pd input[type=range]::-webkit-slider-thumb,#silkPanel .silk-tools input::-webkit-slider-thumb,:is(#library,#instruments,#render) input[type=range]::-webkit-slider-thumb,#finish input::-webkit-slider-thumb,#gallery #songSeek::-webkit-slider-thumb{/*drawn*/-webkit-appearance:none;width:27px;height:22px;margin-top:-7px;border:1px solid #0a0d11;border-radius:4px;background:var(--cap);box-shadow:inset 0 1px #fff9,0 3px 4px #000b}
+#pd input[type=range]::-moz-range-thumb,#silkPanel .silk-tools input::-moz-range-thumb,:is(#library,#instruments,#render) input[type=range]::-moz-range-thumb,#finish input::-moz-range-thumb,#gallery #songSeek::-moz-range-thumb{width:25px;height:20px;border:1px solid #0a0d11;border-radius:4px;background:var(--cap);box-shadow:inset 0 1px #fff9,0 3px 4px #000b}
 #pd{--lane:104px;width:min(1060px,97vw);max-width:none;max-height:95dvh;color:#eff3f9;font:13px/1.45 system-ui,sans-serif;letter-spacing:0}
 #pd::backdrop{background:#050a10c9;backdrop-filter:blur(5px)}
 #pd .pdbar,#pdPages{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
@@ -820,89 +820,89 @@ header .levels div{display:flex;align-items:center;gap:6px}
  #silkPanel #silkKeys button.black{width:7.6%;height:calc(var(--key)*.62);left:calc(var(--xr)*12.5% - 3.8%);top:calc((1 - var(--row))*(var(--key) + var(--gap)))}
  #silkPanel #silkKeys:after{/*drawn*/content:"";position:absolute;right:0;bottom:0;width:12.5%;height:var(--key);border-radius:0 0 5px 0;background:repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 3px),linear-gradient(90deg,#0b0e12,#2b3036 30%,#1c2025 70%,#101317);box-shadow:inset 1px 0 #ffffff1c,inset 0 -5px #07090c}
 }
-/* Sample library and instrument panel • the two share their layout. Local instruments with sizes, rights and audition */
-:is(#library,#instruments){
+/* Sample library, instrument and render panels • they share their layout. Local instruments with sizes, rights and audition */
+:is(#library,#instruments,#render){
  --accent:var(--mint,#82efbe);--cool:var(--ice,#88e3ff);--edge-line:#3c4652;
  width:min(1000px,96vw);max-width:none;max-height:94dvh;margin:auto;overflow:auto;color:#edf2fa;line-height:1.4;
  font:13px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;
  scrollbar-color:#6c7782 #161b22
 }
-:is(#library,#instruments)::backdrop{background:#020306d6;backdrop-filter:blur(6px)}
-:is(#library,#instruments) button{min-height:var(--control);padding:4px 12px;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,Arial,sans-serif;border-radius:6px}
-:is(#library,#instruments) button:disabled{opacity:.45}
-:is(#library,#instruments) :is(button,input,summary):focus-visible{outline:2px solid #f4fbff;outline-offset:2px}
-:is(#library,#instruments) small{font:600 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:1.2px;color:#aab7c4;text-transform:uppercase}
-:is(#library,#instruments) .lib-top,:is(#library,#instruments) .lib-sign,:is(#library,#instruments) .lib-actions,:is(#library,#instruments) .lib-play,:is(#library,#instruments) .lib-intake,:is(#library,#instruments) .lib-remove,:is(#library,#instruments) .lib-axis{display:flex;align-items:center;gap:8px}
-:is(#library,#instruments) .lib-top{justify-content:space-between;padding:0 0 16px;border-bottom:1px solid #11161c;box-shadow:0 1px #ffffff2b}
-:is(#library,#instruments) .lib-sign{color:var(--accent);gap:8px}
-:is(#library,#instruments) .lib-sign svg{margin-left:-2px}
-:is(#library,#instruments) .lib-sign span{font:italic 32px/1 Georgia,serif;letter-spacing:-1.4px;color:#dffbee;text-shadow:0 -1px #000a,0 1px #ffffff2e}
-:is(#library,#instruments) .lib-sign small{margin-left:8px}
-:is(#library,#instruments) .lib-actions{flex:none}
-:is(#library,#instruments) #libImport{color:#10261d;background:linear-gradient(#a6f7d2,#5fcf9d)}
-:is(#library,#instruments) .lib-intake{gap:24px;padding:16px 0}
-:is(#library,#instruments) .lib-actions #libImport{text-shadow:0 1px #fff8}
-:is(#library,#instruments) .lib-note{flex:1;margin:0;font-size:12px;color:#b6c5d5}
-:is(#library,#instruments) .lib-body{display:grid;grid-template-columns:256px minmax(0,1fr);gap:16px}
+:is(#library,#instruments,#render)::backdrop{background:#020306d6;backdrop-filter:blur(6px)}
+:is(#library,#instruments,#render) button{min-height:var(--control);padding:4px 12px;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,Arial,sans-serif;border-radius:6px}
+:is(#library,#instruments,#render) button:disabled{opacity:.45}
+:is(#library,#instruments,#render) :is(button,input,summary):focus-visible{outline:2px solid #f4fbff;outline-offset:2px}
+:is(#library,#instruments,#render) small{font:600 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:1.2px;color:#aab7c4;text-transform:uppercase}
+:is(#library,#instruments,#render) .lib-top,:is(#library,#instruments,#render) .lib-sign,:is(#library,#instruments,#render) .lib-actions,:is(#library,#instruments,#render) .lib-play,:is(#library,#instruments,#render) .lib-intake,:is(#library,#instruments,#render) .lib-remove,:is(#library,#instruments,#render) .lib-axis{display:flex;align-items:center;gap:8px}
+:is(#library,#instruments,#render) .lib-top{justify-content:space-between;padding:0 0 16px;border-bottom:1px solid #11161c;box-shadow:0 1px #ffffff2b}
+:is(#library,#instruments,#render) .lib-sign{color:var(--accent);gap:8px}
+:is(#library,#instruments,#render) .lib-sign svg{margin-left:-2px}
+:is(#library,#instruments,#render) .lib-sign span{font:italic 32px/1 Georgia,serif;letter-spacing:-1.4px;color:#dffbee;text-shadow:0 -1px #000a,0 1px #ffffff2e}
+:is(#library,#instruments,#render) .lib-sign small{margin-left:8px}
+:is(#library,#instruments,#render) .lib-actions{flex:none}
+:is(#library,#instruments,#render) #libImport{color:#10261d;background:linear-gradient(#a6f7d2,#5fcf9d)}
+:is(#library,#instruments,#render) .lib-intake{gap:24px;padding:16px 0}
+:is(#library,#instruments,#render) .lib-actions #libImport{text-shadow:0 1px #fff8}
+:is(#library,#instruments,#render) .lib-note{flex:1;margin:0;font-size:12px;color:#b6c5d5}
+:is(#library,#instruments,#render) .lib-body{display:grid;grid-template-columns:256px minmax(0,1fr);gap:16px}
 /* The shelf is a recess, so its rim lines up with the title above it. */
-:is(#library,#instruments) .lib-shelf{display:grid;align-content:start;gap:12px;padding:12px;border-radius:8px;background:#0d10154f;box-shadow:var(--well);min-width:0}
-:is(#library,#instruments) .lib-shelf>:is(ul,p):empty{display:none}
-:is(#library,#instruments) .lib-filter{display:grid;gap:4px;font-weight:600;color:#cfd9e3}
-:is(#library,#instruments) input[type=search],:is(#library,#instruments) input[type=text]{width:100%;height:var(--control);padding:0 8px;border-radius:6px;border:1px solid #070b10;background:#101720;color:#f4fbff;font:13px -apple-system,BlinkMacSystemFont,Arial,sans-serif;box-shadow:inset 0 2px 4px #0007,0 1px 0 #ffffff1c}
-:is(#library,#instruments) input:disabled{opacity:.5}
+:is(#library,#instruments,#render) .lib-shelf{display:grid;align-content:start;gap:12px;padding:12px;border-radius:8px;background:#0d10154f;box-shadow:var(--well);min-width:0}
+:is(#library,#instruments,#render) .lib-shelf>:is(ul,p):empty{display:none}
+:is(#library,#instruments,#render) .lib-filter{display:grid;gap:4px;font-weight:600;color:#cfd9e3}
+:is(#library,#instruments,#render) input[type=search],:is(#library,#instruments,#render) input[type=text]{width:100%;height:var(--control);padding:0 8px;border-radius:6px;border:1px solid #070b10;background:#101720;color:#f4fbff;font:13px -apple-system,BlinkMacSystemFont,Arial,sans-serif;box-shadow:inset 0 2px 4px #0007,0 1px 0 #ffffff1c}
+:is(#library,#instruments,#render) input:disabled{opacity:.5}
 .lib-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-:is(#library,#instruments) .lib-list button{width:100%;display:grid;gap:2px;text-align:left;padding:8px;white-space:normal;background:none;border:1px solid transparent;box-shadow:none}
-:is(#library,#instruments) .lib-list button[aria-pressed=true]{background:linear-gradient(110deg,#82efbe22,#ffffff05);border-color:var(--accent)}
+:is(#library,#instruments,#render) .lib-list button{width:100%;display:grid;gap:2px;text-align:left;padding:8px;white-space:normal;background:none;border:1px solid transparent;box-shadow:none}
+:is(#library,#instruments,#render) .lib-list button[aria-pressed=true]{background:linear-gradient(110deg,#82efbe22,#ffffff05);border-color:var(--accent)}
 .lib-list b{font-size:13px;color:#f4fbff}
 .lib-list span{font-size:11px;font-weight:500;color:#aab7c4}
 #libEmpty,#libTotals,#libSpace,#insCount{margin:0;font-size:12px;color:#aab7c4}
-:is(#library,#instruments) :is(.lib-packs,.lib-use) h3{margin:0;font:600 13px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#cfd9e3}
-:is(#library,#instruments) .lib-packs{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--edge-line)}
-:is(#library,#instruments) .lib-packs[hidden]{display:none}
-:is(#library,#instruments) .lib-packs-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+:is(#library,#instruments,#render) :is(.lib-packs,.lib-use) h3{margin:0;font:600 13px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#cfd9e3}
+:is(#library,#instruments,#render) .lib-packs{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--edge-line)}
+:is(#library,#instruments,#render) .lib-packs[hidden]{display:none}
+:is(#library,#instruments,#render) .lib-packs-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #libPacks{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-:is(#library,#instruments) #libPacks button{width:100%;display:grid;gap:2px;text-align:left;padding:8px;white-space:normal}
+:is(#library,#instruments,#render) #libPacks button{width:100%;display:grid;gap:2px;text-align:left;padding:8px;white-space:normal}
 #libPacks b{font-size:13px;color:#f4fbff}
 #libPacks span{font-size:11px;font-weight:500;color:#aab7c4}
 #libPacksNote,#libUseNote,#insUseNote,#insAbout{margin:0;font-size:12px;color:#aab7c4}
-:is(#library,#instruments) .lib-use{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 12px}
-:is(#library,#instruments) .lib-parts{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-:is(#library,#instruments) .lib-parts button{padding:4px;min-width:0}
-:is(#library,#instruments) .lib-parts button[aria-pressed=true]{color:var(--accent);background:#0f1a17}
-:is(#library,#instruments) .lib-use .lib-velocity input{width:96px}
-:is(#library,#instruments) .lib-use output{min-width:6ch}
+:is(#library,#instruments,#render) .lib-use{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 12px}
+:is(#library,#instruments,#render) .lib-parts{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+:is(#library,#instruments,#render) .lib-parts button{padding:4px;min-width:0}
+:is(#library,#instruments,#render) .lib-parts button[aria-pressed=true]{color:var(--accent);background:#0f1a17}
+:is(#library,#instruments,#render) .lib-use .lib-velocity input{width:96px}
+:is(#library,#instruments,#render) .lib-use output{min-width:6ch}
 #libUseNote,#insUseNote{grid-column:1/-1}
 #libUseNote:empty,#insUseNote:empty{display:none}
-:is(#library,#instruments) .lib-detail{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;align-content:start}
-:is(#library,#instruments) .lib-head h2{margin:4px 0 0;font:normal 26px/1.1 Georgia,serif;letter-spacing:-1px;color:#f4fbff;overflow-wrap:anywhere}
-:is(#library,#instruments) :is(#libFormat,#insKind){color:var(--cool)}
-:is(#library,#instruments) .lib-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
-:is(#library,#instruments) .lib-stats div{padding:8px 12px;border-radius:8px;background:#101720;box-shadow:var(--well);min-width:0}
-:is(#library,#instruments) .lib-stats dt{font:600 11px ui-monospace,Menlo,monospace;letter-spacing:1.2px;text-transform:uppercase;color:#aab7c4}
-:is(#library,#instruments) .lib-stats dd{margin:4px 0 0;font:15px/1.25 ui-monospace,Menlo,monospace;color:var(--cool);overflow-wrap:anywhere}
-:is(#library,#instruments) .lib-rights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px 12px}
-:is(#library,#instruments) .lib-rights label{display:grid;gap:4px;font-weight:600;color:#cfd9e3}
+:is(#library,#instruments,#render) .lib-detail{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;align-content:start}
+:is(#library,#instruments,#render) .lib-head h2{margin:4px 0 0;font:normal 26px/1.1 Georgia,serif;letter-spacing:-1px;color:#f4fbff;overflow-wrap:anywhere}
+:is(#library,#instruments,#render) :is(#libFormat,#insKind){color:var(--cool)}
+:is(#library,#instruments,#render) .lib-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+:is(#library,#instruments,#render) .lib-stats div{padding:8px 12px;border-radius:8px;background:#101720;box-shadow:var(--well);min-width:0}
+:is(#library,#instruments,#render) .lib-stats dt{font:600 11px ui-monospace,Menlo,monospace;letter-spacing:1.2px;text-transform:uppercase;color:#aab7c4}
+:is(#library,#instruments,#render) .lib-stats dd{margin:4px 0 0;font:15px/1.25 ui-monospace,Menlo,monospace;color:var(--cool);overflow-wrap:anywhere}
+:is(#library,#instruments,#render) .lib-rights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px 12px}
+:is(#library,#instruments,#render) .lib-rights label{display:grid;gap:4px;font-weight:600;color:#cfd9e3}
 #libRightsNote{grid-column:1/-1;margin:0;font-size:12px;color:#aab7c4}
 #libRightsNote.warn{color:#ffcb80}
-:is(#library,#instruments) .lib-map{padding:8px 12px;border-radius:8px;background:#0d1319;box-shadow:var(--well)}
+:is(#library,#instruments,#render) .lib-map{padding:8px 12px;border-radius:8px;background:#0d1319;box-shadow:var(--well)}
 #libMap{display:block;width:100%;height:110px}
 #libMap .lib-zone{fill:#88e3ff1f;stroke:#88e3ffaa;stroke-width:1}
 #libMap .lib-zone.hit{fill:#82efbe55;stroke:#82efbe;stroke-width:2}
 #libMap .lib-root{stroke:#cdb3ff;stroke-width:2}
 #libMap .lib-octave{stroke:#ffffff17;stroke-width:1}
 #libMap .lib-hitpoint{stroke:#f4fbff;stroke-width:4;stroke-linecap:round}
-:is(#library,#instruments) .lib-axis{justify-content:space-between;margin-top:4px}
-:is(#library,#instruments) .lib-audition{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-:is(#library,#instruments) .lib-play{flex-wrap:wrap}
-:is(#library,#instruments) .lib-play button{min-width:var(--control);padding:4px}
-:is(#library,#instruments) :is(#libOctave,#insOctave){min-width:64px;text-align:center}
-:is(#library,#instruments) .lib-velocity{display:flex;align-items:center;gap:8px;margin-left:auto;font-weight:600;color:#cfd9e3}
-:is(#library,#instruments) .lib-velocity input{width:140px;margin:0}
-:is(#library,#instruments) output{font:12px ui-monospace,Menlo,monospace;color:var(--accent);min-width:3ch;text-align:right}
+:is(#library,#instruments,#render) .lib-axis{justify-content:space-between;margin-top:4px}
+:is(#library,#instruments,#render) .lib-audition{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+:is(#library,#instruments,#render) .lib-play{flex-wrap:wrap}
+:is(#library,#instruments,#render) .lib-play button{min-width:var(--control);padding:4px}
+:is(#library,#instruments,#render) :is(#libOctave,#insOctave){min-width:64px;text-align:center}
+:is(#library,#instruments,#render) .lib-velocity{display:flex;align-items:center;gap:8px;margin-left:auto;font-weight:600;color:#cfd9e3}
+:is(#library,#instruments,#render) .lib-velocity input{width:140px;margin:0}
+:is(#library,#instruments,#render) output{font:12px ui-monospace,Menlo,monospace;color:var(--accent);min-width:3ch;text-align:right}
 :is(#libKeys,#insKeys){display:grid;grid-template-columns:repeat(13,minmax(24px,1fr));gap:2px;padding:4px;border-radius:8px;overflow-x:auto;overscroll-behavior-x:contain;background:#080c10}
-:is(#library,#instruments) :is(#libKeys,#insKeys) button{height:46px;min-height:46px;padding:0 0 6px;display:flex;align-items:flex-end;justify-content:center;font:600 11px ui-monospace,Menlo,monospace;border-radius:0 0 5px 5px;box-shadow:inset 0 -4px #b1afa9;border:1px solid #181818;color:#3a4048;background:linear-gradient(#b2b2ae,#fbf8ef 25%,#e7e5de)/*drawn*/}
-:is(#library,#instruments) :is(#libKeys,#insKeys) button.black{color:#c3c9cf;background:linear-gradient(#14171c,#2d3238);box-shadow:inset 0 -5px #090b0d}
-:is(#library,#instruments) :is(#libKeys,#insKeys) button:hover:not(:disabled){filter:brightness(1.1);box-shadow:inset 0 -3px var(--accent)}
+:is(#library,#instruments,#render) :is(#libKeys,#insKeys) button{height:46px;min-height:46px;padding:0 0 6px;display:flex;align-items:flex-end;justify-content:center;font:600 11px ui-monospace,Menlo,monospace;border-radius:0 0 5px 5px;box-shadow:inset 0 -4px #b1afa9;border:1px solid #181818;color:#3a4048;background:linear-gradient(#b2b2ae,#fbf8ef 25%,#e7e5de)/*drawn*/}
+:is(#library,#instruments,#render) :is(#libKeys,#insKeys) button.black{color:#c3c9cf;background:linear-gradient(#14171c,#2d3238);box-shadow:inset 0 -5px #090b0d}
+:is(#library,#instruments,#render) :is(#libKeys,#insKeys) button:hover:not(:disabled){filter:brightness(1.1);box-shadow:inset 0 -3px var(--accent)}
 #libZone{margin:0;min-height:2.8em;font:12px/1.4 ui-monospace,Menlo,monospace;color:#d7e4ef}
 #libReport{border-top:1px solid var(--edge-line);padding:12px 0 0}
 #libReport summary{min-height:24px;font-weight:600;color:#cfd9e3}
@@ -911,8 +911,8 @@ header .levels div{display:flex;align-items:center;gap:6px}
 #libReport p{margin:4px 0}
 #libReport .lib-opcodes li{color:#ffcb80;font-family:ui-monospace,Menlo,monospace}
 #libReport .lib-files li{overflow-wrap:anywhere;font-size:12px}
-:is(#library,#instruments) .lib-remove{flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--edge-line)}
-:is(#library,#instruments) #libUninstall,:is(#library,#instruments) #libDelete{color:#ffd0c8;background:linear-gradient(#5a3534,#3a2424)}
+:is(#library,#instruments,#render) .lib-remove{flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--edge-line)}
+:is(#library,#instruments,#render) #libUninstall,:is(#library,#instruments,#render) #libDelete{color:#ffd0c8;background:linear-gradient(#5a3534,#3a2424)}
 #libConfirm{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 #libConfirm[hidden]{display:none}
 #libAlert,#libStatus{margin:16px 0 0;padding:8px 12px;border-radius:6px;font-size:12px;overflow-wrap:anywhere}
@@ -952,29 +952,63 @@ header .levels div{display:flex;align-items:center;gap:6px}
 #insTrouble{margin:0;padding:8px 12px;border-radius:6px;font-size:12px;background:#3a2424;color:#ffd0c8}
 #instruments [hidden],#instruments .ins-voice [hidden]{display:none}
 @media(max-width:990px){
- :is(#library,#instruments) .lib-use{grid-template-columns:auto minmax(0,1fr)}
- :is(#library,#instruments) .lib-use .lib-parts{grid-column:1/-1;grid-row:2}
- :is(#library,#instruments) .lib-body{grid-template-columns:208px minmax(0,1fr)}
- :is(#library,#instruments) .lib-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :is(#library,#instruments,#render) .lib-use{grid-template-columns:auto minmax(0,1fr)}
+ :is(#library,#instruments,#render) .lib-use .lib-parts{grid-column:1/-1;grid-row:2}
+ :is(#library,#instruments,#render) .lib-body{grid-template-columns:208px minmax(0,1fr)}
+ :is(#library,#instruments,#render) .lib-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:600px){
- :is(#library,#instruments) .lib-use{grid-template-columns:minmax(0,1fr)}
- :is(#library,#instruments) .lib-parts{grid-template-columns:repeat(4,minmax(0,1fr))}
+ :is(#library,#instruments,#render) .lib-use{grid-template-columns:minmax(0,1fr)}
+ :is(#library,#instruments,#render) .lib-parts{grid-template-columns:repeat(4,minmax(0,1fr))}
  #libPacks{max-height:240px;overflow:auto}
- :is(#library,#instruments){width:calc(100vw - 12px);max-height:96dvh}
- :is(#library,#instruments) .lib-body{grid-template-columns:minmax(0,1fr);gap:24px}
+ :is(#library,#instruments,#render){width:calc(100vw - 12px);max-height:96dvh}
+ :is(#library,#instruments,#render) .lib-body{grid-template-columns:minmax(0,1fr);gap:24px}
  .lib-list{max-height:180px;overflow:auto}
  #insList{height:auto;max-height:220px}
  :is(#instruments .ins-dials,#insKitMap){grid-template-columns:minmax(0,1fr)}
- :is(#library,#instruments) .lib-sign :is(svg,small){display:none}
- :is(#library,#instruments) .lib-sign span{font-size:26px}
- :is(#library,#instruments) .lib-head h2{font-size:22px}
- :is(#library,#instruments) .lib-intake{display:grid;gap:12px}
- :is(#library,#instruments) .lib-intake button{flex:1}
- :is(#library,#instruments) .lib-velocity{width:100%}
- :is(#library,#instruments) .lib-velocity input{flex:1;width:0}
+ :is(#library,#instruments,#render) .lib-sign :is(svg,small){display:none}
+ :is(#library,#instruments,#render) .lib-sign span{font-size:26px}
+ :is(#library,#instruments,#render) .lib-head h2{font-size:22px}
+ :is(#library,#instruments,#render) .lib-intake{display:grid;gap:12px}
+ :is(#library,#instruments,#render) .lib-intake button{flex:1}
+ :is(#library,#instruments,#render) .lib-velocity{width:100%}
+ :is(#library,#instruments,#render) .lib-velocity input{flex:1;width:0}
  :is(#libKeys,#insKeys){gap:1px;padding:2px}
  :is(#libKeys,#insKeys) span{display:none}
+}
+/* Render panel • the room sends on the shelf, the files and their measurements beside it */
+#render .lib-head h2{margin:0;font-size:22px}
+#render .lib-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+#render select{height:var(--control);width:100%;padding:0 8px;border-radius:6px;border:1px solid #070b10;background:#101720;color:#f4fbff;font:13px -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+#rnCredit,#rnRoomNote,#rnStatus{margin:0;font-size:12px;color:#aab7c4;overflow-wrap:anywhere}
+#rnCredit:empty,#rnRoomNote:empty{display:none}
+#render .rn-sends{display:grid;gap:4px}
+#render .rn-sends label{display:grid;grid-template-columns:48px minmax(0,1fr) 40px;align-items:center;gap:8px;font-weight:600;color:#cfd9e3}
+#render .rn-sends input{width:100%;margin:0}
+#render .rn-hear{display:grid;gap:4px;font-weight:600;color:#cfd9e3}
+#render :is(#rnHear,#rnWants){grid-template-columns:repeat(3,minmax(0,1fr))}
+#render .rn-wants{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 12px}
+#render .rn-wants h3{margin:0;font:600 13px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#cfd9e3}
+#render .rn-shape{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px}
+#render .rn-shape label{display:grid;gap:4px;font-weight:600;color:#cfd9e3}
+#render .rn-go{display:flex;align-items:center;gap:12px}
+#render #rnMake{min-width:96px;color:#10261d;background:linear-gradient(#a6f7d2,#5fcf9d);text-shadow:0 1px #fff8}
+#render #rnMake.busy{color:inherit;background:linear-gradient(#485360,#27303b);text-shadow:0 1px 1px #000a}
+#rnTrouble{margin:0;padding:8px 12px;border-radius:6px;font-size:12px;background:#3a2424;color:#ffd0c8}
+#render #rnMade{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding-top:16px;border-top:1px solid var(--edge-line)}
+#render .rn-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(144px,1fr));gap:4px}
+#render .rn-files button{display:grid;gap:2px;text-align:left;padding:8px;min-width:0;overflow-wrap:anywhere}
+#render .rn-files span{font-size:11px;font-weight:500;color:#aab7c4}
+#render .rn-files .warn span{color:#ffcb80}
+#render button[aria-pressed=true]{color:var(--accent);background:#0f1a17}
+#rnSheet{display:block;width:100%;height:auto;aspect-ratio:1440/640;border-radius:8px;background:#0d1319}
+#rnNotes{margin:0;padding-left:16px;font-size:13px;color:#ffcb80}
+#rnNotes.good{padding:0;list-style:none;color:#aab7c4}
+#render .lib-actions{flex-wrap:wrap}
+#render [hidden]{display:none!important}
+@media(max-width:600px){
+ #render .rn-shape,#render .lib-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #render .rn-files{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 /* The Thirteenth Room, a brass music box */
 #gallery{/*drawn*/padding:16px;border:19px solid transparent;border-radius:14px;box-shadow:0 26px 90px #000c;background:var(--screw) 4px 4px/14px no-repeat border-box,var(--screw) calc(100% - 4px) 4px/14px no-repeat border-box,var(--screw) 4px calc(100% - 4px)/14px no-repeat border-box,var(--screw) calc(100% - 4px) calc(100% - 4px)/14px no-repeat border-box,linear-gradient(#0b2529,#0a1726) padding-box,var(--filing,none) border-box,linear-gradient(118deg,#f8e2a4,#a87632 16%,#e8c578 31%,#85571f 50%,#dcb364 68%,#80531e 84%,#f0d490) border-box;width:min(600px,95vw);color:#fbefcf}
@@ -1081,7 +1115,7 @@ header .levels div{display:flex;align-items:center;gap:6px}
 <div class="row transport"><button id="reset" aria-label="Rewind" title="Return to bar 17">⏮</button><button id="play" title="Space" aria-keyshortcuts="Space">▶ Play</button></div>
 <div class="lcd"><div id="bar"></div><div><b id="tempo">105</b> <small>BPM</small></div></div>
 <div class="levels" aria-hidden="true"><div>L<span class="meter"><i></i></span></div><div>R<span class="meter"><i></i></span></div></div>
-<div class="row keypad"><button id="files" aria-haspopup="dialog">Files</button><button id="silkOpen" title="Open the Silk sound bank">✦ Synths</button><button id="insOpen" aria-haspopup="dialog" title="Modeled pianos, orchestral instruments and drum kits for your parts">Instruments</button><button id="libOpen" aria-haspopup="dialog">Samples</button><button id="pdOpen" aria-haspopup="dialog">Produce</button><button id="midi">Export MIDI ↓</button><button id="ai">AI handoff</button><button id="museum">♫ Title theme</button><button id="boostOpen" aria-haspopup="dialog" title="Turn the mix engine stages on and off">Boost</button></div>
+<div class="row keypad"><button id="files" aria-haspopup="dialog">Files</button><button id="silkOpen" title="Open the Silk sound bank">✦ Synths</button><button id="insOpen" aria-haspopup="dialog" title="Modeled pianos, orchestral instruments and drum kits for your parts">Instruments</button><button id="libOpen" aria-haspopup="dialog">Samples</button><button id="pdOpen" aria-haspopup="dialog">Produce</button><button id="renderOpen" aria-haspopup="dialog" title="Render and measure the mix, the parts and the room">Render</button><button id="midi">Export MIDI ↓</button><button id="ai">AI handoff</button><button id="museum">♫ Title theme</button><button id="boostOpen" aria-haspopup="dialog" title="Turn the mix engine stages on and off">Boost</button></div>
 </header>
 <div id="studio">
 <section id="module">
@@ -1467,6 +1501,44 @@ header .levels div{display:flex;align-items:center;gap:6px}
     </div>
     <div id="insKeys" role="group" aria-label="Play the keys"></div>
     <label class="lib-velocity">Velocity <input id="insVelocity" type="range" min="1" max="127" value="84"><output id="insVelValue">84</output></label>
+   </div>
+  </div>
+ </div>
+</dialog>
+<dialog id="render" aria-label="Render">
+ <div class="lib-top">
+  <div class="lib-sign"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 20h3m3-5v10m4-15v20m4-24v28m4-22v16m4-20v24m4-15v6m3-3h3"/></svg><span>Render</span><small>MIDIMANCY &nbsp;/&nbsp; MIXDOWN</small></div>
+  <button id="rnClose" aria-label="Close render">Close &nbsp;×</button>
+ </div>
+ <div class="lib-intake"><p class="lib-note">Make audio files of the take you hear now, and check them before you send them on. All files start at the same moment and are equally long, so stems line up in any program.</p></div>
+ <div class="lib-body">
+  <div class="lib-shelf">
+   <label class="lib-filter">Room <select id="rnRoom"></select></label>
+   <p id="rnCredit"></p>
+   <div class="rn-sends" id="rnSends" role="group" aria-label="Room sends"></div>
+   <div class="rn-hear"><span id="rnHearName">Listen to</span><div class="lib-parts" id="rnHear" role="group" aria-labelledby="rnHearName"><button data-hear="both" aria-pressed="true">Both</button><button data-hear="dry" aria-pressed="false">Dry</button><button data-hear="room" aria-pressed="false">Room</button></div></div>
+   <p id="rnRoomNote" role="status"></p>
+  </div>
+  <div class="lib-detail">
+   <div class="rn-wants">
+    <h3>Files</h3>
+    <div class="lib-parts" id="rnWants" role="group" aria-label="Files to make"><button data-want="mix" aria-pressed="true" title="What Play gives, 24-bit">Mix</button><button data-want="stems" aria-pressed="false" title="Each part before Boost and the room, 32-bit float">Stems</button><button data-want="room" aria-pressed="false" title="What the room gives back, 32-bit float">Room</button></div>
+   </div>
+   <div class="rn-shape">
+    <label>Rate <select id="rnRate"><option value="48000">48 kHz</option><option value="44100">44.1 kHz</option></select></label>
+    <label>Form <select id="rnForm"><option value="song">Once, with its tail</option><option value="loop">Seamless loop</option></select></label>
+    <label>Lead-in <select id="rnLead"><option value="0">None</option><option value="1">1 second</option><option value="2">2 seconds</option></select></label>
+    <label>Tail <select id="rnTail"><option value="3">3 seconds</option><option value="6" selected>6 seconds</option><option value="12">12 seconds</option></select></label>
+   </div>
+   <div class="rn-go"><button id="rnMake">Render</button><p id="rnStatus" role="status"></p></div>
+   <p id="rnTrouble" role="alert" hidden></p>
+   <div id="rnMade" hidden>
+    <div class="rn-files" id="rnFiles" role="group" aria-label="Finished files"></div>
+    <div class="lib-head"><h2 id="rnName"></h2></div>
+    <img id="rnSheet" alt="">
+    <dl class="lib-stats" id="rnStats"></dl>
+    <ul id="rnNotes"></ul>
+    <div class="lib-actions"><button id="rnSave">Download WAV ↓</button><button id="rnZip">Download all, zipped ↓</button></div>
    </div>
   </div>
  </div>
@@ -6440,12 +6512,12 @@ class Loom extends AudioWorkletProcessor{
   this.polish=o.polish&&!this.concert&&!o.mirage?new Polish(o.bpm||105,{kitSound:o.polish.kit,kernels}):null;
   this.boost(o.polish);
   this.players=o.samples&&!this.concert&&!o.mirage?new Players(o.samples):null;
-  this.pianos=null;this.stems=null;this.partL=new Float32Array(128);this.partR=new Float32Array(128);this.partGain=new Float64Array(7);
-  // raw gives a part as it enters the mixer, for a stem. timed measures what share of
+  this.pianos=null;this.stems=null;this.room=null;this.sends=new Float64Array(7);this.wet=new Float64Array(7);this.hear='both';this.faders=this.target;this.partL=new Float32Array(128);this.partR=new Float32Array(128);this.partGain=new Float64Array(7);
+  // raw gives the parts as they enter the mixer, added up, for a stem. timed measures what share of
   // real time the last half second took, for an engine that plays live.
   this.raw=!!o.raw;this.timed=!!o.live;this.busy=0;this.spent=0;this.load=0;
   this.port.onmessage=e=>this.receive(e.data);this.reset();this.furnish(o);
-  for(let k=0;k<7;k++)this.partGain[k]=this.level(k)
+  for(let k=0;k<7;k++){this.partGain[k]=this.level(k);this.wet[k]=this.sent(k)}
  }
  // A Silk sound on its own has nothing to make room for.
  boost(settings){if(settings)this.polish?.configure(this.silk.solo?{...settings,carve:false}:settings)}
@@ -6453,8 +6525,20 @@ class Loom extends AudioWorkletProcessor{
  furnish(o){
   if(this.concert||o.mirage)return;
   if(o.pianos)(this.pianos??=new Pianos(this.port)).configure(o.pianos);
-  if(o.stems)(this.stems??=new Stems()).configure(o.stems,this.seconds())
+  if(o.stems)(this.stems??=new Stems()).configure(o.stems,this.seconds());
+  if(o.room)this.place(o.room)
  }
+ // The return of the room: {rows:{part:{left,right,rate}|null}, sends:[0..1 × 7], hear:'both'|'dry'|'room'}.
+ // Each part has a row of its own, so Mute, Solo and a send act at once and need no new render.
+ place({rows,sends,hear}){
+  this.room??=new Stems();
+  if(rows)this.room.configure(rows,this.seconds());
+  if(sends)this.sends.set(sends);
+  if(hear){this.hear=hear;this.balance()}
+ }
+ balance(){this.target=this.hear==='room'?this.faders.map(()=>0):this.faders}
+ // How much of the room part k has now. It follows the part's fader.
+ sent(k){return this.hear==='dry'?0:this.sends[k]*this.faders[k]}
  // Seconds from the first bar to the playhead.
  seconds(){
   const t=this.tempos;if(!t)return this.beat/(this.step*sampleRate);
@@ -6462,14 +6546,14 @@ class Loom extends AudioWorkletProcessor{
  }
  // Start at another beat, with the pedals and the held notes that belong there.
  seek(beat){
-  this.reset();this.beat=Math.max(0,Math.min(this.duration-1e-6,beat));if(this.tempos)this.pace();this.cue();this.stems?.seek(this.seconds());
+  this.reset();this.beat=Math.max(0,Math.min(this.duration-1e-6,beat));if(this.tempos)this.pace();this.cue();this.stems?.seek(this.seconds());this.room?.seek(this.seconds());
   const tick=this.beat*480;this.at=0;this.pianos?.pedal(tick,0);
   for(let i=0;i<this.idx;i++){const n=this.notes[i],rest=n[0]+n[1]-tick;if(n[4]!==6&&rest>1)this.start([tick,rest,...n.slice(2)])}
  }
  receive(m){
   this.furnish(m);
   if(m.seek!=null&&!this.concert)this.seek(m.seek);
-  if(m.panic){this.pianos?.reset();this.stems?.seek(1e9)}
+  if(m.panic){this.pianos?.reset();this.stems?.seek(1e9);this.room?.seek(1e9)}
   // A hand on the keys and a foot on the pedals, for a part that has a piano.
   if(m.press)this.pianos?.parts[m.press.part]?.on(m.press.pitch,m.press.velocity,0,Infinity);
   if(m.lift)this.pianos?.parts[m.lift.part]?.off(m.lift.pitch,0);
@@ -6479,7 +6563,7 @@ class Loom extends AudioWorkletProcessor{
   if(m.kitHits&&this.polish)Object.assign(this.polish.kit.hits,m.kitHits);
   this.boost(m.polish);
   if(m.samples&&!this.concert)(this.players??=new Players()).configure(m.samples);
-  if(m.mix)this.target=m.mix;
+  if(m.mix){this.faders=m.mix;this.balance()}
   if(m.reset)this.reset();
   if(m.tone)this.tone=m.tone;
   if(m.dispose)this.done=true;
@@ -6492,7 +6576,7 @@ class Loom extends AudioWorkletProcessor{
  // Pass over the notes before the playhead.
  cue(slack=0){while(this.idx<this.notes.length&&this.notes[this.idx][0]<this.beat*480+slack)this.idx++}
  reset(){
-  this.polish?.reset();this.silk.reset();this.players?.reset();this.hall?.reset();this.pianos?.reset();this.stems?.seek(0);
+  this.polish?.reset();this.silk.reset();this.players?.reset();this.hall?.reset();this.pianos?.reset();this.stems?.seek(0);this.room?.seek(0);
   this.seed=417;this.beat=0;this.idx=0;this.count=0;this.l=0;this.r=0;this.head=0;this.lo=0;this.ro=0;
   for(const v of this.voices)v.left=0;
   for(const d of this.echo)d.fill(0);
@@ -6532,7 +6616,7 @@ class Loom extends AudioWorkletProcessor{
   }
  }
  // What a part's level is now: its fader, and the dial that Lead, Bass and Bells have.
- level(k){const p=this.p;return this.raw?1: this.mix[k]*(k===0?p[1]/75:k===2?p[2]/70:k===3?p[3]/80:1)}
+ level(k){const p=this.p;return this.mix[k]*(k===0?p[1]/75:k===2?p[2]/70:k===3?p[3]/80:1)}
  // A finished part joins its mixer lane. Its level glides from where the last block left it.
  lane(k,L,R,from,to,desk){
   const a=desk?desk.strips[k].L:this.mainL,b=desk?desk.strips[k].R:this.mainR,aim=this.level(k),move=(aim-this.partGain[k])/128;let g=this.partGain[k];
@@ -6540,8 +6624,22 @@ class Loom extends AudioWorkletProcessor{
   this.partGain[k]=g
  }
  stem(from,to,desk){
-  const L=this.partL,R=this.partR;
-  for(let k=0;k<7;k++){L.fill(0,from,to);R.fill(0,from,to);if(this.stems.read(k,L,R,from,to))this.lane(k,L,R,from,to,desk);else this.partGain[k]=this.level(k)}
+  const L=this.partL,R=this.partR,{stems,room,wet}=this;
+  if(stems?.on)for(let k=0;k<7;k++){L.fill(0,from,to);R.fill(0,from,to);if(stems.read(k,L,R,from,to))this.lane(k,L,R,from,to,desk);else this.partGain[k]=this.level(k)}
+  // The room joins behind the lanes, where Boost takes the other returns.
+  if(room?.on)for(let k=0;k<7;k++){
+   L.fill(0,from,to);R.fill(0,from,to);const aim=this.sent(k);if(!room.read(k,L,R,from,to)){wet[k]=aim;continue}
+   const a=desk?.backL??this.mainL,b=desk?.backR??this.mainR,move=(aim-wet[k])/128;let g=wet[k];
+   for(let j=from;j<to;j++){g+=move;a[j]+=L[j]*g;b[j]+=R[j]*g}
+   wet[k]=Math.abs(aim-g)<1e-9?aim:g
+  }
+ }
+ // The lanes of Boost added up before any of its stages, with the drums it plays itself.
+ flat(desk,L,R,n){
+  const {strips,backL,backR,low}=desk,d=strips[6];for(let k=0;k<12;k++)low[k]=tiny(low[k]);
+  desk.kit.run(d.L,d.R,n,desk.kitLevel);
+  for(let j=0;j<n;j++){let l=backL[j],r=backR[j];for(let k=0;k<7;k++){l+=strips[k].L[j];r+=strips[k].R[j]}L[j]=l;R[j]=r}
+  for(const s of strips){s.L.fill(0);s.R.fill(0)}backL.fill(0);backR.fill(0)
  }
  grand(n,mainL,mainR,desk){
   const s=this.pianos,[l,r]=s.bye;
@@ -6560,7 +6658,7 @@ class Loom extends AudioWorkletProcessor{
   silk.desk=desk?.strips??null;
   const players=this.players?.on||this.players?.sampler.count?this.players:null,played=players?.live;
   silk.fed=!!players;
-  const pianos=this.pianos?.on?this.pianos:null,stems=this.stems?.on?this.stems:null,began=this.timed?Date.now():0;let read=0;
+  const pianos=this.pianos?.on?this.pianos:null,stems=this.stems?.on||this.room?.on,began=this.timed?Date.now():0;let read=0;
   // Silk renders in stretches: up to each note, then to the end of the block.
   const awake=()=>silk.serial>0||silk.stage!=null||this.players!=null,mainL=desk?.backL??this.mainL,mainR=desk?.backR??this.mainR;let from=0,n=L.length,over=false;
   const catchUp=j=>{if(awake())silk.run(from,j);else{silk.outL.fill(0,from,j);silk.outR.fill(0,from,j)}from=j};
@@ -6607,14 +6705,14 @@ class Loom extends AudioWorkletProcessor{
    mainL[j]=(desk?0:this.lo)+sampleL+drums+u*p[5]*.006;mainR[j]=(desk?0:this.ro)+sampleR+drums+w*p[5]*.006;
    this.beat+=this.step;
    // End of the material: go round again, or stop here.
-   if(this.beat>=this.duration){if(this.once){n=j+1;over=true;break}this.beat-=this.duration;this.idx=0;pianos?.jump();if(stems){this.stem(read,j+1,desk);read=j+1;stems.seek(this.seconds(),true)}}
+   if(this.beat>=this.duration){if(this.once){n=j+1;over=true;break}this.beat-=this.duration;this.idx=0;pianos?.jump();if(stems){this.stem(read,j+1,desk);read=j+1;const s=this.seconds();this.stems?.seek(s,true);this.room?.seek(s,true)}}
    if(this.tempos&&(this.beat<this.from||this.beat>=this.until))this.pace()
   }
   catchUp(n);
   if(stems)this.stem(read,n,desk);
   if(this.pianos?.on||this.pianos?.left)this.grand(n,mainL,mainR,desk);
   for(let j=0;j<n;j++){mainL[j]+=silk.outL[j]*tail[j];mainR[j]+=silk.outR[j]*tail[j]}
-  if(desk)desk.run(L,R,n);else if(this.raw)for(let j=0;j<n;j++){L[j]=mainL[j];R[j]=mainR[j]}else for(let j=0;j<n;j++){L[j]=.92*Math.tanh(mainL[j]);R[j]=.92*Math.tanh(mainR[j])}
+  if(desk&&this.raw)this.flat(desk,L,R,n);else if(desk)desk.run(L,R,n);else if(this.raw)for(let j=0;j<n;j++){L[j]=mainL[j];R[j]=mainR[j]}else for(let j=0;j<n;j++){L[j]=.92*Math.tanh(mainL[j]);R[j]=.92*Math.tanh(mainR[j])}
   for(let j=0;j<n;j++)this.meter(L[j],R[j]);
   if(over){L.fill(0,n);R.fill(0,n);this.port.postMessage(this.concert?[this.duration]:[this.duration,this.p,this.l,this.r,'end']);return false}
   this.count+=L.length;
@@ -7708,7 +7806,9 @@ function stemFor(k,rate){
  return all.find(s=>s.rate===(rate??stemRate()))??(rate?null:all[0]??null)
 }
 const stemFits=(k,rate=stemRate())=>!!stemFor(k,rate);
-const stemDue=k=>wantsStem(k)&&!stemFits(k)&&stemTrouble.get(k)?.key!==stemKey(k);
+// The last try failed or was cancelled, and nothing has changed since.
+const stemFailed=k=>stemTrouble.has(k)&&stemTrouble.get(k).key===stemKey(k);
+const stemDue=k=>wantsStem(k)&&!stemFits(k)&&!stemFailed(k);
 const stemOption=(k,{left,right,rate})=>({left,right,rate,gain:modeled[k].gain+(catalogTrim[modeled[k].id]??0)});
 function keepStem(k,made){
  const old=stemsReady.get(k),now=made.rate===stemRate()||!old||old.key!==made.key;
@@ -7779,17 +7879,15 @@ function scoreMoved(){
  const due=modeled.some((_,k)=>stemDue(k));
  // An undo can bring back a part whose stem is still here, with nothing due and nothing sent.
  if(stemsSent.size||modeled.some((_,k)=>wantsStem(k)))sendModeled();
- if(stemJob&&(!modeled[stemJob.part]||!wantsStem(stemJob.part)||stemKey(stemJob.part)!==stemJob.key))stemJob.stop(true);
+ if(stemJob&&(!modeled[stemJob.part]||!stemJob.asked&&!wantsStem(stemJob.part)||stemKey(stemJob.part)!==stemJob.key))stemJob.stop(true);
  clearTimeout(stemTimer);if(due)stemTimer=setTimeout(()=>freezeNext().catch(()=>{}),500);drawModeled()
 }
 async function freezeNext(){
  if(stemJob)return stemJob.done.catch(()=>{}).then(freezeNext);
  const k=modeled.findIndex((_,k)=>stemDue(k));if(k<0)return;
- const key=stemKey(k);
  try{await makeStem(k,stemRate())}catch(e){
   if(e.stale){if(modeled.some((_,k)=>stemDue(k))){clearTimeout(stemTimer);stemTimer=setTimeout(()=>freezeNext().catch(()=>{}),500)}drawModeled();return}
   if(isRendered(modeled[k])){
-   stemTrouble.set(k,{key,stopped:!!e.stopped,message:e.message});
    if(!e.stopped)$('status').textContent=modeledName(k)+' could not be rendered. '+e.message+' The synth plays instead.'
   }else{strain.delete(k);if(modeled[k])delete modeled[k].frozen;if(!e.stopped)$('status').textContent='The part could not be frozen. '+e.message}
  }
@@ -7799,14 +7897,22 @@ async function freezeNext(){
 function renderAgain(k){stemTrouble.delete(k);scoreMoved()}
 // Renders part k as it enters the mixer, in a worker. A piano runs in the same engine that
 // plays live, a catalog instrument in its own module. One at a time, because each fills a core.
-async function makeStem(k,rate){
- while(stemJob)await stemJob.done.catch(()=>{});
+// asked means that a file or the room needs the part, so a piano is rendered even if it plays
+// live. signal stops this caller's render and no other.
+async function makeStem(k,rate,{signal,asked=false,progress=()=>{}}={}){
+ while(stemJob)await orStop(stemJob.done.catch(()=>{}),signal);
+ if(!modeled[k])throw Error('The part has another instrument now.');
  const had=stemFor(k,rate);if(had)return keepStem(k,had);
- const job=stemJob={part:k,key:stemKey(k),share:0,phase:'render',stop:()=>{}},rendered=isRendered(modeled[k]);
+ const job=stemJob={part:k,key:stemKey(k),share:0,phase:'render',asked,progress,stop:()=>{}},rendered=isRendered(modeled[k]);
  // stale: an edit ended it, and a new one follows. Otherwise someone pressed Cancel.
  const ended=stale=>Object.assign(Error('Stopped.'),stale?{stale}:{stopped:true});
  job.done=(rendered?renderPart(k,rate,job,ended):freezePart(k,rate,job,ended)).finally(()=>{if(stemJob===job)stemJob=null;drawModeled()});
- const made=await job.done;
+ const stop=()=>job.stop();if(signal?.aborted)stop();signal?.addEventListener('abort',stop);
+ let made;try{made=await job.done}catch(e){
+  // The same notes would fail again, so nothing tries them until something changes.
+  if(rendered&&!e.stale&&!signal?.aborted&&modeled[k])stemTrouble.set(k,{key:job.key,stopped:!!e.stopped,message:e.message});throw e
+ }finally{signal?.removeEventListener('abort',stop)}
+ if(rendered)stemTrouble.delete(k);
  return modeled[k]?keepStem(k,{key:job.key,...made}):made
 }
 async function renderPart(k,rate,job,ended){
@@ -7815,7 +7921,7 @@ async function renderPart(k,rate,job,ended){
  // A download goes on after a cancel, so the next try finds it done.
  await Promise.race([bloodModule('catalog'),new Promise((_,no)=>signal.addEventListener('abort',()=>no(signal.reason)))]);
  job.phase='render';drawModeled();
- const {left,right,unsupported}=await renderCatalog({...part,rate},{signal,progress:x=>{job.share=x;drawModeled()}});
+ const {left,right,unsupported}=await renderCatalog({...part,rate},{signal,progress:x=>{job.share=x;job.progress(x);drawModeled()}});
  return {rate,left,right,unsupported,notes:part.notes}
 }
 async function freezePart(k,rate,job,ended){
@@ -7844,17 +7950,18 @@ onmessage=({data:{options,rate,frames}})=>{try{
 }catch(e){postMessage({error:e.message})}}`],{type:'text/javascript'})),worker=job.worker=new Worker(url),finish=()=>{worker.terminate();URL.revokeObjectURL(url)};
   job.stop=stale=>{finish();reject(ended(stale))};
   worker.onerror=()=>{finish();reject(Error('The renderer stopped.'))};
-  worker.onmessage=({data})=>{if(data.share!==undefined){job.share=data.share;drawModeled()}else{finish();data.error?reject(Error(data.error)):resolve(data)}};
+  worker.onmessage=({data})=>{if(data.share!==undefined){job.share=data.share;job.progress(data.share);drawModeled()}else{finish();data.error?reject(Error(data.error)):resolve(data)}};
   worker.postMessage({options,rate,frames})
  })
 }
+const lostPianos=()=>pianoModule?[]:[...new Set(modeled.filter(isPiano).map(r=>pianoBank.find(p=>p.id===r.id).name))];
 // Renders what an export at this rate still needs, and stops between parts when tell returns
 // false. It throws, with the reason, when a part would not sound as it does here, because an
 // export must never swap an instrument in silence.
 async function modeledSettled(rate,tell=()=>{}){
  await syncModeled();
- const lost=[...new Set(modeled.filter(isPiano).map(r=>pianoBank.find(p=>p.id===r.id).name))];
- if(lost.length&&!pianoModule)throw Error(lost.join(' and ')+' cannot play. '+pianoTrouble+' Nothing was exported. Choose another instrument for the part to export without it.');
+ const lost=lostPianos();
+ if(lost.length)throw Error(lost.join(' and ')+' cannot play. '+pianoTrouble+' Nothing was exported. Choose another instrument for the part to export without it.');
  let quit=false;const watch=()=>{if(stemJob&&tell(stemJob)===false)quit=true};modeledWatch.push(watch);
  try{for(let k=0;k<7;k++)while(!quit&&renders(k)&&!stemFor(k,rate))try{await makeStem(k,rate)}catch(e){
   if(!e.stale)throw Error(e.stopped?'The render was stopped. Nothing was exported.':modeledName(k)+' could not be rendered. '+e.message+' Nothing was exported. Choose another instrument for the part to export without it.')
@@ -8168,9 +8275,260 @@ onmessage=async({data:{module,job,lanes}})=>{try{
   try{send(module)}catch{send(bytes)}
  })}finally{worker.terminate();signal?.removeEventListener('abort',stop)}
 }
+// Renders the arrangement to files that line up sample by sample. The Render panel and
+// tools/render.mjs both call renderArrangement, and the room that plays live is made from
+// the same dry parts.
+//
+// What each file is:
+//  mix   what Play gives, with Mute, Solo, Boost and the room.
+//  stem  one part as it enters the mixer: its level, its automation and the synth's own
+//        effects. No Boost, no pedal, no room. A muted part has no stem.
+//  room  what the room gives back for all its sends, and nothing else.
+// The stems and the room add up to the raw sum x. With Boost off the mix is .92*tanh(x),
+// for each sample and side. With Boost on, its stages work on the parts before and after
+// they are added, so no sum of files gives the mix.
+//
+// Every file starts at the same sample, lead silent frames before bar 1, and is equally long.
+// The form 'song' plays once and lets the sound die away. 'loop' is one exact pass, with
+// the end of the pass before it still ringing at the start, as it is when the song goes round.
+function renderFrame({rate=48000,form='song',lead=0,tail=6}={}){
+ if(form!=='song'&&form!=='loop')throw Error('The form is song or loop.');
+ if(!(lead>=0&&lead<=30)||!(tail>=0&&tail<=60))throw Error('The lead-in can be 0 to 30 seconds and the tail 0 to 60.');
+ const song=Math.round(clipSeconds()*rate);if(form==='loop')lead=tail=0;
+ const before=Math.round(lead*rate),after=Math.round(tail*rate);
+ return {rate,form,lead:before,song,tail:after,frames:before+song+after}
+}
+// Runs the engine once, faster than real time. It throws away skip frames, puts lead silent
+// ones in front and fades out over the last fade frames. It runs in a worker.
+function runEngine(Engine,{options,skip=0,lead=0,frames,fade=0},tell=()=>{}){
+ const engine=new Engine({processorOptions:options}),left=new Float32Array(frames),right=new Float32Array(frames),out=[[new Float32Array(128),new Float32Array(128)]],total=skip+frames-lead;
+ for(let i=0;i<total;i+=128){
+  const on=engine.process([],out);if(engine.port.wrong)throw Error(engine.port.wrong);
+  const from=Math.max(0,skip-i),n=Math.min(128,total-i);
+  if(from<n){const at=lead+i+from-skip;left.set(out[0][0].subarray(from,n),at);right.set(out[0][1].subarray(from,n),at)}
+  if(!on)break;if(i%32768===0)tell(i/total)
+ }
+ for(let i=Math.max(0,frames-fade);i<frames;i++){const g=(frames-i-1)/fade;left[i]*=g;right[i]*=g}
+ return {left,right}
+}
+// Does a list of runs in up to three workers. Each result is the same whichever worker had it.
+async function runEngines(rate,runs,{progress=()=>{},signal}={}){
+ if(!runs.length)return [];if(signal?.aborted)throw Error('Stopped.');
+ const url=URL.createObjectURL(new Blob([$('engine').textContent+'\n'+runEngine+`
+let Engine=null;
+onmessage=({data:{rate,run}})=>{try{
+ Engine??=createLoom(rate,class{port={postMessage(m){if(m?.error)this.wrong=m.error}}},()=>{});
+ const made=runEngine(Engine,run,x=>postMessage({x}));postMessage({made},[made.left.buffer,made.right.buffer])
+}catch(e){postMessage({error:e.message})}}`],{type:'text/javascript'})),out=[],shares=runs.map(()=>0),workers=[];
+ const tell=(i,x)=>{shares[i]=x;progress(shares.reduce((a,b)=>a+b,0)/runs.length)};
+ let next=0,stop;
+ const work=()=>new Promise((done,fail)=>{
+  const worker=new Worker(url);workers.push(worker);let i;
+  const give=()=>{i=next++;if(i<runs.length)worker.postMessage({rate,run:runs[i]});else done()};
+  worker.onmessage=({data})=>{if(data.x!==undefined)tell(i,data.x);else if(data.error)fail(Error(data.error));else{out[i]=data.made;tell(i,1);give()}};
+  worker.onerror=()=>fail(Error('The renderer stopped.'));give()
+ });
+ try{
+  const halted=new Promise((_,fail)=>signal?.addEventListener('abort',stop=()=>fail(Error('Stopped.'))));
+  await Promise.race([halted,Promise.all(Array.from({length:Math.min(runs.length,3,Math.max(1,(globalThis.navigator?.hardwareConcurrency||2)-1))},work))]);return out
+ }finally{for(const w of workers)w.terminate();URL.revokeObjectURL(url);signal?.removeEventListener('abort',stop)}
+}
+// Waits for work that has no way to stop, such as a download. Stopping ends the wait at once.
+async function orStop(work,signal){
+ if(signal?.aborted)throw Error('Stopped.');let stop;
+ try{return await Promise.race([work,new Promise((_,fail)=>signal?.addEventListener('abort',stop=()=>fail(Error('Stopped.'))))])}finally{signal?.removeEventListener('abort',stop)}
+}
+// Every part with a modeled row is rendered once, ahead of time, and the mix, its stem and the
+// room all use that. This is the one way to ask for it, whatever kind of row it is:
+// {left,right,rate,gain}, from the first bar, with its tail. makeStem picks the renderer.
+// Null means the engine plays the part itself: a synth, a sampled instrument, or the synth
+// that stands in while the piano module is missing.
+async function partStem(k,rate,{signal,progress}={}){
+ if(!modeled[k]||isPiano(modeled[k])&&!pianoModule)return null;
+ return stemOption(k,await makeStem(k,rate,{signal,progress,asked:true}))
+}
+// The take, the sounds and the automation as they are now, without what is rendered ahead.
+// songOptions is what Play sends, so nothing the song gains later can be missing here.
+function bounceBase(frame){
+ // Settings are copied, so an edit during a render cannot reach it. Recordings are large and never change.
+ const {stems,pianos,samples,...live}=songOptions(),song=structuredClone(live),loop=frame.form==='loop',end=loop?32:32+(frame.tail/frame.rate+1)*tempoAt(31.99)/60;
+ return {song:{...song,duration:end,once:!loop,curves:loop?song.curves:song.curves.map(c=>[...c,[end,c.at(-1)[1]]])},
+  samples:samples&&{routes:structuredClone(samples.routes),load:samples.load}}
+}
+// Everything a render reads from the page while it works. It differs when someone edits meanwhile.
+const songMark=({song,samples})=>JSON.stringify([song,samples?.routes,modeledSaved(),!!pianoModule,roomSaved(),clip.title,original]);
+const only=(list,k)=>list.map((x,i)=>i===k?x:null);
+// Everything the engine needs to play part k alone and dry. ahead holds the parts from partStem.
+function dryOptions({song,samples},k,ahead){
+ // Without Boost the drums share their voices and their noise with the V4 synths, so the
+ // others play too, unheard. That gives the very samples that are in the mix.
+ const {polish,...rest}=song,route=samples?.routes[k],shared=k===6&&!polish.power&&!route&&!modeled[6];
+ return {...rest,raw:true,mix:Array.from({length:7},(_,i)=>+(i===k)),notes:shared?song.notes:song.notes.filter(n=>n[4]===k),
+  // Of Boost only the drums are left: it plays its own.
+  ...k===6&&polish?.power&&{polish:{power:true,kit:polish.kit}},
+  ...shared?samples&&{samples}:route&&{samples:{routes:only(samples.routes,k),load:{[route.id]:samples.load[route.id]}}},
+  ...shared?ahead&&{stems:ahead}:ahead?.[k]&&{stems:{[k]:ahead[k]}}}
+}
+const runOf=(frame,options)=>({options,skip:frame.form==='loop'?frame.song:0,lead:frame.lead,frames:frame.frames,fade:frame.form==='loop'?0:Math.round(.025*frame.rate)});
+// Gives {frame, title, boost, take, files, skipped, missing, room, raw}. files hold planar audio: {id,kind,part,name,left,right}.
+// want says which files: {mix,stems,room}. check adds raw, the sum inside the mixer before its last
+// stages, to measure the stems against.
+// strict stops before rendering when an instrument or the room is not available. Otherwise the
+// synth plays or the room stays out, and missing says so.
+async function renderArrangement({mix=true,stems=false,room=false,check=false,strict=false,...shape}={},{progress=()=>{},signal}={}){
+ const frame=renderFrame(shape),{rate}=frame;if(rate!==44100&&rate!==48000)throw Error('Choose 44100 or 48000 for the sample rate.');
+ const stopped=()=>{if(signal?.aborted)throw Error('Stopped.')},missing=[];
+ const say=(x,text)=>{stopped();progress(x,text)};say(0,'Getting the instruments ready');
+ await orStop(syncModeled(),signal);for(const name of [...await orStop(sampledSettled(),signal),...lostPianos()])missing.push({kind:'instrument',name});
+ if(strict&&missing.length)throw Error(missing.map(m=>m.name).join(', ')+(missing.length>1?' are':' is')+' not available here.');
+ const levels=mixLevels(),base=bounceBase(frame),mark=songMark(base),title=clip.title,boost=!!polish.power,take=original?'original':'draft',names=parts.map((_,k)=>partName(k)),used=new Set(base.song.notes.map(n=>n[4])),places=roomUsed()?{id:roomSend.id,sends:roomSend.sends.slice()}:null;
+ const heard=[0,1,2,3,4,5,6].filter(k=>used.has(k)&&levels[k]),skipped=[0,1,2,3,4,5,6].filter(k=>!heard.includes(k)).map(k=>({part:mixLanes[k],why:used.has(k)?'muted':'no notes'}));
+ const ahead={};for(const k of heard){say(.02,'Rendering '+names[k]);try{const made=await partStem(k,rate,{signal,progress:x=>progress(.02,'Rendering '+names[k]+' · '+Math.floor(100*x)+'%')});if(made)ahead[k]=made}catch(e){stopped();if(e.stale)throw Error('The song changed while it was being rendered. Render it again.');if(strict||e.stopped)throw e;missing.push({kind:'instrument',name:names[k],why:e.message})}}
+ const rows={},wet=places?heard.filter(k=>places.sends[k]>0):[];
+ if(mix||room||check)for(const [i,k] of wet.entries())try{rows[k]=await roomWet(k,rate,{made:ahead[k],signal,progress:x=>say(.05+.35*(i+x)/wet.length,'Rendering the room · '+names[k])})}
+  catch(e){stopped();if(strict)throw e;missing.push({kind:'room',name:catalogList.rooms.find(r=>r.id===places.id).name,why:e.message});for(const k in rows)delete rows[k];break}
+ // Parts and the room are made one after another, so an edit in between would mix two versions of the song.
+ if(songMark(bounceBase(frame))!==mark)throw Error('The song changed while it was being rendered. Render it again.');
+ const returned=Object.keys(rows).length?{room:{rows,sends:places.sends}}:{},whole={...base.song,...base.samples&&{samples:base.samples},...Object.keys(ahead).length&&{stems:ahead},...returned};
+ const files=[],runs=[],add=(file,options)=>{files.push(file);runs.push(runOf(frame,options))};
+ if(mix)add({id:'mix',kind:'mix',name:'Mix'},whole);
+ if(stems)for(const k of heard)add({id:k+1+'-'+mixLanes[k],kind:'stem',part:mixLanes[k],name:names[k]},dryOptions(base,k,ahead));
+ // The return alone is the same engine with nobody playing.
+ if(room&&returned.room)add({id:'room',kind:'room',name:'Room'},{...base.song,polish:undefined,notes:[],raw:true,...returned});
+ if(check)runs.push(runOf(frame,{...whole,raw:true}));
+ const made=await runEngines(rate,runs,{signal,progress:x=>say(.4+.45*x,'Rendering')});
+ return {frame,title,boost,take,files:files.map((f,i)=>({...f,...made[i]})),...check&&{raw:made[files.length]},skipped,missing,room:returned.room?places:null}
+}
+// Measures a file and draws its sheet.
+const measureFile=(file,{rate,form},title,how)=>measureRender({L:file.left,R:file.right,rate,title:title+' · '+file.name+(form==='loop'?' · loop':'')},how);
+// What a person should know about a file, in plain words. An empty list is a good sign.
+function renderNotes(m,{kind,part},{form}){
+ const notes=[],dB=x=>x.toFixed(1)+' dB';
+ if(m.lufs===null&&m.samplePeak===null)return ['This file is silent.'];
+ if(m.broken)notes.push('It holds '+m.broken+' broken sample'+(m.broken>1?'s':'')+'.');
+ if(m.samplePeak>0)notes.push(kind==='mix'?'It goes '+dB(m.samplePeak)+' over full scale and is cut off there.':'It peaks '+dB(m.samplePeak)+' over full scale. This file keeps that, but turn it down before you save it as 24 or 16 bits.');
+ else if(m.truePeak>0)notes.push('Its true peak is '+dB(m.truePeak)+' over full scale, so some players may distort.');
+ if(form==='loop'&&m.seam&&!m.seam.ok)notes.push('The loop may click where it starts again.');
+ // The first instant of a hard snare is as steep as a click, and alone it has nothing to hide it.
+ if(m.clicks.length&&part!=='drums')notes.push(m.clicks.length+' possible click'+(m.clicks.length>1?'s':'')+', the first at '+m.clicks[0].at.toFixed(2)+' s.');
+ return notes
+}
+// A WAV file: 24-bit for the mix, and 32-bit float for the parts, which may pass full scale.
+function waveFile({left,right,kind},rate){
+ const float=kind!=='mix',size=float?4:3,head=float?58:44,bytes=left.length*2*size,buffer=new ArrayBuffer(head+bytes),v=new DataView(buffer);
+ const text=(p,s)=>{for(let i=0;i<s.length;i++)v.setUint8(p+i,s.charCodeAt(i))};
+ text(0,'RIFF');v.setUint32(4,head-8+bytes,true);text(8,'WAVEfmt ');v.setUint32(16,float?18:16,true);
+ v.setUint16(20,float?3:1,true);v.setUint16(22,2,true);v.setUint32(24,rate,true);v.setUint32(28,2*size*rate,true);v.setUint16(32,2*size,true);v.setUint16(34,8*size,true);
+ if(float){text(38,'fact');v.setUint32(42,4,true);v.setUint32(46,left.length,true)}
+ text(head-8,'data');v.setUint32(head-4,bytes,true);let at=head;
+ for(let i=0;i<left.length;i++)for(const x of [left[i],right[i]])if(float){v.setFloat32(at,x,true);at+=4}else{const y=Math.round(8388607*Math.max(-1,Math.min(1,x)));v.setUint8(at++,y);v.setUint8(at++,y>>8);v.setUint8(at++,y>>16)}
+ return buffer
+}
+// One zip with files stored as they are: [{name, bytes}]. Its dates are fixed, so the same files give the same zip.
+function zipFiles(list){
+ const table=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^n>>>1:n>>>1;return n}),sum=b=>{let c=~0;for(let i=0;i<b.length;i++)c=table[(c^b[i])&255]^c>>>8;return ~c>>>0};
+ const parts=[],index=[];let at=0;
+ const row=(central,name,b,crc,offset)=>{
+  const h=new Uint8Array((central?46:30)+name.length),v=new DataView(h.buffer);v.setUint32(0,central?0x02014b50:0x04034b50,true);
+  const p=central?6:4;if(central)v.setUint16(4,20,true);v.setUint16(p,20,true);v.setUint16(p+2,0x800,true);v.setUint16(p+8,33,true);
+  v.setUint32(p+10,crc,true);v.setUint32(p+14,b.length,true);v.setUint32(p+18,b.length,true);v.setUint16(p+22,name.length,true);
+  if(central)v.setUint32(42,offset,true);h.set(name,central?46:30);return h
+ };
+ for(const f of list){const name=new TextEncoder().encode(f.name),b=new Uint8Array(f.bytes),crc=sum(b),h=row(false,name,b,crc);index.push(row(true,name,b,crc,at));parts.push(h,b);at+=h.length+b.length}
+ const end=new Uint8Array(22),v=new DataView(end.buffer),size=index.reduce((n,h)=>n+h.length,0);
+ v.setUint32(0,0x06054b50,true);v.setUint16(8,list.length,true);v.setUint16(10,list.length,true);v.setUint32(12,size,true);v.setUint32(16,at,true);
+ return new Blob([...parts,...index,end],{type:'application/zip'})
+}
+// What a render was and how each file measures, as plain data for report.json.
+function renderReport({frame,title,boost,take,files,skipped,missing,room},measured){
+ const place=room&&catalogList.rooms.find(r=>r.id===room.id);
+ return {format:'MIDImancy render',version:1,title,revision:revision(),take,...frame,seconds:frame.frames/frame.rate,
+  room:place?{id:place.id,name:place.name,...place.credit&&{credit:place.credit},sends:Object.fromEntries(mixLanes.map((n,k)=>[n,room.sends[k]]))}:null,
+  relation:boost?'stems + room = the parts before Boost. Boost is on, so the mix is not a sum of the files.':'mix = 0.92*tanh(stems + room)',
+  files:files.map((f,i)=>{const {sheet,...m}=measured[i];return {id:f.id,file:renderPath(f),kind:f.kind,...f.part&&{part:f.part},instrument:f.name,format:f.kind==='mix'?'24-bit':'32-bit float',...m,notes:renderNotes(m,f,frame)}}),skipped,missing}
+}
+const renderPath=f=>(f.kind==='stem'?'stems/':'')+f.id+'.wav';
+// One room for the whole song, and how much of each part goes to it. The room is rendered
+// ahead of time from each dry part (bounce.js) and plays beside the song as a return. The
+// dry parts never change. Each part's return is kept at full level, so a send is only a
+// level and acts at once. After an edit the old return plays until the new one is ready.
+const roomSend={id:null,sends:Array(7).fill(0)},roomWets=new Map(),roomWatch=[];
+// What is heard live: 'both', the 'dry' parts or the 'room' alone. A render always has both.
+let roomSent=new Map(),roomHear='both',roomJob=null,roomTimer=0,roomTrouble='';
+const roomUsed=()=>roomSend.id!==null&&roomSend.sends.some(x=>x>0);
+const roomSaved=()=>roomUsed()?{id:roomSend.id,sends:roomSend.sends.slice()}:null;
+const validRoom=r=>!!r&&typeof r==='object'&&!Array.isArray(r)&&Object.keys(r).length===2&&catalogList.rooms.some(x=>x.id===r.id)&&
+ Array.isArray(r.sends)&&r.sends.length===7&&Array.from(r.sends).every(x=>typeof x==='number'&&x>=0&&x<=1)&&r.sends.some(x=>x>0);
+// The dry part that goes to the room: one pass of the song and six seconds for it to die away.
+const roomDry=rate=>{const frame=renderFrame({rate,tail:6});return {frame,base:bounceBase(frame)}};
+// What a return was made from.
+function roomKey(k,rate,{base}=roomDry(rate)){
+ const {samples,mix,...rest}=dryOptions(base,k);
+ return JSON.stringify([roomSend.id,rate,rest,samples?.routes,modeled[k]&&[stemKey(k,rate),modeled[k].gain,!!pianoModule,stemFailed(k)]])
+}
+const roomSings=k=>roomSend.sends[k]>0&&notes.some(n=>n[4]===k);
+const roomFits=(k,rate=stemRate(),dry)=>roomWets.has(k)&&roomWets.get(k).key===roomKey(k,rate,dry);
+// The return of part k at full level: {key,left,right,rate}.
+async function roomWet(k,rate,{made,signal,progress=()=>{}}={}){
+ const dry=roomDry(rate),key=roomKey(k,rate,dry),had=roomWets.get(k),id=roomSend.id;if(had?.key===key)return had;
+ // A part whose instrument could not be rendered plays its synth, and so does its room.
+ if(!stemFailed(k))made??=await partStem(k,rate,{signal});const [{left,right}]=await runEngines(rate,[runOf(dry.frame,dryOptions(dry.base,k,made&&{[k]:made}))],{signal,progress:x=>progress(.6*x)});
+ const wet=await orStop(renderCatalog({room:id,rate,left,right},{signal,progress:x=>progress(.6+.4*x)}),signal);
+ let end=wet.frames;while(end>rate&&Math.abs(wet.left[end-1])<1e-6&&Math.abs(wet.right[end-1])<1e-6)end--;
+ const row={key,rate,left:wet.left.slice(0,end),right:wet.right.slice(0,end)};if(rate===stemRate())roomWets.set(k,row);return row
+}
+// The option of an engine that starts now.
+function roomPlay(rate=stemRate()){
+ if(!roomUsed())return {};
+ const rows={},dry=roomDry(rate);for(let k=0;k<7;k++)if(roomSings(k)&&roomFits(k,rate,dry)){const {left,right}=roomWets.get(k);rows[k]={left,right,rate}}
+ return {room:{rows,sends:roomSend.sends.slice()}}
+}
+const drawRoom=()=>{for(const f of roomWatch)f()};
+// Tells the running engine. A return is large, so only a new one goes.
+function sendRoom(){
+ if(!node||!roomUsed()&&!roomSent.size)return;
+ const rows={};for(let k=0;k<7;k++){const has=roomUsed()&&roomSend.sends[k]>0&&roomWets.get(k)||null;if((roomSent.get(k)??null)!==has){rows[k]=has&&{left:has.left,right:has.right,rate:has.rate};if(has)roomSent.set(k,has);else roomSent.delete(k)}}
+ node.port.postMessage({room:{rows,sends:roomUsed()?roomSend.sends.slice():Array(7).fill(0)}})
+}
+// The engine just started with what mainOptions gave it.
+function roomStarted(){
+ roomSent=new Map(roomUsed()?[0,1,2,3,4,5,6].filter(k=>roomSings(k)&&roomFits(k)).map(k=>[k,roomWets.get(k)]):[]);
+ if(roomHear!=='both')node.port.postMessage({room:{hear:roomHear}});roomMoved()
+}
+function hearRoom(how){roomHear=how;node?.port.postMessage({room:{hear:how}});drawRoom()}
+// Something the engine heard about may have changed a part. Look when the editing rests.
+function roomMoved(){if(!roomUsed())return;clearTimeout(roomTimer);roomTimer=setTimeout(()=>roomNext(),500)}
+async function roomNext(){
+ if(roomJob||!roomUsed())return;
+ const rate=stemRate(),dry=roomDry(rate),k=[0,1,2,3,4,5,6].find(k=>roomSings(k)&&!roomFits(k,rate,dry));
+ for(const j of [...roomWets.keys()])if(!roomSings(j))roomWets.delete(j);
+ if(k===undefined){roomTrouble='';sendRoom();drawRoom();return}
+ let again=false;const stop=new AbortController(),job=roomJob={part:k,share:0,stop};drawRoom();
+ try{
+  await orStop(sampledSettled(),stop.signal);await orStop(syncModeled(),stop.signal);
+  await roomWet(k,rate,{signal:stop.signal,progress:x=>{job.share=x;drawRoom()}})
+ }catch(e){again=e.stale||stemFailed(k);if(!stop.signal.aborted&&!again){roomTrouble=e.message;$('status').textContent='The room could not be made, so the song plays dry. '+e.message}}
+ finally{roomJob=null}
+ if(stop.signal.aborted||again){roomMoved();return}
+ sendRoom();drawRoom();if(!roomTrouble)return roomNext()
+}
+function setRoom(row){
+ if(row&&!validRoom({id:row.id,sends:row.sends.some(x=>x>0)?row.sends:[1,0,0,0,0,0,0]}))throw Error('Choose a room and seven sends from 0 to 1.');
+ if(row?.id!==roomSend.id)roomJob?.stop.abort();
+ roomSend.id=row?.id??null;roomSend.sends=row?.sends.slice()??Array(7).fill(0);roomTrouble='';if(!roomUsed()){roomJob?.stop.abort();roomWets.clear()}
+ // Without a room its own switch is off, so it must not stay on a room that is silent.
+ if(!roomUsed()&&roomHear!=='both')hearRoom('both');
+ sendRoom();roomMoved();drawRoom()
+}
+function restoreRoom(row){roomJob?.stop.abort();roomWets.clear();roomSent=new Map();roomSend.id=null;setRoom(row??null)}
+// Waits until every send has its return at a rate. Gives the name of a room that cannot be had.
+async function roomSettled(rate){
+ if(!roomUsed())return [];
+ try{for(let k=0;k<7;k++)if(roomSings(k))roomWets.set(k,await roomWet(k,rate));return []}catch{return [catalogList.rooms.find(r=>r.id===roomSend.id).name]}
+}
 // Play, Rewind and the picture that follows the playhead.
 function send(m){
- node?.port.postMessage(m);
+ node?.port.postMessage(m);roomMoved();
  if(m.held&&preview?.node)preview.node.port.postMessage({held:m.held.map((v,i)=>v??preview.base[i])})
 }
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
@@ -8217,8 +8575,10 @@ function drawScope(morph){
   g.strokeStyle=z?'#9d7cdb55':'#86f1cd';g.lineWidth=z?1:2;g.stroke()
  }
 }
-// The options Play sends to the processor. The QA renderer uses the same function.
-function mainOptions(){return {silk:silkState(),polish:{...polish},bpm:bpm(),frozen,mix:mixLevels(),notes:performed(notes),curves,held,auto,tone:currentCart().id,...clip.tempos&&{tempos:clip.tempos},...sampledPlay(),...modeledPlay()}}
+// The options Play sends to the processor. The QA renderer uses the same function. The room is
+// made from songOptions, so it is added after.
+function songOptions(){return {silk:silkState(),polish:{...polish},bpm:bpm(),frozen,mix:mixLevels(),notes:performed(notes),curves,held,auto,tone:currentCart().id,...clip.tempos&&{tempos:clip.tempos},...sampledPlay(),...modeledPlay()}}
+function mainOptions(){return {...songOptions(),...roomPlay()}}
 // Sleep, a phone call or the browser can stop the sound without the button. Follow it.
 let speaker=null,monitor=null,trim=1;
 function followAudio(){
@@ -8237,7 +8597,7 @@ async function toggle(){
  try{
  if(!node){
  ctx=new AudioContext();followAudio();await ctx.resume();await loadEngine(ctx);
- const options=mainOptions();node=engineNode(ctx,{...options,lite:slowDevice(),live:true});playedBefore([]);stemsGiven(options);if(beat)send({seek:beat});scoreMoved();
+ const options=mainOptions();node=engineNode(ctx,{...options,lite:slowDevice(),live:true});playedBefore([]);stemsGiven(options);roomStarted();if(beat)send({seek:beat});scoreMoved();
  node.port.onmessage=e=>{if(e.data.blood)return bloodFailed(e.data);if(playing){
   // A hidden page keeps its place and draws nothing.
   if(document.hidden)[beat,p]=e.data;else paint(...e.data);
@@ -10498,7 +10858,7 @@ function session(){
  return structuredClone({format:'MIDImancy',version:1,silk:silkSession?.capture(),clip,source,draft,locks:[...locks],chosen,page,original,variant,
   tone:library[installed].id,muted:[...muted],solo:[...solo],auto,frozen,held,score:Object.fromEntries(names.map((n,i)=>[n,curves[i]])),...flags&&{flags},...lineage.length&&{lineage},
   // Written only when used, so a session with plain lead edits keeps its older form.
-  ...editing&&{part:editing},...!leadOnly(source,draft,gone,leadSpan(source,clip.imported))&&{noteEdits:{deleted:[...gone].sort((a,b)=>a-b)}},...polishSaved()&&{polish:polishSaved()},...sampledSaved()&&{samples:sampledSaved()},...modeledSaved()&&{instruments:modeledSaved()},...opinionsSaved()&&{opinions:opinionsSaved()}})
+  ...editing&&{part:editing},...!leadOnly(source,draft,gone,leadSpan(source,clip.imported))&&{noteEdits:{deleted:[...gone].sort((a,b)=>a-b)}},...polishSaved()&&{polish:polishSaved()},...sampledSaved()&&{samples:sampledSaved()},...modeledSaved()&&{instruments:modeledSaved()},...opinionsSaved()&&{opinions:opinionsSaved()},...roomSaved()&&{room:roomSaved()}})
 }
 function validateSession(s){
  const integer=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
@@ -10576,6 +10936,7 @@ function validateSession(s){
  if(s.samples!==undefined&&!validSampled(s.samples))throw Error('Invalid sampled instruments.');
  if(s.instruments!==undefined&&!validModeled(s.instruments,s.samples,s.draft))throw Error('Invalid modeled instruments.');
  if(s.opinions!==undefined&&!validOpinions(s.opinions,s))throw Error('Invalid second opinion.');
+ if(s.room!==undefined&&!validRoom(s.room))throw Error('Invalid room.');
  return {tone,lanes:validateScore(s.score)}
 }
 function restoreSession(input){
@@ -10610,7 +10971,7 @@ function restoreSession(input){
  labelParts();silkSession.restore(s.silk);
  restoreOpinions(s.opinions);setRecording(null);
  drawKeys();edit();window.midimancy.insert(tone);
- restoreModeled(s.instruments,true);restoreSampled((s.samples??sampled.map(()=>null)).map(r=>r&&{id:r.id,name:r.name,gain:r.gain}));update();
+ restoreRoom(s.room);restoreModeled(s.instruments,true);restoreSampled((s.samples??sampled.map(()=>null)).map(r=>r&&{id:r.id,name:r.name,gain:r.gain}));update();
  $('status').textContent='Loaded '+clip.title+' · '+source.length+' notes. Press Play to listen.';
  recovery.markClean()
 }
@@ -11158,7 +11519,7 @@ function laneRender(p,lane,Timeline,rate){
   // Six additional beats leave the last chord room to decay.
   const duration=38;
   return {bpm:bpm(),frozen:frozen?.slice(),once:true,duration,notes:performed(notes).map(n=>n.slice()),...clip.tempos&&{tempos:clip.tempos},
-   silk:silkState(),polish:{...polish},...sampledPlay(),...modeledPlay(rate),tone:currentCart().id,mix:mixLevels(),
+   silk:silkState(),polish:{...polish},...sampledPlay(),...modeledPlay(rate),...roomPlay(48000),tone:currentCart().id,mix:mixLevels(),
    auto,held:auto?held.slice():p.slice(),
    curves:curves.map(c=>[...c.map(pt=>pt.slice()),[duration,c.at(-1)[1]]])}
  }
@@ -11527,14 +11888,14 @@ function laneRender(p,lane,Timeline,rate){
     if(token!==renderId)return false;
     status('Rendering '+modeledName(job.part)+' · '+(job.phase==='fetch'?'downloading its sound module':Math.floor(100*job.share)+'%'))
    });
-   if(token!==renderId)return;
+   const dry=scene==='mix'?await roomSettled(48000):[];if(token!==renderId)return;
    const options=auditionOptions(id,scene,48000);
    const wave=await silkWave(options,f=>{
     if(renderId!==token)return false;
     status('Rendering 24-bit WAV · '+Math.floor(100*f)+'%');return true
    });
    if(!wave||token!==renderId)return;
-   download(wave,'audio/wav',(scene==='mix'?'V4-Mix':scene==='song'?'Glasshouse-Express':scene==='astral'?'The-Listening-Tree':'Silk-'+byId(id).name+'-'+scene)+'.wav');status('WAV ready · 48 kHz stereo'+(missing.length?'. The synth plays for '+missing.join(', ')+', not installed here':''))
+   download(wave,'audio/wav',(scene==='mix'?'V4-Mix':scene==='song'?'Glasshouse-Express':scene==='astral'?'The-Listening-Tree':'Silk-'+byId(id).name+'-'+scene)+'.wav');status('WAV ready · 48 kHz stereo'+(missing.length?'. The synth plays for '+missing.join(', ')+', not installed here':'')+(dry.length?'. It has no room, because '+dry[0]+' is not available here':''))
   }catch(e){if(token===renderId)status('Render failed. '+e.message)}
   finally{if(token===renderId){exporting=false;btn.textContent='WAV ↓'}}
  };
@@ -12093,7 +12454,7 @@ function laneRender(p,lane,Timeline,rate){
    if(active.id!==id)patch(id);version(n)
   },
   ensemble:()=>install(true),skylight,restore,
-  render:async(id,scene='solo')=>{if(scene==='mix'){await sampledSettled();await modeledSettled(48000)}return silkWave(auditionOptions(id,scene,48000),()=>true)}
+  render:async(id,scene='solo')=>{if(scene==='mix'){await sampledSettled();await modeledSettled(48000);await roomSettled(48000)}return silkWave(auditionOptions(id,scene,48000),()=>true)}
  };
  if(window.location?.hash==='#silk'||/MIDImancy-Silk(?:-02)?\.html$/i.test(window.location?.pathname||'')&&window.location.hash!=='#theme')$('silkOpen').onclick()
 })();
@@ -13474,6 +13835,84 @@ ${regions.filter((r,i)=>i%2).join('\n')}
  modeledWatch.push(draw);
  window.midimancy.instruments={open:()=>$('insOpen').click(),list:()=>shelf.map(({id,name,family,way})=>({id,name,family,way})),read:()=>structuredClone(modeled),set:(part,row)=>setModeled(part,row&&{...freshRow(row.id),...row}),trouble:k=>stemTrouble.get(k)?.message??'',ready:modeledSettled,stems:()=>[...stemsReady.keys()]}
 })();
+// The Render panel: the room and its sends, which files to make, and what each one measures.
+(()=>{
+ const panel=$('render'),words=['Lead','Keys','Bass','Reply','Pad','Pluck','Drums'],wants={mix:true,stems:false,room:false},sends=[];
+ let job=null,made=null,shown=0,sheets=[],wishes=Array(7).fill(0);
+ const pressed=(box,name,is)=>{for(const b of box.children)b.setAttribute('aria-pressed',String(is(b.dataset[name])))};
+ const place=()=>catalogList.rooms.find(r=>r.id===roomSend.id);
+ function build(){
+  if(sends.length)return;
+  $('rnRoom').append(new Option('No room',''),...catalogList.rooms.map(r=>new Option(r.name,r.id)));
+  words.forEach((word,k)=>{
+   const label=document.createElement('label'),input=document.createElement('input'),out=document.createElement('output');label.append(word,input,out);
+   Object.assign(input,{type:'range',min:0,max:100,step:1});input.oninput=()=>{const now=roomSend.sends.slice();now[k]=input.value/100;setRoom({id:roomSend.id,sends:now})};$('rnSends').append(label);sends.push([input,out])
+  })
+ }
+ function draw(){
+  if(!panel.open)return;
+  const room=place(),heard=roomSend.sends.some(x=>x>0);
+  $('rnRoom').value=roomSend.id??'';$('rnCredit').textContent=room?room.credit?'Measured in the real room. '+room.credit:'A modeled room.':'';
+  sends.forEach(([input,out],k)=>{input.value=Math.round(100*roomSend.sends[k]);input.disabled=!room||!!job;out.value=room?input.value+'%':'—'});$('rnRoom').disabled=!!job;
+  pressed($('rnHear'),'hear',x=>x===roomHear);for(const b of $('rnHear').children)b.disabled=!roomUsed();
+  $('rnRoomNote').textContent=!room?'Choose a room, then send parts to it.':!heard?'Raise a part to send it to the room.':roomTrouble?'The song plays dry. '+roomTrouble:roomJob?'Rendering the room · '+words[roomJob.part]+' · '+Math.round(100*roomJob.share)+'%':'Ready. The room is made again after each edit. Renders always have the dry parts and the room, whatever you listen to here.';
+  if(!roomUsed())wants.room=false;
+  pressed($('rnWants'),'want',x=>wants[x]);for(const b of $('rnWants').children)b.disabled=!!job||b.dataset.want==='room'&&!roomUsed();
+  const loop=$('rnForm').value==='loop';for(const id of ['rnRate','rnForm','rnLead','rnTail'])$(id).disabled=!!job||loop&&(id==='rnLead'||id==='rnTail');
+  $('rnMake').textContent=job?'Cancel':'Render';$('rnMake').classList.toggle('busy',!!job);$('rnMake').disabled=!job&&!Object.values(wants).some(Boolean)
+ }
+ const level=(x,unit)=>x===null?'Silent':x.toFixed(1).replace('-','−')+' '+unit;
+ function show(i){
+  shown=i;const file=made.files[i],m=made.measured[i],notes=renderNotes(m,file,made.frame),stats=$('rnStats');
+  [...$('rnFiles').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));$('rnName').textContent=file.name;
+  $('rnSheet').src=sheets[i];$('rnSheet').alt='Waveform and loudness of '+file.name;stats.replaceChildren();
+  for(const [name,value] of [['Loudness',level(m.lufs,'LUFS')],['Range',m.range.toFixed(1)+' LU'],['True peak',level(m.truePeak,'dBTP')],['Over full scale',m.clipped?m.clipped+' sample'+(m.clipped>1?'s':''):'None'],['Loop seam',made.frame.form!=='loop'?'Not a loop':!m.seam?'Not measured':m.seam.ok?'Smooth':'Clicks'],['Clicks',m.clicks.length?m.clicks.length+' possible':'None']]){
+   const box=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=name;dd.textContent=value;box.append(dt,dd);stats.append(box)
+  }
+  $('rnNotes').className=notes.length?'':'good';$('rnNotes').replaceChildren(...(notes.length?notes:['Nothing to fix in this file.']).map(t=>{const li=document.createElement('li');li.textContent=t;return li}))
+ }
+ function clear(){for(const s of sheets)URL.revokeObjectURL(s);sheets=[];made=null;$('rnMade').hidden=true}
+ // Renders and measures. The panel and scripts share it.
+ async function run(o,{progress=()=>{},signal}={}){
+  const r=await renderArrangement(o,{signal,progress}),measured=[];
+  for(const [i,f] of r.files.entries())measured.push(await measureFile(f,r.frame,r.title,{signal,progress:x=>progress(.85+.15*(i+x)/r.files.length,'Measuring '+f.name)}));
+  return {...r,measured,report:renderReport(r,measured)}
+ }
+ async function make(){
+  if(job){job.abort();return}
+  const stop=job=new AbortController(),started=performance.now();$('rnTrouble').hidden=true;clear();draw();
+  try{
+   made=await run({...wants,rate:+$('rnRate').value,form:$('rnForm').value,lead:+$('rnLead').value,tail:+$('rnTail').value},{signal:stop.signal,progress:(x,text)=>{$('rnStatus').textContent=text+' · '+Math.round(100*x)+'%'}});
+   if(stop.signal.aborted)throw Error('Stopped.');
+   sheets=made.measured.map(m=>URL.createObjectURL(new Blob([m.sheet],{type:'image/png'})));
+   $('rnFiles').replaceChildren(...made.files.map((f,i)=>{
+    const b=document.createElement('button'),name=document.createElement('b'),info=document.createElement('span'),bad=renderNotes(made.measured[i],f,made.frame).length;
+    name.textContent=f.name;info.textContent=(f.kind==='mix'?'24-bit':(f.kind==='room'?'Return':'Stem')+' · 32-bit')+(bad?' · Look at this':'');b.classList.toggle('warn',!!bad);b.append(name,info);b.onclick=()=>show(i);return b
+   }));
+   $('rnMade').hidden=!made.files.length;if(made.files.length)show(0);$('rnZip').hidden=made.files.length<2;
+   const muted=wants.stems?made.skipped.filter(s=>s.why==='muted').map(s=>words[mixLanes.indexOf(s.part)]):[],{frames,rate}=made.frame;
+   $('rnStatus').textContent=made.files.length?'Done in '+((performance.now()-started)/1000).toFixed(0)+' s. Each file is '+(frames/rate).toFixed(2)+' s at '+rate/1000+' kHz.'+(muted.length?' Muted, so left out: '+muted.join(', ')+'.':''):made.missing.length?'No files were made.':wants.room&&!wants.mix&&!wants.stems?'There is nothing to render. No part you hear goes to the room.':'There is nothing to render. Every part is silent.';
+   if(made.missing.length){const out=made.missing.filter(m=>m.kind==='room'),synth=made.missing.filter(m=>m.kind!=='room').map(m=>m.name);$('rnTrouble').hidden=false;
+    $('rnTrouble').textContent=[...out.map(m=>m.name+' is not in these files. '+m.why),...synth.length?[synth.join(', ')+(synth.length>1?' are':' is')+' not available here, so the synth plays instead.']:[]].join(' ')}
+  }catch(e){if(stop.signal.aborted)$('rnStatus').textContent='Cancelled.';else{$('rnStatus').textContent='';$('rnTrouble').hidden=false;$('rnTrouble').textContent='The render failed. '+e.message}}
+  finally{job=null;draw()}
+ }
+ const name=f=>fileStem()+'-'+f.id+'.wav';
+ $('renderOpen').onclick=()=>{stopPreview();if(trial!==null)seat(false,false);build();panel.showModal();draw()};
+ $('rnClose').onclick=()=>panel.close();panel.onclose=()=>{job?.abort();clear();$('rnStatus').textContent='';$('rnTrouble').hidden=true;if(roomHear!=='both')hearRoom('both')};
+ // The sends of a room stay while another is tried.
+ $('rnRoom').onchange=e=>{if(roomSend.sends.some(x=>x>0))wishes=roomSend.sends.slice();setRoom(e.target.value?{id:e.target.value,sends:wishes}:null)};
+ $('rnHear').onclick=e=>{const how=e.target.dataset?.hear;if(how)hearRoom(how)};
+ $('rnWants').onclick=e=>{const w=e.target.dataset?.want;if(w&&!job){wants[w]=!wants[w];draw()}};
+ $('rnForm').onchange=draw;$('rnMake').onclick=make;
+ $('rnSave').onclick=()=>{const f=made.files[shown];download(waveFile(f,made.frame.rate),'audio/wav',name(f))};
+ $('rnZip').onclick=()=>{
+  const files=made.files.flatMap((f,i)=>[{name:renderPath(f),bytes:waveFile(f,made.frame.rate)},{name:renderPath(f).replace('.wav','.png'),bytes:made.measured[i].sheet}]);
+  download(zipFiles([...files,{name:'report.json',bytes:new TextEncoder().encode(JSON.stringify(made.report,null,1)+'\n')}]),'application/zip',fileStem()+'-render.zip')
+ };
+ roomWatch.push(draw);
+ window.midimancy.render={open:()=>$('renderOpen').click(),run,room:{read:()=>roomSaved(),set:setRoom,hear:hearRoom,ready:roomSettled}}
+})();
 // Boost panel: one flip switch for each stage of the mix engine.
 ;(()=>{
  const text={carve:['Carve','Gives every part its own frequency range. The backing dips while the lead plays.'],
@@ -13554,7 +13993,7 @@ ${regions.filter((r,i)=>i%2).join('\n')}
  const level=()=>trimOutput(matched&&gap!==null&&(gap>0)===polish.power?10**(-Math.abs(gap)/20):1);
  async function match(){
   // The two mixes only need measuring again when something other than the main switch changed.
-  const {polish:{power,...rest},samples,stems,...song}=mainOptions(),key=JSON.stringify([song,rest,samples?.routes,stems&&modeled.map((_,k)=>stems[k]&&[stemFor(k)?.key,stems[k].gain])]);
+  const {polish:{power,...rest},samples,stems,room,...song}=mainOptions(),key=JSON.stringify([song,rest,samples?.routes,stems&&modeled.map((_,k)=>stems[k]&&[stemFor(k)?.key,stems[k].gain]),roomSaved()]);
   if(key===measured){level();return}
   const id=++turn;info('Measuring both mixes…');
   try{
