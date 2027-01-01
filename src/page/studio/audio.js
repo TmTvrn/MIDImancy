@@ -4,8 +4,16 @@ async function loadEngine(context){
  // Chrome refuses a blob here when the page was opened from disk. It takes the same code as a data address.
  try{await context.audioWorklet.addModule(url).catch(()=>context.audioWorklet.addModule('data:text/javascript;charset=utf-8,'+encodeURIComponent(code)))}finally{URL.revokeObjectURL(url)}
 }
-function engineNode(context,processorOptions){
- return new AudioWorkletNode(context,'loom',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions})
+// The hall of Silk and the filters and heat of Boost run in Blood once its small module is
+// ready. Until then, and wherever it cannot run, the engine's own loops give the same samples.
+let dspModule=null;
+// The modules stand after the scripts, so wait for the whole page.
+(document.readyState==='loading'?new Promise(r=>document.addEventListener('DOMContentLoaded',r)):Promise.resolve()).then(()=>bloodModule('dsp')).then(m=>{dspModule=m.module},()=>{});
+const withDsp=options=>dspModule?{...options,blood:{dsp:dspModule}}:options;
+function engineNode(context,options){
+ const make=processorOptions=>new AudioWorkletNode(context,'loom',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions});
+ // Some browsers will not pass a compiled module to the audio thread.
+ try{return make(withDsp(options))}catch(e){if(!dspModule)throw e;dspModule=null;return make(options)}
 }
 function offlineEngine(rate,listen=()=>{}){return createLoom(rate,class{port={postMessage:listen}},()=>{})}
 // Seconds from the start to a beat. An imported tempo map ([tick at 480 PPQ, µs per
@@ -19,7 +27,7 @@ function silkSeconds(options,beat){
 // in this chunked renderer and in the offline test harness.
 async function silkWave(options,progress,rate=48000){
  const Offline=offlineEngine(rate);
- const engine=new Offline({processorOptions:options});
+ const engine=new Offline({processorOptions:withDsp(options)});
  const frames=Math.round(silkSeconds(options,options.duration)*rate);
  const bytes=frames*6,buffer=new ArrayBuffer(44+bytes);
  const view=new DataView(buffer),ascii=(p,s)=>{for(let i=0;i<s.length;i++)view.setUint8(p+i,s.charCodeAt(i))};

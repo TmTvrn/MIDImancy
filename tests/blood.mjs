@@ -18,8 +18,8 @@ for(const [name,m] of Object.entries(list.modules)){
  for(const n of ['memory','blood_alloc','blood_free'])assert(names.includes(n),name+' has no '+n);
  console.log(name,m.bytes,'bytes,',names.length,'exports')
 }
-// The piano and the meter travel inside the page, byte for byte.
-for(const name of ['piano','meter']){
+// The piano, the meter and the engine's loops travel inside the page, byte for byte.
+for(const name of ['piano','meter','dsp']){
  const inside=new RegExp('<script type="text/plain" id="blood-'+name+'">\\n([A-Za-z0-9+/=]+)\\n</script>').exec(page);
  assert(inside,'The page holds '+name);assert.equal(sha(Buffer.from(inside[1],'base64')),list.modules[name].packedSha256)
 }

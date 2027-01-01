@@ -19,3 +19,7 @@ Linking needs LLVM's `wasm-ld`. Set `BLOOD_HOME` or `BLOOD_SOUND` to use a compi
 ## Upgrading
 
 Both projects are early and change without notice. Read the compiler's upgrade notes and blood-sound's changelog, then change the pins and checksums together, run `setup`, rebuild everything, and listen to the result before committing. Builds are byte-identical from one folder to another with the same compiler and linker. Copy the new license and notices into [`LICENSES/`](../LICENSES).
+
+## Hear it all
+
+`node demos/blood/render.mjs` writes `renders/blood-demo/`: the song *Six Rooms* as a mix and 31 stems, a phrase on each of the 74 instruments, a groove on each kit, and a page to play with them. It needs FFmpeg and takes about four minutes. Serve the folder over HTTP to open the page. The [score](../demos/blood/song.mjs) is plain data: change an instrument's id there and run it again.

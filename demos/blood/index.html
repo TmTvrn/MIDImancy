@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Six Rooms, played by Blood</title>
+<meta name="claude:search" content="A playable music demo. A song in six scenes plays from 31 separate parts, any of which can be muted, soloed or given another instrument, which the page then computes. Below it is a shelf of 74 modeled instruments and nine drum kits with a keyboard and drum pads, like a virtual synthesizer or sound library browser. Dark red and bone colours.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1c0b0e;--deep:#120608;--panel:#2b1216;--line:#54282d;--ink:#f6e9dc;--soft:#d3b5a8;--red:#f04a45;--bone:#f0d9b8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Alegreya,Georgia,serif;line-height:1.05;margin:0}h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.4vw,38px)}h3{font-size:25px}
+p{margin:0;max-width:66ch;color:var(--soft)}
+.band{padding:clamp(20px,3vw,40px) max(16px,calc((100vw - 1240px)/2))}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:6px 14px;cursor:pointer}
+select{width:100%;font-size:16px}
+button:hover,select:hover{border-color:var(--bone)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--bone);outline-offset:2px}
+button[aria-pressed=true]{background:var(--bone);color:#2a1013;border-color:var(--bone)}
+input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
+label{display:block;color:var(--soft);font-size:15px}
+.top{display:flex;gap:16px 24px;align-items:center;flex-wrap:wrap}.top div{flex:1 1 300px}
+#play{background:var(--red);border-color:var(--red);color:#1c0507;font-weight:700;font-size:20px;min-width:128px;min-height:58px}
+#time{font-variant-numeric:tabular-nums;font-size:20px;min-width:104px}
+#scenes{display:flex;margin:20px 0 0;overflow-x:auto}
+#scenes button{border-radius:0;border-width:0 0 3px;background:none;padding:4px 8px 4px 0;text-align:left;white-space:nowrap;font-weight:700}
+#scenes button.on{background:var(--panel)}
+#roll{position:relative;background:var(--deep);border-block:1px solid var(--line)}
+.row{display:grid;grid-template-columns:var(--names) minmax(0,1fr);height:23px}
+#roll,#scenes,.seek{--names:132px}
+#scenes{padding-left:var(--names)}.seek{padding-left:var(--names)}.seek input{display:block;margin:0}
+.row button{min-height:0;height:23px;padding:0 6px;border:0;border-radius:0;background:none;text-align:left;font-size:14px;line-height:23px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row button:hover{background:var(--panel)}.row button[aria-pressed=true]{background:var(--bone)}
+.row canvas{width:100%;height:23px;display:block;cursor:pointer}
+.row.off canvas{opacity:.2}.row.off button{text-decoration:line-through}
+#head{position:absolute;left:var(--names);right:0;top:0;bottom:0;pointer-events:none;overflow:hidden}
+#head i{position:absolute;inset:0;border-left:2px solid var(--bone)}
+.desk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px 24px;align-items:end;margin-top:18px}
+.desk .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note{min-height:24px;margin-top:10px}
+#shelf{background:#3b1319}
+#shelf .line,#shelf button,#shelf select{--line:#7a3a40}
+.find{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.find input{flex:1 1 200px;min-height:44px;border:1px solid #7a3a40;border-radius:6px;background:var(--bg);padding:6px 12px;font-size:16px}
+.find select{flex:1 1 170px;width:auto}
+.two{display:grid;gap:24px}
+@media(min-width:960px){.two{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.player{position:sticky;top:16px;align-self:start}}
+#list{max-height:560px;overflow-y:auto;overscroll-behavior:contain;border-block:1px solid #7a3a40}
+#list h4{margin:0;padding:12px 8px 4px;font:700 15px/1.2 "Alegreya Sans",sans-serif;color:var(--bone)}
+#list button{display:block;width:100%;border:0;border-radius:0;background:none;text-align:left;padding:8px}
+#list button:hover{background:#54202688}#list button[aria-pressed=true]{background:var(--bone)}
+#list small{display:block;font-size:14px;color:var(--soft);line-height:1.25}#list button[aria-pressed=true] small{color:#5d3a34}
+#keys{position:relative;height:190px;margin:18px 0 8px;touch-action:none;user-select:none;-webkit-user-select:none}
+#keys button{position:absolute;top:0;min-height:0;padding:0;border-radius:0 0 5px 5px;touch-action:none;transition:none}
+#keys .w{height:100%;background:#f3e4cf;border:1px solid #2a1013}#keys .b{height:60%;background:#23090c;border:1px solid #000;z-index:1}
+#keys button.wait{filter:brightness(.6)}#keys button.down{background:var(--red)}
+#keys span{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:13px;color:#2a1013;pointer-events:none}
+#keys .b span{color:var(--soft)}
+#pads{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 8px}
+#pads button{min-height:74px;background:var(--bg);touch-action:none;line-height:1.15;padding:6px}#pads button.down{background:var(--red);color:#1c0507}#pads button.wait{opacity:.5}
+[hidden]{display:none!important}
+footer{background:var(--deep)}footer p{font-size:15px;margin-bottom:10px;max-width:none}a{color:var(--bone)}
+@media(max-width:600px){#roll,#scenes,.seek{--names:96px}.row button{font-size:13px}#scenes{padding-left:0}#scenes button{flex:none!important;padding-right:12px}#keys{height:170px}#keys span{font-size:0}}
+</style></head><body>
+<section class="band">
+ <div class="top"><div><h1>Six Rooms</h1><p>One tune, six scenes, 31 parts. Every sound is computed from a model; none is a recording of a note. Pick a part and hand it to another instrument.</p></div>
+ <span id="time">0:00 / 2:47</span><button id="play">Play</button></div>
+ <div id="scenes"></div>
+ <div id="roll"><div id="head"><i></i></div></div>
+ <div class="seek"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Place in the song"></div>
+ <div class="desk">
+  <div><label for="swap" id="swapName">Part</label><select id="swap"></select></div>
+  <label>Part level<input type="range" id="level" min="0" max="2" step=".01" value="1"></label>
+  <div class="pair"><button id="solo" aria-pressed="false">Solo</button><button id="mute" aria-pressed="false">Mute</button></div>
+  <div><label for="room">Room around everyone</label><select id="room"></select></div>
+  <label>Room level<input type="range" id="wet" min="0" max="3" step=".01" value="1"></label>
+ </div>
+ <p class="note" id="note" role="status"></p>
+</section>
+<section class="band" id="shelf">
+ <h2>The instrument shelf</h2>
+ <div class="find"><input id="find" type="search" placeholder="Search by name" aria-label="Search by name"><select id="family" aria-label="Family"></select><button id="tour">Hear them all in turn</button></div>
+ <div class="two"><div id="list"></div>
+ <div class="player"><h3 id="name"></h3><p id="about"></p>
+  <div id="keys"></div><div id="pads" hidden></div>
+  <div class="desk">
+   <button id="phrase">Hear a phrase</button>
+   <div class="pair" id="octaves"><button id="lower">Lower</button><button id="higher">Higher</button></div>
+   <div id="styles"><label for="style">Way of playing</label><select id="style"></select></div>
+   <button id="give">Give to the chosen part</button>
+  </div>
+  <p class="note" id="busy" role="status"></p></div></div>
+</section>
+<footer class="band"><p>Play with the mouse, touch, or the computer keys A to K, with W to U for the black keys. Z and X move an octave.</p>
+<p>Instruments, kits and rooms: <a href="https://github.com/anomalyco/blood-sound">blood-sound 0.1.0</a> by Anomaly (MIT), built with Blood 0.0.29. The song was written for this demo. <span id="credits"></span></p>
+<details><summary>License and sources of the instrument models</summary><pre id="license" style="white-space:pre-wrap;font-size:13px"></pre></details></footer>
+<script>{
+const $=i=>document.getElementById(i),RATE=48000,colours=['#f4bd72','#ee8157','#ea6f93','#8fc0e6','#ffdf9e','#cdb0e8'];
+const say=t=>$('note').textContent=t,tell=t=>$('busy').textContent=t,clock=s=>(s/60|0)+':'+String(s%60|0).padStart(2,'0');
+let song,list,ctx,limit,bus,conv,wet,playing=false,began=0,at=0,part=0,turn=0;
+const get=async(f,as='json')=>{const r=await fetch(f);if(!r.ok)throw Error('Could not load '+f+'.');return r[as]()};
+// A sound out of the file that holds it and its neighbours.
+let packs;const files=new Map(),sound=async id=>{const [f,a,b]=packs[id];if(!files.has(f)){const p=get(f,'arrayBuffer');files.set(f,p);p.catch(()=>files.delete(f))}return (await files.get(f)).slice(a,b)};
+
+// The sound graph. Everything goes through one room and one limiter.
+function wake(){
+ if(ctx){ctx.resume();return}
+ ctx=new (window.AudioContext||webkitAudioContext)({sampleRate:RATE});
+ limit=ctx.createDynamicsCompressor();limit.threshold.value=-4;limit.ratio.value=20;limit.knee.value=2;limit.attack.value=.003;limit.release.value=.1;
+ bus=ctx.createGain();bus.gain.value=song.master*.8;bus.connect(limit);limit.connect(ctx.destination);
+ conv=ctx.createConvolver();conv.normalize=false;wet=ctx.createGain();wet.gain.value=song.roomGain*$('wet').value;conv.connect(wet);wet.connect(bus);setRoom();
+ for(const t of song.tracks){t.out=ctx.createGain();const pan=ctx.createStereoPanner();pan.pan.value=t.pan;const send=ctx.createGain();send.gain.value=t.send;t.out.connect(pan);pan.connect(bus);pan.connect(send);send.connect(conv)}
+ mix()
+}
+async function setRoom(){const id=$('room').value;try{const b=await ctx.decodeAudioData(await get('rooms/'+id+'.wav','arrayBuffer'));if($('room').value===id)conv.buffer=b}catch(e){say(e.message)}}
+const heard=t=>!t.muted&&(!song.tracks.some(x=>x.solo)||t.solo);
+function mix(){
+ if(ctx)for(const t of song.tracks)t.out.gain.setTargetAtTime(heard(t)?t.gain*t.level:0,ctx.currentTime,.015);
+ song.tracks.forEach(t=>t.row.classList.toggle('off',!heard(t)))
+}
+// Parts are unpacked shortly before they play and dropped after, which keeps memory small.
+const long=t=>(t.swap?.length??t.frames)/RATE;
+function unpack(t){
+ if(t.swap)return Promise.resolve(t.swap);
+ return t.ready??=(async()=>{const b=await ctx.decodeAudioData(await sound('stems/'+t.id));
+  // Some browsers leave the encoder's delay in front.
+  t.skip=b.length-t.frames>600?1105/RATE:0;return b})().catch(e=>{t.ready=null;throw e})
+}
+const now=()=>playing?Math.max(0,ctx.currentTime-began):at;
+function hush(t){const s=t.source;t.source=null;if(!s)return;s.gain.gain.setTargetAtTime(0,ctx.currentTime,.01);s.node.stop(ctx.currentTime+.08)}
+async function enter(t,mine){
+ t.coming=true;
+ try{const b=await unpack(t);if(mine!==turn||!playing||t.source)return;
+  const node=ctx.createBufferSource(),gain=ctx.createGain();node.buffer=b;node.connect(gain);gain.connect(t.out);
+  const due=began+t.start,when=Math.max(due,ctx.currentTime+.02),into=when-due;if(into<b.duration)node.start(when,into+(t.swap?0:t.skip));t.source={node,gain}
+ }catch(e){say(e.message)}finally{t.coming=false}
+}
+async function go(from){
+ wake();const mine=++turn;song.tracks.forEach(hush);playing=false;at=from;$('play').textContent='Loading';
+ try{await Promise.all(song.tracks.filter(t=>t.start<from+1&&t.start+long(t)>from).map(unpack))}catch(e){say(e.message)}
+ if(mine!==turn)return;began=ctx.currentTime+.06-from;playing=true;$('play').textContent='Pause';pump()
+}
+function halt(){turn++;at=now();playing=false;song.tracks.forEach(hush);$('play').textContent='Play'}
+function pump(){
+ if(!playing)return;const t0=now();
+ for(const t of song.tracks){
+  if(!t.source&&!t.coming&&t.start<t0+6&&t.start+long(t)>t0+.05)enter(t,turn);
+  if(t.start+long(t)<t0-.5||t.start>t0+20){t.ready=null;if(t.source&&t.start+long(t)<t0-.5)t.source=null}
+ }
+ if(t0>song.seconds){halt();at=0}
+}
+setInterval(pump,500);
+function draw(){
+ const t=now(),x=t/song.seconds;$('time').textContent=clock(t)+' / '+clock(song.seconds);$('head').firstChild.style.transform='translateX('+x*100+'%)';
+ if(document.activeElement!==$('seek')||playing)$('seek').value=x*1000;
+ const s=song.scenes.findLastIndex(c=>c.at<=t);[...$('scenes').children].forEach((b,i)=>b.classList.toggle('on',i===s));
+ requestAnimationFrame(draw)
+}
+
+// Workers that hold the catalog module and render one job at a time, the most urgent first.
+let crew=null;const jobs=[];
+async function hire(tellProgress){
+ const [code,r]=await Promise.all([get('engine.js','text'),fetch('catalog.wasm')]);if(!r.ok)throw Error('The instruments could not be loaded.');
+ const reader=r.body.getReader(),chunks=[];let n=0;for(let x;!(x=await reader.read()).done;){chunks.push(x.value);n+=x.value.length;tellProgress('Loading the instruments, '+(n/1e6).toFixed(1)+' of 8.3 MB.')}
+ const bytes=new Uint8Array(await new Blob(chunks).arrayBuffer()),url=URL.createObjectURL(new Blob([code+`
+let cat;onmessage=async({data:{bytes,job}})=>{try{
+ if(bytes){cat=createCatalog(await WebAssembly.compile(bytes));return postMessage({ok:1})}
+ let last=0;const out=cat.render(job,x=>{if(x-last>.04){last=x;postMessage({x})}});postMessage({out},[out.left.buffer,out.right.buffer])
+}catch(e){postMessage({error:e.message})}}`],{type:'text/javascript'}));
+ return Promise.all(Array.from({length:Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1))},()=>new Promise((ok,no)=>{
+  const w=new Worker(url);w.onerror=()=>no(Error('This browser stopped the instrument renderer.'));
+  w.onmessage=({data})=>data.error?no(Error(data.error)):ok(w);w.postMessage({bytes})})))
+}
+function render(job,{first=false,progress=()=>{},about=tell}={}){
+ return new Promise((ok,no)=>{
+  jobs[first?'unshift':'push']({job,ok,no,progress});
+  crew??=hire(about).then(w=>{about('');return w}).catch(e=>{crew=null;for(const j of jobs.splice(0))j.no(e);throw e});
+  crew.then(ws=>ws.forEach(work),()=>{})
+ })
+}
+function work(w){
+ if(w.busy)return;const j=jobs.shift();if(!j)return;w.busy=true;
+ w.onmessage=({data})=>{if(data.x)return j.progress(data.x);w.busy=false;if(data.error)j.no(Error(data.error));else{const o=data.out,b=ctx.createBuffer(2,o.frames,o.rate);b.copyToChannel(o.left,0);b.copyToChannel(o.right,1);b.unsupported=o.unsupported;j.ok(b)}work(w)};
+ w.postMessage({job:j.job})
+}
+// Loudness of the sounding moments, so a new player sits where the old one did.
+function strength(b){
+ const L=b.getChannelData(0),R=b.getChannelData(1),v=[];for(let i=0;i+9600<L.length;i+=9600){let s=0;for(let j=i;j<i+9600;j+=4)s+=L[j]**2+R[j]**2;v.push(s/4800)}
+ const top=Math.max(...v),on=v.filter(x=>x>top*.01);return Math.sqrt(on.reduce((a,x)=>a+x,0)/on.length)||1e-6
+}
+// Moves a part by octaves to where most of its notes fit the new instrument.
+function fit(notes,i){
+ let best=0,score=-1;for(const o of [0,-12,12,-24,24,-36,36]){const n=notes.filter(x=>x.key+o>=i.low&&x.key+o<=i.high).length;if(n>score){score=n;best=o}}
+ return notes.map(n=>{let key=n.key+best;while(key>i.high)key-=12;while(key<i.low)key+=12;return {...n,key}})
+}
+async function swapTo(t,id){
+ wake();const mine=t.ask=(t.ask??0)+1,own=t.job.kit??t.job.instrument,name=x=>[...list.instruments,...list.kits].find(i=>i.id===x).name;
+ t.player=id;showPart();
+ if(id===own){t.swap=null;if(t.first)t.gain=t.first;if(t.source){hush(t);pump()}label(t);mix();return say(t.label+' plays its own part again.')}
+ const job=t.job.kit?{...t.job,kit:id}:{...t.job,instrument:id,notes:fit(t.job.notes,list.instruments.find(i=>i.id===id))};
+ say(name(id)+' is learning the '+t.label.toLowerCase()+' part. The old player goes on until it is ready.');const t0=performance.now();
+ try{
+  const [b,was]=await Promise.all([render(job,{first:true,about:say,progress:x=>{if(mine===t.ask)say(name(id)+' is learning the '+t.label.toLowerCase()+' part, '+Math.round(x*100)+'%.')}}),unpack({...t,swap:null,ready:null})]);
+  if(mine!==t.ask)return;t.first??=t.gain;t.gain=Math.min(t.first*12,t.first*strength(was)/strength(b));t.swap=b;if(t.source)hush(t);mix();pump();label(t);
+  say(name(id)+' plays the '+t.label.toLowerCase()+' part now. It took '+((performance.now()-t0)/1000).toFixed(1)+' s.')
+ }catch(e){if(mine===t.ask){t.player=t.swap?t.player:own;showPart();say(e.message)}}
+}
+const label=t=>{const own=t.job.kit??t.job.instrument;t.name.textContent=t.swap?[...list.instruments,...list.kits].find(i=>i.id===t.player).name:t.label;t.name.title=t.name.textContent;if(!t.swap)t.player=own};
+function showPart(){
+ const t=song.tracks[part],kit=!!t.job.kit;song.tracks.forEach((x,i)=>x.name.setAttribute('aria-pressed',i===part));
+ $('swapName').textContent=t.label+' part, played by';
+ $('swap').innerHTML=(kit?[['Drum kits',list.kits]]:families.map(f=>[f,list.instruments.filter(i=>i.family===f)])).map(([f,a])=>'<optgroup label="'+f+'">'+a.map(i=>'<option value="'+i.id+'">'+i.name+'</option>').join('')+'</optgroup>').join('');
+ $('swap').value=t.player;$('level').value=t.level;$('solo').setAttribute('aria-pressed',!!t.solo);$('mute').setAttribute('aria-pressed',!!t.muted);give()
+}
+function lane(t,c){
+ const w=c.clientWidth,h=23,d=devicePixelRatio||1,g=c.getContext('2d');c.width=w*d;c.height=h*d;g.scale(d,d);
+ g.fillStyle='#ffffff0d';for(const [i,s] of song.scenes.entries())if(i%2)g.fillRect(s.at/song.seconds*w,0,((song.scenes[i+1]?.at??song.seconds)-s.at)/song.seconds*w,h);
+ const ks=t.job.notes.map(n=>n.key),lo=Math.min(...ks),hi=Math.max(...ks);g.fillStyle=colours[t.scene];
+ for(const n of t.job.notes)g.fillRect((t.start+n.at)/song.seconds*w,h-4-(n.key-lo)/Math.max(1,hi-lo)*(h-7),Math.max(1.4,(n.length??.08)/song.seconds*w-.4),2.2)
+}
+
+// The shelf and its keyboard.
+let families,pick,octave=0,sets=new Map(),phraseNode=null,touring=0;const held=new Map(),whites=[0,2,4,5,7,9,11],typed='awsedftgyhujk';
+const pads=[36,38,37,39,42,46,49,51,41,45,48,54,56,60,62,70],padNames={36:'Kick',38:'Snare',37:'Cross stick',39:'Clap',42:'Closed hat',46:'Open hat',49:'Crash',51:'Ride',41:'Low tom',45:'Mid tom',48:'High tom',54:'Tambourine',56:'Cowbell',60:'Bongo',62:'Conga',70:'Shaker'};
+function shelf(){
+ const q=$('find').value.trim().toLowerCase(),f=$('family').value;let html='';
+ for(const [name,a] of [...families.map(x=>[x,list.instruments.filter(i=>i.family===x)]),['Drum kits',list.kits]]){
+  const on=a.filter(i=>(!f||f===name)&&(i.name+' '+i.about+' '+name).toLowerCase().includes(q));
+  if(on.length)html+='<h4>'+name+'</h4>'+on.map(i=>'<button data-id="'+i.id+'" aria-pressed="'+(i===pick)+'">'+i.name+'<small>'+i.about+'</small></button>').join('')
+ }
+ $('list').innerHTML=html||'<p style="padding:14px 8px">Nothing by that name. Try another word.</p>'
+}
+const isKit=()=>!!pick.keys,base=()=>Math.max(pick.low-pick.low%12,Math.min(Math.floor(pick.home/12)*12-6-6+12*octave,108-24));
+function give(){if(!pick)return;const t=song.tracks[part];$('give').disabled=!!t.job.kit!==isKit();$('give').textContent=$('give').disabled?(isKit()?'Choose a drum part above to use a kit':'Choose a melodic part above'):'Give to '+t.label.toLowerCase()}
+function choose(i,sound=true){
+ if(sound)wake();pick=i;octave=0;$('name').textContent=i.name;$('about').textContent=i.about;$('list').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===i.id));
+ const kit=isKit();$('keys').hidden=$('octaves').hidden=$('styles').hidden=kit;$('pads').hidden=!kit;
+ if(!kit){const a=i.articulations.filter(x=>x!=='legato');$('styles').hidden=!a.length;$('style').innerHTML=['normal',...a].map(x=>'<option value="'+x+'">'+x[0].toUpperCase()+x.slice(1).replace('-',' ')+'</option>').join('')}
+ give();board();if(sound)phrase()
+}
+async function phrase(){
+ wake();const mine=phraseNode={};quiet();
+ try{const b=await ctx.decodeAudioData(await sound('shelf/'+pick.id));if(phraseNode!==mine)return 0;
+  const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;g.gain.value=playing?.9:1.1;s.connect(g);g.connect(limit);s.start();mine.s=s;mine.g=g;return b.duration}catch(e){tell(e.message);return 0}
+}
+let last=null;function quiet(){if(last?.s){last.g.gain.setTargetAtTime(0,ctx.currentTime,.03);last.s.stop(ctx.currentTime+.2)}last=phraseNode}
+async function tour(){
+ if(touring){touring=0;quiet();phraseNode=null;$('tour').textContent='Hear them all in turn';return}
+ if(playing)halt();const mine=touring=Math.random(),all=[...families.flatMap(f=>list.instruments.filter(i=>i.family===f)),...list.kits];$('tour').textContent='Stop the tour';$('find').value='';$('family').value='';shelf();
+ for(const i of all.slice(Math.max(0,all.indexOf(pick)))){
+  if(touring!==mine)return;choose(i,false);const b=$('list').querySelector('[aria-pressed=true]');if(b)$('list').scrollTop=b.offsetTop-$('list').offsetTop-120;
+  const s=await phrase();await new Promise(r=>setTimeout(r,Math.max(900,s*1000-1300)))
+ }
+ if(touring===mine){touring=0;$('tour').textContent='Hear them all in turn'}
+}
+// Every third key is computed; the keys between borrow from a neighbour a semitone away.
+const setName=()=>pick.id+'/'+(isKit()?'':$('style').value);
+function prepare(){
+ wake();const name=setName();let s=sets.get(name);if(s)sets.delete(name);else s={notes:new Map(),asked:new Set(),gain:0};sets.set(name,s);
+ if(sets.size>10)sets.delete(sets.keys().next().value);
+ const who=pick,style=$('style').value,keys=isKit()?pads:[];
+ if(!isKit())for(let k=base()+1;k<base()+25;k+=3)if(k>=pick.low-1&&k<=pick.high+1)keys.push(Math.max(pick.low,Math.min(pick.high,k)));
+ const mid=base()+12;if(!isKit())keys.sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid));
+ // What another instrument was waiting for is no longer needed.
+ for(let i=jobs.length;i--;)if(jobs[i].set&&jobs[i].set!==s){jobs[i].set.asked.delete(jobs[i].key);jobs.splice(i,1)}
+ const t0=performance.now();let left=0;
+ for(const key of keys){
+  if(s.asked.has(key))continue;s.asked.add(key);left++;
+  const job=who.keys?{kit:who.id,rate:RATE,tail:1.6,notes:[{at:0,key,velocity:.85}]}:{instrument:who.id,rate:RATE,tail:1,notes:[{at:0,length:who.sustain==='rings'?1:2.2,key,velocity:.8,...style!=='normal'&&{articulation:style}}]};
+  const p=render(job);const j=jobs.at(-1);if(j){j.set=s;j.key=key}
+  p.then(b=>{s.notes.set(key,b);if(!s.gain){let top=0;for(const x of b.getChannelData(0))top=Math.max(top,Math.abs(x));s.gain=who.keys?1:Math.min(8,.16/strength(b),.6/top)}left--;lights();if(setName()===name)tell(left?'Making the notes of '+who.name+', '+left+' to go.':'Ready. Made in '+((performance.now()-t0)/1000).toFixed(1)+' s on this device.')},e=>{s.asked.delete(key);tell(e.message)})
+ }
+ if(left)tell('Making the notes of '+who.name+', '+left+' to go.');lights()
+}
+function near(key){const s=sets.get(setName());if(!s)return null;let best=null;for(const k of s.notes.keys())if(Math.abs(k-key)<=(isKit()?0:2)&&(best===null||Math.abs(k-key)<Math.abs(best-key)))best=k;return best===null?null:[s,best]}
+const lights=()=>document.querySelectorAll('[data-key]').forEach(b=>b.classList.toggle('wait',!near(+b.dataset.key)));
+function press(key,id,force=.8){
+ if(held.has(id))return;wake();const n=near(key);document.querySelectorAll('[data-key="'+key+'"]').forEach(b=>b.classList.add('down'));
+ if(!n){held.set(id,{key});prepare();return}
+ const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=n[0].notes.get(n[1]);s.playbackRate.value=2**((key-n[1])/12);g.gain.value=n[0].gain*(.35+.8*force);s.connect(g);g.connect(limit);s.start();held.set(id,{key,s,g})
+}
+function lift(id){const h=held.get(id);if(!h)return;held.delete(id);document.querySelectorAll('[data-key="'+h.key+'"]').forEach(b=>b.classList.remove('down'));if(h.s&&!isKit()&&pick.sustain!=='rings'){h.g.gain.setTargetAtTime(0,ctx.currentTime,.09);h.s.stop(ctx.currentTime+.8)}}
+function board(){
+ if(isKit())$('pads').innerHTML=pads.map(k=>'<button data-key="'+k+'">'+padNames[k]+'</button>').join('');
+ else{const b=base(),w=100/15,name=['C','D','E','F','G','A','B'];let html='',x=0;
+  for(let k=b;k<=b+24;k++){const s=(k-b)%12,white=whites.includes(s),hint=(typed[k-b]??'').toUpperCase(),off=k<pick.low||k>pick.high;
+   html+='<button '+(off?'disabled ':'')+'data-key="'+k+'" class="'+(white?'w':'b')+'" aria-label="'+(white?name[whites.indexOf(s)]:name[whites.indexOf(s-1)]+' sharp')+(Math.floor(k/12)-1)+'" style="left:'+(white?x*w:x*w-w*.3)+'%;width:'+(white?w:w*.6)+'%"><span>'+hint+'</span></button>';if(white)x++}
+  $('keys').innerHTML=html;$('lower').disabled=b<=pick.low;$('higher').disabled=b+24>=pick.high}
+ if(ctx)prepare();else tell('Press a key and the page computes this instrument.')
+}
+for(const box of ['keys','pads']){const el=$(box),key=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-key]:not(:disabled)');
+ el.onpointerdown=e=>{const b=e.target.closest('[data-key]:not(:disabled)');if(!b)return;e.preventDefault();el.setPointerCapture(e.pointerId);const r=b.getBoundingClientRect();press(+b.dataset.key,'p'+e.pointerId,box==='pads'?.8:Math.min(1,.35+.7*(e.clientY-r.top)/r.height))};
+ el.onpointermove=e=>{const h=held.get('p'+e.pointerId);if(!h||box==='pads')return;const b=key(e);if(b&&+b.dataset.key!==h.key){lift('p'+e.pointerId);press(+b.dataset.key,'p'+e.pointerId)}};
+ el.onpointerup=el.onpointercancel=e=>lift('p'+e.pointerId);
+ el.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat&&e.target.dataset.key){e.preventDefault();press(+e.target.dataset.key,'enter')}};el.onkeyup=()=>lift('enter')}
+addEventListener('keydown',e=>{if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='range')return;
+ const k=e.key.toLowerCase(),i=typed.indexOf(k);if(k.length===1&&i>=0)return isKit()?press(pads[i],k):base()+i<=pick.high&&base()+i>=pick.low&&press(base()+i,k);
+ if(k==='z')$('lower').click();if(k==='x')$('higher').click();if(k===' '&&e.target===document.body){e.preventDefault();$('play').click()}});
+addEventListener('keyup',e=>lift(e.key.toLowerCase()));addEventListener('blur',()=>{for(const id of [...held.keys()])lift(id)});
+
+(async()=>{
+ [song,list,packs]=await Promise.all([get('song.json'),get('catalog.json'),get('packs.json')]);families=['Pianos','Keys','Strings','Woodwinds','Horns','Mallets','Synths','Hybrids','Plates & Texture','Found Objects'];
+ for(const i of list.instruments)if(!families.includes(i.family))families.push(i.family);
+ $('scenes').innerHTML=song.scenes.map((s,i)=>'<button style="flex:'+((song.scenes[i+1]?.at??song.seconds)-s.at)+' 0 0;border-color:'+colours[i]+'">'+s.name+'</button>').join('');
+ [...$('scenes').children].forEach((b,i)=>b.onclick=()=>go(song.scenes[i].at));
+ song.tracks.forEach((t,i)=>{
+  const r=document.createElement('div'),b=document.createElement('button'),c=document.createElement('canvas');r.className='row';r.append(b,c);$('roll').append(r);t.row=r;t.name=b;t.level=1;label(t);
+  b.onclick=()=>{part=i;showPart()};c.onclick=e=>{part=i;showPart();go(Math.max(0,(e.clientX-c.getBoundingClientRect().left)/c.clientWidth*song.seconds))};t.canvas=c});
+ const size=new ResizeObserver(()=>song.tracks.forEach(t=>lane(t,t.canvas)));size.observe($('roll'));
+ $('room').innerHTML=list.rooms.map(r=>'<option value="'+r.id+'">'+r.name+'</option>').join('');$('room').value='studio_30th';$('credits').textContent='Measured rooms: '+list.rooms.filter(r=>r.credit).map(r=>r.name+', '+r.credit).join('. ')+'.';
+ $('room').onchange=()=>{wake();setRoom()};$('wet').oninput=()=>{if(ctx)wet.gain.setTargetAtTime(song.roomGain*$('wet').value,ctx.currentTime,.02)};
+ $('play').onclick=()=>playing?halt():go(at);$('seek').onchange=()=>{const t=$('seek').value/1000*song.seconds;playing?go(t):at=t;$('seek').blur()};
+ $('level').oninput=()=>{song.tracks[part].level=+$('level').value;mix()};
+ $('solo').onclick=()=>{const t=song.tracks[part];t.solo=!t.solo;showPart();mix()};$('mute').onclick=()=>{const t=song.tracks[part];t.muted=!t.muted;showPart();mix()};
+ $('swap').onchange=()=>swapTo(song.tracks[part],$('swap').value);$('give').onclick=()=>{swapTo(song.tracks[part],pick.id);tell($('note').textContent)};
+ $('family').innerHTML='<option value="">All families</option>'+[...families,'Drum kits'].map(f=>'<option>'+f+'</option>').join('');$('family').onchange=$('find').oninput=shelf;$('family').value='';
+ $('list').onclick=e=>{const b=e.target.closest('button');if(b){if(touring)tour();choose([...list.instruments,...list.kits].find(i=>i.id===b.dataset.id))}};
+ $('phrase').onclick=phrase;$('tour').onclick=tour;$('style').onchange=prepare;$('lower').onclick=()=>{octave--;board()};$('higher').onclick=()=>{octave++;board()};
+ part=song.tracks.findIndex(t=>t.id==='violin');pick=list.instruments.find(i=>i.id==='bowed_cello');shelf();showPart();choose(pick,false);draw();
+ get('blood-sound.txt','text').then(t=>$('license').textContent=t,()=>{});
+ for(const t of song.tracks)await sound('stems/'+t.id)
+})().catch(e=>say(e.message))
+}</script></body></html>
